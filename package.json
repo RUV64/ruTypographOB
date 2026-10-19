@@ -1,6 +1,6 @@
 {
   "name": "rushyfen",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Типографика для русского текста в Obsidian",
   "main": "main.js",
   "scripts": {
