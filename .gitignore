@@ -1,0 +1,78 @@
+vendor/
+node_modules/
+node_modules
+.trash/
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# Logs
+/log/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Package artifacts
+*.zip
+*.skill
+*.so
+.Python
+build/
+*.egg-info/
+*.egg
+.installed.cfg
+.env
+.venv
+venv/
+venv-common/
+env/
+.envrc
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Node / JavaScript
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.nyc_output/
+
+# Test coverage
+htmlcov/
+.coverage
+.coverage.*
+*.lcov
+.pytest_cache/
+
+# OpenCode runtime
+.opencode/
+
+# Eval workspace
+*-workspace/
+evals-workspace/
+
+# Benchmark outputs
+benchmark.html
+benchmark.md
+
+# Secrets baseline temp (CI artifact)
+.secrets.baseline.tmp
+
+# Misc
+*.tmp
+*.bak
+
+# Deepwork sessions (local progress files)
+.slim/deepwork/
+
+# Mermaid validator render artifacts
+*.rendered-*.svg
+
