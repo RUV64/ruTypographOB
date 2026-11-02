@@ -1,0 +1,98 @@
+import { App, Editor, Notice } from 'obsidian';
+import type Hypher from 'hypher';
+import type { RushyfenSettings } from './types';
+import { protect } from './protect';
+import { toUnicode, fromUnicode } from './format';
+import { replaceEditorContent } from './editor';
+import { applyPipeline } from './transforms';
+import { PreviewModal } from './preview-modal';
+
+/**
+ * Что функции нужено от плагина. Структурная типизация —
+ * RushyfenPlugin автоматически подходит (у него есть app/settings/hypher/saveSettings).
+ */
+export interface TypographerHost {
+	app: App;
+	settings: RushyfenSettings;
+	hypher: Hypher;
+	saveSettings(): Promise<void>;
+}
+
+/**
+ * Главный поток:
+ *   выделение/весь файл → protect → toUnicode → pipeline → fromUnicode → restore
+ *   → превью (опционально) → применение.
+ */
+export function applyTypography(host: TypographerHost, editor: Editor): void {
+	const selection = editor.getSelection();
+	const isSelection = selection.length > 0;
+	const targetText = isSelection ? selection : editor.getValue();
+	const cursor = editor.getCursor();
+
+	const { masked, restore } = protect(targetText);
+	let text = toUnicode(masked);
+
+	const { text: transformed, stats } = applyPipeline(text, {
+		settings: host.settings,
+		hypher: host.hypher
+	});
+	text = fromUnicode(transformed, host.settings.useUnicodeEntities);
+	text = restore(text);
+
+	if (text === targetText) {
+		new Notice('Rushyfen: Изменений не найдено.');
+		return;
+	}
+
+	const apply = () => {
+		if (isSelection) {
+			editor.replaceSelection(text);
+		} else {
+			replaceEditorContent(editor, text);
+			try { editor.setCursor(cursor); } catch { /* поз. могла выйти за границы */ }
+		}
+		new Notice('Rushyfen: Типографика применена успешно!');
+	};
+
+	if (!host.settings.showPreview) {
+		apply();
+		return;
+	}
+
+	new PreviewModal(
+		host.app,
+		targetText,
+		text,
+		stats,
+		isSelection,
+		apply,
+		async () => {
+			host.settings.showPreview = false;
+			await host.saveSettings();
+		}
+	).open();
+}
+
+/**
+ * Деструктивная очистка всех NBSP/SHY (и HTML-эквивалентов).
+ * Осознанно не использует protect() — команда позиционируется как
+ * «убрать всё», включая случайно применённое к коду.
+ */
+export function removeAllTypography(host: TypographerHost, editor: Editor): void {
+	const originalText = editor.getValue();
+	const cursor = editor.getCursor();
+	let text = originalText;
+
+	text = text.replace(/&nbsp;/gi, ' ');
+	text = text.replace(/&shy;/gi, '');
+	text = text.replace(/\u00A0/g, ' ');
+	text = text.replace(/\u00AD/g, '');
+
+	if (text !== originalText) {
+		replaceEditorContent(editor, text);
+		try { editor.setCursor(cursor); } catch {}
+		new Notice('Rushyfen: Все типографские символы удалены!');
+	} else {
+		new Notice('Rushyfen: Типографских символов не найдено.');
+	}
+}
