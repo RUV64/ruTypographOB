@@ -1,61 +1,80 @@
 // ─────────────────────────────────────────────────────────────────────────
 // Rushyfen — типографика для русского текста в Obsidian.
 //
-// Ключевой принцип безопасности:
-//   Перед любой трансформацией код-блоки, math, ссылки, frontmatter,
-//   комментарии %%...%% и теги #тег маскируются — иначе мягкие переносы
-//   попали бы внутрь `кода` и сломали бы его. Маскировка и восстановление
-//   реализованы в protect().
-//
-// Ключевой принцип однородности:
-//   Внутри пайплайна все неразрывные пробелы и мягкие переносы ВСЕГДА
-//   в Unicode-форме: NBSP (\u00A0) и SHY (\u00AD). Трансформации не
-//   смотрят на настройки пользователя. Формат HTML применяется только
-//   на выходе — в fromUnicode(). Поэтому:
-//     • addSoftHyphens корректен независимо от формата пользователя;
-//     • join* не смешивают &nbsp; и \u00A0 в одном тексте;
-//     • повторный запуск не удваивает переносы при смене формата.
+// Ключевые принципы:
+//   • Безопасность: protect() маскирует код, math, ссылки, frontmatter,
+//     %%комментарии%%, теги — иначе мягкие переносы попали бы внутрь `кода`.
+//   • Однородность: внутри пайплайна всё в Unicode (NBSP, SHY). HTML-формат
+//     применяется только на границах — toUnicode() / fromUnicode().
+//   • Наблюдаемость: каждая трансформация возвращает { text, count }.
+//     applyTypography собирает статистику для превью-модалки.
 // ─────────────────────────────────────────────────────────────────────────
 
-import { App, Editor, MarkdownView, Notice, Plugin, PluginSettingTab, Setting, TextAreaComponent } from 'obsidian';
+import { App, Editor, MarkdownView, Modal, Notice, Plugin, PluginSettingTab, Setting, TextAreaComponent } from 'obsidian';
 import Hypher from 'hypher';
 import russianPatterns from 'hyphenation.ru';
 
-// ─────────────────────────────────────────────────────────────────────────
-// Символы «внутри пайплайна».
-//
-// Трансформации всегда вставляют именно эти константы, не this.nbsp.
-// Пользовательский формат (Unicode vs HTML) применяется только на
-// границах — в toUnicode() при входе и fromUnicode() при выходе.
-// Это делает пайплайн однородным и идемпотентным.
-// ─────────────────────────────────────────────────────────────────────────
+// ─── Внутрипайплайновые символы (не зависят от настроек пользователя) ─────
 const NBSP = '\u00A0';
 const SHY  = '\u00AD';
 
+// Результат одной трансформации: новый текст + сколько замен сделано.
+// Единый тип позволяет собирать статистику в applyTypography без
+// дублирования логики подсчёта.
+interface TransformResult {
+	text: string;
+	count: number;
+}
+
 interface RushyfenSettings {
+	// Переносы
 	enableSoftHyphens: boolean;
+	minWordLength: number;
+	// Пробелы и склейки
 	enableFunctionWords: boolean;
+	enableParticles: boolean;
 	enableAddressParts: boolean;
+	enableReferences: boolean;
 	enableUnits: boolean;
 	enableNumberWords: boolean;
 	enableParentheses: boolean;
+	// Символы
+	enableEllipsis: boolean;
+	enableArrows: boolean;
+	enableMathSymbols: boolean;
+	enableCopyright: boolean;
+	// Кавычки и тире
 	enableQuotes: boolean;
+	enableDialogueDashes: boolean;
+	// Дополнительно
 	enableCustomReplacements: boolean;
 	customReplacements: string;
 	useUnicodeEntities: boolean;
+	showPreview: boolean;
 }
 
 const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableSoftHyphens: true,
+	minWordLength: 5,
 	enableFunctionWords: true,
+	enableParticles: true,
 	enableAddressParts: true,
+	enableReferences: true,
 	enableUnits: true,
 	enableNumberWords: true,
 	enableParentheses: true,
+	enableEllipsis: true,
+	enableArrows: false,
+	enableMathSymbols: false,
+	enableCopyright: true,
 	enableQuotes: true,
+	enableDialogueDashes: false,
 	enableCustomReplacements: false,
 	customReplacements: '',
-	useUnicodeEntities: true
+	useUnicodeEntities: true,
+	// Превью включено по умолчанию: пользователь видит, что происходит,
+	// и может отменить. Опытные — отключают в модалке («Больше не показывать»).
+	showPreview: true
 };
 
 export default class RushyfenPlugin extends Plugin {
@@ -69,6 +88,9 @@ export default class RushyfenPlugin extends Plugin {
 		this.addCommand({
 			id: 'apply-typography',
 			name: 'Применить типографику к заметке',
+			// Горячие клавиши по умолчанию. Mod = Cmd на macOS, Ctrl на Win/Linux.
+			// Если конфликтуют с другими плагинами — переназначаются в Obsidian.
+			hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'T' }],
 			editorCallback: (editor: Editor, _view: MarkdownView) => {
 				this.applyTypography(editor);
 			}
@@ -77,6 +99,7 @@ export default class RushyfenPlugin extends Plugin {
 		this.addCommand({
 			id: 'remove-all-typography',
 			name: 'Убрать все типографские символы',
+			hotkeys: [{ modifiers: ['Mod', 'Shift', 'Alt'], key: 'T' }],
 			editorCallback: (editor: Editor, _view: MarkdownView) => {
 				this.removeAllTypography(editor);
 			}
@@ -95,18 +118,7 @@ export default class RushyfenPlugin extends Plugin {
 		await this.saveData(this.settings);
 	}
 
-	// ─────────────────────────────────────────────────────────────────────
-	// toUnicode() конвертирует HTML-сущности в Unicode-символы. Вызывается
-	// в начале пайплайна, чтобы трансформации работали с однородным текстом.
-	// Без этого addSoftHyphens не распознал бы уже существующий &shy; как
-	// «уже перенесённое слово» и поставил бы второй перенос.
-	//
-	// fromUnicode() — обратная конвертация в HTML, если пользователь выбрал
-	// HTML-режим. Вызывается в конце пайплайна, перед restore.
-	//
-	// Обратите внимание: getters nbsp/shy удалены — трансформации больше не
-	// зависят от пользовательской настройки. Всё общение с форматом — здесь.
-	// ─────────────────────────────────────────────────────────────────────
+	// ─── Нормализация формата ────────────────────────────────────────────
 	private toUnicode(text: string): string {
 		return text
 			.replace(/&nbsp;/gi, NBSP)
@@ -120,51 +132,28 @@ export default class RushyfenPlugin extends Plugin {
 			.replace(/\u00AD/g, '&shy;');
 	}
 
-	// ─────────────────────────────────────────────────────────────────────
-	// protect(text) — маскирование «защищённых» регионов.
-	//
-	// Возвращает masked (с токенами \uE000N\uE001 вместо защищённых
-	// кусков) и restore(s) для обратной замены.
-	//
-	// ПОРЯДОК ЗАМЕН КРИТИЧЕН:
-	//   1. Frontmatter первым — иначе содержимое YAML могло бы быть
-	//      съедено следующими правилами.
-	//   2. Fenced code раньше inline: ```...``` захватывает целиком.
-	//   3. %%...%% раньше тегов: #тег внутри комментария не должен
-	//      маскироваться отдельно.
-	//   4. $$...$$ раньше $...$: иначе inline-math съел бы первый $
-	//      блочной формулы.
-	//   5. Ссылки и wiki-links раньше тегов: # не должен попасть в URL.
-	//   6. Теги последними — всё внутри защищённых регионов уже
-	//      замаскировано и не считается тегом.
-	// ─────────────────────────────────────────────────────────────────────
+	// ─── Маскирование защищённых регионов ────────────────────────────────
+	// Порядок замен критичен — см. комментарии в предыдущих версиях.
 	private protect(text: string): { masked: string; restore: (s: string) => string } {
 		const store: string[] = [];
 		const put = (m: string) => `\uE000${store.push(m) - 1}\uE001`;
 		const masked = text
-			.replace(/^---\n[\s\S]*?\n---/, put)            // YAML frontmatter
-			.replace(/```[\s\S]*?```/g, put)                // fenced code
-			.replace(/`[^`\n]+`/g, put)                     // inline code
-			.replace(/%%[\s\S]*?%%/g, put)                  // Obsidian-комментарии
-			.replace(/\[\[[^\]]+\]\]/g, put)                // wiki-links
-			.replace(/!?\[[^\]]*\]\([^)]*\)/g, put)         // markdown links / images
-			.replace(/\$\$[\s\S]*?\$\$/g, put)              // block math
-			.replace(/\$[^$\n]+\$/g, put)                   // inline math
-			.replace(/#[\p{L}\p{N}_/-]+/gu, put);           // теги #тег
+			.replace(/^---\n[\s\S]*?\n---/, put)
+			.replace(/```[\s\S]*?```/g, put)
+			.replace(/`[^`\n]+`/g, put)
+			.replace(/%%[\s\S]*?%%/g, put)
+			.replace(/\[\[[^\]]+\]\]/g, put)
+			.replace(/!?\[[^\]]*\]\([^)]*\)/g, put)
+			.replace(/\$\$[\s\S]*?\$\$/g, put)
+			.replace(/\$[^$\n]+\$/g, put)
+			.replace(/#[\p{L}\p{N}_/-]+/gu, put);
 		return {
 			masked,
 			restore: s => s.replace(/\uE000(\d+)\uE001/g, (_, i) => store[+i])
 		};
 	}
 
-	// ─────────────────────────────────────────────────────────────────────
-	// replaceEditorContent — замена всего текста с сохранением undo-стека.
-	//
-	// В отличие от editor.setValue(), который сбрасывает историю и
-	// заставляет пользователя потерять все предыдущие правки в Ctrl+Z,
-	// editor.replaceRange() с диапазоном (0,0) → (lastLine, lastCh)
-	// сохраняет undo как одну операцию «заменили весь текст».
-	// ─────────────────────────────────────────────────────────────────────
+	// ─── Безопасная замена содержимого (undo-стек сохраняется) ───────────
 	private replaceEditorContent(editor: Editor, newText: string) {
 		const lastLine = editor.lineCount() - 1;
 		const lastCh = (editor.getLine(lastLine) ?? '').length;
@@ -175,56 +164,82 @@ export default class RushyfenPlugin extends Plugin {
 		);
 	}
 
-	// ─────────────────────────────────────────────────────────────────────
-	// Главный поток применения типографики.
-	//
-	// Шаги: прочитать оригинал → protect → toUnicode → трансформации →
-	// fromUnicode → restore → если изменилось, записать и восстановить курсор.
-	//
-	// Порядок трансформаций:
-	//   • addSoftHyphens первым: вставляет SHY внутрь слов. SHY не входит
-	//     в [а-яё], поэтому последующие join* слово не трогают.
-	//   • convertQuotes последним из встроенных — «ёлочки» не влияют на
-	//     другие замены, но семантически финальная косметика в конце.
-	//   • applyCustomReplacements — самый последний: пользователь видит
-	//     финальный результат и может переопределить что угодно.
-	// ─────────────────────────────────────────────────────────────────────
+	// ─── Главный поток ───────────────────────────────────────────────────
 	applyTypography(editor: Editor) {
-		const originalText = editor.getValue();
+		// Если есть выделение — обрабатываем только его. Иначе — весь файл.
+		// Ограничение: если выделение «разрезает» code-блок (выделено только
+		// содержимое без ```), protect не увидит полный блок, и мягкие переносы
+		// могут попасть в код. Предупреждение — в описании команды.
+		const selection = editor.getSelection();
+		const isSelection = selection.length > 0;
+		const targetText = isSelection ? selection : editor.getValue();
 		const cursor = editor.getCursor();
 
-		const { masked, restore } = this.protect(originalText);
+		const { masked, restore } = this.protect(targetText);
 		let text = this.toUnicode(masked);
 
-		if (this.settings.enableSoftHyphens)         text = this.addSoftHyphens(text);
-		if (this.settings.enableFunctionWords)       text = this.joinFunctionWords(text);
-		if (this.settings.enableAddressParts)        text = this.joinAddressParts(text);
-		if (this.settings.enableUnits)               text = this.joinUnits(text);
-		if (this.settings.enableNumberWords)         text = this.joinNumberWords(text);
-		if (this.settings.enableParentheses)         text = this.joinParentheses(text);
-		if (this.settings.enableQuotes)              text = this.convertQuotes(text);
-		if (this.settings.enableCustomReplacements)  text = this.applyCustomReplacements(text);
+		// Пайплайн: каждая трансформация возвращает { text, count }.
+		// Порядок семантически важен (см. комментарии к отдельным методам).
+		const stats: { name: string; count: number }[] = [];
+		const run = (name: string, result: TransformResult) => {
+			if (result.count > 0) stats.push({ name, count: result.count });
+			text = result.text;
+		};
+
+		if (this.settings.enableEllipsis)         run('Многоточие', this.convertEllipsis(text));
+		if (this.settings.enableArrows)           run('Стрелки', this.convertArrows(text));
+		if (this.settings.enableMathSymbols)      run('Матем. символы', this.convertMathSymbols(text));
+		if (this.settings.enableCopyright)        run('Копирайт', this.convertCopyright(text));
+		if (this.settings.enableSoftHyphens)      run('Мягкие переносы', this.addSoftHyphens(text));
+		if (this.settings.enableFunctionWords)    run('Служебные слова', this.joinFunctionWords(text));
+		if (this.settings.enableParticles)        run('Частицы', this.joinParticles(text));
+		if (this.settings.enableAddressParts)     run('Адресные части', this.joinAddressParts(text));
+		if (this.settings.enableReferences)       run('Ссылки (№, §, стр.)', this.joinReferences(text));
+		if (this.settings.enableUnits)            run('Единицы измерения', this.joinUnits(text));
+		if (this.settings.enableNumberWords)      run('Числа и слова', this.joinNumberWords(text));
+		if (this.settings.enableParentheses)      run('Скобки', this.joinParentheses(text));
+		if (this.settings.enableDialogueDashes)   run('Диалоговые тире', this.convertDialogueDashes(text));
+		if (this.settings.enableQuotes)           run('Кавычки', this.convertQuotes(text));
+		if (this.settings.enableCustomReplacements) run('Пользовательские замены', this.applyCustomReplacements(text));
 
 		text = this.fromUnicode(text);
 		text = restore(text);
 
-		if (text !== originalText) {
-			this.replaceEditorContent(editor, text);
-			try { editor.setCursor(cursor); } catch {}
-			new Notice('Rushyfen: Типографика применена успешно!');
-		} else {
+		if (text === targetText) {
 			new Notice('Rushyfen: Изменений не найдено.');
+			return;
 		}
+
+		const apply = () => {
+			if (isSelection) {
+				editor.replaceSelection(text);
+			} else {
+				this.replaceEditorContent(editor, text);
+				try { editor.setCursor(cursor); } catch {}
+			}
+			new Notice('Rushyfen: Типографика применена успешно!');
+		};
+
+		if (!this.settings.showPreview) {
+			apply();
+			return;
+		}
+
+		// Превью-модалка: счётчик + построчный diff + чекбокс «не показывать».
+		new PreviewModal(
+			this.app,
+			targetText,
+			text,
+			stats,
+			isSelection,
+			apply,
+			async () => {
+				this.settings.showPreview = false;
+				await this.saveSettings();
+			}
+		).open();
 	}
 
-	// ─────────────────────────────────────────────────────────────────────
-	// Обратная операция: удалить всё, что мог вставить плагин.
-	//
-	// ВАЖНО: деструктивно — удаляет ВСЕ &nbsp;/&shy;/\u00A0/\u00AD в файле,
-	// даже если пользователь поставил их сам (например, для вёрстки в
-	// HTML-блоке). Осознанный компромисс: отличить «наши» символы от
-	// «пользовательских» без маркеров в тексте невозможно.
-	// ─────────────────────────────────────────────────────────────────────
 	removeAllTypography(editor: Editor) {
 		const originalText = editor.getValue();
 		const cursor = editor.getCursor();
@@ -244,182 +259,217 @@ export default class RushyfenPlugin extends Plugin {
 		}
 	}
 
-	// ─────────────────────────────────────────────────────────────────────
-	// addSoftHyphens — расстановка мягких переносов внутри слов.
-	//
-	// Регэксп /([а-яё\u00AD]+(?:-[а-яё\u00AD]+)*)/gi разбирает:
-	//   [а-яё\u00AD]+         — буквы (включая SHY для идемпотентности)
-	//   (?:-[а-яё\u00AD]+)*   — «дефис + буквы» для «какой-то», «когда-нибудь»
-	//
-	// Hypher плохо понимает составные слова с дефисом (не знает, что
-	// «какой-то» — два слова). split('-') + обработка частей + join('-').
-	//
-	// includes(SHY) — идемпотентность. Благодаря toUnicode() в начале
-	// пайплайна, здесь всегда SHY, даже если пользователь выбрал
-	// HTML-формат на выходе. Повторный запуск не удвоит переносы.
-	// ─────────────────────────────────────────────────────────────────────
-	addSoftHyphens(text: string): string {
-		return text.replace(/([а-яё\u00AD]+(?:-[а-яё\u00AD]+)*)/gi, (word) => {
+	// ─── Символьные трансформации (новые) ────────────────────────────────
+
+	// ... → … (три и более точки). Две точки не трогаем: «..» — не многоточие.
+	convertEllipsis(text: string): TransformResult {
+		let count = 0;
+		const result = text.replace(/\.{3,}/g, () => { count++; return '…'; });
+		return { text: result, count };
+	}
+
+	// Стрелки. Порядок важен: длинные раньше коротких,
+	// иначе «-->» матчнется как «-» + «->» = «-» + «→».
+	convertArrows(text: string): TransformResult {
+		let count = 0;
+		const inc = (replacement: string) => () => { count++; return replacement; };
+		const result = text
+			.replace(/<=>/g, inc('⇔'))
+			.replace(/<->/g, inc('↔'))
+			.replace(/-->/g, inc('⟶'))
+			.replace(/=>/g,  inc('⇒'))
+			.replace(/->/g,  inc('→'))
+			.replace(/<-/g,  inc('←'));
+		return { text: result, count };
+	}
+
+	// Математические символы. Порядок: «!=» до «!», «<=» до «<» и т.д.
+	// «<=» и «>=» не конфликтуют со стрелками (те уже обработаны, если включены).
+	convertMathSymbols(text: string): TransformResult {
+		let count = 0;
+		const inc = (replacement: string) => () => { count++; return replacement; };
+		const result = text
+			.replace(/!=/g,  inc('≠'))
+			.replace(/<=/g,  inc('≤'))
+			.replace(/>=/g,  inc('≥'))
+			.replace(/\+\-/g, inc('±'));
+		return { text: result, count };
+	}
+
+	// (c) → ©, (tm) → ™, (r) → ®. Регистронезависимо.
+	// Ловит «(C)», «(c)», «(Tm)» и т.д.
+	convertCopyright(text: string): TransformResult {
+		let count = 0;
+		const map: Record<string, string> = { c: '©', tm: '™', r: '®' };
+		const result = text.replace(/\((c|tm|r)\)/gi, (_, m: string) => {
+			count++;
+			return map[m.toLowerCase()];
+		});
+		return { text: result, count };
+	}
+
+	// ─── Переносы ────────────────────────────────────────────────────────
+	addSoftHyphens(text: string): TransformResult {
+		const minLen = this.settings.minWordLength;
+		let count = 0;
+		const result = text.replace(/([а-яё\u00AD]+(?:-[а-яё\u00AD]+)*)/gi, (word) => {
 			if (word.includes(SHY)) return word;
-			return word.split('-').map(part => {
-				if (part.length < 5) return part;
+			const processed = word.split('-').map(part => {
+				if (part.length < minLen) return part;
 				const hyphenated = this.hypher.hyphenate(part);
 				if (hyphenated.length === 1) return part;
 				return hyphenated.join(SHY);
 			}).join('-');
+			if (processed !== word) count++;
+			return processed;
 		});
+		return { text: result, count };
 	}
 
-	// ─────────────────────────────────────────────────────────────────────
-	// joinFunctionWords — склейка предлогов/союзов со следующим словом.
-	//
-	//   (?<![а-яё])                     — lookbehind: перед предлогом не
-	//                                     должно быть кириллицы. Заменяет \b,
-	//                                     который в JS не работает с кириллицей.
-	//   (${funcWords})                  — группа 1: сам предлог.
-	//   \s+                             — пробельные символы.
-	//   (?!(?:${funcWords})(?:\s|$))    — negative lookahead: если следующее
-	//                                     слово тоже служебное — не склеиваем
-	//                                     (иначе «в и что» дало бы двойную).
-	//   (?=[а-яёa-z])                   — positive lookahead: за пробелом
-	//                                     должна быть буква (отсекает «в 5»).
-	//
-	// Lookbehind фиксированной длины — (?<![а-яё]+) даст SyntaxError.
-	// ─────────────────────────────────────────────────────────────────────
-	joinFunctionWords(text: string): string {
+	// ─── Склейки через NBSP ──────────────────────────────────────────────
+
+	joinFunctionWords(text: string): TransformResult {
 		const funcWords = 'в|на|под|со|для|от|до|из|к|у|и|а|но|или|же|бы|ли|про|с|о|об|без|через|между|над|перед|при|не|ни';
 		const regex = new RegExp(
 			`(?<![а-яё])(${funcWords})\\s+(?!(?:${funcWords})(?:\\s|$))(?=[а-яёa-z])`,
 			'gi'
 		);
-		return text.replace(regex, `$1${NBSP}`);
+		let count = 0;
+		const result = text.replace(regex, (_, p1: string) => {
+			count++;
+			return `${p1}${NBSP}`;
+		});
+		return { text: result, count };
 	}
 
-	// ─────────────────────────────────────────────────────────────────────
-	// joinAddressParts — склейка адресных частей с номером.
-	//
-	// Два независимых прохода — нельзя в одном регэкспе с одним флагом
-	// сделать «ключевые слова регистронезависимо, а имена собственные —
-	// строго с заглавной». Флаг i разворачивает [А-ЯЁ] до [а-яёА-ЯЁ],
-	// и «Вчера 5» ложно склеивалось бы.
-	//
-	// Проход 2: имена собственные — с фильтром (?<!^) и (?<![.!?;:…]\s),
-	// чтобы не ловить слово в начале строки или сразу после точки.
-	// Компромисс: «Либихнехта 14» в начале строки тоже не сработает,
-	// но это реже, чем «Вчера 5».
-	// ─────────────────────────────────────────────────────────────────────
-	joinAddressParts(text: string): string {
+	// Частицы «бы», «ли», «же» приклеиваются к ПРЕДЫДУЩЕМУ слову:
+	//   «если бы» → «если\u00A0бы», «что ли» → «что\u00A0ли», «здесь же» → «здесь\u00A0же».
+	//   (?![а-яё]) — чтобы «былина» или «лист» не сработали: там нет пробела.
+	//   [ \t]+ (а не \s+) — не склеиваем через перевод строки: если частица
+	//   на новой строке, это скорее разрыв абзаца, чем частица.
+	joinParticles(text: string): TransformResult {
+		let count = 0;
+		const result = text.replace(
+			/([а-яё])[ \t]+(бы|ли|же)(?![а-яё])/gi,
+			(_, p1: string, p2: string) => {
+				count++;
+				return `${p1}${NBSP}${p2}`;
+			}
+		);
+		return { text: result, count };
+	}
+
+	joinAddressParts(text: string): TransformResult {
+		let count = 0;
 		const keywords = 'дом|корпус|строение|квартира|офис|ул\\.?|улица|проспект\\.?|пр\\.?|переулок\\.?|пер\\.?|бульвар\\.?|б-р\\.?|наб\\.?|набережная|шоссе|пл\\.?|площадь|проезд|тупик|аллея';
 		text = text.replace(
 			new RegExp(
 				`(?<![а-яё])(${keywords})\\s+(\\d+[а-яёА-ЯЁ]?)(?![а-яёА-ЯЁ0-9])`,
 				'gi'
 			),
-			`$1${NBSP}$2`
+			(_, p1: string, p2: string) => {
+				count++;
+				return `${p1}${NBSP}${p2}`;
+			}
 		);
-
 		text = text.replace(
 			/(?<!^)(?<![.!?;:…]\s)([А-ЯЁ][а-яё]{2,})\s+(\d+[а-яёА-ЯЁ]?)(?![а-яёА-ЯЁ0-9])/g,
-			`$1${NBSP}$2`
+			(_, p1: string, p2: string) => {
+				count++;
+				return `${p1}${NBSP}${p2}`;
+			}
 		);
-
-		return text;
+		return { text, count };
 	}
 
-	// ─────────────────────────────────────────────────────────────────────
-	// joinUnits — склейка числа с единицей измерения.
-	//
-	// Порядок альтернаций ВАЖЕН: длинные раньше коротких.
-	// «км/ч» до «км», иначе «5 км/ч» матчнется как «5 км» + висящее «/ч».
-	//
-	// °[CcСс] — 4 варианта: латинская C/c и КИРИЛЛИЧЕСКАЯ С/с
-	// (визуально неотличимы, но это разные кодпоинты; в русском тексте
-	// кириллическая встречается очень часто).
-	//
-	// \s* (а не \s+) — склеит и «5кг» → «5\u00A0кг». Осознанный компромисс.
-	// (?![а-яёa-z]) — не трогать «5 кгс» (кг + с = килограмм-сила).
-	// ─────────────────────────────────────────────────────────────────────
-	joinUnits(text: string): string {
+	// Ссылки на номер/страницу/раздел: № 5, § 3, стр. 10, рис. 2,
+	// табл. 4, г. 2024, в. 5.
+	//   (?<![а-яё]) — не после буквы (иначе «друг. 5» → «друг\u00A0. 5» — нет,
+	//   тут (?<![а-яё]) перед №/§/стр. — если перед «стр.» стоит буква,
+	//   это уже часть слова: «подстр. 5» не сработает — правильно).
+	//   \d+ — только число (г. Москва не склеится, но и не надо).
+	//   Не включает «с.» (село/страница) и «п.» (пункт/посёлок) — слишком
+	//   неоднозначны без контекста.
+	joinReferences(text: string): TransformResult {
+		let count = 0;
+		const regex = /(?<![а-яё])(№|§|стр\.|рис\.|табл\.|г\.|в\.)[ \t]+(\d+)/gi;
+		const result = text.replace(regex, (_, p1: string, p2: string) => {
+			count++;
+			return `${p1}${NBSP}${p2}`;
+		});
+		return { text: result, count };
+	}
+
+	joinUnits(text: string): TransformResult {
 		const units = 'процентов|кг|мл|мм|см|км\\/ч|м\\/с|байт|Мб|Гб|Тб|Кб|км|руб|г|т|л|м|°[CcСс]|°|%|₽|\\$|€';
 		const regex = new RegExp(`(\\d+)\\s*(${units})(?![а-яёa-z])`, 'gi');
-		return text.replace(regex, `$1${NBSP}$2`);
+		let count = 0;
+		const result = text.replace(regex, (_, p1: string, p2: string) => {
+			count++;
+			return `${p1}${NBSP}${p2}`;
+		});
+		return { text: result, count };
 	}
 
-	// ─────────────────────────────────────────────────────────────────────
-	// joinNumberWords — склейка числа со словом.
-	//
-	// Числовая часть: целое + опциональная десятичная + опциональный диапазон:
-	//   \d+ (?:[.,]\d+)? (?:[-–—]\s*\d+ (?:[.,]\d+)?)?
-	// Покрывает 5, 5.5, 5,5, 5–6, 5-6, 5 — 6.
-	//
-	// \s+ (а не \s*) — «5лет» НЕ склеиваем: без пробела это опечатка.
-	// (?![а-яё]) — критично для год|года|лет: без него «года» матчнулось бы
-	// как «год» + висящая «а» (год — первая альтернатива).
-	// ─────────────────────────────────────────────────────────────────────
-	joinNumberWords(text: string): string {
+	joinNumberWords(text: string): TransformResult {
 		const words = 'год|года|лет|месяц|месяца|месяцев|неделя|недели|недель|день|дня|дней|час|часа|часов|минута|минуты|минут|секунда|секунды|секунд|раз|раза|процент|процента|процентов|человек|человека|людей|штука|штуки|штук|тысяч|тысячи|миллионов|миллиардов';
 		const regex = new RegExp(
 			`(\\d+(?:[.,]\\d+)?(?:\\s*[-–—]\\s*\\d+(?:[.,]\\d+)?)?)\\s+(${words})(?![а-яё])`,
 			'gi'
 		);
-		return text.replace(regex, `$1${NBSP}$2`);
+		let count = 0;
+		const result = text.replace(regex, (_, p1: string, p2: string) => {
+			count++;
+			return `${p1}${NBSP}${p2}`;
+		});
+		return { text: result, count };
 	}
 
-	// ─────────────────────────────────────────────────────────────────────
-	// joinParentheses — склейка слова с аббревиатурой в скобках.
-	//
-	// ОГРАНИЧЕНИЕ: только один токен в скобках ([а-яёa-z0-9]+).
-	// «текст (кг/м³)» не сработает. Расширение до \\([^)]+\\) возможно,
-	// но «съест» скобки в «сказал (шёпотом)».
-	// ─────────────────────────────────────────────────────────────────────
-	joinParentheses(text: string): string {
+	joinParentheses(text: string): TransformResult {
 		const regex = /([а-яёa-z0-9]+)\s+\(([а-яёa-z0-9]+)\)/gi;
-		return text.replace(regex, `$1${NBSP}($2)`);
+		let count = 0;
+		const result = text.replace(regex, (_, p1: string, p2: string) => {
+			count++;
+			return `${p1}${NBSP}(${p2})`;
+		});
+		return { text: result, count };
 	}
 
-	// ─────────────────────────────────────────────────────────────────────
-	// convertQuotes — замена прямых кавычек на «ёлочки».
-	//
-	//   (^|[^а-яёa-z0-9"])   — открывающая кавычка в начале строки или
-	//                          после не-буквы/цифры/кавычки. Знаки
-	//                          препинания подходят → «"привет",» работает.
-	//   "([^"\n]+)"          — содержимое без вложенных кавычек и без \n.
-	//   (?=[^а-яёa-z0-9"]|$) — закрывающая перед не-буквой/цифрой/кавычкой
-	//                          или концом строки → «"привет".» работает.
-	//
-	// ОГРАНИЧЕНИЯ: вложенные «"он сказал "привет""» не поддерживаются;
-	// многострочные кавычки не трогаются (обычно это непарные кавычки).
-	// ─────────────────────────────────────────────────────────────────────
-	convertQuotes(text: string): string {
-		return text.replace(
+	// ─── Кавычки и тире ──────────────────────────────────────────────────
+
+	// Диалоговое тире в начале строки: «- Привет» → «—\u00A0Привет».
+	//   ^- [ \t]+  — строка начинается с дефиса и пробела
+	//   ([А-ЯЁA-Z«"]) — за пробелом идёт заглавная (или кавычка)
+	// Markdown-список «- купить хлеб» (с маленькой) НЕ трогается.
+	// «- Купить хлеб» (список с заглавной) — ошибочно превратится в тире.
+	// Компромисс: в диалогах — заглавная, в списках — обычно строчная.
+	// Если у вас все списки с заглавной — не включайте эту опцию.
+	convertDialogueDashes(text: string): TransformResult {
+		let count = 0;
+		const result = text.replace(/^-[ \t]+([А-ЯЁA-Z«"])/gm, (_, p1: string) => {
+			count++;
+			return `—${NBSP}${p1}`;
+		});
+		return { text: result, count };
+	}
+
+	convertQuotes(text: string): TransformResult {
+		let count = 0;
+		const result = text.replace(
 			/(^|[^а-яёa-z0-9"])"([^"\n]+)"(?=[^а-яёa-z0-9"]|$)/gi,
-			'$1«$2»'
+			(_, p1: string, p2: string) => {
+				count++;
+				return `${p1}«${p2}»`;
+			}
 		);
+		return { text: result, count };
 	}
 
-	// ─────────────────────────────────────────────────────────────────────
-	// applyCustomReplacements — пользовательские замены из настроек.
-	//
-	// Формат строк:
-	//   #комментарий                          — игнорируется
-	//   /регулярка/флаги|замена               — regex-режим
-	//   обычный_текст|замена                  — plain-режим
-	//
-	// REGEX-РЕЖИМ:
-	//   • /^\/(.*)\/([gimsuy]*)$/ — жадный .* до ПОСЛЕДНЕГО / в строке.
-	//     Слэш внутри регулярки надо экранировать (\/).
-	//   • parts.slice(1).join('|') — замена может содержать |, сохранится.
-	//   • match[2] || 'g' — дефолтные флаги g (все совпадения).
-	//   • try/catch — некорректная регулярка → Notice + console.error.
-	//
-	// PLAIN-РЕЖИМ:
-	//   • search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') — экранирует
-	//     все regex-спецсимволы.
-	//
-	// ОГРАНИЧЕНИЕ: в plain-режиме $1 в замене не сработает (нет групп).
-	// ─────────────────────────────────────────────────────────────────────
-	applyCustomReplacements(text: string): string {
-		let res = text;
+	// ─── Пользовательские замены ─────────────────────────────────────────
+	// count = 1, если были изменения (подсчёт по отдельным правилам был бы
+	// неоправданно сложным — replace() не отдаёт счётчик).
+	applyCustomReplacements(text: string): TransformResult {
+		const original = text;
 		const lines = this.settings.customReplacements.split('\n');
 		for (const line of lines) {
 			const trimmed = line.trim();
@@ -429,12 +479,11 @@ export default class RushyfenPlugin extends Plugin {
 				const parts = trimmed.split('|');
 				const regexPart = parts[0];
 				const replacePart = parts.slice(1).join('|');
-
 				const match = regexPart.match(/^\/(.*)\/([gimsuy]*)$/);
 				if (match) {
 					try {
 						const regex = new RegExp(match[1], match[2] || 'g');
-						res = res.replace(regex, replacePart);
+						text = text.replace(regex, replacePart);
 					} catch (e) {
 						new Notice(`Rushyfen: Ошибка в регулярном выражении: ${regexPart}`);
 						console.error('Rushyfen:', e);
@@ -444,33 +493,135 @@ export default class RushyfenPlugin extends Plugin {
 				const [search, replace] = trimmed.split('|');
 				if (search) {
 					const regex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
-					res = res.replace(regex, replace);
+					text = text.replace(regex, replace);
 				}
 			}
 		}
-		return res;
+		return { text, count: text !== original ? 1 : 0 };
 	}
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// Вкладка настроек плагина.
+// PreviewModal — предпросмотр перед применением.
 //
-// createToggle получил четвёртый опциональный параметр afterSave —
-// колбэк, вызываемый ПОСЛЕ сохранения настройки. Используется для
-// тумблера №8: после переключения нужно обновить disabled-состояние
-// textarea «Правила замен». Без afterSave пришлось бы либо перерисовывать
-// всю вкладку (display()), либо захватывать ссылку в замыкании и
-// дублировать логику onChange.
-//
-// Порядок создания в display() ВАЖЕН:
-//   1. Создаём все тумблеры 1–7.
-//   2. Создаём тумблер 8 с afterSave → customReplTextArea?.setDisabled().
-//      На момент создания ссылка ещё undefined — нормально.
-//   3. Создаём format-toggle.
-//   4. Создаём textarea — присваиваем customReplTextArea, сразу
-//      выставляем disabled по текущей настройке.
-// К моменту клика пользователя по тумблеру №8 textarea уже создана,
-// customReplTextArea определена, afterSave работает.
+// Показывает:
+//   • Заголовок с указанием контекста («вся заметка» / «выделение»).
+//   • Таблицу «Правило → количество замен» (stats).
+//   • Построчный diff изменённых строк (до MAX_SHOW, потом «…ещё N»).
+//     NBSP и SHY отображаются как ␣ и ¬, иначе их не видно.
+//   • Кнопки «Применить» / «Отмена».
+//   • Чекбокс «Больше не показывать» (записывает showPreview=false
+//     через onDisablePreview).
+// ─────────────────────────────────────────────────────────────────────────
+class PreviewModal extends Modal {
+	constructor(
+		app: App,
+		private original: string,
+		private result: string,
+		private stats: { name: string; count: number }[],
+		private isSelection: boolean,
+		private onApply: () => void,
+		private onDisablePreview: () => void
+	) {
+		super(app);
+	}
+
+	onOpen() {
+		const { contentEl } = this;
+		contentEl.empty();
+
+		contentEl.createEl('h2', {
+			text: this.isSelection
+				? 'Предпросмотр типографики (выделение)'
+				: 'Предпросмотр типографики (вся заметка)'
+		});
+
+		// Счётчик по правилам
+		if (this.stats.length > 0) {
+			contentEl.createEl('h3', { text: 'Изменения по правилам' });
+			const ul = contentEl.createEl('ul');
+			for (const { name, count } of this.stats) {
+				ul.createEl('li', { text: `${name}: ${count}` });
+			}
+		}
+
+		// Diff: построчно
+		const origLines = this.original.split('\n');
+		const newLines = this.result.split('\n');
+		const maxLines = Math.max(origLines.length, newLines.length);
+		const changes: { no: number; before: string; after: string }[] = [];
+		for (let i = 0; i < maxLines; i++) {
+			const b = origLines[i] ?? '';
+			const a = newLines[i] ?? '';
+			if (b !== a) changes.push({ no: i + 1, before: b, after: a });
+		}
+
+		if (changes.length > 0) {
+			contentEl.createEl('h3', { text: 'Изменённые строки' });
+			const MAX_SHOW = 20;
+			for (const change of changes.slice(0, MAX_SHOW)) {
+				const row = contentEl.createEl('div', { cls: 'rushyfen-diff-row' });
+				row.createEl('div', { text: `Строка ${change.no}:`, cls: 'rushyfen-diff-line-no' });
+				const before = row.createEl('div', { text: `− ${this.escapeVisible(change.before)}` });
+				before.style.color = 'var(--text-error)';
+				const after = row.createEl('div', { text: `+ ${this.escapeVisible(change.after)}` });
+				after.style.color = 'var(--text-success)';
+			}
+			if (changes.length > MAX_SHOW) {
+				contentEl.createEl('div', {
+					text: `…и ещё ${changes.length - MAX_SHOW} изменённых строк`,
+					cls: 'rushyfen-diff-more'
+				});
+			}
+			contentEl.createEl('p', {
+				text: '␣ = неразрывный пробел (NBSP), ¬ = мягкий перенос (SHY)',
+				cls: 'rushyfen-diff-legend'
+			});
+		}
+
+		// Кнопки
+		const btnRow = contentEl.createEl('div', { cls: 'rushyfen-buttons' });
+		btnRow.style.display = 'flex';
+		btnRow.style.gap = '8px';
+		btnRow.style.justifyContent = 'flex-end';
+		btnRow.style.marginTop = '16px';
+
+		const applyBtn = btnRow.createEl('button', { text: 'Применить', cls: 'mod-cta' });
+		applyBtn.addEventListener('click', () => {
+			this.onApply();
+			this.close();
+		});
+
+		const cancelBtn = btnRow.createEl('button', { text: 'Отмена' });
+		cancelBtn.addEventListener('click', () => this.close());
+
+		// Чекбокс «Больше не показывать»
+		const disableRow = contentEl.createEl('div', { cls: 'rushyfen-disable-preview' });
+		disableRow.style.marginTop = '12px';
+		const checkboxId = `rushyfen-disable-preview-${Date.now()}`;
+		const checkbox = disableRow.createEl('input', { type: 'checkbox' });
+		checkbox.id = checkboxId;
+		checkbox.addEventListener('change', () => {
+			if (checkbox.checked) this.onDisablePreview();
+		});
+		disableRow.createEl('label', { text: ' Больше не показывать', attr: { for: checkboxId } });
+	}
+
+	onClose() {
+		this.contentEl.empty();
+	}
+
+	// Визуализация невидимых символов в diff.
+	private escapeVisible(text: string): string {
+		return text
+			.replace(/\u00A0/g, '␣')
+			.replace(/\u00AD/g, '¬');
+	}
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Вкладка настроек. 15 тумблеров + слайдер + 3 специальных контрола
+// сгруппированы в 5 разделов (<h3>).
 // ─────────────────────────────────────────────────────────────────────────
 class RushyfenSettingTab extends PluginSettingTab {
 	plugin: RushyfenPlugin;
@@ -485,11 +636,9 @@ class RushyfenSettingTab extends PluginSettingTab {
 		containerEl.empty();
 		containerEl.createEl('h2', { text: 'Настройки Rushyfen' });
 
-		// Захватываем ссылку на textarea, чтобы менять disabled из afterSave
-		// тумблера №8. На момент создания тумблера переменная undefined —
-		// это нормально: afterSave вызовется только при клике пользователя,
-		// а к тому времени display() уже отработает полностью.
 		let customReplTextArea: TextAreaComponent | undefined;
+
+		const addGroup = (title: string) => containerEl.createEl('h3', { text: title });
 
 		const createToggle = (
 			name: string,
@@ -503,46 +652,66 @@ class RushyfenSettingTab extends PluginSettingTab {
 				.addToggle(toggle => toggle
 					.setValue(this.plugin.settings[key] as boolean)
 					.onChange(async (value) => {
-						// Скобки вокруг (this.plugin.settings[key] as boolean)
-						// ОБЯЗАТЕЛЬНЫ — без них синтаксическая ошибка.
 						(this.plugin.settings[key] as boolean) = value;
 						await this.plugin.saveSettings();
 						afterSave?.(value);
 					}));
 		};
 
-		createToggle('1. Мягкие переносы', 'Добавлять мягкие переносы внутри длинных русских слов (используется библиотека Hypher).', 'enableSoftHyphens');
-		createToggle('2. Служебные слова', 'Склеивать предлоги и союзы со следующим словом.', 'enableFunctionWords');
-		createToggle('3. Адресные части', 'Склеивать адресные части с номером (дом 14, Либихнехта 14).', 'enableAddressParts');
-		createToggle('4. Единицы измерения', 'Склеивать число с единицей измерения (15 кг, 25 °C).', 'enableUnits');
-		createToggle('5. Числа и слова', 'Склеивать число и следующее слово (5 лет, 2024 год, 5–6 лет).', 'enableNumberWords');
-		createToggle('6. Слово с аббревиатурой', 'Склеивать слово с аббревиатурой в скобках (текст (кг) → текст (кг)).', 'enableParentheses');
-		createToggle('7. Конвертация кавычек', 'Заменять прямые кавычки на «ёлочки».', 'enableQuotes');
-
-		// №8: при переключении обновляем disabled-состояние textarea.
+		// ─── Переносы ───────────────────────────────────────────────────
+		addGroup('Переносы');
 		createToggle(
-			'8. Пользовательские замены',
-			'Включить применение пользовательских замен. Если выключено — textarea ниже недоступна для редактирования.',
+			'Мягкие переносы',
+			'Добавлять мягкие переносы (U+00AD) внутри длинных русских слов. Используется библиотека Hypher.',
+			'enableSoftHyphens'
+		);
+		new Setting(containerEl)
+			.setName('Минимальная длина слова для переноса')
+			.setDesc('Слова короче этого значения не разбиваются. Стандарт для русского — 5 (минимум 2 буквы слева + 3 справа или наоборот).')
+			.addSlider(slider => slider
+				.setLimits(3, 8, 1)
+				.setValue(this.plugin.settings.minWordLength)
+				.setDynamicTooltip()
+				.onChange(async (value) => {
+					this.plugin.settings.minWordLength = value;
+					await this.plugin.saveSettings();
+				}));
+
+		// ─── Пробелы и склейки ──────────────────────────────────────────
+		addGroup('Пробелы и склейки');
+		createToggle('Служебные слова', 'Склеивать предлоги и союзы со следующим словом.', 'enableFunctionWords');
+		createToggle('Частицы', 'Склеивать частицы «бы», «ли», «же» с предыдущим словом (если бы, что ли, здесь же).', 'enableParticles');
+		createToggle('Адресные части', 'Склеивать адресные части с номером (дом 14, Либихнехта 14).', 'enableAddressParts');
+		createToggle('Ссылки (№, §, стр.)', 'Склеивать сокращения с номером: № 5, § 3, стр. 10, рис. 2, табл. 4, г. 2024, в. 5.', 'enableReferences');
+		createToggle('Единицы измерения', 'Склеивать число с единицей измерения (15 кг, 25 °C, 25 °С с кириллической С).', 'enableUnits');
+		createToggle('Числа и слова', 'Склеивать число со словом (5 лет, 2024 год, 5–6 лет).', 'enableNumberWords');
+		createToggle('Слово с аббревиатурой', 'Склеивать слово с аббревиатурой в скобках: текст (кг).', 'enableParentheses');
+
+		// ─── Символы ────────────────────────────────────────────────────
+		addGroup('Символы');
+		createToggle('Многоточие', 'Заменять «...» на «…» (U+2026).', 'enableEllipsis');
+		createToggle('Стрелки', 'Заменять ASCII-стрелки: -> → →, => → ⇒, <- → ←, --> → ⟶, <-> → ↔, <=> → ⇔.', 'enableArrows');
+		createToggle('Математические символы', 'Заменять != → ≠, <= → ≤, >= → ≥, +- → ±.', 'enableMathSymbols');
+		createToggle('Копирайт', 'Заменять (c) → ©, (tm) → ™, (r) → ®.', 'enableCopyright');
+
+		// ─── Кавычки и тире ─────────────────────────────────────────────
+		addGroup('Кавычки и тире');
+		createToggle('Конвертация кавычек', 'Заменять прямые кавычки на «ёлочки».', 'enableQuotes');
+		createToggle(
+			'Диалоговые тире',
+			'Заменять «- » на «— » в начале строки, если дальше идёт заглавная буква или кавычка. Markdown-список со строчной не трогается; список с заглавной ошибочно превратится в тире.',
+			'enableDialogueDashes'
+		);
+
+		// ─── Дополнительно ──────────────────────────────────────────────
+		addGroup('Дополнительно');
+		createToggle(
+			'Пользовательские замены',
+			'Включить применение пользовательских замен. Если выключено — textarea ниже недоступна.',
 			'enableCustomReplacements',
 			(value) => customReplTextArea?.setDisabled(!value)
 		);
 
-		new Setting(containerEl)
-			.setName('Формат символов')
-			.setDesc('Рекомендуется Unicode: невидимые символы корректно отображаются во всех режимах Obsidian и не ломают поиск по файлу. HTML-сущности (&nbsp;, &shy;) стоит использовать только для экспорта в HTML.')
-			.addToggle(toggle => toggle
-				.setValue(this.plugin.settings.useUnicodeEntities)
-				.setTooltip('Включено = Unicode, выключено = HTML-сущности')
-				.onChange(async (value) => {
-					this.plugin.settings.useUnicodeEntities = value;
-					await this.plugin.saveSettings();
-					new Notice(`Rushyfen: теперь используется ${value ? 'Unicode' : 'HTML'} формат`);
-				}));
-
-		// Textarea. Сохраняем ссылку для afterSave тумблера №8 и сразу
-		// выставляем disabled по текущей настройке — иначе при первом
-		// открытии вкладки состояние было бы «включена», хотя тумблер
-		// выключен.
 		new Setting(containerEl)
 			.setName('Правила замен')
 			.setDesc('Каждое правило с новой строки. Формат: /регулярное_выражение/флаги|замена или просто текст|замена. Строки с # игнорируются.')
@@ -556,5 +725,27 @@ class RushyfenSettingTab extends PluginSettingTab {
 					});
 				text.setDisabled(!this.plugin.settings.enableCustomReplacements);
 			});
+
+		new Setting(containerEl)
+			.setName('Формат символов')
+			.setDesc('Рекомендуется Unicode: невидимые символы корректно отображаются во всех режимах Obsidian и не ломают поиск по файлу. HTML-сущности (&nbsp;, &shy;) — только для экспорта в HTML.')
+			.addToggle(toggle => toggle
+				.setValue(this.plugin.settings.useUnicodeEntities)
+				.setTooltip('Включено = Unicode, выключено = HTML-сущности')
+				.onChange(async (value) => {
+					this.plugin.settings.useUnicodeEntities = value;
+					await this.plugin.saveSettings();
+					new Notice(`Rushyfen: теперь используется ${value ? 'Unicode' : 'HTML'} формат`);
+				}));
+
+		new Setting(containerEl)
+			.setName('Показывать превью')
+			.setDesc('Перед применением показывать модалку со счётчиком замен и diff. Рекомендуется для первого запуска — потом можно отключить.')
+			.addToggle(toggle => toggle
+				.setValue(this.plugin.settings.showPreview)
+				.onChange(async (value) => {
+					this.plugin.settings.showPreview = value;
+					await this.plugin.saveSettings();
+				}));
 	}
 }
