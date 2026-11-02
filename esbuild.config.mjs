@@ -6,7 +6,7 @@ const production = process.argv.includes('--production');
 const watch = process.argv.includes('--watch');
 
 // Папка для готовых файлов плагина
-const releaseDir = 'release/rushyfen';
+const releaseDir = 'release/ruhyphen';
 
 // Создаём папку release/rushyfen, если её нет
 if (!fs.existsSync(releaseDir)) {

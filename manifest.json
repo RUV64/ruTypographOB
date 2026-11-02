@@ -1,6 +1,6 @@
 {
-  "id": "rushyfen",
-  "name": "Rushyfen",
+  "id": "ruhyphen-ob",
+  "name": "Ruhyphen",
   "version": "1.2.0",
   "minAppVersion": "1.0.0",
   "description": "Типографика для русского текста: мягкие переносы, неразрывные пробелы, кавычки и пользовательские замены.",
