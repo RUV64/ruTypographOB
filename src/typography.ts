@@ -6,11 +6,8 @@ import { toUnicode, fromUnicode } from './format';
 import { replaceEditorContent } from './editor';
 import { applyPipeline } from './transforms';
 import { PreviewModal } from './preview-modal';
+import { ConfirmModal } from './confirm-modal';
 
-/**
- * Что функции нужено от плагина. Структурная типизация —
- * RushyfenPlugin автоматически подходит (у него есть app/settings/hypher/saveSettings).
- */
 export interface TypographerHost {
 	app: App;
 	settings: RushyfenSettings;
@@ -18,11 +15,6 @@ export interface TypographerHost {
 	saveSettings(): Promise<void>;
 }
 
-/**
- * Главный поток:
- *   выделение/весь файл → protect → toUnicode → pipeline → fromUnicode → restore
- *   → превью (опционально) → применение.
- */
 export function applyTypography(host: TypographerHost, editor: Editor): void {
 	const selection = editor.getSelection();
 	const isSelection = selection.length > 0;
@@ -44,6 +36,8 @@ export function applyTypography(host: TypographerHost, editor: Editor): void {
 		return;
 	}
 
+	const total = stats.reduce((sum, s) => sum + s.count, 0);
+
 	const apply = () => {
 		if (isSelection) {
 			editor.replaceSelection(text);
@@ -51,7 +45,7 @@ export function applyTypography(host: TypographerHost, editor: Editor): void {
 			replaceEditorContent(editor, text);
 			try { editor.setCursor(cursor); } catch { /* поз. могла выйти за границы */ }
 		}
-		new Notice('Rushyfen: Типографика применена успешно!');
+		new Notice(`Rushyfen: применено замен — ${total}.`);
 	};
 
 	if (!host.settings.showPreview) {
@@ -73,11 +67,6 @@ export function applyTypography(host: TypographerHost, editor: Editor): void {
 	).open();
 }
 
-/**
- * Деструктивная очистка всех NBSP/SHY (и HTML-эквивалентов).
- * Осознанно не использует protect() — команда позиционируется как
- * «убрать всё», включая случайно применённое к коду.
- */
 export function removeAllTypography(host: TypographerHost, editor: Editor): void {
 	const originalText = editor.getValue();
 	const cursor = editor.getCursor();
@@ -88,11 +77,34 @@ export function removeAllTypography(host: TypographerHost, editor: Editor): void
 	text = text.replace(/\u00A0/g, ' ');
 	text = text.replace(/\u00AD/g, '');
 
-	if (text !== originalText) {
-		replaceEditorContent(editor, text);
-		try { editor.setCursor(cursor); } catch {}
-		new Notice('Rushyfen: Все типографские символы удалены!');
-	} else {
+	if (text === originalText) {
 		new Notice('Rushyfen: Типографских символов не найдено.');
+		return;
 	}
+
+	// Считаем, сколько символов будет удалено — для сообщения.
+	const removed = countRemoved(originalText);
+
+	new ConfirmModal(
+		host.app,
+		'Убрать все типографские символы?',
+		`Будет удалено ${removed} неразрывных пробелов и мягких переносов ` +
+		`(в том числе вставленных вручную). Действие нельзя отменить иначе как через Ctrl+Z.`,
+		'Убрать всё',
+		() => {
+			replaceEditorContent(editor, text);
+			try { editor.setCursor(cursor); } catch {}
+			new Notice(`Rushyfen: удалено ${removed} символов.`);
+		}
+	).open();
+}
+
+/** Считает, сколько NBSP/SHY/HTML-эквивалентов сейчас в тексте. */
+function countRemoved(text: string): number {
+	let n = 0;
+	n += (text.match(/&nbsp;/gi) ?? []).length;
+	n += (text.match(/&shy;/gi) ?? []).length;
+	n += (text.match(/\u00A0/g) ?? []).length;
+	n += (text.match(/\u00AD/g) ?? []).length;
+	return n;
 }

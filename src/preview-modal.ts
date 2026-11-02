@@ -2,12 +2,8 @@ import { App, Modal } from 'obsidian';
 import type { StatEntry } from './types';
 
 /**
- * Модалка предпросмотра. Показывает:
- *   • заголовок с указанием контекста (вся заметка / выделение);
- *   • счётчик по правилам (stats);
- *   • построчный diff изменённых строк (до MAX_SHOW);
- *   • NBSP/SHY как ␣/¬ — иначе их не видно;
- *   • кнопки «Применить» / «Отмена» и чекбокс «Больше не показывать».
+ * Модалка предпросмотра.
+ * В заголовке — общее число замен (сумма по всем правилам).
  */
 export class PreviewModal extends Modal {
 	constructor(
@@ -26,10 +22,10 @@ export class PreviewModal extends Modal {
 		const { contentEl } = this;
 		contentEl.empty();
 
+		const total = this.stats.reduce((sum, s) => sum + s.count, 0);
+		const context = this.isSelection ? 'выделение' : 'вся заметка';
 		contentEl.createEl('h2', {
-			text: this.isSelection
-				? 'Предпросмотр типографики (выделение)'
-				: 'Предпросмотр типографики (вся заметка)'
+			text: `Предпросмотр типографики (${context}) — ${total} замен`
 		});
 
 		if (this.stats.length > 0) {

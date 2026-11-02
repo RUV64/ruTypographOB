@@ -2,9 +2,11 @@ import { App, Notice, PluginSettingTab, Setting, TextAreaComponent } from 'obsid
 import type RushyfenPlugin from '../main';
 import type { RushyfenSettings } from './types';
 
-/**
- * UI настроек. 15 тумблеров + слайдер + 3 спец-контрола в 5 группах.
- */
+const formatDescription = (unicode: boolean): string =>
+	unicode
+		? 'Сейчас: Unicode (\\u00A0, \\u00AD). Рекомендуется — невидимые символы корректно отображаются во всех режимах Obsidian и не ломают поиск по файлу.'
+		: 'Сейчас: HTML (&nbsp;, &shy;). Используйте только для экспорта в HTML — в обычных заметках ломает поиск по файлу и не декодируется в live preview.';
+
 export class RushyfenSettingTab extends PluginSettingTab {
 	plugin: RushyfenPlugin;
 
@@ -108,17 +110,22 @@ export class RushyfenSettingTab extends PluginSettingTab {
 				text.setDisabled(!this.plugin.settings.enableCustomReplacements);
 			});
 
-		new Setting(containerEl)
+		// ─── Формат символов: динамическое описание ─────────────────────
+		// Разделяем создание Setting и добавление Toggle, чтобы из onChange
+		// можно было вызвать formatSetting.setDesc(...) и обновить описание
+		// без перерисовки всей вкладки.
+		const formatSetting = new Setting(containerEl)
 			.setName('Формат символов')
-			.setDesc('Рекомендуется Unicode: невидимые символы корректно отображаются во всех режимах Obsidian и не ломают поиск по файлу. HTML-сущности (&nbsp;, &shy;) — только для экспорта в HTML.')
-			.addToggle(toggle => toggle
-				.setValue(this.plugin.settings.useUnicodeEntities)
-				.setTooltip('Включено = Unicode, выключено = HTML-сущности')
-				.onChange(async (value) => {
-					this.plugin.settings.useUnicodeEntities = value;
-					await this.plugin.saveSettings();
-					new Notice(`Rushyfen: теперь используется ${value ? 'Unicode' : 'HTML'} формат`);
-				}));
+			.setDesc(formatDescription(this.plugin.settings.useUnicodeEntities));
+
+		formatSetting.addToggle(toggle => toggle
+			.setValue(this.plugin.settings.useUnicodeEntities)
+			.onChange(async (value) => {
+				this.plugin.settings.useUnicodeEntities = value;
+				await this.plugin.saveSettings();
+				formatSetting.setDesc(formatDescription(value));
+				new Notice(`Rushyfen: теперь используется ${value ? 'Unicode' : 'HTML'} формат`);
+			}));
 
 		new Setting(containerEl)
 			.setName('Показывать превью')
