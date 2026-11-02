@@ -12,14 +12,22 @@ export interface RushyfenSettings {
 	enableUnits: boolean;
 	enableNumberWords: boolean;
 	enableParentheses: boolean;
+	enableSpaceCleanup: boolean;
 	// Символы
 	enableEllipsis: boolean;
+	enablePunctuation: boolean;
 	enableArrows: boolean;
 	enableMathSymbols: boolean;
 	enableCopyright: boolean;
+	// Числа и валюта
+	enableNumberFormatting: boolean;
+	enableCurrency: boolean;
+	enableOrdinals: boolean;
+	enableIsoDates: boolean;
 	// Кавычки и тире
 	enableQuotes: boolean;
 	enableDialogueDashes: boolean;
+	enableExtendedDashes: boolean;
 	// Дополнительно
 	enableCustomReplacements: boolean;
 	customReplacements: string;
@@ -27,36 +35,23 @@ export interface RushyfenSettings {
 	showPreview: boolean;
 }
 
-/** Результат одной трансформации: новый текст + сколько замен сделано. */
 export interface TransformResult {
 	text: string;
 	count: number;
 }
 
-/** Контекст, доступный каждой трансформации. */
 export interface TransformContext {
 	settings: RushyfenSettings;
 	hypher: Hypher;
 }
 
-/**
- * Сигнатура трансформации.
- * Простые трансформации могут игнорировать ctx — TS позволяет
- * функции с меньшим числом параметров там, где ожидается большее.
- */
 export type Transform = (text: string, ctx: TransformContext) => TransformResult;
 
-/** Запись статистики для превью-модалки. */
 export interface StatEntry {
 	name: string;
 	count: number;
 }
 
-/**
- * Ключи настроек, которые управляют трансформациями.
- * Явный union — читаемее, чем mapped type, и не включает
- * showPreview / useUnicodeEntities (это UI-настройки, а не трансформации).
- */
 export type TransformToggleKey =
 	| 'enableSoftHyphens'
 	| 'enableFunctionWords'
@@ -72,4 +67,11 @@ export type TransformToggleKey =
 	| 'enableCopyright'
 	| 'enableQuotes'
 	| 'enableDialogueDashes'
-	| 'enableCustomReplacements';
+	| 'enableCustomReplacements'
+	| 'enableNumberFormatting'
+	| 'enableCurrency'
+	| 'enableOrdinals'
+	| 'enableIsoDates'
+	| 'enablePunctuation'
+	| 'enableSpaceCleanup'
+	| 'enableExtendedDashes';
