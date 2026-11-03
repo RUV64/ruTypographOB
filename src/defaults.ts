@@ -28,8 +28,14 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableDialogueDashes: false,
 	enableExtendedDashes: true,
 
+	// A9: расширенные NBSP — включены
+	enableExtendedNbsp: true,
+	// A11: ёфикатор — выключен по умолчанию (агрессивная замена е→ё)
+	enableYo: false,
+
 	enableCustomReplacements: false,
 	customReplacements: '',
 	useUnicodeEntities: true,
-	showPreview: true
+	showPreview: true,
+	yoDictionaryPath: ''
 };

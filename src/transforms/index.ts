@@ -18,9 +18,10 @@ import {
 import { convertDialogueDashes, extendDashes } from './dashes';
 import { convertQuotes } from './quotes';
 import { cleanupSpaces } from './spaces';
+import { extendedNbsp } from './extended-nbsp';
+import { applyYo } from './yo';
 import { applyCustomReplacements } from './custom';
 
-// Реэкспорт для удобства тестов и внешнего использования.
 export {
 	convertEllipsis, fixPunctuation, convertArrows, convertMathSymbols, convertCopyright,
 	formatNumbers, convertCurrency, fixOrdinals, convertIsoDates,
@@ -30,6 +31,8 @@ export {
 	convertDialogueDashes, extendDashes,
 	convertQuotes,
 	cleanupSpaces,
+	extendedNbsp,
+	applyYo,
 	applyCustomReplacements
 };
 
@@ -40,24 +43,18 @@ export interface PipelineEntry {
 }
 
 /**
- * Пайплайн трансформаций. Порядок семантически важен:
- *
- *   1. Символьные (многоточие, пунктуация, стрелки, math, копирайт) —
- *      меняют сами символы, не мешают последующим правилам.
- *   2. Числа и валюта (формат, валюта, порядковые, ISO-даты) — работают
- *      с цифрами до того, как join*-правила начнут приклеивать слова.
- *   3. Расширенные тире — `80-90-е` до `addSoftHyphens`.
- *   4. Мягкие переносы — вставляют SHY внутрь слов; SHY не входит
- *      в [а-яё], поэтому join*-правила слово «не видят».
+ * Порядок:
+ *   1. Символы (ellipsis, punctuation, arrows, math, copyright).
+ *   2. Числа и валюта.
+ *   3. Расширенные тире (`80-90-е` до переносов).
+ *   4. Мягкие переносы (SHY внутрь слов).
  *   5. join* (служебные, частицы, адреса, ссылки, единицы, числа, скобки).
- *   6. Диалоговые тире (префикс строки).
- *   7. Кавычки (вложенные) — после всех правил, чтобы не исказить контекст.
- *   8. cleanupSpaces — финальная косметика: лишние пробелы, пробелы
- *      вокруг «ёлочек», двойные пробелы.
- *   9. Пользовательские замены — самый последний, пользователь видит
- *      финальный результат и может переопределить.
- *
- * Добавление нового правила = одна строка здесь + функция в transforms/.
+ *   6. A9: расширенные NBSP (инициалы, §, P.S., см., м², lpi).
+ *   7. Диалоговые тире.
+ *   8. Кавычки (вложенные).
+ *   9. A11: ёфикатор (после всех замен — «е»→«ё» в готовом тексте).
+ *  10. Лишние пробелы.
+ *  11. Пользовательские замены.
  */
 export const PIPELINE: ReadonlyArray<PipelineEntry> = [
 	// 1. Символы
@@ -88,23 +85,25 @@ export const PIPELINE: ReadonlyArray<PipelineEntry> = [
 	{ name: 'Числа и слова',          enabledKey: 'enableNumberWords',        transform: joinNumberWords },
 	{ name: 'Скобки',                 enabledKey: 'enableParentheses',        transform: joinParentheses },
 
-	// 6. Тире (диалоговые)
+	// 6. Расширенные NBSP (A9)
+	{ name: 'Инициалы, §, P.S.',      enabledKey: 'enableExtendedNbsp',       transform: extendedNbsp },
+
+	// 7. Диалоговые тире
 	{ name: 'Диалоговые тире',        enabledKey: 'enableDialogueDashes',     transform: convertDialogueDashes },
 
-	// 7. Кавычки
+	// 8. Кавычки
 	{ name: 'Кавычки',                enabledKey: 'enableQuotes',             transform: convertQuotes },
 
-	// 8. Пробелы (финальная косметика)
+	// 9. Ёфикатор (A11)
+	{ name: 'Ёфикатор',               enabledKey: 'enableYo',                 transform: applyYo },
+
+	// 10. Пробелы (финальная косметика)
 	{ name: 'Лишние пробелы',         enabledKey: 'enableSpaceCleanup',       transform: cleanupSpaces },
 
-	// 9. Пользовательские замены
+	// 11. Пользовательские замены
 	{ name: 'Пользовательские замены', enabledKey: 'enableCustomReplacements', transform: applyCustomReplacements }
 ];
 
-/**
- * Прогоняет текст через все включённые трансформации.
- * Возвращает итоговый текст и статистику по сработавшим правилам.
- */
 export function applyPipeline(
 	text: string,
 	ctx: TransformContext

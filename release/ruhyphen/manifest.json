@@ -1,9 +1,0 @@
-{
-  "id": "ruhyphen-ob",
-  "name": "Ruhyphen",
-  "version": "1.3.0",
-  "minAppVersion": "1.0.0",
-  "description": "Типографика для русского текста: мягкие переносы, неразрывные пробелы, кавычки и пользовательские замены.",
-  "author": "Yuri Rodionov",
-  "isDesktopOnly": false
-}

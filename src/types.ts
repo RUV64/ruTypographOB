@@ -28,11 +28,17 @@ export interface RushyfenSettings {
 	enableQuotes: boolean;
 	enableDialogueDashes: boolean;
 	enableExtendedDashes: boolean;
+	// A9: расширенные NBSP
+	enableExtendedNbsp: boolean;
+	// A11: ёфикатор
+	enableYo: boolean;
 	// Дополнительно
 	enableCustomReplacements: boolean;
 	customReplacements: string;
 	useUnicodeEntities: boolean;
 	showPreview: boolean;
+	// Путь к папке с yo.json (относительно папки плагина; пусто = «data/»)
+	yoDictionaryPath: string;
 }
 
 export interface TransformResult {
@@ -43,6 +49,8 @@ export interface TransformResult {
 export interface TransformContext {
 	settings: RushyfenSettings;
 	hypher: Hypher;
+	/** A11: словарь ёфикатора, загруженный из yo.json (может быть пустым). */
+	yoDictionary: Record<string, string>;
 }
 
 export type Transform = (text: string, ctx: TransformContext) => TransformResult;
@@ -50,6 +58,14 @@ export type Transform = (text: string, ctx: TransformContext) => TransformResult
 export interface StatEntry {
 	name: string;
 	count: number;
+}
+
+/** Состояние загрузки словаря ёфикатора (для UI). */
+export interface YoDictionaryStatus {
+	loaded: boolean;
+	count: number;
+	path: string;
+	error: string | null;
 }
 
 export type TransformToggleKey =
@@ -74,4 +90,6 @@ export type TransformToggleKey =
 	| 'enableIsoDates'
 	| 'enablePunctuation'
 	| 'enableSpaceCleanup'
-	| 'enableExtendedDashes';
+	| 'enableExtendedDashes'
+	| 'enableExtendedNbsp'
+	| 'enableYo';
