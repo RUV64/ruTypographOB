@@ -4,22 +4,35 @@ import type {
 	TransformContext,
 	TransformToggleKey
 } from '../types';
-import { convertEllipsis, convertArrows, convertMathSymbols, convertCopyright } from './symbols';
+import {
+	convertEllipsis, fixPunctuation, convertArrows, convertMathSymbols, convertCopyright
+} from './symbols';
+import {
+	formatNumbers, convertCurrency, fixOrdinals, convertIsoDates
+} from './numbers';
 import { addSoftHyphens } from './hyphens';
 import {
 	joinFunctionWords, joinParticles, joinAddressParts, joinReferences,
 	joinUnits, joinNumberWords, joinParentheses
 } from './joins';
-import { convertQuotes, convertDialogueDashes } from './quotes';
+import { convertDialogueDashes, extendDashes } from './dashes';
+import { convertQuotes } from './quotes';
+import { cleanupSpaces } from './spaces';
+import { extendedNbsp } from './extended-nbsp';
+import { applyYo } from './yo';
 import { applyCustomReplacements } from './custom';
 
-// Реэкспорт для удобства тестов и внешнего использования.
 export {
-	convertEllipsis, convertArrows, convertMathSymbols, convertCopyright,
+	convertEllipsis, fixPunctuation, convertArrows, convertMathSymbols, convertCopyright,
+	formatNumbers, convertCurrency, fixOrdinals, convertIsoDates,
 	addSoftHyphens,
 	joinFunctionWords, joinParticles, joinAddressParts, joinReferences,
 	joinUnits, joinNumberWords, joinParentheses,
-	convertQuotes, convertDialogueDashes,
+	convertDialogueDashes, extendDashes,
+	convertQuotes,
+	cleanupSpaces,
+	extendedNbsp,
+	applyYo,
 	applyCustomReplacements
 };
 
@@ -30,24 +43,40 @@ export interface PipelineEntry {
 }
 
 /**
- * Пайплайн трансформаций. Порядок семантически важен:
- *   • Символьные замены (многоточие, стрелки, math, копирайт) — до всех,
- *     они меняют сами символы и не должны мешать последующим правилам.
- *   • Мягкие переносы до join*: SHY не входит в [а-яё], поэтому
- *     join*-правила не «увидят» его внутри слова.
- *   • Диалоговые тире до кавычек: сначала префикс строки, потом кавычки.
- *   • Пользовательские замены — в самом конце: пользователь может
- *     переопределить результат встроенных правил.
- *
- * Добавление нового правила = одна строка в этом массиве + новая функция
- * в соответствующем модуле transforms/.
+ * Порядок:
+ *   1. Символы (ellipsis, punctuation, arrows, math, copyright).
+ *   2. Числа и валюта.
+ *   3. Расширенные тире (`80-90-е` до переносов).
+ *   4. Мягкие переносы (SHY внутрь слов).
+ *   5. join* (служебные, частицы, адреса, ссылки, единицы, числа, скобки).
+ *   6. A9: расширенные NBSP (инициалы, §, P.S., см., м², lpi).
+ *   7. Диалоговые тире.
+ *   8. Кавычки (вложенные).
+ *   9. A11: ёфикатор (после всех замен — «е»→«ё» в готовом тексте).
+ *  10. Лишние пробелы.
+ *  11. Пользовательские замены.
  */
 export const PIPELINE: ReadonlyArray<PipelineEntry> = [
+	// 1. Символы
 	{ name: 'Многоточие',             enabledKey: 'enableEllipsis',           transform: convertEllipsis },
+	{ name: 'Пунктуация',             enabledKey: 'enablePunctuation',        transform: fixPunctuation },
 	{ name: 'Стрелки',                enabledKey: 'enableArrows',             transform: convertArrows },
 	{ name: 'Матем. символы',         enabledKey: 'enableMathSymbols',        transform: convertMathSymbols },
 	{ name: 'Копирайт',               enabledKey: 'enableCopyright',          transform: convertCopyright },
+
+	// 2. Числа и валюта
+	{ name: 'Формат чисел',           enabledKey: 'enableNumberFormatting',   transform: formatNumbers },
+	{ name: 'Валюта',                 enabledKey: 'enableCurrency',           transform: convertCurrency },
+	{ name: 'Порядковые',             enabledKey: 'enableOrdinals',           transform: fixOrdinals },
+	{ name: 'ISO-даты',               enabledKey: 'enableIsoDates',           transform: convertIsoDates },
+
+	// 3. Тире (расширенные)
+	{ name: 'Расширенные тире',       enabledKey: 'enableExtendedDashes',     transform: extendDashes },
+
+	// 4. Переносы
 	{ name: 'Мягкие переносы',        enabledKey: 'enableSoftHyphens',        transform: addSoftHyphens },
+
+	// 5. Склейки
 	{ name: 'Служебные слова',        enabledKey: 'enableFunctionWords',      transform: joinFunctionWords },
 	{ name: 'Частицы',                enabledKey: 'enableParticles',          transform: joinParticles },
 	{ name: 'Адресные части',         enabledKey: 'enableAddressParts',       transform: joinAddressParts },
@@ -55,15 +84,26 @@ export const PIPELINE: ReadonlyArray<PipelineEntry> = [
 	{ name: 'Единицы измерения',      enabledKey: 'enableUnits',              transform: joinUnits },
 	{ name: 'Числа и слова',          enabledKey: 'enableNumberWords',        transform: joinNumberWords },
 	{ name: 'Скобки',                 enabledKey: 'enableParentheses',        transform: joinParentheses },
+
+	// 6. Расширенные NBSP (A9)
+	{ name: 'Инициалы, §, P.S.',      enabledKey: 'enableExtendedNbsp',       transform: extendedNbsp },
+
+	// 7. Диалоговые тире
 	{ name: 'Диалоговые тире',        enabledKey: 'enableDialogueDashes',     transform: convertDialogueDashes },
+
+	// 8. Кавычки
 	{ name: 'Кавычки',                enabledKey: 'enableQuotes',             transform: convertQuotes },
+
+	// 9. Ёфикатор (A11)
+	{ name: 'Ёфикатор',               enabledKey: 'enableYo',                 transform: applyYo },
+
+	// 10. Пробелы (финальная косметика)
+	{ name: 'Лишние пробелы',         enabledKey: 'enableSpaceCleanup',       transform: cleanupSpaces },
+
+	// 11. Пользовательские замены
 	{ name: 'Пользовательские замены', enabledKey: 'enableCustomReplacements', transform: applyCustomReplacements }
 ];
 
-/**
- * Прогоняет текст через все включённые трансформации.
- * Возвращает итоговый текст и статистику по сработавшим правилам.
- */
 export function applyPipeline(
 	text: string,
 	ctx: TransformContext
@@ -71,7 +111,6 @@ export function applyPipeline(
 	const stats: StatEntry[] = [];
 	let current = text;
 	for (const entry of PIPELINE) {
-		// ctx.settings[entry.enabledKey] гарантированно boolean — см. типы.
 		if (!ctx.settings[entry.enabledKey]) continue;
 		const result = entry.transform(current, ctx);
 		if (result.count > 0) stats.push({ name: entry.name, count: result.count });

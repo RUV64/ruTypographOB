@@ -1,38 +1,90 @@
 import { App, Editor, Notice } from 'obsidian';
 import type Hypher from 'hypher';
-import type { RushyfenSettings } from './types';
+import type { RushyfenSettings, YoDictionaryStatus } from './types';
 import { protect } from './protect';
 import { toUnicode, fromUnicode } from './format';
 import { replaceEditorContent } from './editor';
 import { applyPipeline } from './transforms';
 import { PreviewModal } from './preview-modal';
 import { ConfirmModal } from './confirm-modal';
+import { addSoftHyphens } from './transforms/hyphens';
 
 export interface TypographerHost {
 	app: App;
 	settings: RushyfenSettings;
 	hypher: Hypher;
+	yoDictionary: Record<string, string>;
+	yoStatus: YoDictionaryStatus;
 	saveSettings(): Promise<void>;
 }
 
-export function applyTypography(host: TypographerHost, editor: Editor): void {
+/** Режимы для четырёх команд. */
+export type TypographyMode =
+	| 'hyphens-only'      // только мягкие переносы (без остальных правил)
+	| 'full'              // полный пайплайн (все включённые правила)
+	| 'typography-only';  // всё, кроме мягких переносов
+
+function runPipeline(
+	host: TypographerHost,
+	targetText: string,
+	mode: TypographyMode
+): { text: string; stats: import('./types').StatEntry[] } {
+	const { masked, restore } = protect(
+		targetText,
+		host.settings.customReplacements || ''
+	);
+	let text = toUnicode(masked);
+
+	// Корректируем настройки в памяти в зависимости от режима.
+	// Не сохраняем — это временное переопределение на один вызов.
+	const effectiveSettings: RushyfenSettings = { ...host.settings };
+	if (mode === 'hyphens-only') {
+		for (const k of Object.keys(effectiveSettings) as (keyof RushyfenSettings)[]) {
+			if (typeof effectiveSettings[k] === 'boolean' && k !== 'enableSoftHyphens') {
+				(effectiveSettings as unknown as Record<string, boolean>)[k] = false;
+			}
+		}
+		effectiveSettings.enableSoftHyphens = true;
+	} else if (mode === 'typography-only') {
+		effectiveSettings.enableSoftHyphens = false;
+	}
+
+	const { text: transformed, stats } = applyPipeline(text, {
+		settings: effectiveSettings,
+		hypher: host.hypher,
+		yoDictionary: host.yoDictionary
+	});
+	text = fromUnicode(transformed, host.settings.useUnicodeEntities);
+	text = restore(text);
+	return { text, stats };
+}
+
+/**
+ * Применяет типографику в выбранном режиме.
+ * Превью-модалка предлагается только для full/typography-only — для
+ * hyphens-only она избыточна (счётчик будет крошечный).
+ */
+export function applyTypography(host: TypographerHost, editor: Editor, mode: TypographyMode): void {
 	const selection = editor.getSelection();
 	const isSelection = selection.length > 0;
 	const targetText = isSelection ? selection : editor.getValue();
 	const cursor = editor.getCursor();
 
-	const { masked, restore } = protect(targetText);
-	let text = toUnicode(masked);
+	// A11: если включён ёфикатор, но словарь пуст и нет customReplacements
+	// с ё-словами — предупредим один раз.
+	if (
+		mode !== 'hyphens-only' &&
+		host.settings.enableYo &&
+		Object.keys(host.yoDictionary).length === 0 &&
+		!/(^|\n)\s*[^#!\n|]*[ёЁ]/.test(host.settings.customReplacements || '')
+	) {
+		new Notice('ruTypographOB: ёфикатор включён, но словарь не загружен. Добавьте data/yo.json или выключите ёфикатор.', 6000);
+	}
 
-	const { text: transformed, stats } = applyPipeline(text, {
-		settings: host.settings,
-		hypher: host.hypher
-	});
-	text = fromUnicode(transformed, host.settings.useUnicodeEntities);
-	text = restore(text);
+	const { text, stats } = runPipeline(host, targetText, mode);
 
 	if (text === targetText) {
-		new Notice('Rushyfen: Изменений не найдено.');
+		new Notice('ruTypographOB: Изменений не найдено.');
 		return;
 	}
 
@@ -45,10 +97,14 @@ export function applyTypography(host: TypographerHost, editor: Editor): void {
 			replaceEditorContent(editor, text);
 			try { editor.setCursor(cursor); } catch { /* поз. могла выйти за границы */ }
 		}
-		new Notice(`Rushyfen: применено замен — ${total}.`);
+		new Notice(`ruTypographOB: применено замен — ${total}.`);
 	};
 
-	if (!host.settings.showPreview) {
+	const skipPreview =
+		!host.settings.showPreview ||
+		mode === 'hyphens-only';
+
+	if (skipPreview) {
 		apply();
 		return;
 	}
@@ -78,11 +134,10 @@ export function removeAllTypography(host: TypographerHost, editor: Editor): void
 	text = text.replace(/\u00AD/g, '');
 
 	if (text === originalText) {
-		new Notice('Rushyfen: Типографских символов не найдено.');
+		new Notice('ruTypographOB: Типографских символов не найдено.');
 		return;
 	}
 
-	// Считаем, сколько символов будет удалено — для сообщения.
 	const removed = countRemoved(originalText);
 
 	new ConfirmModal(
@@ -94,12 +149,11 @@ export function removeAllTypography(host: TypographerHost, editor: Editor): void
 		() => {
 			replaceEditorContent(editor, text);
 			try { editor.setCursor(cursor); } catch {}
-			new Notice(`Rushyfen: удалено ${removed} символов.`);
+			new Notice(`ruTypographOB: удалено ${removed} символов.`);
 		}
 	).open();
 }
 
-/** Считает, сколько NBSP/SHY/HTML-эквивалентов сейчас в тексте. */
 function countRemoved(text: string): number {
 	let n = 0;
 	n += (text.match(/&nbsp;/gi) ?? []).length;
@@ -108,3 +162,6 @@ function countRemoved(text: string): number {
 	n += (text.match(/\u00AD/g) ?? []).length;
 	return n;
 }
+
+/** Реэкспорт для использования в main.ts без глубоких импортов. */
+export { addSoftHyphens };

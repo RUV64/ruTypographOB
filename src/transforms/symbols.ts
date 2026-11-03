@@ -1,10 +1,38 @@
-import type { Transform, TransformResult } from '../types';
+import type { Transform } from '../types';
 
 /** ... → … (три и более точки). «..» не трогаем — это не многоточие. */
 export const convertEllipsis: Transform = (text) => {
 	let count = 0;
 	const result = text.replace(/\.{3,}/g, () => { count++; return '…'; });
 	return { text: result, count };
+};
+
+/**
+ * A6: Повторяющаяся пунктуация.
+ *
+ *   ???     → ?
+ *   !!!     → !
+ *   ,,,     → ,
+ *   ...     — НЕ трогаем (это convertEllipsis, отдельный тумблер)
+ *   !?      → ?!   (стандарт русской типографики — «?!», не «!?»)
+ *
+ * !? обрабатывается ПОСЛЕ схлопывания, чтобы «!!!?» сначала стало «!?»,
+ * потом «?!».
+ */
+export const fixPunctuation: Transform = (text) => {
+	let count = 0;
+	const repl = (re: RegExp, to: string) => {
+		const before = text;
+		text = text.replace(re, to);
+		if (text !== before) count++;
+	};
+	repl(/\?{2,}/g, '?');
+	repl(/!{2,}/g, '!');
+	repl(/,{2,}/g, ',');
+	repl(/;{2,}/g, ';');
+	repl(/:{2,}/g, ':');
+	repl(/!\?/g, '?!');
+	return { text, count };
 };
 
 /**

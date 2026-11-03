@@ -12,51 +12,62 @@ export interface RushyfenSettings {
 	enableUnits: boolean;
 	enableNumberWords: boolean;
 	enableParentheses: boolean;
+	enableSpaceCleanup: boolean;
 	// Символы
 	enableEllipsis: boolean;
+	enablePunctuation: boolean;
 	enableArrows: boolean;
 	enableMathSymbols: boolean;
 	enableCopyright: boolean;
+	// Числа и валюта
+	enableNumberFormatting: boolean;
+	enableCurrency: boolean;
+	enableOrdinals: boolean;
+	enableIsoDates: boolean;
 	// Кавычки и тире
 	enableQuotes: boolean;
 	enableDialogueDashes: boolean;
+	enableExtendedDashes: boolean;
+	// A9: расширенные NBSP
+	enableExtendedNbsp: boolean;
+	// A11: ёфикатор
+	enableYo: boolean;
 	// Дополнительно
 	enableCustomReplacements: boolean;
 	customReplacements: string;
 	useUnicodeEntities: boolean;
 	showPreview: boolean;
+	// Путь к папке с yo.json (относительно папки плагина; пусто = «data/»)
+	yoDictionaryPath: string;
 }
 
-/** Результат одной трансформации: новый текст + сколько замен сделано. */
 export interface TransformResult {
 	text: string;
 	count: number;
 }
 
-/** Контекст, доступный каждой трансформации. */
 export interface TransformContext {
 	settings: RushyfenSettings;
 	hypher: Hypher;
+	/** A11: словарь ёфикатора, загруженный из yo.json (может быть пустым). */
+	yoDictionary: Record<string, string>;
 }
 
-/**
- * Сигнатура трансформации.
- * Простые трансформации могут игнорировать ctx — TS позволяет
- * функции с меньшим числом параметров там, где ожидается большее.
- */
 export type Transform = (text: string, ctx: TransformContext) => TransformResult;
 
-/** Запись статистики для превью-модалки. */
 export interface StatEntry {
 	name: string;
 	count: number;
 }
 
-/**
- * Ключи настроек, которые управляют трансформациями.
- * Явный union — читаемее, чем mapped type, и не включает
- * showPreview / useUnicodeEntities (это UI-настройки, а не трансформации).
- */
+/** Состояние загрузки словаря ёфикатора (для UI). */
+export interface YoDictionaryStatus {
+	loaded: boolean;
+	count: number;
+	path: string;
+	error: string | null;
+}
+
 export type TransformToggleKey =
 	| 'enableSoftHyphens'
 	| 'enableFunctionWords'
@@ -72,4 +83,13 @@ export type TransformToggleKey =
 	| 'enableCopyright'
 	| 'enableQuotes'
 	| 'enableDialogueDashes'
-	| 'enableCustomReplacements';
+	| 'enableCustomReplacements'
+	| 'enableNumberFormatting'
+	| 'enableCurrency'
+	| 'enableOrdinals'
+	| 'enableIsoDates'
+	| 'enablePunctuation'
+	| 'enableSpaceCleanup'
+	| 'enableExtendedDashes'
+	| 'enableExtendedNbsp'
+	| 'enableYo';
