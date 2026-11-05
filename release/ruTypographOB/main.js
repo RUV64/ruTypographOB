@@ -414,10 +414,14 @@ var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
 var import_obsidian5 = require("obsidian");
 
 // src/protect.ts
-function protect(text, customReplacements = "") {
+function protect(text, customReplacements = "", protectMathJax = true) {
   const store = [];
   const put = (m) => `\uE000${store.push(m) - 1}\uE001`;
-  let masked = text.replace(/^---\r?\n[\s\S]*?\r?\n---/, put).replace(/<!--[\s\S]*?-->/g, put).replace(/^(?:>[ \t]*)+\[![a-z-]+\][+-]?/gim, put).replace(/^[ \t]*\|[ \t|:-]+\|[ \t]*$/gm, put).replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?\n[ \t]*\1[ \t]*$/gm, put).replace(/(`+)(?!`)([\s\S]*?[^`])\1(?!`)/g, put).replace(/<%[\s\S]*?%>/g, put).replace(/%%[\s\S]*?%%/g, put).replace(/<(https?:\/\/|mailto:)[^<>\s]+>/g, put).replace(/<\/?[a-z][a-z0-9-]*(?:\s+(?:[^<>"']|"[^"]*"|'[^']*')*)?\s*\/?>/gi, put).replace(/!?\[\[[^\]]+\]\]/g, put).replace(/!?\[[^\]]*\]\((?:[^()\n]|\([^()\n]*\))*\)/g, put).replace(/!?\[[^\]]*\]\[[^\]]*\]/g, put).replace(/^[ \t]*\[[^\]]+\]:[ \t]*\S+.*$/gm, put).replace(/\$\$[\s\S]*?\$\$/g, put).replace(/(?<![а-яёa-z0-9])\$(?!\s)([^$\n]*?)(?<!\s)\$(?![а-яёa-z0-9])/gi, put).replace(/#[\p{L}\p{N}_/-]+/gu, put).replace(/[ \t]+\^[a-zA-Z0-9-]+[ \t]*$/gm, put);
+  let masked = text.replace(/^---\r?\n[\s\S]*?\r?\n---/, put).replace(/<!--[\s\S]*?-->/g, put).replace(/^(?:>[ \t]*)+\[![a-z-]+\][+-]?/gim, put).replace(/^[ \t]*\|[ \t|:-]+\|[ \t]*$/gm, put).replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?\n[ \t]*\1[ \t]*$/gm, put).replace(/(`+)(?!`)([\s\S]*?[^`])\1(?!`)/g, put).replace(/<%[\s\S]*?%>/g, put).replace(/%%[\s\S]*?%%/g, put).replace(/<(https?:\/\/|mailto:)[^<>\s]+>/g, put).replace(/<\/?[a-z][a-z0-9-]*(?:\s+(?:[^<>"']|"[^"]*"|'[^']*')*)?\s*\/?>/gi, put).replace(/!?\[\[[^\]]+\]\]/g, put).replace(/!?\[[^\]]*\]\((?:[^()\n]|\([^()\n]*\))*\)/g, put).replace(/!?\[[^\]]*\]\[[^\]]*\]/g, put).replace(/^[ \t]*\[[^\]]+\]:[ \t]*\S+.*$/gm, put).replace(/\$\$[\s\S]*?\$\$/g, put);
+  if (protectMathJax) {
+    masked = masked.replace(/\\\[[\s\S]*?\\\]/g, put).replace(/\\\([\s\S]*?\\\)/g, put);
+  }
+  masked = masked.replace(/(?<![а-яёa-z0-9\\])\$(?!\$)([^$\n]+?)(?<!\\)\$(?![а-яёa-z0-9])/gi, put).replace(/#[\p{L}\p{N}_/-]+/gu, put).replace(/[ \t]+\^[a-zA-Z0-9-]+[ \t]*$/gm, put);
   if (customReplacements) {
     for (const line of customReplacements.split("\n")) {
       const trimmed = line.trim();
