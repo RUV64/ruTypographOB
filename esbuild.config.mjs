@@ -37,7 +37,7 @@ const context = await esbuild.context({
 	logLevel: "info",
 	sourcemap: prod ? false : "inline",
 	treeShaking: true,
-	outfile: "release/rutypograph-ob/main.js",
+	outfile: "release/ruTypographOB/main.js",
 	// Копирование data/ и манифеста после успешной сборки.
 	// В dev-режиме тоже копируем — удобно, чтобы data/yo.json был
 	// под рукой в release/ при отладке.
@@ -46,7 +46,7 @@ const context = await esbuild.context({
 		setup(build) {
 			build.onEnd((result) => {
 				if (result.errors.length > 0) return;
-				const out = "release/rutypograph-ob";
+				const out = "release/ruTypographOB";
 				mkdirSync(out, { recursive: true });
 
 				// manifest.json — обязателен в релизе
@@ -57,7 +57,7 @@ const context = await esbuild.context({
 				// data/ — опционально; на dev-машине может отсутствовать
 				if (existsSync("data")) {
 					cpSync("data", join(out, "data"), { recursive: true });
-					console.log("[copy-static-assets] data/ → release/rutypograph-ob/data/");
+					console.log("[copy-static-assets] data/ → release/ruTypographOB/data/");
 				} else {
 					console.log("[copy-static-assets] data/ не найден — пропущено (это нормально, если ёфикатор не используется)");
 				}
