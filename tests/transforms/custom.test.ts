@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { applyCustomReplacements } from '../../src/transforms/custom';
 import { settings } from '../_helpers';
 import { Notice } from '../_mocks/obsidian';

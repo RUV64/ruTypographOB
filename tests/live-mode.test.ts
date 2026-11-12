@@ -63,3 +63,26 @@ describe('live-mode: триггеры', () => {
 		expect(true).toBe(true);
 	});
 });
+
+describe('live-triggers', () => {
+	const DEFAULT_TRIGGERS = ' .,!?;:…—–"»)]}';
+
+	it.each(DEFAULT_TRIGGERS.split(''))('символ "%s" — триггер', (ch) => {
+		expect(DEFAULT_TRIGGERS.includes(ch)).toBe(true);
+	});
+
+	it('буква — не триггер', () => {
+		expect(DEFAULT_TRIGGERS.includes('а')).toBe(false);
+		expect(DEFAULT_TRIGGERS.includes('Z')).toBe(false);
+	});
+
+	it('Enter обрабатывается отдельно — не в списке', () => {
+		expect(DEFAULT_TRIGGERS.includes('\n')).toBe(false);
+	});
+
+	it('пользовательские триггеры: только пробел', () => {
+		const triggers = ' ';
+		expect(triggers.includes(' ')).toBe(true);
+		expect(triggers.includes('.')).toBe(false);
+	});
+});

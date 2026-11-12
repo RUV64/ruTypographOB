@@ -29,6 +29,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableExtendedDashes: true,
 
 	enableLiveMode: false,
+	liveTriggerChars: ' .,!?;:…—–"»)]}',
 
 	// A9: расширенные NBSP — включены
 	enableExtendedNbsp: true,

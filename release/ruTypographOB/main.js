@@ -191,6 +191,8 @@ var DEFAULT_SETTINGS = {
   enableQuotes: true,
   enableDialogueDashes: false,
   enableExtendedDashes: true,
+  enableLiveMode: false,
+  liveTriggerChars: ' .,!?;:\u2026\u2014\u2013"\xBB)]}',
   // A9: расширенные NBSP — включены
   enableExtendedNbsp: true,
   // A11: ёфикатор — выключен по умолчанию (агрессивная замена е→ё)
@@ -255,6 +257,17 @@ var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
     containerEl.createEl("h2", { text: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 ruTypographOB" });
     let customReplTextArea;
     let yoStatusContainer = null;
+    const renderYoStatus = () => {
+      if (!yoStatusContainer)
+        return;
+      yoStatusContainer.empty();
+      const s = this.plugin.yoStatus;
+      const text = s.error ? `\u26A0 \u0421\u043B\u043E\u0432\u0430\u0440\u044C \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D: ${s.error} (${s.path})` : `\u2714 \u0417\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u043E ${s.count} \u0441\u043B\u043E\u0432 \u0438\u0437 ${s.path}`;
+      yoStatusContainer.createEl("div", {
+        text,
+        cls: "setting-item-description"
+      });
+    };
     const createToggle = (parent, name, desc, key, afterSave) => {
       new import_obsidian.Setting(parent).setName(name).setDesc(desc).addToggle((toggle) => toggle.setValue(this.plugin.settings[key]).onChange(async (value) => {
         this.plugin.settings[key] = value;
@@ -364,6 +377,23 @@ var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
       renderYoStatus();
     }
     {
+      const g = createCollapsibleGroup(containerEl, "Live-\u0440\u0435\u0436\u0438\u043C");
+      createToggle(
+        g,
+        "\u0416\u0438\u0432\u043E\u0439 \u0440\u0435\u0436\u0438\u043C (\u0431\u0435\u0437 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u043E\u0432)",
+        "\u0410\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043F\u0440\u0438\u043C\u0435\u043D\u044F\u0442\u044C \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0443 \u043F\u0440\u0438 \u0432\u0432\u043E\u0434\u0435. \u041C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B \u0432 live-\u0440\u0435\u0436\u0438\u043C\u0435 \u041D\u0415 \u0441\u0442\u0430\u0432\u044F\u0442\u0441\u044F. \u041E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u0442\u0435\u043A\u0443\u0449\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430 (\u0438\u043B\u0438 \u0432\u044B\u0434\u0435\u043B\u0435\u043D\u0438\u0435). \u041C\u043D\u043E\u0433\u043E\u0441\u0442\u0440\u043E\u0447\u043D\u044B\u0435 code-\u0431\u043B\u043E\u043A\u0438 \u0438 $$\u2026$$ \u0437\u0430\u0449\u0438\u0449\u0435\u043D\u044B. Undo \u043E\u0442\u043A\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u0432\u0441\u044E \u0441\u0442\u0440\u043E\u043A\u0443.",
+        "enableLiveMode",
+        () => this.plugin.updateStatusBar()
+      );
+      new import_obsidian.Setting(g).setName("\u0422\u0440\u0438\u0433\u0433\u0435\u0440\u043D\u044B\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B").setDesc(
+        "\u0421\u0438\u043C\u0432\u043E\u043B\u044B, \u043F\u043E\u0441\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u043A\u043E\u0442\u043E\u0440\u044B\u0445 \u0441\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 live-\u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u0430. \u041F\u0440\u043E\u0431\u0435\u043B \u2014 \u0441\u0430\u043C\u044B\u0439 \u0447\u0430\u0441\u0442\u044B\u0439 \u0442\u0440\u0438\u0433\u0433\u0435\u0440; Enter \u043E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E (\u043E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0443\u044E \u0441\u0442\u0440\u043E\u043A\u0443). \u041F\u0443\u0441\u0442\u043E\u0435 \u043F\u043E\u043B\u0435 = \u043F\u0440\u043E\u0431\u0435\u043B."
+      ).addText((text) => text.setPlaceholder(' .,!?;:\u2026\u2014\u2013"\xBB)]}').setValue(this.plugin.settings.liveTriggerChars).onChange(async (value) => {
+        const chars = value.length > 0 ? value : " ";
+        this.plugin.settings.liveTriggerChars = chars;
+        await this.plugin.saveSettings();
+      }));
+    }
+    {
       const g = createCollapsibleGroup(containerEl, "\u0414\u043E\u043F\u043E\u043B\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u043E");
       createToggle(
         g,
@@ -396,17 +426,6 @@ var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
         await this.plugin.saveSettings();
       }));
     }
-    function renderYoStatus() {
-      if (!yoStatusContainer)
-        return;
-      yoStatusContainer.empty();
-      const s = this.plugin.yoStatus;
-      const text = s.error ? `\u26A0 \u0421\u043B\u043E\u0432\u0430\u0440\u044C \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D: ${s.error} (${s.path})` : `\u2714 \u0417\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u043E ${s.count} \u0441\u043B\u043E\u0432 \u0438\u0437 ${s.path}`;
-      yoStatusContainer.createEl("div", {
-        text,
-        cls: "setting-item-description"
-      });
-    }
   }
 };
 
@@ -430,13 +449,14 @@ function protect(text, customReplacements = "", protectMathJax = true) {
       const body = trimmed.slice(1).trim();
       if (!body)
         continue;
-      const [wrong, right] = body.includes("->") ? body.split("->").map((s) => s.trim()) : [body, body];
+      const hasArrow = body.includes("->");
+      const [wrong, right] = hasArrow ? body.split("->").map((s) => s.trim()) : [body, null];
       if (!wrong)
         continue;
       const escaped = wrong.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const pattern = /\s/.test(wrong) ? escaped.replace(/\s+/g, "\\s+") : escaped;
       const re = new RegExp(`(?<![\u0430-\u044F\u0451a-z])${pattern}(?![\u0430-\u044F\u0451a-z])`, "gi");
-      masked = masked.replace(re, () => put(right || wrong));
+      masked = masked.replace(re, (m) => put(right !== null ? right : m));
     }
   }
   return {
@@ -527,10 +547,13 @@ var convertCopyright = (text) => {
 // src/transforms/numbers.ts
 var formatNumbers = (text) => {
   let count = 0;
-  text = text.replace(/(\d)\.(\d{1,2})\b/g, (_, a, b) => {
-    count++;
-    return `${a},${b}`;
-  });
+  text = text.replace(
+    /(?<![\d.])(\d)\.(\d{1,2})\b(?!\.\d)/g,
+    (_, a, b) => {
+      count++;
+      return `${a},${b}`;
+    }
+  );
   text = text.replace(
     /(?<![\d.,])(\d{5,})(?:,(\d+))?(?![\d])/g,
     (_, int, dec) => {
@@ -809,7 +832,7 @@ var convertQuotes = (text) => {
     } else if (c === '"') {
       const prev = i > 0 ? chars[i - 1] : "";
       const next = i < chars.length - 1 ? chars[i + 1] : "";
-      const isOpening = (i === 0 || /[\s(\[—–-]/.test(prev)) && !/[\s.,;:!?…)\]»“”]/.test(next);
+      const isOpening = (i === 0 || /[\s(\[…–-]/.test(prev) || prev === "\uE001") && !/[\s.,;:!?…)\]»""]/.test(next);
       if (isOpening) {
         out.push(depth === 0 ? "\xAB" : "\u201E");
         depth++;
@@ -947,28 +970,36 @@ var applyCustomReplacements = (text, ctx) => {
   const lines = ctx.settings.customReplacements.split("\n");
   for (const line of lines) {
     const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#"))
+    if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("!"))
       continue;
-    if (trimmed.startsWith("/") && trimmed.includes("|")) {
-      const parts = trimmed.split("|");
-      const regexPart = parts[0];
-      const replacePart = parts.slice(1).join("|");
-      const match = regexPart.match(/^\/(.*)\/([gimsuy]*)$/);
+    const arrow = trimmed.indexOf("->");
+    const pipe = trimmed.indexOf("|");
+    let left, right;
+    if (arrow >= 0) {
+      left = trimmed.slice(0, arrow).trim();
+      right = trimmed.slice(arrow + 2).trim();
+    } else if (pipe >= 0) {
+      left = trimmed.slice(0, pipe).trim();
+      right = trimmed.slice(pipe + 1).trim();
+    } else {
+      continue;
+    }
+    if (!left)
+      continue;
+    if (left.startsWith("/")) {
+      const match = left.match(/^\/(.*)\/([gimsuy]*)$/);
       if (match) {
         try {
           const regex = new RegExp(match[1], match[2] || "g");
-          text = text.replace(regex, replacePart);
+          text = text.replace(regex, right);
         } catch (e) {
-          new import_obsidian2.Notice(`Rushyfen: \u041E\u0448\u0438\u0431\u043A\u0430 \u0432 \u0440\u0435\u0433\u0443\u043B\u044F\u0440\u043D\u043E\u043C \u0432\u044B\u0440\u0430\u0436\u0435\u043D\u0438\u0438: ${regexPart}`);
+          new import_obsidian2.Notice(`Rushyfen: \u041E\u0448\u0438\u0431\u043A\u0430 \u0432 \u0440\u0435\u0433\u0443\u043B\u044F\u0440\u043D\u043E\u043C \u0432\u044B\u0440\u0430\u0436\u0435\u043D\u0438\u0438: ${left}`);
           console.error("Rushyfen:", e);
         }
       }
-    } else if (trimmed.includes("|")) {
-      const [search, replace] = trimmed.split("|");
-      if (search) {
-        const regex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
-        text = text.replace(regex, replace);
-      }
+    } else {
+      const regex = new RegExp(left.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+      text = text.replace(regex, right);
     }
   }
   return { text, count: text !== original ? 1 : 0 };
@@ -1297,7 +1328,65 @@ async function loadYoDictionary(app, baseDir, customPath) {
   };
 }
 
+// src/live-protect.ts
+function computeProtectedLines(lines) {
+  const result = /* @__PURE__ */ new Set();
+  let inFence = null;
+  let inBlockMath = false;
+  let inFrontmatter = false;
+  let fmStart = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trimStart();
+    if (i === 0 && line.trim() === "---") {
+      inFrontmatter = true;
+      fmStart = i;
+      result.add(i);
+      continue;
+    }
+    if (inFrontmatter) {
+      result.add(i);
+      if (i > fmStart && line.trim() === "---") {
+        inFrontmatter = false;
+      }
+      continue;
+    }
+    if (inFence) {
+      result.add(i);
+      const close = trimmed.match(/^(`{3,}|~{3,})\s*$/);
+      if (close && close[1][0] === inFence) {
+        inFence = null;
+      }
+      continue;
+    }
+    if (inBlockMath) {
+      result.add(i);
+      if (line.includes("$$")) {
+        inBlockMath = false;
+      }
+      continue;
+    }
+    const open = trimmed.match(/^(`{3,}|~{3,})/);
+    if (open) {
+      inFence = open[1][0];
+      result.add(i);
+      continue;
+    }
+    if (trimmed.startsWith("$$")) {
+      const rest = trimmed.slice(2);
+      if (rest.includes("$$")) {
+        continue;
+      }
+      inBlockMath = true;
+      result.add(i);
+      continue;
+    }
+  }
+  return result;
+}
+
 // main.ts
+var EMPTY_SET = /* @__PURE__ */ new Set();
 function getManifestDir(plugin) {
   const dir = plugin.manifest.dir;
   return dir ? (0, import_obsidian7.normalizePath)(dir) : null;
@@ -1311,6 +1400,10 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
     this.yoDictionary = {};
     this.yoStatus = { loaded: false, count: 0, path: "", error: null };
     this.reloadTimer = null;
+    this.liveTimer = null;
+    this.liveApplying = false;
+    /** Элемент статус-бара. */
+    this.statusBarEl = null;
   }
   async onload() {
     await this.loadSettings();
@@ -1346,6 +1439,27 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
         removeAllTypography(this, editor);
       }
     });
+    this.addCommand({
+      id: "toggle-live-mode",
+      name: "\u0412\u043A\u043B/\u0432\u044B\u043A\u043B live-\u0440\u0435\u0436\u0438\u043C",
+      hotkeys: [{ modifiers: ["Mod", "Alt"], key: "T" }],
+      callback: () => {
+        void this.toggleLiveMode();
+      }
+    });
+    this.statusBarEl = this.addStatusBarItem();
+    this.statusBarEl.addClass("rutypograph-status");
+    this.statusBarEl.style.cursor = "pointer";
+    this.statusBarEl.setAttribute("aria-label", "ruTypographOB: \u043A\u043B\u0438\u043A \u2014 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0438\u0442\u044C live-\u0440\u0435\u0436\u0438\u043C");
+    this.statusBarEl.addEventListener("click", () => {
+      void this.toggleLiveMode();
+    });
+    this.updateStatusBar();
+    this.registerEvent(
+      this.app.workspace.on("editor-change", (editor) => {
+        this.onEditorChange(editor);
+      })
+    );
     const onDictChanged = (file) => {
       if (!(file instanceof import_obsidian7.TFile))
         return;
@@ -1365,7 +1479,171 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
   onunload() {
     if (this.reloadTimer)
       clearTimeout(this.reloadTimer);
+    if (this.liveTimer)
+      clearTimeout(this.liveTimer);
   }
+  // ─── Статус-бар и toggle ────────────────────────────────────────────
+  /** Обновляет текст и цвет индикатора по текущему `enableLiveMode`. */
+  updateStatusBar() {
+    if (!this.statusBarEl)
+      return;
+    if (this.settings.enableLiveMode) {
+      this.statusBarEl.setText("live ON");
+      this.statusBarEl.style.color = "var(--color-green)";
+    } else {
+      this.statusBarEl.setText("live OFF");
+      this.statusBarEl.style.color = "var(--text-faint)";
+    }
+  }
+  /** Переключает live-режим, сохраняет настройки, обновляет UI. */
+  async toggleLiveMode() {
+    this.settings.enableLiveMode = !this.settings.enableLiveMode;
+    await this.saveSettings();
+    this.updateStatusBar();
+    new import_obsidian7.Notice(
+      `ruTypographOB: live-\u0440\u0435\u0436\u0438\u043C ${this.settings.enableLiveMode ? "\u0432\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D"}`
+    );
+  }
+  // ─── Live: обработка editor-change ──────────────────────────────────
+  /**
+   * Триггеры:
+   *   • символ перед курсором ∈ `liveTriggerChars`;
+   *   • Enter (курсор в начале строки → обрабатывается предыдущая);
+   *   • выделение > 0 символов → обрабатывается выделение.
+   *
+   * Защита:
+   *   • `liveApplying` — от рекурсии;
+   *   • `computeProtectedLines` — пропуск multi-line code/math/frontmatter;
+   *   • fast-path в `getProtectedLines` — если в файле нет маркеров,
+   *     проверка мгновенная.
+   */
+  onEditorChange(editor) {
+    if (!this.settings.enableLiveMode)
+      return;
+    if (this.liveApplying)
+      return;
+    if (this.liveTimer) {
+      clearTimeout(this.liveTimer);
+      this.liveTimer = null;
+    }
+    if (editor.getSelection().length > 0) {
+      this.liveTimer = setTimeout(() => this.applyLiveSelection(editor), 300);
+      return;
+    }
+    const cursor = editor.getCursor();
+    const line = editor.getLine(cursor.line);
+    if (!line)
+      return;
+    if (cursor.ch === 0 && cursor.line > 0) {
+      const prevNum = cursor.line - 1;
+      if (this.canProcessLine(editor, prevNum)) {
+        this.liveTimer = setTimeout(() => this.applyLiveLine(editor, prevNum), 300);
+      }
+      return;
+    }
+    const prevChar = line[cursor.ch - 1];
+    const triggers = this.settings.liveTriggerChars || "";
+    if (!prevChar || !triggers.includes(prevChar))
+      return;
+    if (!this.canProcessLine(editor, cursor.line))
+      return;
+    this.liveTimer = setTimeout(() => this.applyLiveLine(editor, cursor.line), 300);
+  }
+  /**
+   * Быстрая проверка, можно ли обрабатывать строку:
+   *   • быстрые эвристики (маркеры fence, пустой frontmatter-разделитель);
+   *   • multi-line защита через `computeProtectedLines`.
+   */
+  canProcessLine(editor, lineNum) {
+    const line = editor.getLine(lineNum);
+    if (!line)
+      return false;
+    if (line.startsWith("```") || line.startsWith("~~~"))
+      return false;
+    if (line.trim() === "---")
+      return false;
+    return !this.getProtectedLines(editor).has(lineNum);
+  }
+  /**
+   * Возвращает Set защищённых multi-line строк.
+   * Fast-path: если в файле нет ``` / ~~~ / $$ / --- в начале,
+   * возвращает пустой Set без прохода по строкам.
+   */
+  getProtectedLines(editor) {
+    const text = editor.getValue();
+    if (!text.includes("```") && !text.includes("~~~") && !text.includes("$$") && !/^---/.test(text)) {
+      return EMPTY_SET;
+    }
+    return computeProtectedLines(text.split("\n"));
+  }
+  /** Применяет типографику к одной строке, сохраняя позицию курсора. */
+  applyLiveLine(editor, lineNum) {
+    if (this.liveApplying)
+      return;
+    const line = editor.getLine(lineNum);
+    if (!line)
+      return;
+    this.liveApplying = true;
+    try {
+      const processed = this.processLive(line);
+      if (processed === line)
+        return;
+      const cursor = editor.getCursor();
+      const cursorOnLine = cursor.line === lineNum;
+      const cursorCh = cursor.ch;
+      editor.replaceRange(
+        processed,
+        { line: lineNum, ch: 0 },
+        { line: lineNum, ch: line.length }
+      );
+      if (cursorOnLine) {
+        try {
+          editor.setCursor({ line: lineNum, ch: Math.min(cursorCh, processed.length) });
+        } catch (e) {
+        }
+      }
+    } catch (e) {
+      console.error("[ruTypographOB] live line error:", e);
+    } finally {
+      this.liveApplying = false;
+    }
+  }
+  /** Применяет типографику к выделению. */
+  applyLiveSelection(editor) {
+    if (this.liveApplying)
+      return;
+    const selection = editor.getSelection();
+    if (!selection)
+      return;
+    this.liveApplying = true;
+    try {
+      const processed = this.processLive(selection);
+      if (processed === selection)
+        return;
+      editor.replaceSelection(processed);
+    } catch (e) {
+      console.error("[ruTypographOB] live selection error:", e);
+    } finally {
+      this.liveApplying = false;
+    }
+  }
+  /**
+   * Прогоняет фрагмент (строку или выделение) через пайплайн.
+   * Принудительно отключает мягкие переносы — по ТЗ live без переносов.
+   */
+  processLive(text) {
+    const { masked, restore } = protect(text, this.settings.customReplacements || "");
+    let t = toUnicode(masked);
+    const effective = { ...this.settings, enableSoftHyphens: false };
+    const { text: transformed } = applyPipeline(t, {
+      settings: effective,
+      hypher: this.hypher,
+      yoDictionary: this.yoDictionary
+    });
+    t = fromUnicode(transformed, this.settings.useUnicodeEntities);
+    return restore(t);
+  }
+  // ─── Словари и настройки (без изменений) ────────────────────────────
   pluginDir() {
     const manifestDir = getManifestDir(this);
     if (manifestDir)

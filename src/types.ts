@@ -47,6 +47,11 @@ export interface RushyfenSettings {
 	 * code-блоки/math/frontmatter не защищены на уровне файла.
 	 */
 	enableLiveMode: boolean;
+	/**
+	 * Символы, после ввода которых срабатывает live-обработка.
+	 * Пробел в начале — по умолчанию, самый частый триггер.
+	 */
+	liveTriggerChars: string;
 }
 
 export interface TransformResult {
@@ -100,4 +105,5 @@ export type TransformToggleKey =
 	| 'enableSpaceCleanup'
 	| 'enableExtendedDashes'
 	| 'enableExtendedNbsp'
-	| 'enableYo';
+	| 'enableYo'
+	| 'enableLiveMode';

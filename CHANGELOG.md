@@ -2,6 +2,33 @@
 
 Все заметные изменения проекта. Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — по [SemVer](https://semver.org/lang/ru/).
 
+
+## [1.6.1] — 2026-11-13
+
+### Added
+- **Live-режим** (опционально) — автоприменение типографики при вводе, без мягких переносов.
+  - Триггерные символы настраиваются (`liveTriggerChars`, дефолт `' .,!?;:…—–"»)]}'`).
+  - Enter обрабатывает предыдущую строку.
+  - Выделение обрабатывается вместо строки.
+  - Multi-line защита: `computeProtectedLines()` (fenced code, block math, frontmatter).
+  - Fast-path: если в файле нет маркеров — проверка защищённых строк мгновенная.
+- **Статус-бар** `live ON` / `live OFF` (клик — toggle).
+- **Команда** `Mod+Alt+T` — «Вкл/выкл live-режим».
+- Новый модуль `src/live-protect.ts` с функцией `computeProtectedLines`.
+- Тесты: `tests/live-protect.test.ts` (~14 кейсов), расширены `tests/live-mode.test.ts`.
+
+### Changed
+- `RushyfenSettings` расширен полями `enableLiveMode` и `liveTriggerChars`.
+- `applyLiveLine` теперь учитывает `computeProtectedLines`, а не только startWith-эвристики.
+- Триггеры вынесены в настройку — можно ограничить live только на пробел или точку.
+
+### Known limitations
+- Live не обрабатывает многострочные конструкции (защищены, но protect на одной строке).
+- Undo откатывает всю строку.
+- Курсор может «прыгнуть» при изменении длины строки.
+
+
+
 ## [1.6.0] — 2026-11-12
 
 ### Added

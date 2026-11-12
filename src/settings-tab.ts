@@ -72,11 +72,38 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		containerEl.empty();
 		containerEl.createEl('h2', { text: 'Настройки ruTypographOB' });
 
-		// Контейнеры специальных контролов — создаются внутри групп,
-		// используются снаружи (afterSave, статус ёфикатора).
+		// ─── Контейнеры специальных контролов ────────────────────────────
+		// Объявлены ДО групп, чтобы их можно было использовать
+		// в замыканиях (afterSave, renderYoStatus).
 		let customReplTextArea: TextAreaComponent | undefined;
 		let yoStatusContainer: HTMLElement | null = null;
 
+		/**
+		 * Отрисовка статуса ёфикатора.
+		 *
+		 * Объявлена как стрелочная функция ДО первого использования,
+		 * чтобы захватить `this` из display() и не попасть в TDZ
+		 * (как было бы с `function` в конце display()).
+		 *
+		 * Замыкается на `yoStatusContainer` (let) — на момент вызова
+		 * она уже инициализирована (в блоке «Ёфикатор»).
+		 */
+		const renderYoStatus = (): void => {
+			if (!yoStatusContainer) return;
+			yoStatusContainer.empty();
+			const s = this.plugin.yoStatus;
+			const text = s.error
+				? `⚠ Словарь не загружен: ${s.error} (${s.path})`
+				: `✔ Загружено ${s.count} слов из ${s.path}`;
+			yoStatusContainer.createEl('div', {
+				text,
+				cls: 'setting-item-description'
+			});
+		};
+
+		/**
+		 * Хелпер для тумблеров. Стрелка — `this` захвачен из display().
+		 */
 		const createToggle = (
 			parent: HTMLElement,
 			name: string,
@@ -225,23 +252,41 @@ export class RushyfenSettingTab extends PluginSettingTab {
 						renderYoStatus();
 					}));
 
+			// Контейнер инициализируется здесь — замыкание renderYoStatus
+			// видит его через let-переменную.
 			yoStatusContainer = g.createEl('div');
 			renderYoStatus();
 		}
 
-        // ─── Live-режим ────────────────────────────────────────────────────
-        {
-	        const g = createCollapsibleGroup(containerEl, 'Live-режим');
-	        createToggle(
-		        g,
-		        'Живой режим (без переносов)',
-		        'Автоматически применять типографику при вводе пробела, точки, запятой и других знаков. ' +
-		        'Мягкие переносы в live-режиме НЕ ставятся. ' +
-		        'Обрабатывается только текущая строка — многострочные code-блоки, $$…$$ и frontmatter ' +
-		        'могут быть затронуты. Undo откатывает всю строку.',
-		        'enableLiveMode'
-	        );
-        }
+		// ─── Live-режим ─────────────────────────────────────────────────
+		{
+			const g = createCollapsibleGroup(containerEl, 'Live-режим');
+			createToggle(
+				g,
+				'Живой режим (без переносов)',
+				'Автоматически применять типографику при вводе. Мягкие переносы в live-режиме НЕ ставятся. ' +
+				'Обрабатывается текущая строка (или выделение). Многострочные code-блоки и $$…$$ защищены. ' +
+				'Undo откатывает всю строку.',
+				'enableLiveMode',
+				() => this.plugin.updateStatusBar()
+			);
+
+			new Setting(g)
+				.setName('Триггерные символы')
+				.setDesc(
+					'Символы, после ввода которых срабатывает live-обработка. ' +
+					'Пробел — самый частый триггер; Enter обрабатывается отдельно (обрабатывает предыдущую строку). ' +
+					'Пустое поле = пробел.'
+				)
+				.addText(text => text
+					.setPlaceholder(' .,!?;:…—–"»)]}')
+					.setValue(this.plugin.settings.liveTriggerChars)
+					.onChange(async (value) => {
+						const chars = value.length > 0 ? value : ' ';
+						this.plugin.settings.liveTriggerChars = chars;
+						await this.plugin.saveSettings();
+					}));
+		}
 
 		// ─── Дополнительно ──────────────────────────────────────────────
 		{
@@ -303,22 +348,6 @@ export class RushyfenSettingTab extends PluginSettingTab {
 						this.plugin.settings.showPreview = value;
 						await this.plugin.saveSettings();
 					}));
-		}
-
-		// ─── Функция отрисовки статуса ёфикатора ───────────────────────
-		// Объявлена ПОСЛЕ использования в createToggle (hoisting через
-		// function declaration). Замыкание на yoStatusContainer и plugin.
-		function renderYoStatus(): void {
-			if (!yoStatusContainer) return;
-			yoStatusContainer.empty();
-			const s = this.plugin.yoStatus;
-			const text = s.error
-				? `⚠ Словарь не загружен: ${s.error} (${s.path})`
-				: `✔ Загружено ${s.count} слов из ${s.path}`;
-			yoStatusContainer.createEl('div', {
-				text,
-				cls: 'setting-item-description'
-			});
 		}
 	}
 }
