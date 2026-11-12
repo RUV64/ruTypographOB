@@ -28,6 +28,8 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableDialogueDashes: false,
 	enableExtendedDashes: true,
 
+	enableLiveMode: false,
+
 	// A9: расширенные NBSP — включены
 	enableExtendedNbsp: true,
 	// A11: ёфикатор — выключен по умолчанию (агрессивная замена е→ё)

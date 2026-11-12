@@ -34,18 +34,20 @@ export const convertQuotes: Transform = (text) => {
 	for (let i = 0; i < chars.length; i++) {
 		const c = chars[i];
 
-		// Уже типографские — только учитываем вложенность
 		if (c === '«' || c === '„') { depth++; out.push(c); }
 		else if (c === '»' || c === '“' || c === '”') {
 			depth = Math.max(0, depth - 1);
 			out.push(c);
 		}
-		// ASCII-кавычка — определяем направление по контексту
 		else if (c === '"') {
 			const prev = i > 0 ? chars[i - 1] : '';
 			const next = i < chars.length - 1 ? chars[i + 1] : '';
-			const isOpening = (i === 0 || /[\s(\[—–-]/.test(prev)) &&
-			                  !/[\s.,;:!?…)\]»“”]/.test(next);
+			// Открывающая: начало, пробел/скобка/тире, ИЛИ конец защищённого токена (\uE001)
+			const isOpening = (
+				i === 0 ||
+				/[\s(\[…–-]/.test(prev) ||
+				prev === '\uE001'
+			) && !/[\s.,;:!?…)\]»""]/.test(next);
 			if (isOpening) {
 				out.push(depth === 0 ? '«' : '„');
 				depth++;
@@ -59,7 +61,6 @@ export const convertQuotes: Transform = (text) => {
 			out.push(c);
 		}
 
-		// Сброс на пустой строке — незакрытая кавычка не ломает следующий абзац
 		if (c === '\n' && chars[i + 1] === '\n') depth = 0;
 	}
 

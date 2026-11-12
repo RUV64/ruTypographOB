@@ -23,11 +23,11 @@ import type { Transform } from '../types';
 export const formatNumbers: Transform = (text) => {
 	let count = 0;
 
-	// 1. Десятичная точка → запятая
-	text = text.replace(/(\d)\.(\d{1,2})\b/g, (_, a, b) => {
-		count++;
-		return `${a},${b}`;
-	});
+	// 1. Десятичная точка → запятая (1–2 знака), не часть IP/версии
+	text = text.replace(
+		/(?<![\d.])(\d)\.(\d{1,2})\b(?!\.\d)/g,
+		(_, a, b) => { count++; return `${a},${b}`; }
+	);
 
 	// 2. Разряды для 5+ значных
 	text = text.replace(

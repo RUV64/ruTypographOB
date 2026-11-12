@@ -229,6 +229,20 @@ export class RushyfenSettingTab extends PluginSettingTab {
 			renderYoStatus();
 		}
 
+        // ─── Live-режим ────────────────────────────────────────────────────
+        {
+	        const g = createCollapsibleGroup(containerEl, 'Live-режим');
+	        createToggle(
+		        g,
+		        'Живой режим (без переносов)',
+		        'Автоматически применять типографику при вводе пробела, точки, запятой и других знаков. ' +
+		        'Мягкие переносы в live-режиме НЕ ставятся. ' +
+		        'Обрабатывается только текущая строка — многострочные code-блоки, $$…$$ и frontmatter ' +
+		        'могут быть затронуты. Undo откатывает всю строку.',
+		        'enableLiveMode'
+	        );
+        }
+
 		// ─── Дополнительно ──────────────────────────────────────────────
 		{
 			const g = createCollapsibleGroup(containerEl, 'Дополнительно');

@@ -39,6 +39,14 @@ export interface RushyfenSettings {
 	showPreview: boolean;
 	// Путь к папке с yo.json (относительно папки плагина; пусто = «data/»)
 	yoDictionaryPath: string;
+
+	/**
+	 * Live-режим: применять типографику автоматически при вводе.
+	 * Мягкие переносы в live-режиме НЕ ставятся (принудительно).
+	 * Обрабатывается только текущая строка — многострочные
+	 * code-блоки/math/frontmatter не защищены на уровне файла.
+	 */
+	enableLiveMode: boolean;
 }
 
 export interface TransformResult {
