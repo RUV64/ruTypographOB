@@ -59,8 +59,24 @@ export function protect(
 	customReplacements: string = '',
 	protectMathJax: boolean = true
 ): { masked: string; restore: (s: string) => string } {
-	const store: string[] = [];
-	const put = (m: string) => `\uE000${store.push(m) - 1}\uE001`;
+    const store: string[] = [];
+
+    /**
+     * Сохраняет регион в store и возвращает плейсхолдер.
+     *
+     * ВАЖНО: если `m` уже содержит плейсхолдеры (вложенность — например,
+     * HTML-комментарий был замаскирован раньше, а теперь fenced code
+     * захватывает его вместе с собой), они **восстанавливаются** перед
+     * сохранением. Это гарантирует, что store[i] никогда не содержит
+     * вложенных плейсхолдеров, и `restore` справляется за один проход.
+     */
+    const put = (m: string): string => {
+	    const clean = m.replace(/\uE000(\d+)\uE001/g, (match, i) => {
+		    const idx = +i;
+		    return idx >= 0 && idx < store.length ? store[idx] : match;
+	    });
+	    return `\uE000${store.push(clean) - 1}\uE001`;
+    };;
 
 	let masked = text
 		// 1. YAML frontmatter — \r?\n для Windows-файлов
@@ -159,6 +175,9 @@ export function protect(
 
 	return {
 		masked,
-		restore: s => s.replace(/\uE000(\d+)\uE001/g, (_, i) => store[+i])
+        restore: s => s.replace(/\uE000(\d+)\uE001/g, (match, i) => {
+            const idx = +i;
+            return idx >= 0 && idx < store.length ? store[idx] : match;
+    })
 	};
 }

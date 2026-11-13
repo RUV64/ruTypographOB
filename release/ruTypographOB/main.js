@@ -435,7 +435,14 @@ var import_obsidian5 = require("obsidian");
 // src/protect.ts
 function protect(text, customReplacements = "", protectMathJax = true) {
   const store = [];
-  const put = (m) => `\uE000${store.push(m) - 1}\uE001`;
+  const put = (m) => {
+    const clean = m.replace(/\uE000(\d+)\uE001/g, (match, i) => {
+      const idx = +i;
+      return idx >= 0 && idx < store.length ? store[idx] : match;
+    });
+    return `\uE000${store.push(clean) - 1}\uE001`;
+  };
+  ;
   let masked = text.replace(/^---\r?\n[\s\S]*?\r?\n---/, put).replace(/<!--[\s\S]*?-->/g, put).replace(/^(?:>[ \t]*)+\[![a-z-]+\][+-]?/gim, put).replace(/^[ \t]*\|[ \t|:-]+\|[ \t]*$/gm, put).replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?\n[ \t]*\1[ \t]*$/gm, put).replace(/(`+)(?!`)([\s\S]*?[^`])\1(?!`)/g, put).replace(/<%[\s\S]*?%>/g, put).replace(/%%[\s\S]*?%%/g, put).replace(/<(https?:\/\/|mailto:)[^<>\s]+>/g, put).replace(/<\/?[a-z][a-z0-9-]*(?:\s+(?:[^<>"']|"[^"]*"|'[^']*')*)?\s*\/?>/gi, put).replace(/!?\[\[[^\]]+\]\]/g, put).replace(/!?\[[^\]]*\]\((?:[^()\n]|\([^()\n]*\))*\)/g, put).replace(/!?\[[^\]]*\]\[[^\]]*\]/g, put).replace(/^[ \t]*\[[^\]]+\]:[ \t]*\S+.*$/gm, put).replace(/\$\$[\s\S]*?\$\$/g, put);
   if (protectMathJax) {
     masked = masked.replace(/\\\[[\s\S]*?\\\]/g, put).replace(/\\\([\s\S]*?\\\)/g, put);
@@ -461,7 +468,10 @@ function protect(text, customReplacements = "", protectMathJax = true) {
   }
   return {
     masked,
-    restore: (s) => s.replace(/\uE000(\d+)\uE001/g, (_, i) => store[+i])
+    restore: (s) => s.replace(/\uE000(\d+)\uE001/g, (match, i) => {
+      const idx = +i;
+      return idx >= 0 && idx < store.length ? store[idx] : match;
+    })
   };
 }
 

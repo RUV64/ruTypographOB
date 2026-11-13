@@ -127,6 +127,18 @@ describe('applyTypography', () => {
         applyTypography(host, editor, 'full');
         expect(Notice.instances.some(n => n.message.includes('словарь не загружен'))).toBe(false);
     });
+
+    it('ёфикатор + ё-слово в customReplacements — Notice не показывается', () => {
+	    const editor = makeEditor('елка');
+	    const host = makeHost({
+		    enableYo: true,
+		    showPreview: false,
+		    customReplacements: 'ёлка'
+	    });
+	    applyTypography(host, editor, 'full');
+	    expect(Notice.instances.some(n => n.message.includes('словарь не загружен'))).toBe(false);
+    });
+
 });
 
 describe('removeAllTypography', () => {

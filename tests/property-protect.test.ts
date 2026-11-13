@@ -14,19 +14,36 @@ describe('protect — property-based', () => {
 		);
 	});
 
-	it('roundtrip с customReplacements', () => {
-		fc.assert(
-			fc.property(
-				mixedText,
-				fc.constantFrom('', '!все люди', '!фраза -> замена', '!a -> b\n!c'),
-				(text, custom) => {
-					const { masked, restore } = protect(text, custom);
-					expect(restore(masked)).toBe(text);
-				}
-			),
-			{ numRuns: 100 }
-		);
-	});
+    it('roundtrip с customReplacements (только !фраза без ->)', () => {
+	    fc.assert(
+		    fc.property(
+			    mixedText,
+			    fc.constantFrom('', '!все люди', '!a', '!слово\n!другое', '!a b c'),
+			    (text, custom) => {
+				    const { masked, restore } = protect(text, custom);
+				    expect(restore(masked)).toBe(text);
+			    }
+		    ),
+		    { numRuns: 100 }
+	    );
+    });
+
+    it('!фраза -> замена принудительно заменяет (не roundtrip)', () => {
+	    fc.assert(
+		    fc.property(
+			    fc.constantFrom(
+				    ['a', '!a -> b', 'b'],
+				    ['слово', '!слово -> замена', 'замена'],
+				    ['x y', '!x y -> z', 'z']
+			    ),
+			    ([text, custom, expected]) => {
+				    const { masked, restore } = protect(text as string, custom as string);
+				    expect(restore(masked)).toBe(expected);
+			    }
+		    ),
+		    { numRuns: 20 }
+	    );
+    });
 
 	it('не падает ни на каком входе', () => {
 		fc.assert(
@@ -48,6 +65,30 @@ describe('protect — property-based', () => {
 			{ numRuns: 100 }
 		);
 	});
+
+    it('restore идемпотентен: restore(masked) === restore(restore(masked))', () => {
+	    fc.assert(
+		    fc.property(textWithSpecials, (text) => {
+			    const { masked, restore } = protect(text, '');
+			    const once = restore(masked);
+			    const twice = restore(once);
+			    expect(twice).toBe(once);
+		    }),
+		    { numRuns: 200 }
+	    );
+    });
+
+    it('restore(masked) не содержит PUA-плейсхолдеров', () => {
+	    fc.assert(
+		    fc.property(textWithSpecials, (text) => {
+			    const { masked, restore } = protect(text, '');
+			    const restored = restore(masked);
+			    // После восстановления не должно остаться \uE000\d+\uE001
+			    expect(restored).not.toMatch(/\uE000\d+\uE001/);
+		    }),
+		    { numRuns: 200 }
+	    );
+    });
 
 	it('прозрачность: текст без спецконструкций не маскируется', () => {
 		const plain = fc.stringMatching(/^[а-яёА-ЯЁa-zA-Z0-9 .,;:!?]{0,100}$/);
@@ -113,4 +154,22 @@ describe('protect — property-based', () => {
 			{ numRuns: 100 }
 		);
 	});
+
+    it('вложенные плейсхолдеры: fenced code оборачивает HTML-комментарий', () => {
+	    // Этот вход нашёл fast-check как контрпример: HTML-комментарий
+	    // маскируется раньше fenced code, и fenced захватывает плейсхолдер.
+	    // Фикс `put` восстанавливает вложенный плейсхолдер перед сохранением —
+	    // без него `restore` оставил бы \uE0000\uE001 внутри.
+	    const text = '```\nfenced\n``` <!-- c --> ```\nfenced\n```';
+	    const { masked, restore } = protect(text, '');
+	    expect(restore(masked)).toBe(text);
+    });
+
+    it('PUA в исходнике сохраняется как есть (не путается с плейсхолдерами)', () => {
+	    const text = 'Обычный \uE000999\uE001 текст';
+	    const { masked, restore } = protect(text, '');
+	    expect(masked).toBe(text);
+	    expect(restore(masked)).toBe(text);
+    });
+
 });

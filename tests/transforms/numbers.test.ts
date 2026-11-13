@@ -47,6 +47,15 @@ describe('formatNumbers', () => {
 		const r = run(formatNumbers, '2024 ₽');
 		expect(r.text).toBe(`2${NBSP}024 ₽`);
 	});
+
+    it('2024 ₽ — валюта, не год → форматируется', () => {
+	    expect(run(formatNumbers, '2024 ₽').text).toBe(`2${NBSP}024 ₽`);
+    });
+
+    it('$100 без пробела → 100 $', () => {
+	    expect(run(convertCurrency, '$100').text).toBe(`100${NBSP}$`);
+    });
+
 });
 
 describe('convertCurrency', () => {

@@ -56,4 +56,23 @@ describe('applyYo', () => {
         });
         expect(r.text).toBe('ёжик');
     });
+
+    it('регистр: «Елка» → «Ёлка»', () => {
+	    const r = applyYo('Елка', {
+		    settings: settings(),
+		    hypher: null as any,
+		    yoDictionary: { 'елка': 'ёлка' }
+	    });
+	    expect(r.text).toBe('Ёлка');
+    });
+
+    it('customReplacements: ё-слово без | добавляется в словарь', () => {
+	    const r = applyYo('ежик', {
+		    settings: settings({ customReplacements: 'ёжик' }),
+		    hypher: null as any,
+		    yoDictionary: {}
+	    });
+	    expect(r.text).toBe('ёжик');
+    });
+
 });

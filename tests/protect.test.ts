@@ -101,6 +101,15 @@ describe('protect — точность матчинга', () => {
 		const masked = unchangedAfterProtect('просто "текст"');
 		expect(masked).toBe('просто "текст"');
 	});
+
+    it('PUA в исходнике сохраняется как есть (не путается с плейсхолдерами)', () => {
+	    const text = 'Обычный \uE000999\uE001 текст';
+	    const { masked, restore } = protect(text, '');
+	    // PUA в исходнике не матчится protect'ом → остаётся в masked
+	    expect(masked).toBe(text);
+	    // restore не должен «съесть» PUA: idx 999 за границей store → остаётся как есть
+	    expect(restore(masked)).toBe(text);
+    });
 });
 
 describe('protect — A10 «!»-фразы', () => {
@@ -123,6 +132,19 @@ describe('protect — A10 «!»-фразы', () => {
         const restored = restore(masked);
         expect(restored).toContain('Все люди'); // не 'все люди'
     });
+
+    it('A10: !фраза без -> сохраняет оригинал', () => {
+	    const text = 'Все люди и все звери.';
+	    const { masked, restore } = protect(text, '!все люди');
+	    const restored = restore(masked);
+	    expect(restored).toBe(text);  // «Все люди» с заглавной сохранилось
+    });
+
+    it('A10: !фраза с -> принудительно заменяет', () => {
+	    const { masked, restore } = protect('было слово.', '!слово -> замена');
+	    expect(restore(masked)).toBe('было замена.');
+    });
+
 });
 
 describe('protect — вложенность', () => {
