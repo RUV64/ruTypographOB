@@ -621,7 +621,7 @@ var convertCurrency = (text) => {
     }
   );
   text = text.replace(
-    /([$€₽£])\s*(\d+(?:[.,]\d+)?)/g,
+    /(?<![\d$\u00A0])([$€₽£])\s*(\d+(?:[.,]\d+)?)/g,
     (_, sym, num) => {
       count++;
       return `${num}${NBSP}${sym}`;
@@ -833,6 +833,21 @@ var extendDashes = (text) => {
 };
 
 // src/transforms/quotes.ts
+var SENTINEL = "\uE003";
+function prevReal(chars, from) {
+  for (let j = from; j >= 0; j--) {
+    if (chars[j] !== SENTINEL)
+      return chars[j];
+  }
+  return "";
+}
+function nextReal(chars, from) {
+  for (let j = from; j < chars.length; j++) {
+    if (chars[j] !== SENTINEL)
+      return chars[j];
+  }
+  return "";
+}
 var convertQuotes = (text) => {
   let count = 0;
   let depth = 0;
@@ -847,9 +862,20 @@ var convertQuotes = (text) => {
       depth = Math.max(0, depth - 1);
       out.push(c);
     } else if (c === '"') {
-      const prev = i > 0 ? chars[i - 1] : "";
-      const next = i < chars.length - 1 ? chars[i + 1] : "";
-      const isOpening = (i === 0 || /[\s(\[…–-]/.test(prev) || prev === "\uE001") && !/[\s.,;:!?…)\]»""]/.test(next);
+      const prev = prevReal(chars, i - 1);
+      const next = nextReal(chars, i + 1);
+      let isOpening;
+      if (depth === 0) {
+        isOpening = true;
+      } else if (prev === "\xAB" || prev === "\uE001") {
+        isOpening = true;
+      } else if (/[\s(\[{]/.test(prev) && next !== "" && !/[\s.,;:!?…)\]»“”"]/.test(next)) {
+        isOpening = true;
+      } else if (depth === 1 && /[а-яёa-z0-9]/i.test(prev) && (next === "\xBB" || /[а-яёa-z0-9]/i.test(next))) {
+        isOpening = true;
+      } else {
+        isOpening = false;
+      }
       if (isOpening) {
         out.push(depth === 0 ? "\xAB" : "\u201E");
         depth++;
@@ -861,8 +887,9 @@ var convertQuotes = (text) => {
     } else {
       out.push(c);
     }
-    if (c === "\n" && chars[i + 1] === "\n")
+    if (c === "\n" && chars[i + 1] === "\n") {
       depth = 0;
+    }
   }
   return { text: out.join(""), count };
 };
@@ -1601,28 +1628,44 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
     }
     return computeProtectedLines(text.split("\n"));
   }
+  /**
+   * Применяет типографику к одной строке.
+   *
+   * Курсор отслеживается через сентинел \uE003, вставляемый в позицию
+   * курсора перед прогоном. После трансформации находим сентинел в
+   * результате и ставим курсор туда. Это решает проблему «съезда»
+   * курсора, когда cleanupSpaces/convertQuotes меняют длину строки.
+   *
+   * Если сентинел «погиб» (пользовательская замена его съела) —
+   * fallback на Math.min(cursorCh, processed.length).
+   */
   applyLiveLine(editor, lineNum) {
     if (this.liveApplying)
       return;
     const line = editor.getLine(lineNum);
     if (!line)
       return;
+    const cursor = editor.getCursor();
+    const cursorOnLine = cursor.line === lineNum;
+    const cursorCh = cursor.ch;
     this.liveApplying = true;
     try {
-      const processed = this.processLive(line);
+      const SENTINEL2 = "\uE003";
+      const withMarker = cursorOnLine ? line.slice(0, cursorCh) + SENTINEL2 + line.slice(cursorCh) : line;
+      const processedMarker = this.processLive(withMarker);
+      const idx = processedMarker.indexOf(SENTINEL2);
+      const processed = idx >= 0 ? processedMarker.slice(0, idx) + processedMarker.slice(idx + SENTINEL2.length) : processedMarker;
       if (processed === line)
         return;
-      const cursor = editor.getCursor();
-      const cursorOnLine = cursor.line === lineNum;
-      const cursorCh = cursor.ch;
       editor.replaceRange(
         processed,
         { line: lineNum, ch: 0 },
         { line: lineNum, ch: line.length }
       );
       if (cursorOnLine) {
+        const newCh = idx >= 0 ? idx : Math.min(cursorCh, processed.length);
         try {
-          editor.setCursor({ line: lineNum, ch: Math.min(cursorCh, processed.length) });
+          editor.setCursor({ line: lineNum, ch: newCh });
         } catch (e) {
         }
       }
