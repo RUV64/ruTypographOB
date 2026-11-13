@@ -184,6 +184,7 @@ var DEFAULT_SETTINGS = {
   enableArrows: false,
   enableMathSymbols: false,
   enableCopyright: true,
+  enableFractions: true,
   enableNumberFormatting: true,
   enableCurrency: true,
   enableOrdinals: true,
@@ -307,6 +308,12 @@ var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
       createToggle(g, "\u0421\u0442\u0440\u0435\u043B\u043A\u0438", "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C ASCII-\u0441\u0442\u0440\u0435\u043B\u043A\u0438: -> \u2192 \u2192, => \u2192 \u21D2, <- \u2192 \u2190, --> \u2192 \u27F6, <-> \u2192 \u2194, <=> \u2192 \u21D4.", "enableArrows");
       createToggle(g, "\u041C\u0430\u0442\u0435\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B", "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C != \u2192 \u2260, <= \u2192 \u2264, >= \u2192 \u2265, +- \u2192 \xB1.", "enableMathSymbols");
       createToggle(g, "\u041A\u043E\u043F\u0438\u0440\u0430\u0439\u0442", "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C (c) \u2192 \xA9, (tm) \u2192 \u2122, (r) \u2192 \xAE.", "enableCopyright");
+      createToggle(
+        g,
+        "\u0414\u0440\u043E\u0431\u0438",
+        "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C \u043F\u0440\u043E\u0441\u0442\u044B\u0435 \u0434\u0440\u043E\u0431\u0438 \u043D\u0430 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0441\u043A\u0438\u0435: 1/2 \u2192 \xBD, 1/3 \u2192 \u2153, 2/3 \u2192 \u2154, 1/4 \u2192 \xBC, 3/4 \u2192 \xBE, 1/5\u20264/5, 1/6 \u2192 \u2159, 5/6 \u2192 \u215A, 1/7 \u2192 \u2150, 1/8 \u2192 \u215B, 3/8 \u2192 \u215C, 7/8 \u2192 \u215E, 1/9 \u2192 \u2151, 1/10 \u2192 \u2152. \u041D\u0435 \u0442\u0440\u043E\u0433\u0430\u0435\u0442 \u0434\u0430\u0442\u044B \u0438 \u0447\u0438\u0441\u043B\u0430 \u0441 \u0434\u0440\u043E\u0431\u043D\u043E\u0439 \u0447\u0430\u0441\u0442\u044C\u044E.",
+        "enableFractions"
+      );
     }
     {
       const g = createCollapsibleGroup(containerEl, "\u0427\u0438\u0441\u043B\u0430 \u0438 \u0432\u0430\u043B\u044E\u0442\u0430");
@@ -875,7 +882,7 @@ var cleanupSpaces = (text) => {
     count++;
     return p;
   });
-  text = text.replace(/(?<=\S) {2,}/g, () => {
+  text = text.replace(/(?<=\S) {2,}(?=\S)/g, () => {
     count++;
     return " ";
   });
@@ -1015,6 +1022,40 @@ var applyCustomReplacements = (text, ctx) => {
   return { text, count: text !== original ? 1 : 0 };
 };
 
+// src/transforms/fractions.ts
+var FRACTIONS = {
+  "1/10": "\u2152",
+  "1/2": "\xBD",
+  "1/3": "\u2153",
+  "2/3": "\u2154",
+  "1/4": "\xBC",
+  "3/4": "\xBE",
+  "1/5": "\u2155",
+  "2/5": "\u2156",
+  "3/5": "\u2157",
+  "4/5": "\u2158",
+  "1/6": "\u2159",
+  "5/6": "\u215A",
+  "1/7": "\u2150",
+  "1/8": "\u215B",
+  "3/8": "\u215C",
+  "7/8": "\u215E",
+  "1/9": "\u2151"
+};
+var PATTERN = Object.keys(FRACTIONS).sort((a, b) => b.length - a.length).map((s) => s.replace("/", "\\/")).join("|");
+var RE = new RegExp(`(?<![\\d/])(${PATTERN})(?![\\d/])`, "g");
+var convertFractions = (text) => {
+  let count = 0;
+  const result = text.replace(RE, (m) => {
+    const rep = FRACTIONS[m];
+    if (!rep)
+      return m;
+    count++;
+    return rep;
+  });
+  return { text: result, count };
+};
+
 // src/transforms/index.ts
 var PIPELINE = [
   // 1. Символы
@@ -1023,6 +1064,7 @@ var PIPELINE = [
   { name: "\u0421\u0442\u0440\u0435\u043B\u043A\u0438", enabledKey: "enableArrows", transform: convertArrows },
   { name: "\u041C\u0430\u0442\u0435\u043C. \u0441\u0438\u043C\u0432\u043E\u043B\u044B", enabledKey: "enableMathSymbols", transform: convertMathSymbols },
   { name: "\u041A\u043E\u043F\u0438\u0440\u0430\u0439\u0442", enabledKey: "enableCopyright", transform: convertCopyright },
+  { name: "\u0414\u0440\u043E\u0431\u0438", enabledKey: "enableFractions", transform: convertFractions },
   // 2. Числа и валюта
   { name: "\u0424\u043E\u0440\u043C\u0430\u0442 \u0447\u0438\u0441\u0435\u043B", enabledKey: "enableNumberFormatting", transform: formatNumbers },
   { name: "\u0412\u0430\u043B\u044E\u0442\u0430", enabledKey: "enableCurrency", transform: convertCurrency },
@@ -1412,7 +1454,6 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
     this.reloadTimer = null;
     this.liveTimer = null;
     this.liveApplying = false;
-    /** Элемент статус-бара. */
     this.statusBarEl = null;
   }
   async onload() {
@@ -1493,7 +1534,6 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
       clearTimeout(this.liveTimer);
   }
   // ─── Статус-бар и toggle ────────────────────────────────────────────
-  /** Обновляет текст и цвет индикатора по текущему `enableLiveMode`. */
   updateStatusBar() {
     if (!this.statusBarEl)
       return;
@@ -1505,28 +1545,13 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
       this.statusBarEl.style.color = "var(--text-faint)";
     }
   }
-  /** Переключает live-режим, сохраняет настройки, обновляет UI. */
   async toggleLiveMode() {
     this.settings.enableLiveMode = !this.settings.enableLiveMode;
     await this.saveSettings();
     this.updateStatusBar();
-    new import_obsidian7.Notice(
-      `ruTypographOB: live-\u0440\u0435\u0436\u0438\u043C ${this.settings.enableLiveMode ? "\u0432\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D"}`
-    );
+    new import_obsidian7.Notice(`ruTypographOB: live-\u0440\u0435\u0436\u0438\u043C ${this.settings.enableLiveMode ? "\u0432\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D"}`);
   }
   // ─── Live: обработка editor-change ──────────────────────────────────
-  /**
-   * Триггеры:
-   *   • символ перед курсором ∈ `liveTriggerChars`;
-   *   • Enter (курсор в начале строки → обрабатывается предыдущая);
-   *   • выделение > 0 символов → обрабатывается выделение.
-   *
-   * Защита:
-   *   • `liveApplying` — от рекурсии;
-   *   • `computeProtectedLines` — пропуск multi-line code/math/frontmatter;
-   *   • fast-path в `getProtectedLines` — если в файле нет маркеров,
-   *     проверка мгновенная.
-   */
   onEditorChange(editor) {
     if (!this.settings.enableLiveMode)
       return;
@@ -1559,11 +1584,6 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
       return;
     this.liveTimer = setTimeout(() => this.applyLiveLine(editor, cursor.line), 300);
   }
-  /**
-   * Быстрая проверка, можно ли обрабатывать строку:
-   *   • быстрые эвристики (маркеры fence, пустой frontmatter-разделитель);
-   *   • multi-line защита через `computeProtectedLines`.
-   */
   canProcessLine(editor, lineNum) {
     const line = editor.getLine(lineNum);
     if (!line)
@@ -1574,11 +1594,6 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
       return false;
     return !this.getProtectedLines(editor).has(lineNum);
   }
-  /**
-   * Возвращает Set защищённых multi-line строк.
-   * Fast-path: если в файле нет ``` / ~~~ / $$ / --- в начале,
-   * возвращает пустой Set без прохода по строкам.
-   */
   getProtectedLines(editor) {
     const text = editor.getValue();
     if (!text.includes("```") && !text.includes("~~~") && !text.includes("$$") && !/^---/.test(text)) {
@@ -1586,7 +1601,6 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
     }
     return computeProtectedLines(text.split("\n"));
   }
-  /** Применяет типографику к одной строке, сохраняя позицию курсора. */
   applyLiveLine(editor, lineNum) {
     if (this.liveApplying)
       return;
@@ -1618,7 +1632,6 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
       this.liveApplying = false;
     }
   }
-  /** Применяет типографику к выделению. */
   applyLiveSelection(editor) {
     if (this.liveApplying)
       return;
@@ -1637,10 +1650,6 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
       this.liveApplying = false;
     }
   }
-  /**
-   * Прогоняет фрагмент (строку или выделение) через пайплайн.
-   * Принудительно отключает мягкие переносы — по ТЗ live без переносов.
-   */
   processLive(text) {
     const { masked, restore } = protect(text, this.settings.customReplacements || "");
     let t = toUnicode(masked);
@@ -1653,12 +1662,16 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
     t = fromUnicode(transformed, this.settings.useUnicodeEntities);
     return restore(t);
   }
-  // ─── Словари и настройки (без изменений) ────────────────────────────
+  // ─── Словари ────────────────────────────────────────────────────────
   pluginDir() {
     const manifestDir = getManifestDir(this);
     if (manifestDir)
       return manifestDir;
     return (0, import_obsidian7.normalizePath)(`${getConfigDir(this.app)}/plugins/${this.manifest.id}`);
+  }
+  /** Путь к пользовательским настройкам: <plugin>/data/settings.json. */
+  settingsFilePath() {
+    return (0, import_obsidian7.normalizePath)(`${this.pluginDir()}/data/settings.json`);
   }
   async reloadYoDictionary(showNotice) {
     const result = await loadYoDictionary(
@@ -1676,10 +1689,57 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
       }
     }
   }
+  // ─── Настройки: load / save ─────────────────────────────────────────
+  /**
+   * Загружает настройки.
+   *   1. Если <plugin>/data/settings.json есть — читаем его.
+   *   2. Иначе — миграция из Obsidian data.json (старый формат).
+   *   3. Иначе — DEFAULT_SETTINGS + запись файла.
+   */
   async loadSettings() {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    const settingsPath = this.settingsFilePath();
+    const fileData = await this.tryReadJson(settingsPath);
+    if (fileData) {
+      this.settings = Object.assign({}, DEFAULT_SETTINGS, fileData);
+      return;
+    }
+    const legacy = await this.loadData();
+    if (legacy && typeof legacy === "object" && Object.keys(legacy).length > 0) {
+      this.settings = Object.assign({}, DEFAULT_SETTINGS, legacy);
+      await this.saveSettings();
+      new import_obsidian7.Notice("ruTypographOB: \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043F\u0435\u0440\u0435\u043D\u0435\u0441\u0435\u043D\u044B \u0432 data/settings.json", 5e3);
+      return;
+    }
+    this.settings = Object.assign({}, DEFAULT_SETTINGS);
+    await this.saveSettings();
   }
+  /** Сохраняет настройки в data/settings.json. Создаёт папку при необходимости. */
   async saveSettings() {
-    await this.saveData(this.settings);
+    const settingsPath = this.settingsFilePath();
+    try {
+      const dataDir = (0, import_obsidian7.normalizePath)(`${this.pluginDir()}/data`);
+      if (!await this.app.vault.adapter.exists(dataDir)) {
+        await this.app.vault.adapter.mkdir(dataDir);
+      }
+      await this.app.vault.adapter.write(
+        settingsPath,
+        JSON.stringify(this.settings, null, 2)
+      );
+    } catch (e) {
+      console.error("[ruTypographOB] saveSettings:", e);
+      new import_obsidian7.Notice(`ruTypographOB: \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u2014 ${e.message}`, 6e3);
+    }
+  }
+  /** Пытается прочитать JSON-объект из файла. Возвращает null при любой ошибке. */
+  async tryReadJson(path) {
+    try {
+      const raw = await this.app.vault.adapter.read(path);
+      const parsed = JSON.parse(raw.replace(/^\uFEFF/, "").trim());
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+        return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
   }
 };

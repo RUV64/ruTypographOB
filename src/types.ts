@@ -19,6 +19,7 @@ export interface RushyfenSettings {
 	enableArrows: boolean;
 	enableMathSymbols: boolean;
 	enableCopyright: boolean;
+	enableFractions: boolean;   // ← новое
 	// Числа и валюта
 	enableNumberFormatting: boolean;
 	enableCurrency: boolean;
@@ -94,6 +95,7 @@ export type TransformToggleKey =
 	| 'enableArrows'
 	| 'enableMathSymbols'
 	| 'enableCopyright'
+	| 'enableFractions'          // ← новое
 	| 'enableQuotes'
 	| 'enableDialogueDashes'
 	| 'enableCustomReplacements'

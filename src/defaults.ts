@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableArrows: false,
 	enableMathSymbols: false,
 	enableCopyright: true,
+    enableFractions: true,
 
 	enableNumberFormatting: true,
 	enableCurrency: true,

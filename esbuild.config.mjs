@@ -55,12 +55,13 @@ const context = await esbuild.context({
 				}
 
 				// data/ — опционально; на dev-машине может отсутствовать
-				if (existsSync("data")) {
-					cpSync("data", join(out, "data"), { recursive: true });
-					console.log("[copy-static-assets] data/ → release/ruTypographOB/data/");
-				} else {
-					console.log("[copy-static-assets] data/ не найден — пропущено (это нормально, если ёфикатор не используется)");
-				}
+                if (existsSync("data")) {
+	                cpSync("data", join(out, "data"), {
+		                recursive: true,
+		                filter: (src) => !src.endsWith('settings.json')
+	                });
+	                console.log("[copy-static-assets] data/ → release/rutypograph-ob/data/ (без settings.json)");
+                }
 			});
 		}
 	}]

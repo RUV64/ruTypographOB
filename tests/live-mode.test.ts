@@ -19,6 +19,17 @@ function processLiveLine(line: string, overrides: Partial<typeof DEFAULT_SETTING
 	return restore(fromUnicode(transformed, true));
 }
 
+function processLive(text: string): string {
+	const { masked, restore } = protect(text, '');
+	let t = toUnicode(masked);
+	const { text: transformed } = applyPipeline(t, {
+		settings: { ...DEFAULT_SETTINGS, enableSoftHyphens: false },
+		hypher: { hyphenate: (w: string) => [w] } as any,
+		yoDictionary: {}
+	});
+	return restore(fromUnicode(transformed, true));
+}
+
 describe('live-mode: processLiveLine', () => {
 	it('кавычки заменяются', () => {
 		expect(processLiveLine('Он сказал "привет".')).toBe('Он сказал «привет».');
@@ -84,5 +95,52 @@ describe('live-triggers', () => {
 		const triggers = ' ';
 		expect(triggers.includes(' ')).toBe(true);
 		expect(triggers.includes('.')).toBe(false);
+	});
+});
+
+describe('live-mode: кавычки и курсор', () => {
+	it('пробел внутри «|» — курсор остаётся внутри', () => {
+		// Имитируем applyLiveLine через processLive + sentinel
+		const line = '«|»'.replace('|', '');
+		const cursorCh = 1;
+		const withMarker = line.slice(0, cursorCh) + '\uE003' + line.slice(cursorCh);
+		const processed = processLive(withMarker);
+		const idx = processed.indexOf('\uE003');
+		const finalText = processed.replace('\uE003', '');
+		expect(idx).toBe(1);          // позиция после «
+		expect(finalText).toBe('«»');
+	});
+
+	it('пробел внутри «привет|» — курсор между пробелом и »', () => {
+		const line = '«привет »';
+		const cursorCh = 8;
+		const withMarker = line.slice(0, cursorCh) + '\uE003' + line.slice(cursorCh);
+		const processed = processLive(withMarker);
+		const idx = processed.indexOf('\uE003');
+		const finalText = processed.replace('\uE003', '');
+		expect(finalText).toBe('«привет »');
+		expect(idx).toBe(8);          // между пробелом и »
+	});
+
+	it('вложенная кавычка: «|» → «„|»', () => {
+		const line = '«"»';
+		const cursorCh = 2;
+		const withMarker = line.slice(0, cursorCh) + '\uE003' + line.slice(cursorCh);
+		const processed = processLive(withMarker);
+		const idx = processed.indexOf('\uE003');
+		const finalText = processed.replace('\uE003', '');
+		expect(finalText).toBe('«„»');
+		expect(idx).toBe(2);          // между „ и »
+	});
+
+	it('вложенная кавычка: закрытие «„текст|» → «„текст“|»', () => {
+		const line = '«„текст"»';
+		const cursorCh = 8;
+		const withMarker = line.slice(0, cursorCh) + '\uE003' + line.slice(cursorCh);
+		const processed = processLive(withMarker);
+		const idx = processed.indexOf('\uE003');
+		const finalText = processed.replace('\uE003', '');
+		expect(finalText).toBe('«„текст“»');
+		expect(idx).toBe(8);          // между “ и »
 	});
 });

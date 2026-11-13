@@ -21,6 +21,7 @@ import { cleanupSpaces } from './spaces';
 import { extendedNbsp } from './extended-nbsp';
 import { applyYo } from './yo';
 import { applyCustomReplacements } from './custom';
+import { convertFractions } from './fractions';
 
 export {
 	convertEllipsis, fixPunctuation, convertArrows, convertMathSymbols, convertCopyright,
@@ -29,7 +30,7 @@ export {
 	joinFunctionWords, joinParticles, joinAddressParts, joinReferences,
 	joinUnits, joinNumberWords, joinParentheses,
 	convertDialogueDashes, extendDashes,
-	convertQuotes,
+	convertQuotes,convertFractions,
 	cleanupSpaces,
 	extendedNbsp,
 	applyYo,
@@ -63,6 +64,7 @@ export const PIPELINE: ReadonlyArray<PipelineEntry> = [
 	{ name: 'Стрелки',                enabledKey: 'enableArrows',             transform: convertArrows },
 	{ name: 'Матем. символы',         enabledKey: 'enableMathSymbols',        transform: convertMathSymbols },
 	{ name: 'Копирайт',               enabledKey: 'enableCopyright',          transform: convertCopyright },
+    { name: 'Дроби',                  enabledKey: 'enableFractions',          transform: convertFractions },
 
 	// 2. Числа и валюта
 	{ name: 'Формат чисел',           enabledKey: 'enableNumberFormatting',   transform: formatNumbers },
