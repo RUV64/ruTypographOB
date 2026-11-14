@@ -1,31 +1,45 @@
 /**
- * Вычисляет множество индексов строк, находящихся внутри
- * защищённых multi-line конструкций Markdown/Obsidian:
- *   • fenced code: ``` … ``` или ~~~ … ~~~
- *   • block math:  $$ … $$
- *   • frontmatter: --- … --- в начале файла
+ * Защита multi-line конструкций для live-режима.
  *
- * Маркеры (строки с ``` / ~~~ / $$ / ---) тоже включаются в Set —
- * их нельзя типографировать.
+ * Проблема: protect() работает на ОДНОЙ строке. Если пользователь
+ * редактирует строку внутри ```code``` или $$math$$, protect не знает,
+ * что она защищена — и типографика испортит код.
  *
- * Незакрытые конструкции (в процессе редактирования) считаются
- * «до конца файла» — перестраховка: лучше не трогать, чем сломать.
+ * Решение: отдельный проход по всему файлу, который возвращает Set
+ * индексов «защищённых» строк. applyLiveLine проверяет:
+ *   if (protectedLines.has(lineNum)) return;
  *
- * Однострочные `$$x$$` НЕ считаются многострочными — их protect
- * обработает на уровне одной строки.
+ * Почему не AST-markdown:
+ *   • parser тяжёлый (~500 КБ), медленный (~10 мс на 1000 строк);
+ *   • нужна поддержка ТОЛЬКО четырёх конструкций (fence, math, frontmatter);
+ *   • простой regex-парсер справляется за ~1 мс и не даёт ложных
+ *     срабатываний на «нестандартном» markdown.
+ *
+ * Ограничения:
+ *   • inline-код (`code`) НЕ защищён на уровне файла — protect на строке
+ *     его закроет;
+ *   • незакрытые конструкции считаются «до конца файла» — перестраховка:
+ *     лучше не трогать лишнее, чем сломать код;
+ *   • setext headings (`---` под текстом) могут ложно распознаться
+ *     как открытие блока math/frontmatter — редкость, компромисс.
  */
 export function computeProtectedLines(lines: string[]): Set<number> {
 	const result = new Set<number>();
-	let inFence: '`' | '~' | null = null;
-	let inBlockMath = false;
-	let inFrontmatter = false;
-	let fmStart = -1;
+
+	// Состояние автомата — три независимых флага.
+	let inFence: '`' | '~' | null = null;  // открытый fence (тип разделителя)
+	let inBlockMath = false;                // открытый $$ … $$
+	let inFrontmatter = false;              // открытый frontmatter
+	let fmStart = -1;                       // индекс открывающего ---
 
 	for (let i = 0; i < lines.length; i++) {
 		const line = lines[i];
-		const trimmed = line.trimStart();
+		const trimmed = line.trimStart(); // для проверки «строка начинается с…»
 
-		// Frontmatter — только в самом начале файла
+		// ─── 1. Frontmatter ─────────────────────────────────────────────
+		// Только в самом начале файла (i === 0). Если файл начинается
+		// с «---», всё до следующего «---» — frontmatter (даже если
+		// внутри есть ``` или $$).
 		if (i === 0 && line.trim() === '---') {
 			inFrontmatter = true;
 			fmStart = i;
@@ -40,7 +54,9 @@ export function computeProtectedLines(lines: string[]): Set<number> {
 			continue;
 		}
 
-		// Внутри fenced code — закрытие той же серией тиков/тильд
+		// ─── 2. Внутри fenced code ──────────────────────────────────────
+		// Закрытие — серия того же символа (` или ~) длиной ≥3,
+		// без текста после (только пробелы).
 		if (inFence) {
 			result.add(i);
 			const close = trimmed.match(/^(`{3,}|~{3,})\s*$/);
@@ -50,7 +66,10 @@ export function computeProtectedLines(lines: string[]): Set<number> {
 			continue;
 		}
 
-		// Внутри block math
+		// ─── 3. Внутри block math ───────────────────────────────────────
+		// Закрытие — если строка содержит `$$` в любом месте.
+		// Простая эвристика: пользователь редко пишет `$$` в тексте
+		// внутри формулы.
 		if (inBlockMath) {
 			result.add(i);
 			if (line.includes('$$')) {
@@ -59,7 +78,8 @@ export function computeProtectedLines(lines: string[]): Set<number> {
 			continue;
 		}
 
-		// Открытие fenced code
+		// ─── 4. Открытие fenced code ────────────────────────────────────
+		// Строка начинается с трёх и более ` или ~.
 		const open = trimmed.match(/^(`{3,}|~{3,})/);
 		if (open) {
 			inFence = open[1][0] as '`' | '~';
@@ -67,12 +87,14 @@ export function computeProtectedLines(lines: string[]): Set<number> {
 			continue;
 		}
 
-		// Открытие block math (только если $$ в начале строки)
+		// ─── 5. Открытие block math ─────────────────────────────────────
+		// Строка начинается с `$$`. Если на этой же строке есть второе `$$`
+		// (однострочный $$x$$) — не считаем многострочным: protect
+		// обработает на уровне строки.
 		if (trimmed.startsWith('$$')) {
 			const rest = trimmed.slice(2);
 			if (rest.includes('$$')) {
-				// Однострочный $$…$$ — protect закроет на уровне строки
-				continue;
+				continue; // однострочный — не добавляем в Set
 			}
 			inBlockMath = true;
 			result.add(i);

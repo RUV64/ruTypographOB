@@ -37,34 +37,34 @@ const context = await esbuild.context({
 	logLevel: "info",
 	sourcemap: prod ? false : "inline",
 	treeShaking: true,
-	outfile: "release/ruTypographOB/main.js",
+	outfile: "release/rutypograph-ob/main.js",
 	// Копирование data/ и манифеста после успешной сборки.
 	// В dev-режиме тоже копируем — удобно, чтобы data/yo.json был
 	// под рукой в release/ при отладке.
-	plugins: [{
-		name: "copy-static-assets",
-		setup(build) {
-			build.onEnd((result) => {
-				if (result.errors.length > 0) return;
-				const out = "release/ruTypographOB";
-				mkdirSync(out, { recursive: true });
+    plugins: [{
+	    name: "copy-static-assets",
+	    setup(build) {
+		    build.onEnd((result) => {
+			    if (result.errors.length > 0) return;
+			    const out = "release/rutypograph-ob";
+			    mkdirSync(out, { recursive: true });
 
-				// manifest.json — обязателен в релизе
-				if (existsSync("manifest.json")) {
-					cpSync("manifest.json", join(out, "manifest.json"));
-				}
+			    if (existsSync("manifest.json")) {
+				    cpSync("manifest.json", join(out, "manifest.json"));
+			    }
 
-				// data/ — опционально; на dev-машине может отсутствовать
-                if (existsSync("data")) {
-	                cpSync("data", join(out, "data"), {
-		                recursive: true,
-		                filter: (src) => !src.endsWith('settings.json')
-	                });
-	                console.log("[copy-static-assets] data/ → release/rutypograph-ob/data/ (без settings.json)");
-                }
-			});
-		}
-	}]
+			    if (existsSync("data")) {
+				    cpSync("data", join(out, "data"), { recursive: true });
+			    }
+
+			    // ← НОВОЕ: копирование locales/
+			    if (existsSync("locales")) {
+				    cpSync("locales", join(out, "locales"), { recursive: true });
+				    console.log("[copy-static-assets] locales/ → release/rutypograph-ob/locales/");
+			    }
+		    });
+	    }
+    }]
 });
 
 if (prod) {

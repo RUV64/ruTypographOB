@@ -52,7 +52,7 @@ var require_hypher = __commonJS({
     }
     Hypher2.TrieNode;
     Hypher2.prototype.createTrie = function(patternObject) {
-      var size = 0, i = 0, c = 0, p = 0, chars = null, points = null, codePoint = null, t = null, tree = {
+      var size = 0, i = 0, c = 0, p = 0, chars = null, points = null, codePoint = null, t2 = null, tree = {
         _points: []
       }, patterns;
       for (size in patternObject) {
@@ -61,17 +61,17 @@ var require_hypher = __commonJS({
           for (i = 0; i < patterns.length; i += 1) {
             chars = patterns[i].replace(/[0-9]/g, "").split("");
             points = patterns[i].split(/\D/);
-            t = tree;
+            t2 = tree;
             for (c = 0; c < chars.length; c += 1) {
               codePoint = chars[c].charCodeAt(0);
-              if (!t[codePoint]) {
-                t[codePoint] = {};
+              if (!t2[codePoint]) {
+                t2[codePoint] = {};
               }
-              t = t[codePoint];
+              t2 = t2[codePoint];
             }
-            t._points = [];
+            t2._points = [];
             for (p = 0; p < points.length; p += 1) {
-              t._points[p] = points[p] || 0;
+              t2._points[p] = points[p] || 0;
             }
           }
         }
@@ -215,6 +215,7 @@ var DEFAULT_SETTINGS = {
   liveTriggerChars: ' .,!?;:\u2026\u2014\u2013"\xBB)]}',
   enablePasteTypograph: false,
   enableShortWordsJoin: false,
+  language: "auto",
   welcomeShown: false
 };
 
@@ -227,10 +228,578 @@ function createHypher() {
 
 // src/settings-tab.ts
 var import_obsidian = require("obsidian");
-var formatDescription = (unicode) => unicode ? "\u0421\u0435\u0439\u0447\u0430\u0441: Unicode (\\u00A0, \\u00AD)." : "\u0421\u0435\u0439\u0447\u0430\u0441: HTML (&nbsp;, &shy;).";
+
+// locales/ru.json
+var ru_default = {
+  "commands.applyHyphens": "\u0420\u0430\u0441\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B",
+  "commands.applyHyphensAndTypography": "\u0420\u0430\u0441\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B \u0438 \u043F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0443",
+  "commands.applyTypography": "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0443",
+  "commands.removeAllTypography": "\u0423\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0435 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0441\u043A\u0438\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B",
+  "commands.toggleLiveMode": "\u0412\u043A\u043B/\u0432\u044B\u043A\u043B live-\u0440\u0435\u0436\u0438\u043C",
+  "notices.changesNotFound": "ruTypographOB: \u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u0439 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E.",
+  "notices.applied": "ruTypographOB: \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u043E \u0437\u0430\u043C\u0435\u043D \u2014 {count}.",
+  "notices.noSymbols": "ruTypographOB: \u0422\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0441\u043A\u0438\u0445 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E.",
+  "notices.removed": "ruTypographOB: \u0443\u0434\u0430\u043B\u0435\u043D\u043E {count} \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432.",
+  "notices.liveOn": "ruTypographOB: live \u0432\u043A\u043B\u044E\u0447\u0451\u043D",
+  "notices.liveOff": "ruTypographOB: live \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D",
+  "notices.presetApplied": "ruTypographOB: \u043F\u0440\u0438\u043C\u0435\u043D\u0451\u043D \u043F\u0440\u0435\u0441\u0435\u0442 \xAB{name}\xBB",
+  "notices.formatUnicode": "ruTypographOB: \u0442\u0435\u043F\u0435\u0440\u044C \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F Unicode \u0444\u043E\u0440\u043C\u0430\u0442",
+  "notices.formatHtml": "ruTypographOB: \u0442\u0435\u043F\u0435\u0440\u044C \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F HTML \u0444\u043E\u0440\u043C\u0430\u0442",
+  "notices.yoNotLoaded": "ruTypographOB: \u0441\u043B\u043E\u0432\u0430\u0440\u044C \u0451\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0430 \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D \u2014 {error}",
+  "notices.yoLoaded": "ruTypographOB: \u0441\u043B\u043E\u0432\u0430\u0440\u044C \u0451\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0430 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D ({count} \u0441\u043B\u043E\u0432)",
+  "statusBar.liveOn": "live ON",
+  "statusBar.liveOff": "live OFF",
+  "statusBar.liveTooltip": "ruTypographOB: \u043A\u043B\u0438\u043A \u2014 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0438\u0442\u044C live",
+  "settings.title": "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 ruTypographOB",
+  "settings.language.name": "\u042F\u0437\u044B\u043A \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430",
+  "settings.language.desc": "\xAB\u0410\u0432\u0442\u043E\xBB \u2014 \u043F\u043E \u044F\u0437\u044B\u043A\u0443 \u0441\u0438\u0441\u0442\u0435\u043C\u044B Obsidian.",
+  "settings.language.auto": "\u0410\u0432\u0442\u043E ({detected})",
+  "settings.language.ru": "\u0420\u0443\u0441\u0441\u043A\u0438\u0439",
+  "settings.language.en": "English",
+  "settings.language.be": "\u0411\u0435\u043B\u0430\u0440\u0443\u0441\u043A\u0430\u044F",
+  "settings.presets.strict": "\u0421\u0442\u0440\u043E\u0433\u0430\u044F",
+  "settings.presets.strict.tooltip": "\u0412\u0441\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u0430 (\u043A\u0440\u043E\u043C\u0435 \u0440\u0438\u0441\u043A\u043E\u0432\u0430\u043D\u043D\u044B\u0445)",
+  "settings.presets.soft": "\u041C\u044F\u0433\u043A\u0430\u044F",
+  "settings.presets.soft.tooltip": "\u0422\u043E\u043B\u044C\u043A\u043E \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u044B\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u0430",
+  "settings.presets.publishing": "\u0418\u0437\u0434\u0430\u0442\u0435\u043B\u044C\u0441\u043A\u0430\u044F",
+  "settings.presets.publishing.tooltip": "\u0422\u0438\u043F\u043E\u0433\u0440\u0430\u0444-\u0441\u0442\u0438\u043B\u044C \u0431\u0435\u0437 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u043E\u0432",
+  "settings.presets.hyphensOnly": "\u0422\u043E\u043B\u044C\u043A\u043E \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B",
+  "settings.presets.hyphensOnly.tooltip": "\u0422\u043E\u043B\u044C\u043A\u043E \u043C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B",
+  "settings.groups.hyphens": "\u041F\u0435\u0440\u0435\u043D\u043E\u0441\u044B",
+  "settings.groups.spacesAndJoins": "\u041F\u0440\u043E\u0431\u0435\u043B\u044B \u0438 \u0441\u043A\u043B\u0435\u0439\u043A\u0438",
+  "settings.groups.symbols": "\u0421\u0438\u043C\u0432\u043E\u043B\u044B",
+  "settings.groups.numbers": "\u0427\u0438\u0441\u043B\u0430 \u0438 \u0432\u0430\u043B\u044E\u0442\u0430",
+  "settings.groups.quotesAndDashes": "\u041A\u0430\u0432\u044B\u0447\u043A\u0438 \u0438 \u0442\u0438\u0440\u0435",
+  "settings.groups.yo": "\u0401\u0444\u0438\u043A\u0430\u0442\u043E\u0440",
+  "settings.groups.live": "Live-\u0440\u0435\u0436\u0438\u043C",
+  "settings.groups.paste": "\u0412\u0441\u0442\u0430\u0432\u043A\u0430 \u0442\u0435\u043A\u0441\u0442\u0430",
+  "settings.groups.advanced": "\u0414\u043E\u043F\u043E\u043B\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u043E",
+  "settings.hyphens.softHyphens.name": "\u041C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B",
+  "settings.hyphens.softHyphens.desc": "\u0414\u043E\u0431\u0430\u0432\u043B\u044F\u0442\u044C \u043C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B (U+00AD) \u0432\u043D\u0443\u0442\u0440\u0438 \u0434\u043B\u0438\u043D\u043D\u044B\u0445 \u0441\u043B\u043E\u0432.",
+  "settings.hyphens.minWordLength.name": "\u041C\u0438\u043D\u0438\u043C\u0430\u043B\u044C\u043D\u0430\u044F \u0434\u043B\u0438\u043D\u0430 \u0441\u043B\u043E\u0432\u0430 \u0434\u043B\u044F \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u0430",
+  "settings.hyphens.minWordLength.desc": "\u0421\u043B\u043E\u0432\u0430 \u043A\u043E\u0440\u043E\u0447\u0435 \u043D\u0435 \u0440\u0430\u0437\u0431\u0438\u0432\u0430\u044E\u0442\u0441\u044F. \u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442 \u2014 5.",
+  "settings.spacesAndJoins.functionWords.name": "\u0421\u043B\u0443\u0436\u0435\u0431\u043D\u044B\u0435 \u0441\u043B\u043E\u0432\u0430",
+  "settings.spacesAndJoins.functionWords.desc": "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u043F\u0440\u0435\u0434\u043B\u043E\u0433\u0438 \u0438 \u0441\u043E\u044E\u0437\u044B \u0441\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u043C \u0441\u043B\u043E\u0432\u043E\u043C.",
+  "settings.spacesAndJoins.shortWords.name": "\u041A\u043E\u0440\u043E\u0442\u043A\u0438\u0435 \u0441\u043B\u043E\u0432\u0430 (1\u20132 \u0431\u0443\u043A\u0432\u044B)",
+  "settings.spacesAndJoins.shortWords.desc": "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435 \u0441\u043B\u043E\u0432\u0430: \xAB\u043E\u043D \u0431\u044B\u043B\xBB \u2192 \xAB\u043E\u043D \u0431\u044B\u043B\xBB. \u041D\u0435\u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u043E, \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u043E.",
+  "settings.spacesAndJoins.particles.name": "\u0427\u0430\u0441\u0442\u0438\u0446\u044B",
+  "settings.spacesAndJoins.particles.desc": "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \xAB\u0431\u044B\xBB, \xAB\u043B\u0438\xBB, \xAB\u0436\u0435\xBB \u0441 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u043C \u0441\u043B\u043E\u0432\u043E\u043C.",
+  "settings.spacesAndJoins.addressParts.name": "\u0410\u0434\u0440\u0435\u0441\u043D\u044B\u0435 \u0447\u0430\u0441\u0442\u0438",
+  "settings.spacesAndJoins.addressParts.desc": "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0430\u0434\u0440\u0435\u0441\u043D\u044B\u0435 \u0447\u0430\u0441\u0442\u0438 \u0441 \u043D\u043E\u043C\u0435\u0440\u043E\u043C (\u0434\u043E\u043C 14).",
+  "settings.spacesAndJoins.references.name": "\u0421\u0441\u044B\u043B\u043A\u0438 (\u2116, \xA7, \u0441\u0442\u0440.)",
+  "settings.spacesAndJoins.references.desc": "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0441\u043E\u043A\u0440\u0430\u0449\u0435\u043D\u0438\u044F \u0441 \u043D\u043E\u043C\u0435\u0440\u043E\u043C.",
+  "settings.spacesAndJoins.units.name": "\u0415\u0434\u0438\u043D\u0438\u0446\u044B \u0438\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F",
+  "settings.spacesAndJoins.units.desc": "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0447\u0438\u0441\u043B\u043E \u0441 \u0435\u0434\u0438\u043D\u0438\u0446\u0435\u0439: 15 \u043A\u0433, 25 \xB0C.",
+  "settings.spacesAndJoins.numberWords.name": "\u0427\u0438\u0441\u043B\u0430 \u0438 \u0441\u043B\u043E\u0432\u0430",
+  "settings.spacesAndJoins.numberWords.desc": "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0447\u0438\u0441\u043B\u043E \u0441\u043E \u0441\u043B\u043E\u0432\u043E\u043C: 5 \u043B\u0435\u0442, 5 \u043C\u0430\u044F.",
+  "settings.spacesAndJoins.parentheses.name": "\u0421\u043B\u043E\u0432\u043E \u0441 \u0430\u0431\u0431\u0440\u0435\u0432\u0438\u0430\u0442\u0443\u0440\u043E\u0439",
+  "settings.spacesAndJoins.parentheses.desc": "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0441\u043B\u043E\u0432\u043E \u0441 \u0430\u0431\u0431\u0440\u0435\u0432\u0438\u0430\u0442\u0443\u0440\u043E\u0439 \u0432 \u0441\u043A\u043E\u0431\u043A\u0430\u0445: \u0442\u0435\u043A\u0441\u0442 (\u043A\u0433).",
+  "settings.spacesAndJoins.numberAnyWord.name": "NBSP \u043F\u043E\u0441\u043B\u0435 \u0447\u0438\u0441\u043B\u0430",
+  "settings.spacesAndJoins.numberAnyWord.desc": "\u041E\u0431\u0449\u0435\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u043E: 5 \u0433\u0440\u0430\u043C\u043C \u2192 5 \u0433\u0440\u0430\u043C\u043C (\u0442\u043E\u043B\u044C\u043A\u043E \u043A\u0438\u0440\u0438\u043B\u043B\u0438\u0446\u0430).",
+  "settings.spacesAndJoins.extendedNbsp.name": "\u0420\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u043D\u044B\u0435 NBSP",
+  "settings.spacesAndJoins.extendedNbsp.desc": "\u0418\u043D\u0438\u0446\u0438\u0430\u043B\u044B, \xA7, P.S., \u0442. \u0434., \u0432\u0432., \u0433\u0433., \u041E\u041E\u041E, \u0440\u0443\u0431./\u043A\u043E\u043F.",
+  "settings.spacesAndJoins.sentenceEndNbsp.name": "NBSP \u0432 \u043A\u043E\u043D\u0446\u0435 \u0444\u0440\u0430\u0437\u044B",
+  "settings.spacesAndJoins.sentenceEndNbsp.desc": "\u041D\u0435 \u043E\u0442\u0440\u044B\u0432\u0430\u0442\u044C \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0435 \u043A\u043E\u0440\u043E\u0442\u043A\u043E\u0435 \u0441\u043B\u043E\u0432\u043E: \xAB\u0437\u0430 5.\xBB, \xAB\u0438 \u0432\u043E\u0442.\xBB.",
+  "settings.spacesAndJoins.spaceCleanup.name": "\u041B\u0438\u0448\u043D\u0438\u0435 \u043F\u0440\u043E\u0431\u0435\u043B\u044B",
+  "settings.spacesAndJoins.spaceCleanup.desc": "\u0423\u0434\u0430\u043B\u044F\u0442\u044C \u0434\u0432\u043E\u0439\u043D\u044B\u0435 \u043F\u0440\u043E\u0431\u0435\u043B\u044B, \u043F\u0440\u043E\u0431\u0435\u043B\u044B \u043F\u0435\u0440\u0435\u0434 \u043F\u0443\u043D\u043A\u0442\u0443\u0430\u0446\u0438\u0435\u0439.",
+  "settings.symbols.ellipsis.name": "\u041C\u043D\u043E\u0433\u043E\u0442\u043E\u0447\u0438\u0435",
+  "settings.symbols.ellipsis.desc": "\xAB...\xBB \u2192 \xAB\u2026\xBB.",
+  "settings.symbols.punctuation.name": "\u041F\u043E\u0432\u0442\u043E\u0440\u044F\u044E\u0449\u0430\u044F\u0441\u044F \u043F\u0443\u043D\u043A\u0442\u0443\u0430\u0446\u0438\u044F",
+  "settings.symbols.punctuation.desc": "!!! \u2192 !, !? \u2192 ?!, ?\u2026 \u2192 ?..",
+  "settings.symbols.arrows.name": "\u0421\u0442\u0440\u0435\u043B\u043A\u0438",
+  "settings.symbols.arrows.desc": "-> \u2192 \u2192, => \u2192 \u21D2",
+  "settings.symbols.mathSymbols.name": "\u041C\u0430\u0442\u0435\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B",
+  "settings.symbols.mathSymbols.desc": "!= \u2192 \u2260, <= \u2192 \u2264, +- \u2192 \xB1",
+  "settings.symbols.copyright.name": "\u041A\u043E\u043F\u0438\u0440\u0430\u0439\u0442",
+  "settings.symbols.copyright.desc": "(c) \u2192 \xA9, (tm) \u2192 \u2122",
+  "settings.symbols.fractions.name": "\u0414\u0440\u043E\u0431\u0438",
+  "settings.symbols.fractions.desc": "1/2 \u2192 \xBD, 1/4 \u2192 \xBC, 3/4 \u2192 \xBE",
+  "settings.symbols.apostrophe.name": "\u0410\u043F\u043E\u0441\u0442\u0440\u043E\u0444",
+  "settings.symbols.apostrophe.desc": "\u041E'\u041A\u043E\u043D\u043D\u043E\u0440 \u2192 \u041E\u2019\u041A\u043E\u043D\u043D\u043E\u0440",
+  "settings.symbols.symbolsMisc.name": "\u0421\u043F\u0435\u0446\u0441\u0438\u043C\u0432\u043E\u043B\u044B",
+  "settings.symbols.symbolsMisc.desc": "\u2116\u2116 \u2192 \u2116, \u2026\u0434\u0440\u0443\u0433 \u2192 \u2026 \u0434\u0440\u0443\u0433",
+  "settings.symbols.romanNumerals.name": "\u0420\u0438\u043C\u0441\u043A\u0438\u0435 \u0446\u0438\u0444\u0440\u044B",
+  "settings.symbols.romanNumerals.desc": "\u041A\u0438\u0440\u0438\u043B\u043B\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0425/\u0406 \u0432 \u0440\u0438\u043C\u0441\u043A\u0438\u0445 \u0446\u0438\u0444\u0440\u0430\u0445 \u2192 \u043B\u0430\u0442\u0438\u043D\u0441\u043A\u0438\u0435: \u0425\u0425I \u2192 XXI.",
+  "settings.symbols.wordRepeats.name": "\u041F\u043E\u0432\u0442\u043E\u0440\u044B \u0441\u043B\u043E\u0432",
+  "settings.symbols.wordRepeats.desc": "\xAB\u0438 \u0438\xBB \u2192 \xAB\u0438\xBB. \u041C\u043E\u0436\u0435\u0442 \u0437\u0430\u0434\u0435\u0442\u044C \u043F\u043E\u044D\u0437\u0438\u044E.",
+  "settings.symbols.forceSpaces.name": "\u041F\u0440\u043E\u0431\u0435\u043B \u043F\u043E\u0441\u043B\u0435 \u0437\u043D\u0430\u043A\u043E\u0432",
+  "settings.symbols.forceSpaces.desc": "\u0415\u0441\u043B\u0438 \u043F\u043E\u0441\u043B\u0435 : , ; ! ? \u043D\u0435\u0442 \u043F\u0440\u043E\u0431\u0435\u043B\u0430 \u2014 \u0434\u043E\u0431\u0430\u0432\u0438\u0442\u044C.",
+  "settings.symbols.normalizeNbsp.name": "\u041D\u043E\u0440\u043C\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u044F NBSP",
+  "settings.symbols.normalizeNbsp.desc": "\u0417\u0430\u043C\u0435\u043D\u0438\u0442\u044C NBSP \u043D\u0430 \u043F\u0440\u043E\u0431\u0435\u043B \u043F\u0435\u0440\u0435\u0434 \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u043E\u0439.",
+  "settings.numbers.numberFormatting.name": "\u0424\u043E\u0440\u043C\u0430\u0442 \u0447\u0438\u0441\u0435\u043B",
+  "settings.numbers.numberFormatting.desc": "2345123 \u2192 2 345 123, 3.14 \u2192 3,14. \u041D\u0435 \u0442\u0440\u043E\u0433\u0430\u0435\u0442 \u0433\u043E\u0434\u044B \u0438 IP.",
+  "settings.numbers.currency.name": "\u0412\u0430\u043B\u044E\u0442\u0430",
+  "settings.numbers.currency.desc": "100 \u0440\u0443\u0431. \u2192 100 \u20BD, $100 \u2192 100 $.",
+  "settings.numbers.ordinals.name": "\u041F\u043E\u0440\u044F\u0434\u043A\u043E\u0432\u044B\u0435",
+  "settings.numbers.ordinals.desc": "25-\u044B\u0439 \u2192 25-\u0439, 10-\u043E\u0433\u043E \u2192 10-\u0433\u043E.",
+  "settings.numbers.isoDates.name": "ISO-\u0434\u0430\u0442\u044B \u0438 \u043C\u0435\u0441\u044F\u0446\u044B",
+  "settings.numbers.isoDates.desc": "2023-10-25 \u2192 25.10.2023, 2 \u041C\u0430\u044F \u2192 2 \u043C\u0430\u044F.",
+  "settings.numbers.millionsNbsp.name": "\u041C\u043B\u043D/\u043C\u043B\u0440\u0434 NBSP",
+  "settings.numbers.millionsNbsp.desc": "5 \u043C\u043B\u043D \u2192 5 \u043C\u043B\u043D.",
+  "settings.numbers.phones.name": "\u0422\u0435\u043B\u0435\u0444\u043E\u043D\u044B",
+  "settings.numbers.phones.desc": "8 (800) 555-55-50 \u2192 +7 (800) 555-55-50.",
+  "settings.quotesAndDashes.quotes.name": "\u041A\u043E\u043D\u0432\u0435\u0440\u0442\u0430\u0446\u0438\u044F \u043A\u0430\u0432\u044B\u0447\u0435\u043A",
+  "settings.quotesAndDashes.quotes.desc": '\xAB\u043F\u0440\u0438\u0432\u0435\u0442\xBB, \u0432\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0435: "a "b"" \u2192 \xABa \u201Eb\u201C\xBB.',
+  "settings.quotesAndDashes.dialogueDashes.name": "\u0414\u0438\u0430\u043B\u043E\u0433\u043E\u0432\u044B\u0435 \u0442\u0438\u0440\u0435",
+  "settings.quotesAndDashes.dialogueDashes.desc": "- \u041F\u0440\u0438\u0432\u0435\u0442 \u2192 \u2014 \u041F\u0440\u0438\u0432\u0435\u0442 (\u0432 \u043D\u0430\u0447\u0430\u043B\u0435 \u0441\u0442\u0440\u043E\u043A\u0438 \u043F\u0435\u0440\u0435\u0434 \u0437\u0430\u0433\u043B\u0430\u0432\u043D\u043E\u0439).",
+  "settings.quotesAndDashes.extendedDashes.name": "\u0420\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u043D\u044B\u0435 \u0442\u0438\u0440\u0435",
+  "settings.quotesAndDashes.extendedDashes.desc": "80-90-\u0435, XVII-XVIII, 10-15 \u043C\u0430\u044F, \u043F\u043D-\u0432\u0442, \u043A\u043E\u0435-\u043A\u0442\u043E, \u0438\u0437-\u0437\u0430.",
+  "settings.yo.enable.name": "\u0401\u0444\u0438\u043A\u0430\u0442\u043E\u0440 (\u0435 \u2192 \u0451)",
+  "settings.yo.enable.desc": "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C \xAB\u0435\xBB \u043D\u0430 \xAB\u0451\xBB \u043F\u043E \u0441\u043B\u043E\u0432\u0430\u0440\u044E yo.json.",
+  "settings.yo.path.name": "\u041F\u0443\u0442\u044C \u043A \u0441\u043B\u043E\u0432\u0430\u0440\u044E",
+  "settings.yo.path.desc": "\u041F\u0430\u043F\u043A\u0430 \u0441 yo.json \u043E\u0442\u043D\u043E\u0441\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u043F\u0430\u043F\u043A\u0438 \u043F\u043B\u0430\u0433\u0438\u043D\u0430. \u041F\u0443\u0441\u0442\u043E = \xABdata/\xBB.",
+  "settings.yo.reload.name": "\u041F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0441\u043B\u043E\u0432\u0430\u0440\u044C",
+  "settings.yo.reload.desc": "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0432 yo.json \u0431\u0435\u0437 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0430.",
+  "settings.yo.reload.button": "\u041F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C",
+  "settings.yo.statusLoaded": "\u2714 \u0417\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u043E {count} \u0441\u043B\u043E\u0432 \u0438\u0437 {path}",
+  "settings.yo.statusError": "\u26A0 \u0421\u043B\u043E\u0432\u0430\u0440\u044C \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D: {error} ({path})",
+  "settings.live.enable.name": "\u0416\u0438\u0432\u043E\u0439 \u0440\u0435\u0436\u0438\u043C (\u0431\u0435\u0437 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u043E\u0432)",
+  "settings.live.enable.desc": "\u0410\u0432\u0442\u043E\u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u043F\u0440\u0438 \u0432\u0432\u043E\u0434\u0435. Undo \u043E\u0442\u043A\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u0432\u0441\u044E \u0441\u0442\u0440\u043E\u043A\u0443.",
+  "settings.live.triggers.name": "\u0422\u0440\u0438\u0433\u0433\u0435\u0440\u043D\u044B\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B",
+  "settings.live.triggers.desc": "\u0421\u0438\u043C\u0432\u043E\u043B\u044B, \u043F\u043E\u0441\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u043A\u043E\u0442\u043E\u0440\u044B\u0445 \u0441\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 live. Enter \u2014 \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E.",
+  "settings.paste.enable.name": "\u041E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0442\u044C \u0432\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u043C\u044B\u0439 \u0442\u0435\u043A\u0441\u0442",
+  "settings.paste.enable.desc": "\u041F\u0440\u0438 \u0432\u0441\u0442\u0430\u0432\u043A\u0435 \u043F\u0440\u0438\u043C\u0435\u043D\u044F\u0442\u044C \u043F\u0440\u0430\u0432\u0438\u043B\u0430. \u041D\u0435 \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442 \u0432 code/math/frontmatter.",
+  "settings.advanced.customReplacements.name": "\u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044C\u0441\u043A\u0438\u0435 \u0437\u0430\u043C\u0435\u043D\u044B",
+  "settings.advanced.customReplacements.desc": "\u041F\u0440\u0438\u043C\u0435\u043D\u044F\u0442\u044C \u043F\u0440\u0430\u0432\u0438\u043B\u0430 \u0438\u0437 textarea \u043D\u0438\u0436\u0435.",
+  "settings.advanced.rules.name": "\u041F\u0440\u0430\u0432\u0438\u043B\u0430 \u0437\u0430\u043C\u0435\u043D",
+  "settings.advanced.rules.desc": "\u041A\u0430\u0436\u0434\u043E\u0435 \u0441 \u043D\u043E\u0432\u043E\u0439 \u0441\u0442\u0440\u043E\u043A\u0438: regex/plain/!\u0437\u0430\u0449\u0438\u0442\u0430/\u0451-\u0441\u043B\u043E\u0432\u043E/\u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439.",
+  "settings.advanced.rules.placeholder": "/\\b(\u0442\\.\u0435\\.)\\b/gi|\u0442\u043E \u0435\u0441\u0442\u044C\n\u0441\u043B\u043E\u0432\u043E1|\u0441\u043B\u043E\u0432\u043E2\n!\u0432\u0441\u0435 \u043B\u044E\u0434\u0438\n\u0451\u043B\u043A\u0430",
+  "settings.advanced.format.name": "\u0424\u043E\u0440\u043C\u0430\u0442 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432",
+  "settings.advanced.format.descUnicode": "\u0421\u0435\u0439\u0447\u0430\u0441: Unicode (\\u00A0, \\u00AD). \u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0443\u0435\u0442\u0441\u044F.",
+  "settings.advanced.format.descHtml": "\u0421\u0435\u0439\u0447\u0430\u0441: HTML (&nbsp;, &shy;). \u0422\u043E\u043B\u044C\u043A\u043E \u0434\u043B\u044F \u044D\u043A\u0441\u043F\u043E\u0440\u0442\u0430.",
+  "settings.advanced.preview.name": "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043F\u0440\u0435\u0432\u044C\u044E",
+  "settings.advanced.preview.desc": "\u041F\u0435\u0440\u0435\u0434 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u0435\u043C \u2014 \u043C\u043E\u0434\u0430\u043B\u043A\u0430 \u0441\u043E \u0441\u0447\u0451\u0442\u0447\u0438\u043A\u043E\u043C \u0438 diff.",
+  "welcome.title": "\u{1F44B} \u0414\u043E\u0431\u0440\u043E \u043F\u043E\u0436\u0430\u043B\u043E\u0432\u0430\u0442\u044C \u0432 ruTypographOB",
+  "welcome.intro": "\u041F\u043B\u0430\u0433\u0438\u043D \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0440\u0430\u0441\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u0442 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0443 \u0432 \u0440\u0443\u0441\u0441\u043A\u043E\u043C \u0442\u0435\u043A\u0441\u0442\u0435: \xAB\u0451\u043B\u043E\u0447\u043A\u0438\xBB, \u043D\u0435\u0440\u0430\u0437\u0440\u044B\u0432\u043D\u044B\u0435 \u043F\u0440\u043E\u0431\u0435\u043B\u044B, \u043C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B, \u0442\u0438\u0440\u0435, \u0447\u0438\u0441\u043B\u0430, \u0432\u0430\u043B\u044E\u0442\u0443 \u0438 \u043C\u043D\u043E\u0433\u043E\u0435 \u0434\u0440\u0443\u0433\u043E\u0435.",
+  "welcome.quickStartTitle": "\u0411\u044B\u0441\u0442\u0440\u044B\u0439 \u0441\u0442\u0430\u0440\u0442",
+  "welcome.quickStartItems": "Ctrl/Cmd+Shift+T \u2014 \u043F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0443 \u043A \u0437\u0430\u043C\u0435\u0442\u043A\u0435 \u0438\u043B\u0438 \u0432\u044B\u0434\u0435\u043B\u0435\u043D\u0438\u044E\nCtrl/Cmd+Shift+Alt+T \u2014 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B + \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0430\nCtrl/Cmd+Alt+T \u2014 \u0432\u043A\u043B/\u0432\u044B\u043A\u043B live-\u0440\u0435\u0436\u0438\u043C",
+  "welcome.importantTitle": "\u0427\u0442\u043E \u0432\u0430\u0436\u043D\u043E \u0437\u043D\u0430\u0442\u044C",
+  "welcome.importantItems": "\u041A\u043E\u0434, \u0444\u043E\u0440\u043C\u0443\u043B\u044B, \u0441\u0441\u044B\u043B\u043A\u0438, frontmatter, callouts, Templater \u2014 \u0437\u0430\u0449\u0438\u0449\u0435\u043D\u044B\nUndo (Ctrl+Z) \u043E\u0442\u043A\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u043E\u0434\u043D\u0438\u043C \u0448\u0430\u0433\u043E\u043C\n40+ \u043F\u0440\u0430\u0432\u0438\u043B \u0432 8 \u0433\u0440\u0443\u043F\u043F\u0430\u0445, 4 \u043F\u0440\u0435\u0441\u0435\u0442\u0430 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A",
+  "welcome.presetsTitle": "\u041F\u0440\u0435\u0441\u0435\u0442\u044B",
+  "welcome.presetsItems": "\u0421\u0442\u0440\u043E\u0433\u0430\u044F \u2014 \u0432\u0441\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u0430\n\u041C\u044F\u0433\u043A\u0430\u044F \u2014 \u0442\u043E\u043B\u044C\u043A\u043E \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u044B\u0435\n\u0418\u0437\u0434\u0430\u0442\u0435\u043B\u044C\u0441\u043A\u0430\u044F \u2014 \u0434\u043B\u044F \u0432\u0451\u0440\u0441\u0442\u043A\u0438\n\u0422\u043E\u043B\u044C\u043A\u043E \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B \u2014 \u0431\u0435\u0437 \u043E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0445 \u043F\u0440\u0430\u0432\u0438\u043B",
+  "welcome.okButton": "\u041F\u043E\u043D\u044F\u0442\u043D\u043E",
+  "welcome.settingsButton": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438",
+  "preview.title": "\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0438 ({context}) \u2014 {total} \u0437\u0430\u043C\u0435\u043D",
+  "preview.contextAll": "\u0432\u0441\u044F \u0437\u0430\u043C\u0435\u0442\u043A\u0430",
+  "preview.contextSelection": "\u0432\u044B\u0434\u0435\u043B\u0435\u043D\u0438\u0435",
+  "preview.changesByRule": "\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u043F\u043E \u043F\u0440\u0430\u0432\u0438\u043B\u0430\u043C",
+  "preview.changedLines": "\u0418\u0437\u043C\u0435\u043D\u0451\u043D\u043D\u044B\u0435 \u0441\u0442\u0440\u043E\u043A\u0438",
+  "preview.columnBefore": "\u0411\u044B\u043B\u043E",
+  "preview.columnAfter": "\u0421\u0442\u0430\u043B\u043E",
+  "preview.moreLines": "\u2026\u0438 \u0435\u0449\u0451 {n} \u0438\u0437\u043C\u0435\u043D\u0451\u043D\u043D\u044B\u0445 \u0441\u0442\u0440\u043E\u043A",
+  "preview.legend": "\u2423 = \u043D\u0435\u0440\u0430\u0437\u0440\u044B\u0432\u043D\u044B\u0439 \u043F\u0440\u043E\u0431\u0435\u043B (NBSP), \xAC = \u043C\u044F\u0433\u043A\u0438\u0439 \u043F\u0435\u0440\u0435\u043D\u043E\u0441 (SHY)",
+  "preview.apply": "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C",
+  "preview.cancel": "\u041E\u0442\u043C\u0435\u043D\u0430",
+  "preview.dontShowAgain": " \u0411\u043E\u043B\u044C\u0448\u0435 \u043D\u0435 \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C",
+  "confirm.removeAll.title": "\u0423\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0435 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0441\u043A\u0438\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B?",
+  "confirm.removeAll.message": "\u0411\u0443\u0434\u0435\u0442 \u0443\u0434\u0430\u043B\u0435\u043D\u043E {count} \u043D\u0435\u0440\u0430\u0437\u0440\u044B\u0432\u043D\u044B\u0445 \u043F\u0440\u043E\u0431\u0435\u043B\u043E\u0432 \u0438 \u043C\u044F\u0433\u043A\u0438\u0445 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u043E\u0432 (\u0432\u043A\u043B\u044E\u0447\u0430\u044F \u0432\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u043D\u044B\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E). \u0414\u0435\u0439\u0441\u0442\u0432\u0438\u0435 \u043D\u0435\u043B\u044C\u0437\u044F \u043E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0438\u043D\u0430\u0447\u0435 \u043A\u0430\u043A \u0447\u0435\u0440\u0435\u0437 Ctrl+Z.",
+  "confirm.removeAll.confirm": "\u0423\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0451",
+  "confirm.removeAll.cancel": "\u041E\u0442\u043C\u0435\u043D\u0430",
+  "errors.regexError": "ruTypographOB: \u041E\u0448\u0438\u0431\u043A\u0430 \u0432 \u0440\u0435\u0433\u0443\u043B\u044F\u0440\u043D\u043E\u043C \u0432\u044B\u0440\u0430\u0436\u0435\u043D\u0438\u0438: {regex}"
+};
+
+// locales/en.json
+var en_default = {
+  "commands.applyHyphens": "Insert soft hyphens",
+  "commands.applyHyphensAndTypography": "Insert hyphens and apply typography",
+  "commands.applyTypography": "Apply typography",
+  "commands.removeAllTypography": "Remove all typographic symbols",
+  "commands.toggleLiveMode": "Toggle live mode",
+  "notices.changesNotFound": "ruTypographOB: No changes found.",
+  "notices.applied": "ruTypographOB: {count} replacements applied.",
+  "notices.noSymbols": "ruTypographOB: No typographic symbols found.",
+  "notices.removed": "ruTypographOB: {count} symbols removed.",
+  "notices.liveOn": "ruTypographOB: live mode enabled",
+  "notices.liveOff": "ruTypographOB: live mode disabled",
+  "notices.presetApplied": 'ruTypographOB: preset "{name}" applied',
+  "notices.formatUnicode": "ruTypographOB: Unicode format enabled",
+  "notices.formatHtml": "ruTypographOB: HTML format enabled",
+  "notices.yoNotLoaded": "ruTypographOB: yo dictionary not loaded \u2014 {error}",
+  "notices.yoLoaded": "ruTypographOB: yo dictionary loaded ({count} words)",
+  "statusBar.liveOn": "live ON",
+  "statusBar.liveOff": "live OFF",
+  "statusBar.liveTooltip": "ruTypographOB: click to toggle live mode",
+  "settings.title": "ruTypographOB settings",
+  "settings.language.name": "Interface language",
+  "settings.language.desc": '"Auto" \u2014 follow Obsidian language.',
+  "settings.language.auto": "Auto ({detected})",
+  "settings.language.ru": "\u0420\u0443\u0441\u0441\u043A\u0438\u0439",
+  "settings.language.en": "English",
+  "settings.language.be": "\u0411\u0435\u043B\u0430\u0440\u0443\u0441\u043A\u0430\u044F",
+  "settings.presets.strict": "Strict",
+  "settings.presets.strict.tooltip": "All rules (except risky ones)",
+  "settings.presets.soft": "Soft",
+  "settings.presets.soft.tooltip": "Safe rules only",
+  "settings.presets.publishing": "Publishing",
+  "settings.presets.publishing.tooltip": "Typography-style, no hyphens",
+  "settings.presets.hyphensOnly": "Hyphens only",
+  "settings.presets.hyphensOnly.tooltip": "Only soft hyphens",
+  "settings.groups.hyphens": "Hyphens",
+  "settings.groups.spacesAndJoins": "Spaces & joins",
+  "settings.groups.symbols": "Symbols",
+  "settings.groups.numbers": "Numbers & currency",
+  "settings.groups.quotesAndDashes": "Quotes & dashes",
+  "settings.groups.yo": "Yo-ifier",
+  "settings.groups.live": "Live mode",
+  "settings.groups.paste": "Paste handling",
+  "settings.groups.advanced": "Advanced",
+  "settings.hyphens.softHyphens.name": "Soft hyphens",
+  "settings.hyphens.softHyphens.desc": "Insert U+00AD inside long words.",
+  "settings.hyphens.minWordLength.name": "Minimum word length",
+  "settings.hyphens.minWordLength.desc": "Shorter words are not split. Standard is 5.",
+  "settings.spacesAndJoins.functionWords.name": "Function words",
+  "settings.spacesAndJoins.functionWords.desc": "Join prepositions and conjunctions to the next word.",
+  "settings.spacesAndJoins.shortWords.name": "Short words (1\u20132 letters)",
+  "settings.spacesAndJoins.shortWords.desc": "Join short words to the next one. Non-standard, off by default.",
+  "settings.spacesAndJoins.particles.name": "Particles",
+  "settings.spacesAndJoins.particles.desc": "Join particles to the previous word.",
+  "settings.spacesAndJoins.addressParts.name": "Address parts",
+  "settings.spacesAndJoins.addressParts.desc": "Join address parts to the number.",
+  "settings.spacesAndJoins.references.name": "References (\u2116, \xA7, p.)",
+  "settings.spacesAndJoins.references.desc": "Join abbreviations to numbers.",
+  "settings.spacesAndJoins.units.name": "Units",
+  "settings.spacesAndJoins.units.desc": "Join number and unit: 15 kg, 25 \xB0C.",
+  "settings.spacesAndJoins.numberWords.name": "Numbers and words",
+  "settings.spacesAndJoins.numberWords.desc": "Join number and word: 5 years, 5 May.",
+  "settings.spacesAndJoins.parentheses.name": "Word with abbreviation",
+  "settings.spacesAndJoins.parentheses.desc": "Join word and abbreviation in brackets: text (kg).",
+  "settings.spacesAndJoins.numberAnyWord.name": "NBSP after number",
+  "settings.spacesAndJoins.numberAnyWord.desc": "General rule: 5 grams \u2192 5 grams (Cyrillic only).",
+  "settings.spacesAndJoins.extendedNbsp.name": "Extended NBSP",
+  "settings.spacesAndJoins.extendedNbsp.desc": "Initials, \xA7, P.S., etc., centuries, years, LLC, rub./kop.",
+  "settings.spacesAndJoins.sentenceEndNbsp.name": "NBSP at sentence end",
+  "settings.spacesAndJoins.sentenceEndNbsp.desc": "Keep the last short word together.",
+  "settings.spacesAndJoins.spaceCleanup.name": "Extra spaces",
+  "settings.spacesAndJoins.spaceCleanup.desc": "Remove double spaces and spaces before punctuation.",
+  "settings.symbols.ellipsis.name": "Ellipsis",
+  "settings.symbols.ellipsis.desc": "... \u2192 \u2026",
+  "settings.symbols.punctuation.name": "Repeated punctuation",
+  "settings.symbols.punctuation.desc": "!!! \u2192 !, !? \u2192 ?!, ?\u2026 \u2192 ?..",
+  "settings.symbols.arrows.name": "Arrows",
+  "settings.symbols.arrows.desc": "-> \u2192 \u2192, => \u2192 \u21D2",
+  "settings.symbols.mathSymbols.name": "Math symbols",
+  "settings.symbols.mathSymbols.desc": "!= \u2192 \u2260, <= \u2192 \u2264, +- \u2192 \xB1",
+  "settings.symbols.copyright.name": "Copyright",
+  "settings.symbols.copyright.desc": "(c) \u2192 \xA9, (tm) \u2192 \u2122",
+  "settings.symbols.fractions.name": "Fractions",
+  "settings.symbols.fractions.desc": "1/2 \u2192 \xBD, 1/4 \u2192 \xBC, 3/4 \u2192 \xBE",
+  "settings.symbols.apostrophe.name": "Apostrophe",
+  "settings.symbols.apostrophe.desc": "O'Connor \u2192 O\u2019Connor",
+  "settings.symbols.symbolsMisc.name": "Misc symbols",
+  "settings.symbols.symbolsMisc.desc": "\u2116\u2116 \u2192 \u2116, \u2026word \u2192 \u2026 word",
+  "settings.symbols.romanNumerals.name": "Roman numerals",
+  "settings.symbols.romanNumerals.desc": "Cyrillic \u0425/\u0406 in Roman numerals \u2192 Latin: \u0425\u0425I \u2192 XXI.",
+  "settings.symbols.wordRepeats.name": "Word repeats",
+  "settings.symbols.wordRepeats.desc": '"\u0438 \u0438" \u2192 "\u0438". May affect poetry.',
+  "settings.symbols.forceSpaces.name": "Space after punctuation",
+  "settings.symbols.forceSpaces.desc": "Insert space after : , ; ! ? when missing.",
+  "settings.symbols.normalizeNbsp.name": "Normalize NBSP",
+  "settings.symbols.normalizeNbsp.desc": "Replace NBSP with space before processing.",
+  "settings.numbers.numberFormatting.name": "Number formatting",
+  "settings.numbers.numberFormatting.desc": "2345123 \u2192 2 345 123, 3.14 \u2192 3,14. Skips years and IP.",
+  "settings.numbers.currency.name": "Currency",
+  "settings.numbers.currency.desc": "100 RUB \u2192 100 \u20BD, $100 \u2192 100 $.",
+  "settings.numbers.ordinals.name": "Ordinals",
+  "settings.numbers.ordinals.desc": "25-th \u2192 25th, 10-\u0433\u043E \u2192 10-\u0433\u043E.",
+  "settings.numbers.isoDates.name": "ISO dates and months",
+  "settings.numbers.isoDates.desc": "2023-10-25 \u2192 25.10.2023, 2 May \u2192 2 may.",
+  "settings.numbers.millionsNbsp.name": "Million/billion NBSP",
+  "settings.numbers.millionsNbsp.desc": "5 million \u2192 5 million.",
+  "settings.numbers.phones.name": "Phones",
+  "settings.numbers.phones.desc": "8 (800) 555-55-50 \u2192 +7 (800) 555-55-50.",
+  "settings.quotesAndDashes.quotes.name": "Quotes",
+  "settings.quotesAndDashes.quotes.desc": '"hello" \u2192 \xABhello\xBB, nested: "a "b"" \u2192 \xABa \u201Eb\u201C\xBB.',
+  "settings.quotesAndDashes.dialogueDashes.name": "Dialogue dashes",
+  "settings.quotesAndDashes.dialogueDashes.desc": "- Hello \u2192 \u2014 Hello (at line start before capital).",
+  "settings.quotesAndDashes.extendedDashes.name": "Extended dashes",
+  "settings.quotesAndDashes.extendedDashes.desc": "80-90s, XVII-XVIII, 10-15 May, Mon-Tue, some-one.",
+  "settings.yo.enable.name": "Yo-ifier (\u0435 \u2192 \u0451)",
+  "settings.yo.enable.desc": "Replace \u0435 with \u0451 according to yo.json.",
+  "settings.yo.path.name": "Dictionary path",
+  "settings.yo.path.desc": 'Folder with yo.json relative to plugin folder. Empty = "data/".',
+  "settings.yo.reload.name": "Reload dictionary",
+  "settings.yo.reload.desc": "Apply yo.json changes without restart.",
+  "settings.yo.reload.button": "Reload",
+  "settings.yo.statusLoaded": "\u2714 {count} words loaded from {path}",
+  "settings.yo.statusError": "\u26A0 Dictionary not loaded: {error} ({path})",
+  "settings.live.enable.name": "Live mode (no hyphens)",
+  "settings.live.enable.desc": "Auto-apply on input. Undo reverts whole line.",
+  "settings.live.triggers.name": "Trigger characters",
+  "settings.live.triggers.desc": "Characters that trigger live processing. Enter is separate.",
+  "settings.paste.enable.name": "Process pasted text",
+  "settings.paste.enable.desc": "Apply rules on paste. Skipped inside code/math/frontmatter.",
+  "settings.advanced.customReplacements.name": "Custom replacements",
+  "settings.advanced.customReplacements.desc": "Apply rules from textarea below.",
+  "settings.advanced.rules.name": "Replacement rules",
+  "settings.advanced.rules.desc": "One per line: regex/plain/!protect/yo-word/comment.",
+  "settings.advanced.rules.placeholder": "/\\bth\\.e\\.\\b/gi|that is\nword1|word2\n!protected phrase\n\u0451\u043B\u043A\u0430",
+  "settings.advanced.format.name": "Character format",
+  "settings.advanced.format.descUnicode": "Now: Unicode (\\u00A0, \\u00AD). Recommended.",
+  "settings.advanced.format.descHtml": "Now: HTML (&nbsp;, &shy;). For export only.",
+  "settings.advanced.preview.name": "Show preview",
+  "settings.advanced.preview.desc": "Show modal with counters and diff before applying.",
+  "welcome.title": "\u{1F44B} Welcome to ruTypographOB",
+  "welcome.intro": "The plugin automatically applies typography to Russian text: quotes, non-breaking spaces, soft hyphens, dashes, numbers, currency and more.",
+  "welcome.quickStartTitle": "Quick start",
+  "welcome.quickStartItems": "Ctrl/Cmd+Shift+T \u2014 apply typography to note or selection\nCtrl/Cmd+Shift+Alt+T \u2014 hyphens + typography\nCtrl/Cmd+Alt+T \u2014 toggle live mode",
+  "welcome.importantTitle": "Good to know",
+  "welcome.importantItems": "Code, math, links, frontmatter, callouts, Templater \u2014 protected\nUndo (Ctrl+Z) reverts application in one step\n40+ rules in 8 groups, 4 presets",
+  "welcome.presetsTitle": "Presets",
+  "welcome.presetsItems": "Strict \u2014 all rules\nSoft \u2014 safe rules only\nPublishing \u2014 for layout\nHyphens only \u2014 no other rules",
+  "welcome.okButton": "Got it",
+  "welcome.settingsButton": "Open settings",
+  "preview.title": "Typography preview ({context}) \u2014 {total} replacements",
+  "preview.contextAll": "entire note",
+  "preview.contextSelection": "selection",
+  "preview.changesByRule": "Changes by rule",
+  "preview.changedLines": "Changed lines",
+  "preview.columnBefore": "Before",
+  "preview.columnAfter": "After",
+  "preview.moreLines": "\u2026and {n} more changed lines",
+  "preview.legend": "\u2423 = non-breaking space (NBSP), \xAC = soft hyphen (SHY)",
+  "preview.apply": "Apply",
+  "preview.cancel": "Cancel",
+  "preview.dontShowAgain": " Don't show again",
+  "confirm.removeAll.title": "Remove all typographic symbols?",
+  "confirm.removeAll.message": "{count} non-breaking spaces and soft hyphens will be removed (including manually inserted ones). This action can only be reverted via Ctrl+Z.",
+  "confirm.removeAll.confirm": "Remove all",
+  "confirm.removeAll.cancel": "Cancel",
+  "errors.regexError": "ruTypographOB: invalid regular expression: {regex}"
+};
+
+// locales/be.json
+var be_default = {
+  "commands.applyHyphens": "\u0420\u0430\u0441\u0441\u0442\u0430\u0432\u0456\u0446\u044C \u043F\u0435\u0440\u0430\u043D\u043E\u0441\u044B",
+  "commands.applyHyphensAndTypography": "\u0420\u0430\u0441\u0441\u0442\u0430\u0432\u0456\u0446\u044C \u043F\u0435\u0440\u0430\u043D\u043E\u0441\u044B \u0456 \u043F\u0440\u044B\u043C\u044F\u043D\u0456\u0446\u044C \u0442\u044B\u043F\u0430\u0433\u0440\u0430\u0444\u0456\u043A\u0443",
+  "commands.applyTypography": "\u041F\u0440\u044B\u043C\u044F\u043D\u0456\u0446\u044C \u0442\u044B\u043F\u0430\u0433\u0440\u0430\u0444\u0456\u043A\u0443",
+  "commands.removeAllTypography": "\u0412\u044B\u0434\u0430\u043B\u0456\u0446\u044C \u0443\u0441\u0435 \u0442\u044B\u043F\u0430\u0433\u0440\u0430\u0444\u0456\u0447\u043D\u044B\u044F \u0441\u0456\u043C\u0432\u0430\u043B\u044B",
+  "commands.toggleLiveMode": "\u0423\u043A\u043B/\u0432\u044B\u043A\u043B live-\u0440\u044D\u0436\u044B\u043C",
+  "notices.changesNotFound": "ruTypographOB: \u0417\u043C\u0435\u043D\u0430\u045E \u043D\u0435 \u0437\u043D\u043E\u0439\u0434\u0437\u0435\u043D\u0430.",
+  "notices.applied": "ruTypographOB: \u0443\u0436\u044B\u0442\u0430 \u0437\u0430\u043C\u0435\u043D \u2014 {count}.",
+  "notices.noSymbols": "ruTypographOB: \u0422\u044B\u043F\u0430\u0433\u0440\u0430\u0444\u0456\u0447\u043D\u044B\u0445 \u0441\u0456\u043C\u0432\u0430\u043B\u0430\u045E \u043D\u0435 \u0437\u043D\u043E\u0439\u0434\u0437\u0435\u043D\u0430.",
+  "notices.removed": "ruTypographOB: \u0432\u044B\u0434\u0430\u043B\u0435\u043D\u0430 {count} \u0441\u0456\u043C\u0432\u0430\u043B\u0430\u045E.",
+  "notices.liveOn": "ruTypographOB: live \u0443\u043A\u043B\u044E\u0447\u0430\u043D\u044B",
+  "notices.liveOff": "ruTypographOB: live \u0432\u044B\u043A\u043B\u044E\u0447\u0430\u043D\u044B",
+  "notices.presetApplied": "ruTypographOB: \u0443\u0436\u044B\u0442\u044B \u043F\u0440\u044D\u0441\u044D\u0442 \xAB{name}\xBB",
+  "notices.formatUnicode": "ruTypographOB: \u0446\u044F\u043F\u0435\u0440 Unicode \u0444\u0430\u0440\u043C\u0430\u0442",
+  "notices.formatHtml": "ruTypographOB: \u0446\u044F\u043F\u0435\u0440 HTML \u0444\u0430\u0440\u043C\u0430\u0442",
+  "notices.yoNotLoaded": "ruTypographOB: \u0441\u043B\u043E\u045E\u043D\u0456\u043A \u0451\u0444\u0456\u043A\u0430\u0442\u0430\u0440\u0430 \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0430\u043D\u044B \u2014 {error}",
+  "notices.yoLoaded": "ruTypographOB: \u0441\u043B\u043E\u045E\u043D\u0456\u043A \u0451\u0444\u0456\u043A\u0430\u0442\u0430\u0440\u0430 \u0437\u0430\u0433\u0440\u0443\u0436\u0430\u043D\u044B ({count} \u0441\u043B\u043E\u045E)",
+  "statusBar.liveOn": "live ON",
+  "statusBar.liveOff": "live OFF",
+  "statusBar.liveTooltip": "ruTypographOB: \u043A\u043B\u0456\u043A \u2014 \u043F\u0435\u0440\u0430\u043A\u043B\u044E\u0447\u044B\u0446\u044C live",
+  "settings.title": "\u041D\u0430\u043B\u0430\u0434\u044B ruTypographOB",
+  "settings.language.name": "\u041C\u043E\u0432\u0430 \u0456\u043D\u0442\u044D\u0440\u0444\u0435\u0439\u0441\u0443",
+  "settings.language.desc": "\xAB\u0410\u045E\u0442\u0430\xBB \u2014 \u043F\u0430 \u043C\u043E\u0432\u0435 \u0441\u0456\u0441\u0442\u044D\u043C\u044B Obsidian.",
+  "settings.language.auto": "\u0410\u045E\u0442\u0430 ({detected})",
+  "settings.language.ru": "\u0420\u0443\u0441\u0441\u043A\u0438\u0439",
+  "settings.language.en": "English",
+  "settings.language.be": "\u0411\u0435\u043B\u0430\u0440\u0443\u0441\u043A\u0430\u044F",
+  "settings.presets.strict": "\u0421\u0442\u0440\u043E\u0433\u0430\u044F",
+  "settings.presets.strict.tooltip": "\u0423\u0441\u0435 \u043F\u0440\u0430\u0432\u0456\u043B\u044B (\u0430\u043A\u0440\u0430\u043C\u044F \u0440\u044B\u0437\u044B\u043A\u043E\u045E\u043D\u044B\u0445)",
+  "settings.presets.soft": "\u041C\u044F\u043A\u043A\u0430\u044F",
+  "settings.presets.soft.tooltip": "\u0422\u043E\u043B\u044C\u043A\u0456 \u0431\u044F\u0441\u043F\u0435\u0447\u043D\u044B\u044F \u043F\u0440\u0430\u0432\u0456\u043B\u044B",
+  "settings.presets.publishing": "\u0412\u044B\u0434\u0430\u0432\u0435\u0446\u043A\u0430\u044F",
+  "settings.presets.publishing.tooltip": "\u0422\u044B\u043F\u043E\u0433\u0440\u0430\u0444-\u0441\u0442\u044B\u043B\u044C \u0431\u0435\u0437 \u043F\u0435\u0440\u0430\u043D\u043E\u0441\u0430\u045E",
+  "settings.presets.hyphensOnly": "\u0422\u043E\u043B\u044C\u043A\u0456 \u043F\u0435\u0440\u0430\u043D\u043E\u0441\u044B",
+  "settings.presets.hyphensOnly.tooltip": "\u0422\u043E\u043B\u044C\u043A\u0456 \u043C\u044F\u043A\u043A\u0456\u044F \u043F\u0435\u0440\u0430\u043D\u043E\u0441\u044B",
+  "settings.groups.hyphens": "\u041F\u0435\u0440\u0430\u043D\u043E\u0441\u044B",
+  "settings.groups.spacesAndJoins": "\u041F\u0440\u0430\u0431\u0435\u043B\u044B \u0456 \u0441\u043A\u043B\u0435\u0439\u043A\u0456",
+  "settings.groups.symbols": "\u0421\u0456\u043C\u0432\u0430\u043B\u044B",
+  "settings.groups.numbers": "\u041B\u0456\u043A\u0456 \u0456 \u0432\u0430\u043B\u044E\u0442\u0430",
+  "settings.groups.quotesAndDashes": "\u041B\u0430\u043F\u043A\u0456 \u0456 \u043F\u0440\u0430\u0446\u044F\u0436\u043D\u0456\u043A\u0456",
+  "settings.groups.yo": "\u0401\u0444\u0456\u043A\u0430\u0442\u0430\u0440",
+  "settings.groups.live": "Live-\u0440\u044D\u0436\u044B\u043C",
+  "settings.groups.paste": "\u0423\u0441\u0442\u0430\u045E\u043A\u0430 \u0442\u044D\u043A\u0441\u0442\u0443",
+  "settings.groups.advanced": "\u0414\u0430\u0434\u0430\u0442\u043A\u043E\u0432\u0430",
+  "settings.hyphens.softHyphens.name": "\u041C\u044F\u043A\u043A\u0456\u044F \u043F\u0435\u0440\u0430\u043D\u043E\u0441\u044B",
+  "settings.hyphens.softHyphens.desc": "\u0414\u0430\u0434\u0430\u0432\u0430\u0446\u044C \u043C\u044F\u043A\u043A\u0456\u044F \u043F\u0435\u0440\u0430\u043D\u043E\u0441\u044B (U+00AD) \u0443\u043D\u0443\u0442\u0440\u044B \u0434\u043E\u045E\u0433\u0456\u0445 \u0441\u043B\u043E\u045E.",
+  "settings.hyphens.minWordLength.name": "\u041C\u0456\u043D\u0456\u043C\u0430\u043B\u044C\u043D\u0430\u044F \u0434\u0430\u045E\u0436\u044B\u043D\u044F \u0441\u043B\u043E\u0432\u0430",
+  "settings.hyphens.minWordLength.desc": "\u041A\u0430\u0440\u0430\u0446\u0435\u0439\u0448\u044B\u044F \u0441\u043B\u043E\u0432\u044B \u043D\u0435 \u0440\u0430\u0437\u0431\u0456\u0432\u0430\u044E\u0446\u0446\u0430. \u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442 \u2014 5.",
+  "settings.spacesAndJoins.functionWords.name": "\u0421\u043B\u0443\u0436\u0431\u043E\u0432\u044B\u044F \u0441\u043B\u043E\u0432\u044B",
+  "settings.spacesAndJoins.functionWords.desc": "\u0421\u043A\u043B\u0435\u0439\u0432\u0430\u0446\u044C \u043F\u0440\u044B\u043D\u0430\u0437\u043E\u045E\u043D\u0456\u043A\u0456 \u0456 \u0437\u043B\u0443\u0447\u043D\u0456\u043A\u0456 \u0437 \u043D\u0430\u0441\u0442\u0443\u043F\u043D\u044B\u043C \u0441\u043B\u043E\u0432\u0430\u043C.",
+  "settings.spacesAndJoins.shortWords.name": "\u041A\u0430\u0440\u043E\u0442\u043A\u0456\u044F \u0441\u043B\u043E\u0432\u044B (1\u20132 \u043B\u0456\u0442\u0430\u0440\u044B)",
+  "settings.spacesAndJoins.shortWords.desc": "\u0421\u043A\u043B\u0435\u0439\u0432\u0430\u0446\u044C \u043A\u0430\u0440\u043E\u0442\u043A\u0456\u044F \u0441\u043B\u043E\u0432\u044B \u0437 \u043D\u0430\u0441\u0442\u0443\u043F\u043D\u044B\u043C. \u041D\u0435\u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u0430, \u0432\u044B\u043A\u043B.",
+  "settings.spacesAndJoins.particles.name": "\u0427\u0430\u0441\u0446\u0456\u0446\u044B",
+  "settings.spacesAndJoins.particles.desc": "\u0421\u043A\u043B\u0435\u0439\u0432\u0430\u0446\u044C \xAB\u0431\u044B\xBB, \xAB\u043B\u0456\xBB, \xAB\u0436\u0430\xBB \u0437 \u043F\u0430\u043F\u044F\u0440\u044D\u0434\u043D\u0456\u043C \u0441\u043B\u043E\u0432\u0430\u043C.",
+  "settings.spacesAndJoins.addressParts.name": "\u0410\u0434\u0440\u0430\u0441\u043D\u044B\u044F \u0447\u0430\u0441\u0442\u043A\u0456",
+  "settings.spacesAndJoins.addressParts.desc": "\u0421\u043A\u043B\u0435\u0439\u0432\u0430\u0446\u044C \u0430\u0434\u0440\u0430\u0441\u043D\u044B\u044F \u0447\u0430\u0441\u0442\u043A\u0456 \u0437 \u043D\u0443\u043C\u0430\u0440\u0430\u043C.",
+  "settings.spacesAndJoins.references.name": "\u0421\u043F\u0430\u0441\u044B\u043B\u043A\u0456 (\u2116, \xA7, \u0441\u0442\u0430\u0440.)",
+  "settings.spacesAndJoins.references.desc": "\u0421\u043A\u043B\u0435\u0439\u0432\u0430\u0446\u044C \u0441\u043A\u0430\u0440\u0430\u0447\u044D\u043D\u043D\u0456 \u0437 \u043D\u0443\u043C\u0430\u0440\u0430\u043C.",
+  "settings.spacesAndJoins.units.name": "\u0410\u0434\u0437\u0456\u043D\u043A\u0456 \u0432\u044B\u043C\u044F\u0440\u044D\u043D\u043D\u044F",
+  "settings.spacesAndJoins.units.desc": "\u0421\u043A\u043B\u0435\u0439\u0432\u0430\u0446\u044C \u043B\u0456\u043A \u0437 \u0430\u0434\u0437\u0456\u043D\u043A\u0430\u0439: 15 \u043A\u0433, 25 \xB0C.",
+  "settings.spacesAndJoins.numberWords.name": "\u041B\u0456\u043A\u0456 \u0456 \u0441\u043B\u043E\u0432\u044B",
+  "settings.spacesAndJoins.numberWords.desc": "\u0421\u043A\u043B\u0435\u0439\u0432\u0430\u0446\u044C \u043B\u0456\u043A \u0441\u0430 \u0441\u043B\u043E\u0432\u0430\u043C: 5 \u0433\u0430\u0434\u043E\u045E, 5 \u043C\u0430\u044F.",
+  "settings.spacesAndJoins.parentheses.name": "\u0421\u043B\u043E\u0432\u0430 \u0437 \u0430\u0431\u0440\u044D\u0432\u0456\u044F\u0442\u0443\u0440\u0430\u0439",
+  "settings.spacesAndJoins.parentheses.desc": "\u0421\u043A\u043B\u0435\u0439\u0432\u0430\u0446\u044C \u0441\u043B\u043E\u0432\u0430 \u0437 \u0430\u0431\u0440\u044D\u0432\u0456\u044F\u0442\u0443\u0440\u0430\u0439 \u0443 \u0434\u0443\u0436\u043A\u0430\u0445.",
+  "settings.spacesAndJoins.numberAnyWord.name": "NBSP \u043F\u0430\u0441\u043B\u044F \u043B\u0456\u043A\u0443",
+  "settings.spacesAndJoins.numberAnyWord.desc": "\u0410\u0433\u0443\u043B\u044C\u043D\u0430\u0435 \u043F\u0440\u0430\u0432\u0456\u043B\u0430: 5 \u0433\u0440\u0430\u043C\u0430\u045E \u2192 5 \u0433\u0440\u0430\u043C\u0430\u045E (\u0442\u043E\u043B\u044C\u043A\u0456 \u043A\u0456\u0440\u044B\u043B\u0456\u0446\u0430).",
+  "settings.spacesAndJoins.extendedNbsp.name": "\u041F\u0430\u0448\u044B\u0440\u0430\u043D\u044B\u044F NBSP",
+  "settings.spacesAndJoins.extendedNbsp.desc": "\u0406\u043D\u0456\u0446\u044B\u044F\u043B\u044B, \xA7, P.S., \u0442. \u0434., \u0441\u0442\u0441\u0442., \u0433\u0433., \u0422\u0410\u0410.",
+  "settings.spacesAndJoins.sentenceEndNbsp.name": "NBSP \u0443 \u043A\u0430\u043D\u0446\u044B \u0444\u0440\u0430\u0437\u044B",
+  "settings.spacesAndJoins.sentenceEndNbsp.desc": "\u041D\u0435 \u0430\u0434\u0440\u044B\u0432\u0430\u0446\u044C \u0430\u043F\u043E\u0448\u043D\u044F\u0435 \u043A\u0430\u0440\u043E\u0442\u043A\u0430\u0435 \u0441\u043B\u043E\u0432\u0430.",
+  "settings.spacesAndJoins.spaceCleanup.name": "\u041B\u0456\u0448\u043D\u0456\u044F \u043F\u0440\u0430\u0431\u0435\u043B\u044B",
+  "settings.spacesAndJoins.spaceCleanup.desc": "\u0412\u044B\u0434\u0430\u043B\u044F\u0446\u044C \u043F\u0430\u0434\u0432\u043E\u0439\u043D\u044B\u044F \u043F\u0440\u0430\u0431\u0435\u043B\u044B, \u043F\u0440\u0430\u0431\u0435\u043B\u044B \u043F\u0435\u0440\u0430\u0434 \u043F\u0443\u043D\u043A\u0442\u0443\u0430\u0446\u044B\u044F\u0439.",
+  "settings.symbols.ellipsis.name": "\u0428\u043C\u0430\u0442\u043A\u0440\u043E\u043F'\u0435",
+  "settings.symbols.ellipsis.desc": "\xAB...\xBB \u2192 \xAB\u2026\xBB.",
+  "settings.symbols.punctuation.name": "\u041F\u0430\u045E\u0442\u043E\u0440\u043D\u0430\u044F \u043F\u0443\u043D\u043A\u0442\u0443\u0430\u0446\u044B\u044F",
+  "settings.symbols.punctuation.desc": "!!! \u2192 !, !? \u2192 ?!, ?\u2026 \u2192 ?..",
+  "settings.symbols.arrows.name": "\u0421\u0442\u0440\u044D\u043B\u043A\u0456",
+  "settings.symbols.arrows.desc": "-> \u2192 \u2192, => \u2192 \u21D2",
+  "settings.symbols.mathSymbols.name": "\u041C\u0430\u0442\u044D\u043C\u0430\u0442\u044B\u0447\u043D\u044B\u044F \u0441\u0456\u043C\u0432\u0430\u043B\u044B",
+  "settings.symbols.mathSymbols.desc": "!= \u2192 \u2260, <= \u2192 \u2264, +- \u2192 \xB1",
+  "settings.symbols.copyright.name": "\u041A\u0430\u043F\u0456\u0440\u0430\u0439\u0442",
+  "settings.symbols.copyright.desc": "(c) \u2192 \xA9, (tm) \u2192 \u2122",
+  "settings.symbols.fractions.name": "\u0414\u0440\u043E\u0431\u0456",
+  "settings.symbols.fractions.desc": "1/2 \u2192 \xBD, 1/4 \u2192 \xBC, 3/4 \u2192 \xBE",
+  "settings.symbols.apostrophe.name": "\u0410\u043F\u043E\u0441\u0442\u0440\u0430\u0444",
+  "settings.symbols.apostrophe.desc": "\u041E'\u041A\u043E\u043D\u0430\u0440 \u2192 \u041E\u2019\u041A\u043E\u043D\u0430\u0440",
+  "settings.symbols.symbolsMisc.name": "\u0421\u043F\u0435\u0446\u0441\u0456\u043C\u0432\u0430\u043B\u044B",
+  "settings.symbols.symbolsMisc.desc": "\u2116\u2116 \u2192 \u2116, \u2026\u0441\u044F\u0431\u0430\u0440 \u2192 \u2026 \u0441\u044F\u0431\u0430\u0440",
+  "settings.symbols.romanNumerals.name": "\u0420\u044B\u043C\u0441\u043A\u0456\u044F \u043B\u0456\u0447\u0431\u044B",
+  "settings.symbols.romanNumerals.desc": "\u041A\u0456\u0440\u044B\u043B\u0456\u0447\u043D\u044B\u044F \u0425/\u0406 \u0443 \u0440\u044B\u043C\u0441\u043A\u0456\u0445 \u043B\u0456\u0447\u0431\u0430\u0445 \u2192 \u043B\u0430\u0446\u0456\u043D\u0441\u043A\u0456\u044F: \u0425\u0425I \u2192 XXI.",
+  "settings.symbols.wordRepeats.name": "\u041F\u0430\u045E\u0442\u043E\u0440\u044B \u0441\u043B\u043E\u045E",
+  "settings.symbols.wordRepeats.desc": "\xAB\u0456 \u0456\xBB \u2192 \xAB\u0456\xBB. \u041C\u043E\u0436\u0430 \u0437\u0430\u043A\u0440\u0430\u043D\u0443\u0446\u044C \u043F\u0430\u044D\u0437\u0456\u044E.",
+  "settings.symbols.forceSpaces.name": "\u041F\u0440\u0430\u0431\u0435\u043B \u043F\u0430\u0441\u043B\u044F \u0437\u043D\u0430\u043A\u0430\u045E",
+  "settings.symbols.forceSpaces.desc": "\u041A\u0430\u043B\u0456 \u043F\u0430\u0441\u043B\u044F : , ; ! ? \u043D\u044F\u043C\u0430 \u043F\u0440\u0430\u0431\u0435\u043B\u0443 \u2014 \u0434\u0430\u0434\u0430\u0446\u044C.",
+  "settings.symbols.normalizeNbsp.name": "\u041D\u0430\u0440\u043C\u0430\u043B\u0456\u0437\u0430\u0446\u044B\u044F NBSP",
+  "settings.symbols.normalizeNbsp.desc": "\u0417\u0430\u043C\u044F\u043D\u0456\u0446\u044C NBSP \u043D\u0430 \u043F\u0440\u0430\u0431\u0435\u043B \u043F\u0435\u0440\u0430\u0434 \u0430\u043F\u0440\u0430\u0446\u043E\u045E\u043A\u0430\u0439.",
+  "settings.numbers.numberFormatting.name": "\u0424\u0430\u0440\u043C\u0430\u0442 \u043B\u0456\u043A\u0430\u045E",
+  "settings.numbers.numberFormatting.desc": "2345123 \u2192 2 345 123, 3.14 \u2192 3,14. \u041D\u0435 \u043A\u0440\u0430\u043D\u0430\u0435 \u0433\u0430\u0434\u044B \u0456 IP.",
+  "settings.numbers.currency.name": "\u0412\u0430\u043B\u044E\u0442\u0430",
+  "settings.numbers.currency.desc": "100 \u0440\u0443\u0431. \u2192 100 \u20BD, $100 \u2192 100 $.",
+  "settings.numbers.ordinals.name": "\u041F\u0430\u0440\u0430\u0434\u043A\u0430\u0432\u044B\u044F",
+  "settings.numbers.ordinals.desc": "25-\u044B \u2192 25-\u044B, 10-\u0433\u0430 \u2192 10-\u0433\u0430.",
+  "settings.numbers.isoDates.name": "ISO-\u0434\u0430\u0442\u044B \u0456 \u043C\u0435\u0441\u044F\u0446\u044B",
+  "settings.numbers.isoDates.desc": "2023-10-25 \u2192 25.10.2023, 2 \u041C\u0430\u044F \u2192 2 \u043C\u0430\u044F.",
+  "settings.numbers.millionsNbsp.name": "\u041C\u043B\u043D/\u043C\u043B\u0440\u0434 NBSP",
+  "settings.numbers.millionsNbsp.desc": "5 \u043C\u043B\u043D \u2192 5 \u043C\u043B\u043D.",
+  "settings.numbers.phones.name": "\u0422\u044D\u043B\u0435\u0444\u043E\u043D\u044B",
+  "settings.numbers.phones.desc": "8 (800) 555-55-50 \u2192 +7 (800) 555-55-50.",
+  "settings.quotesAndDashes.quotes.name": "\u041A\u0430\u043D\u0432\u0435\u0440\u0442\u0430\u0446\u044B\u044F \u043B\u0430\u043F\u0430\u043A",
+  "settings.quotesAndDashes.quotes.desc": '\xAB\u043F\u0440\u044B\u0432\u0456\u0442\u0430\u043D\u043D\u0435\xBB, \u0443\u043A\u043B\u0430\u0434\u0437\u0435\u043D\u044B\u044F: "a "b"" \u2192 \xABa \u201Eb\u201C\xBB.',
+  "settings.quotesAndDashes.dialogueDashes.name": "\u0414\u044B\u044F\u043B\u043E\u0433\u0430\u0432\u044B\u044F \u043F\u0440\u0430\u0446\u044F\u0436\u043D\u0456\u043A\u0456",
+  "settings.quotesAndDashes.dialogueDashes.desc": "- \u041F\u0440\u044B\u0432\u0456\u0442\u0430\u043D\u043D\u0435 \u2192 \u2014 \u041F\u0440\u044B\u0432\u0456\u0442\u0430\u043D\u043D\u0435 (\u0443 \u043F\u0430\u0447\u0430\u0442\u043A\u0443 \u0440\u0430\u0434\u043A\u0430).",
+  "settings.quotesAndDashes.extendedDashes.name": "\u041F\u0430\u0448\u044B\u0440\u0430\u043D\u044B\u044F \u043F\u0440\u0430\u0446\u044F\u0436\u043D\u0456\u043A\u0456",
+  "settings.quotesAndDashes.extendedDashes.desc": "80-90-\u044F, XVII-XVIII, 10-15 \u043C\u0430\u044F, \u043F\u043D-\u0430\u045E, \u043A\u0430\u0435-\u0445\u0442\u043E, \u0437-\u0437\u0430.",
+  "settings.yo.enable.name": "\u0401\u0444\u0456\u043A\u0430\u0442\u0430\u0440 (\u0435 \u2192 \u0451)",
+  "settings.yo.enable.desc": "\u0417\u0430\u043C\u044F\u043D\u044F\u0446\u044C \xAB\u0435\xBB \u043D\u0430 \xAB\u0451\xBB \u043F\u0430 \u0441\u043B\u043E\u045E\u043D\u0456\u043A\u0443 yo.json.",
+  "settings.yo.path.name": "\u0428\u043B\u044F\u0445 \u0434\u0430 \u0441\u043B\u043E\u045E\u043D\u0456\u043A\u0430",
+  "settings.yo.path.desc": "\u041F\u0430\u043F\u043A\u0430 \u0437 yo.json \u0430\u0434\u043D\u043E\u0441\u043D\u0430 \u043F\u0430\u043F\u043A\u0456 \u043F\u043B\u0430\u0433\u0456\u043D\u0430. \u041F\u0443\u0441\u0442\u0430 = \xABdata/\xBB.",
+  "settings.yo.reload.name": "\u041F\u0435\u0440\u0430\u0437\u0430\u0433\u0440\u0443\u0437\u0456\u0446\u044C \u0441\u043B\u043E\u045E\u043D\u0456\u043A",
+  "settings.yo.reload.desc": "\u041F\u0440\u044B\u043C\u044F\u043D\u0456\u0446\u044C \u0437\u043C\u0435\u043D\u044B \u045E yo.json \u0431\u0435\u0437 \u043F\u0435\u0440\u0430\u0437\u0430\u043F\u0443\u0441\u043A\u0443.",
+  "settings.yo.reload.button": "\u041F\u0435\u0440\u0430\u0437\u0430\u0433\u0440\u0443\u0437\u0456\u0446\u044C",
+  "settings.yo.statusLoaded": "\u2714 \u0417\u0430\u0433\u0440\u0443\u0436\u0430\u043D\u0430 {count} \u0441\u043B\u043E\u045E \u0437 {path}",
+  "settings.yo.statusError": "\u26A0 \u0421\u043B\u043E\u045E\u043D\u0456\u043A \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0430\u043D\u044B: {error} ({path})",
+  "settings.live.enable.name": "\u0416\u044B\u0432\u044B \u0440\u044D\u0436\u044B\u043C (\u0431\u0435\u0437 \u043F\u0435\u0440\u0430\u043D\u043E\u0441\u0430\u045E)",
+  "settings.live.enable.desc": "\u0410\u045E\u0442\u0430\u043F\u0440\u044B\u043C\u044F\u043D\u0435\u043D\u043D\u0435 \u043F\u0440\u044B \u045E\u0432\u043E\u0434\u0437\u0435. Undo \u0430\u0434\u043A\u043E\u0447\u0432\u0430\u0435 \u045E\u0432\u0435\u0441\u044C \u0440\u0430\u0434\u043E\u043A.",
+  "settings.live.triggers.name": "\u0422\u0440\u044B\u0433\u0435\u0440\u043D\u044B\u044F \u0441\u0456\u043C\u0432\u0430\u043B\u044B",
+  "settings.live.triggers.desc": "\u0421\u0456\u043C\u0432\u0430\u043B\u044B, \u043F\u0430\u0441\u043B\u044F \u045E\u0432\u043E\u0434\u0443 \u044F\u043A\u0456\u0445 \u0441\u043F\u0440\u0430\u0446\u043E\u045E\u0432\u0430\u0435 live. Enter \u2014 \u0430\u0441\u043E\u0431\u043D\u0430.",
+  "settings.paste.enable.name": "\u0410\u043F\u0440\u0430\u0446\u043E\u045E\u0432\u0430\u0446\u044C \u0443\u0441\u0442\u0430\u045E\u043B\u0435\u043D\u044B \u0442\u044D\u043A\u0441\u0442",
+  "settings.paste.enable.desc": "\u041F\u0440\u044B \u045E\u0441\u0442\u0430\u045E\u0446\u044B \u043F\u0440\u044B\u043C\u044F\u043D\u044F\u0446\u044C \u043F\u0440\u0430\u0432\u0456\u043B\u044B. \u041D\u0435 \u043F\u0440\u0430\u0446\u0443\u0435 \u045E code/math/frontmatter.",
+  "settings.advanced.customReplacements.name": "\u041A\u0430\u0440\u044B\u0441\u0442\u0430\u043B\u044C\u043D\u0456\u0446\u043A\u0456\u044F \u0437\u0430\u043C\u0435\u043D\u044B",
+  "settings.advanced.customReplacements.desc": "\u041F\u0440\u044B\u043C\u044F\u043D\u044F\u0446\u044C \u043F\u0440\u0430\u0432\u0456\u043B\u044B \u0437 textarea \u043D\u0456\u0436\u044D\u0439.",
+  "settings.advanced.rules.name": "\u041F\u0440\u0430\u0432\u0456\u043B\u044B \u0437\u0430\u043C\u0435\u043D",
+  "settings.advanced.rules.desc": "\u041A\u043E\u0436\u043D\u0430\u0435 \u0437 \u043D\u043E\u0432\u0430\u0433\u0430 \u0440\u0430\u0434\u043A\u0430: regex/plain/!\u0430\u0431\u0430\u0440\u043E\u043D\u0430/\u0451-\u0441\u043B\u043E\u0432\u0430/\u043A\u0430\u043C\u0435\u043D\u0442\u0430\u0440.",
+  "settings.advanced.rules.placeholder": "/\\b\u0442\\.\u0447\\.\\b/gi|\u0442\u043E \u0431\u043E\u043A\n\u0441\u043B\u043E\u0432\u04301|\u0441\u043B\u043E\u0432\u04302\n!\u0443\u0441\u0435 \u043B\u044E\u0434\u0437\u0456\n\u0451\u043B\u043A\u0430",
+  "settings.advanced.format.name": "\u0424\u0430\u0440\u043C\u0430\u0442 \u0441\u0456\u043C\u0432\u0430\u043B\u0430\u045E",
+  "settings.advanced.format.descUnicode": "\u0426\u044F\u043F\u0435\u0440: Unicode (\\u00A0, \\u00AD). \u0420\u044D\u043A\u0430\u043C\u0435\u043D\u0434\u0443\u0435\u0446\u0446\u0430.",
+  "settings.advanced.format.descHtml": "\u0426\u044F\u043F\u0435\u0440: HTML (&nbsp;, &shy;). \u0422\u043E\u043B\u044C\u043A\u0456 \u0434\u043B\u044F \u044D\u043A\u0441\u043F\u0430\u0440\u0442\u0443.",
+  "settings.advanced.preview.name": "\u041F\u0430\u043A\u0430\u0437\u0432\u0430\u0446\u044C \u043F\u0440\u0430\u0433\u043B\u044F\u0434",
+  "settings.advanced.preview.desc": "\u041F\u0435\u0440\u0430\u0434 \u043F\u0440\u044B\u043C\u044F\u043D\u0435\u043D\u043D\u0435\u043C \u2014 \u043C\u0430\u0434\u0430\u043B\u044C\u043D\u0430\u0435 \u0430\u043A\u043D\u043E \u0437 \u043B\u0456\u0447\u044B\u043B\u044C\u043D\u0456\u043A\u0430\u043C \u0456 diff.",
+  "welcome.title": "\u{1F44B} \u0421\u0430\u0440\u0434\u044D\u0447\u043D\u0430 \u0437\u0430\u043F\u0440\u0430\u0448\u0430\u0435\u043C \u0443 ruTypographOB",
+  "welcome.intro": "\u041F\u043B\u0430\u0433\u0456\u043D \u0430\u045E\u0442\u0430\u043C\u0430\u0442\u044B\u0447\u043D\u0430 \u0440\u0430\u0441\u0441\u0442\u0430\u045E\u043B\u044F\u0435 \u0442\u044B\u043F\u0430\u0433\u0440\u0430\u0444\u0456\u043A\u0443 \u045E \u0440\u0443\u0441\u043A\u0456\u043C \u0442\u044D\u043A\u0441\u0446\u0435: \u043B\u0430\u043F\u043A\u0456, \u043D\u0435\u0440\u0430\u0437\u0440\u044B\u045E\u043D\u044B\u044F \u043F\u0440\u0430\u0431\u0435\u043B\u044B, \u043C\u044F\u043A\u043A\u0456\u044F \u043F\u0435\u0440\u0430\u043D\u043E\u0441\u044B, \u043F\u0440\u0430\u0446\u044F\u0436\u043D\u0456\u043A\u0456, \u043B\u0456\u043A\u0456, \u0432\u0430\u043B\u044E\u0442\u0443 \u0456 \u0448\u043C\u0430\u0442 \u0456\u043D\u0448\u0430\u0433\u0430.",
+  "welcome.quickStartTitle": "\u0425\u0443\u0442\u043A\u0456 \u0441\u0442\u0430\u0440\u0442",
+  "welcome.quickStartItems": "Ctrl/Cmd+Shift+T \u2014 \u043F\u0440\u044B\u043C\u044F\u043D\u0456\u0446\u044C \u0442\u044B\u043F\u0430\u0433\u0440\u0430\u0444\u0456\u043A\u0443 \u0434\u0430 \u043D\u0430\u0442\u0430\u0442\u043A\u0456 \u0430\u0431\u043E \u0432\u044B\u043B\u0443\u0447\u044D\u043D\u043D\u044F\nCtrl/Cmd+Shift+Alt+T \u2014 \u043F\u0435\u0440\u0430\u043D\u043E\u0441\u044B + \u0442\u044B\u043F\u0430\u0433\u0440\u0430\u0444\u0456\u043A\u0430\nCtrl/Cmd+Alt+T \u2014 \u0443\u043A\u043B/\u0432\u044B\u043A\u043B live-\u0440\u044D\u0436\u044B\u043C",
+  "welcome.importantTitle": "\u0428\u0442\u043E \u0432\u0430\u0436\u043D\u0430 \u0432\u0435\u0434\u0430\u0446\u044C",
+  "welcome.importantItems": "\u041A\u043E\u0434, \u0444\u043E\u0440\u043C\u0443\u043B\u044B, \u0441\u043F\u0430\u0441\u044B\u043B\u043A\u0456, frontmatter, callouts, Templater \u2014 \u0430\u0431\u0430\u0440\u043E\u043D\u0435\u043D\u044B\nUndo (Ctrl+Z) \u0430\u0434\u043A\u043E\u0447\u0432\u0430\u0435 \u043F\u0440\u044B\u043C\u044F\u043D\u0435\u043D\u043D\u0435 \u0430\u0434\u043D\u044B\u043C \u043A\u0440\u043E\u043A\u0430\u043C\n40+ \u043F\u0440\u0430\u0432\u0456\u043B \u0443 8 \u0433\u0440\u0443\u043F\u0430\u0445, 4 \u043F\u0440\u044D\u0441\u044D\u0442\u044B \u043D\u0430\u043B\u0430\u0434",
+  "welcome.presetsTitle": "\u041F\u0440\u044D\u0441\u044D\u0442\u044B",
+  "welcome.presetsItems": "\u0421\u0442\u0440\u043E\u0433\u0430\u044F \u2014 \u0443\u0441\u0435 \u043F\u0440\u0430\u0432\u0456\u043B\u044B\n\u041C\u044F\u043A\u043A\u0430\u044F \u2014 \u0442\u043E\u043B\u044C\u043A\u0456 \u0431\u044F\u0441\u043F\u0435\u0447\u043D\u044B\u044F\n\u0412\u044B\u0434\u0430\u0432\u0435\u0446\u043A\u0430\u044F \u2014 \u0434\u043B\u044F \u0432\u0451\u0440\u0441\u0442\u043A\u0456\n\u0422\u043E\u043B\u044C\u043A\u0456 \u043F\u0435\u0440\u0430\u043D\u043E\u0441\u044B \u2014 \u0431\u0435\u0437 \u0456\u043D\u0448\u044B\u0445 \u043F\u0440\u0430\u0432\u0456\u043B",
+  "welcome.okButton": "\u0417\u0440\u0430\u0437\u0443\u043C\u0435\u043B\u0430",
+  "welcome.settingsButton": "\u0410\u0434\u043A\u0440\u044B\u0446\u044C \u043D\u0430\u043B\u0430\u0434\u044B",
+  "preview.title": "\u041F\u0440\u0430\u0433\u043B\u044F\u0434 \u0442\u044B\u043F\u0430\u0433\u0440\u0430\u0444\u0456\u043A\u0456 ({context}) \u2014 {total} \u0437\u0430\u043C\u0435\u043D",
+  "preview.contextAll": "\u0443\u0441\u044F \u043D\u0430\u0442\u0430\u0442\u043A\u0430",
+  "preview.contextSelection": "\u0432\u044B\u043B\u0443\u0447\u044D\u043D\u043D\u0435",
+  "preview.changesByRule": "\u0417\u043C\u0435\u043D\u044B \u043F\u0430 \u043F\u0440\u0430\u0432\u0456\u043B\u0430\u0445",
+  "preview.changedLines": "\u0417\u043C\u0435\u043D\u0435\u043D\u044B\u044F \u0440\u0430\u0434\u043A\u0456",
+  "preview.columnBefore": "\u0411\u044B\u043B\u043E",
+  "preview.columnAfter": "\u0421\u0442\u0430\u043B\u0430",
+  "preview.moreLines": "\u2026\u0456 \u044F\u0448\u0447\u044D {n} \u0437\u043C\u0435\u043D\u0435\u043D\u044B\u0445 \u0440\u0430\u0434\u043A\u043E\u045E",
+  "preview.legend": "\u2423 = \u043D\u0435\u0440\u0430\u0437\u0440\u044B\u045E\u043D\u044B \u043F\u0440\u0430\u0431\u0435\u043B (NBSP), \xAC = \u043C\u044F\u043A\u043A\u0456 \u043F\u0435\u0440\u0430\u043D\u043E\u0441 (SHY)",
+  "preview.apply": "\u041F\u0440\u044B\u043C\u044F\u043D\u0456\u0446\u044C",
+  "preview.cancel": "\u0410\u0434\u043C\u0435\u043D\u0430",
+  "preview.dontShowAgain": " \u0411\u043E\u043B\u044C\u0448 \u043D\u0435 \u043F\u0430\u043A\u0430\u0437\u0432\u0430\u0446\u044C",
+  "confirm.removeAll.title": "\u0412\u044B\u0434\u0430\u043B\u0456\u0446\u044C \u0443\u0441\u0435 \u0442\u044B\u043F\u0430\u0433\u0440\u0430\u0444\u0456\u0447\u043D\u044B\u044F \u0441\u0456\u043C\u0432\u0430\u043B\u044B?",
+  "confirm.removeAll.message": "\u0411\u0443\u0434\u0437\u0435 \u0432\u044B\u0434\u0430\u043B\u0435\u043D\u0430 {count} \u043D\u0435\u0440\u0430\u0437\u0440\u044B\u045E\u043D\u044B\u0445 \u043F\u0440\u0430\u0431\u0435\u043B\u0430\u045E \u0456 \u043C\u044F\u043A\u043A\u0456\u0445 \u043F\u0435\u0440\u0430\u043D\u043E\u0441\u0430\u045E (\u0443\u043A\u043B\u044E\u0447\u0430\u044E\u0447\u044B \u045E\u0441\u0442\u0430\u045E\u043B\u0435\u043D\u044B\u044F \u045E\u0440\u0443\u0447\u043D\u0443\u044E). \u0414\u0437\u0435\u044F\u043D\u043D\u0435 \u043D\u0435\u043B\u044C\u0433\u0430 \u0430\u0434\u043A\u0430\u0446\u0456\u0446\u044C \u0456\u043D\u0430\u043A\u0448 \u044F\u043A \u043F\u0440\u0430\u0437 Ctrl+Z.",
+  "confirm.removeAll.confirm": "\u0412\u044B\u0434\u0430\u043B\u0456\u0446\u044C \u0443\u0441\u0451",
+  "confirm.removeAll.cancel": "\u0410\u0434\u043C\u0435\u043D\u0430",
+  "errors.regexError": "ruTypographOB: \u041F\u0430\u043C\u044B\u043B\u043A\u0430 \u045E \u0440\u044D\u0433\u0443\u043B\u044F\u0440\u043D\u044B\u043C \u0432\u044B\u0440\u0430\u0437\u0435: {regex}"
+};
+
+// src/i18n/index.ts
+var LOCALES = ["ru", "en", "be"];
+var bundled = {
+  ru: ru_default,
+  en: en_default,
+  be: be_default
+};
+var messages = { ...bundled };
+var currentLocale = "en";
+async function loadLocales(app, pluginDir) {
+  for (const locale of LOCALES) {
+    const path = `${pluginDir}/locales/${locale}.json`;
+    try {
+      const raw = await app.vault.adapter.read(path);
+      const data = JSON.parse(raw.replace(/^\uFEFF/, ""));
+      if (data && typeof data === "object" && !Array.isArray(data)) {
+        messages[locale] = { ...bundled[locale], ...data };
+      }
+    } catch (e) {
+    }
+  }
+}
+function detectLocale() {
+  var _a;
+  try {
+    const stored = (_a = window.localStorage.getItem("language")) == null ? void 0 : _a.toLowerCase();
+    if (stored === "ru" || stored === "en" || stored === "be")
+      return stored;
+    const nav = (navigator.language || "en").toLowerCase();
+    if (nav.startsWith("be"))
+      return "be";
+    if (nav.startsWith("ru"))
+      return "ru";
+    if (nav.startsWith("en"))
+      return "en";
+  } catch (e) {
+  }
+  return "en";
+}
+function resolveLocale(setting) {
+  return setting === "auto" ? detectLocale() : setting;
+}
+function setLocale(locale) {
+  currentLocale = messages[locale] ? locale : "en";
+}
+function nativeName(locale) {
+  return { ru: "\u0420\u0443\u0441\u0441\u043A\u0438\u0439", en: "English", be: "\u0411\u0435\u043B\u0430\u0440\u0443\u0441\u043A\u0430\u044F" }[locale];
+}
+function t(key, params) {
+  var _a, _b, _c;
+  const dict = (_a = messages[currentLocale]) != null ? _a : messages.en;
+  const template = (_c = (_b = dict[key]) != null ? _b : messages.en[key]) != null ? _c : key;
+  if (!params)
+    return template;
+  return template.replace(/\{(\w+)\}/g, (_, k) => {
+    const v = params[k];
+    return v !== void 0 ? String(v) : `{${k}}`;
+  });
+}
+
+// src/settings-tab.ts
 var expandedGroups = /* @__PURE__ */ new Set();
 function createCollapsibleGroup(parent, title) {
-  const header = parent.createEl("h3", { cls: "rutypograph-group-header" });
+  const header = parent.createEl("h3");
   header.style.cssText = "cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px";
   const arrow = header.createSpan({ text: expandedGroups.has(title) ? "\u25BE" : "\u25B8" });
   arrow.style.cssText = "display:inline-block;width:1em;font-size:0.85em;opacity:0.7";
@@ -238,8 +807,8 @@ function createCollapsibleGroup(parent, title) {
   const body = parent.createEl("div");
   body.style.cssText = `display:${expandedGroups.has(title) ? "block" : "none"};margin-left:18px;margin-bottom:8px`;
   header.addEventListener("click", () => {
-    const isOpen = expandedGroups.has(title);
-    if (isOpen) {
+    const open = expandedGroups.has(title);
+    if (open) {
       expandedGroups.delete(title);
       body.style.display = "none";
       arrow.textContent = "\u25B8";
@@ -251,41 +820,6 @@ function createCollapsibleGroup(parent, title) {
   });
   return body;
 }
-function getPresetValues(name) {
-  const allKeys = Object.keys(DEFAULT_SETTINGS).filter((k) => k.startsWith("enable")).filter((k) => k !== "enableLiveMode" && k !== "enableCustomReplacements" && k !== "enablePasteTypograph");
-  const setAll = (v) => Object.fromEntries(allKeys.map((k) => [k, v]));
-  switch (name) {
-    case "hyphens-only":
-      return { ...setAll(false), enableSoftHyphens: true };
-    case "strict":
-      return { ...setAll(true), enableCommaBeforeConj: false, enableYo: false };
-    case "soft":
-      return {
-        ...setAll(false),
-        enableSoftHyphens: true,
-        enableFunctionWords: true,
-        enableParticles: true,
-        enableUnits: true,
-        enableEllipsis: true,
-        enableQuotes: true,
-        enableCopyright: true,
-        enableFractions: true,
-        enableApostrophe: true,
-        enableIsoDates: true
-      };
-    case "publishing":
-      return {
-        ...setAll(true),
-        enableSoftHyphens: false,
-        enableDialogueDashes: false,
-        enableYo: false,
-        enableCommaBeforeConj: false,
-        enableWordRepeats: false
-      };
-    default:
-      return {};
-  }
-}
 var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
@@ -294,7 +828,15 @@ var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
   display() {
     const { containerEl } = this;
     containerEl.empty();
-    containerEl.createEl("h2", { text: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 ruTypographOB" });
+    containerEl.createEl("h2", { text: t("settings.title") });
+    const detected = nativeName(detectLocale());
+    new import_obsidian.Setting(containerEl).setName(t("settings.language.name")).setDesc(t("settings.language.desc")).addDropdown((dd) => dd.addOption("auto", t("settings.language.auto", { detected })).addOption("ru", t("settings.language.ru")).addOption("en", t("settings.language.en")).addOption("be", t("settings.language.be")).setValue(this.plugin.settings.language).onChange(async (v) => {
+      this.plugin.settings.language = v;
+      await this.plugin.saveSettings();
+      await this.plugin.refreshLocale();
+      this.display();
+    }));
+    this.renderPresets(containerEl);
     let customReplTextArea;
     let yoStatusContainer = null;
     const renderYoStatus = () => {
@@ -302,123 +844,83 @@ var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
         return;
       yoStatusContainer.empty();
       const s = this.plugin.yoStatus;
-      const text = s.error ? `\u26A0 \u0421\u043B\u043E\u0432\u0430\u0440\u044C \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D: ${s.error} (${s.path})` : `\u2714 \u0417\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u043E ${s.count} \u0441\u043B\u043E\u0432 \u0438\u0437 ${s.path}`;
-      yoStatusContainer.createEl("div", { text, cls: "setting-item-description" });
+      yoStatusContainer.createEl("div", {
+        text: s.error ? t("settings.yo.statusError", { error: s.error, path: s.path }) : t("settings.yo.statusLoaded", { count: s.count, path: s.path }),
+        cls: "setting-item-description"
+      });
     };
-    const createToggle = (parent, name, desc, key, afterSave) => {
-      new import_obsidian.Setting(parent).setName(name).setDesc(desc).addToggle((toggle) => toggle.setValue(this.plugin.settings[key]).onChange(async (value) => {
-        this.plugin.settings[key] = value;
+    const toggle = (parent, key, nameKey, descKey, afterSave) => {
+      new import_obsidian.Setting(parent).setName(t(nameKey)).setDesc(t(descKey)).addToggle((tog) => tog.setValue(this.plugin.settings[key]).onChange(async (v) => {
+        this.plugin.settings[key] = v;
         await this.plugin.saveSettings();
-        afterSave == null ? void 0 : afterSave(value);
+        afterSave == null ? void 0 : afterSave(v);
       }));
     };
     {
-      const presetRow = containerEl.createEl("div");
-      presetRow.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px";
-      const presets = [
-        ["strict", "\u0421\u0442\u0440\u043E\u0433\u0430\u044F", "\u0412\u0441\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u0430 (\u043A\u0440\u043E\u043C\u0435 \u0440\u0438\u0441\u043A\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u0438 \u0451\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0430)"],
-        ["soft", "\u041C\u044F\u0433\u043A\u0430\u044F", "\u0422\u043E\u043B\u044C\u043A\u043E \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u044B\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u0430"],
-        ["publishing", "\u0418\u0437\u0434\u0430\u0442\u0435\u043B\u044C\u0441\u043A\u0430\u044F", "\u0422\u0438\u043F\u043E\u0433\u0440\u0430\u0444.ru-\u0441\u0442\u0438\u043B\u044C, \u0431\u0435\u0437 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u043E\u0432"],
-        ["hyphens-only", "\u0422\u043E\u043B\u044C\u043A\u043E \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B", "\u0422\u043E\u043B\u044C\u043A\u043E \u043C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B"]
-      ];
-      for (const [id, label, desc] of presets) {
-        const btn = presetRow.createEl("button", { text: label });
-        btn.setAttribute("title", desc);
-        btn.addEventListener("click", async () => {
-          const preset = getPresetValues(id);
-          Object.assign(this.plugin.settings, preset);
-          await this.plugin.saveSettings();
-          new import_obsidian.Notice(`ruTypographOB: \u043F\u0440\u0438\u043C\u0435\u043D\u0451\u043D \u043F\u0440\u0435\u0441\u0435\u0442 \xAB${label}\xBB`);
-          this.display();
-        });
-      }
-    }
-    {
-      const g = createCollapsibleGroup(containerEl, "\u041F\u0435\u0440\u0435\u043D\u043E\u0441\u044B");
-      createToggle(
-        g,
-        "\u041C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B",
-        "\u0414\u043E\u0431\u0430\u0432\u043B\u044F\u0442\u044C \u043C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B (U+00AD) \u0432\u043D\u0443\u0442\u0440\u0438 \u0434\u043B\u0438\u043D\u043D\u044B\u0445 \u0440\u0443\u0441\u0441\u043A\u0438\u0445 \u0441\u043B\u043E\u0432.",
-        "enableSoftHyphens"
-      );
-      new import_obsidian.Setting(g).setName("\u041C\u0438\u043D\u0438\u043C\u0430\u043B\u044C\u043D\u0430\u044F \u0434\u043B\u0438\u043D\u0430 \u0441\u043B\u043E\u0432\u0430 \u0434\u043B\u044F \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u0430").setDesc("\u0421\u043B\u043E\u0432\u0430 \u043A\u043E\u0440\u043E\u0447\u0435 \u044D\u0442\u043E\u0433\u043E \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F \u043D\u0435 \u0440\u0430\u0437\u0431\u0438\u0432\u0430\u044E\u0442\u0441\u044F.").addSlider((slider) => slider.setLimits(3, 8, 1).setValue(this.plugin.settings.minWordLength).setDynamicTooltip().onChange(async (value) => {
-        this.plugin.settings.minWordLength = value;
+      const g = createCollapsibleGroup(containerEl, t("settings.groups.hyphens"));
+      toggle(g, "enableSoftHyphens", "settings.hyphens.softHyphens.name", "settings.hyphens.softHyphens.desc");
+      new import_obsidian.Setting(g).setName(t("settings.hyphens.minWordLength.name")).setDesc(t("settings.hyphens.minWordLength.desc")).addSlider((sl) => sl.setLimits(3, 8, 1).setValue(this.plugin.settings.minWordLength).setDynamicTooltip().onChange(async (v) => {
+        this.plugin.settings.minWordLength = v;
         await this.plugin.saveSettings();
       }));
     }
     {
-      const g = createCollapsibleGroup(containerEl, "\u041F\u0440\u043E\u0431\u0435\u043B\u044B \u0438 \u0441\u043A\u043B\u0435\u0439\u043A\u0438");
-      createToggle(g, "\u0421\u043B\u0443\u0436\u0435\u0431\u043D\u044B\u0435 \u0441\u043B\u043E\u0432\u0430", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u043F\u0440\u0435\u0434\u043B\u043E\u0433\u0438, \u0441\u043E\u044E\u0437\u044B \u0438 \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435 (1\u20132 \u0441\u0438\u043C\u0432\u043E\u043B\u0430) \u0441\u043B\u043E\u0432\u0430 \u0441\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u043C \u0441\u043B\u043E\u0432\u043E\u043C.", "enableFunctionWords");
-      createToggle(
-        g,
-        "\u041A\u043E\u0440\u043E\u0442\u043A\u0438\u0435 \u0441\u043B\u043E\u0432\u0430 (1\u20132 \u0431\u0443\u043A\u0432\u044B)",
-        "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435 \u0441\u043B\u043E\u0432\u0430 \u0441\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u043C: \xAB\u043E\u043D \u0431\u044B\u043B\xBB \u2192 \xAB\u043E\u043D \u0431\u044B\u043B\xBB. \u041D\u0435\u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u043E\u0435 \u043F\u043E\u0432\u0435\u0434\u0435\u043D\u0438\u0435 (\u043E\u0431\u044B\u0447\u043D\u043E \u0432 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0435 \u0441\u043A\u043B\u0435\u0438\u0432\u0430\u044E\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0440\u0435\u0434\u043B\u043E\u0433\u0438/\u0441\u043E\u044E\u0437\u044B/\u0447\u0430\u0441\u0442\u0438\u0446\u044B). \u0412\u043A\u043B\u044E\u0447\u0430\u0439\u0442\u0435, \u0435\u0441\u043B\u0438 \u043D\u0443\u0436\u043D\u0430 \u0432\u0451\u0440\u0441\u0442\u043A\u0430 \u0431\u0435\u0437 \u0432\u0438\u0441\u044F\u0447\u0438\u0445 \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0445 \u0441\u043B\u043E\u0432.",
-        "enableShortWordsJoin"
-      );
-      createToggle(g, "\u0427\u0430\u0441\u0442\u0438\u0446\u044B", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \xAB\u0431\u044B\xBB, \xAB\u043B\u0438\xBB, \xAB\u0436\u0435\xBB \u0441 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u043C \u0441\u043B\u043E\u0432\u043E\u043C.", "enableParticles");
-      createToggle(g, "\u0410\u0434\u0440\u0435\u0441\u043D\u044B\u0435 \u0447\u0430\u0441\u0442\u0438", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0430\u0434\u0440\u0435\u0441\u043D\u044B\u0435 \u0447\u0430\u0441\u0442\u0438 \u0441 \u043D\u043E\u043C\u0435\u0440\u043E\u043C.", "enableAddressParts");
-      createToggle(g, "\u0421\u0441\u044B\u043B\u043A\u0438 (\u2116, \xA7, \u0441\u0442\u0440.)", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0441\u043E\u043A\u0440\u0430\u0449\u0435\u043D\u0438\u044F \u0441 \u043D\u043E\u043C\u0435\u0440\u043E\u043C.", "enableReferences");
-      createToggle(g, "\u0415\u0434\u0438\u043D\u0438\u0446\u044B \u0438\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0447\u0438\u0441\u043B\u043E \u0441 \u0435\u0434\u0438\u043D\u0438\u0446\u0435\u0439 (15 \u043A\u0433, 25 \xB0C).", "enableUnits");
-      createToggle(g, "\u0427\u0438\u0441\u043B\u0430 \u0438 \u0441\u043B\u043E\u0432\u0430", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0447\u0438\u0441\u043B\u043E \u0441\u043E \u0441\u043B\u043E\u0432\u043E\u043C (5 \u043B\u0435\u0442, 5 \u043C\u0430\u044F).", "enableNumberWords");
-      createToggle(g, "\u0421\u043B\u043E\u0432\u043E \u0441 \u0430\u0431\u0431\u0440\u0435\u0432\u0438\u0430\u0442\u0443\u0440\u043E\u0439", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0441\u043B\u043E\u0432\u043E \u0441 \u0430\u0431\u0431\u0440\u0435\u0432\u0438\u0430\u0442\u0443\u0440\u043E\u0439 \u0432 \u0441\u043A\u043E\u0431\u043A\u0430\u0445.", "enableParentheses");
-      createToggle(g, "NBSP \u043F\u043E\u0441\u043B\u0435 \u0447\u0438\u0441\u043B\u0430", "\u041E\u0431\u0449\u0435\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u043E: 5 \u0433\u0440\u0430\u043C\u043C \u2192 5 \u0433\u0440\u0430\u043C\u043C (NBSP \u043C\u0435\u0436\u0434\u0443 \u0447\u0438\u0441\u043B\u043E\u043C \u0438 \u043B\u044E\u0431\u044B\u043C \u0441\u043B\u043E\u0432\u043E\u043C).", "enableNumberAnyWord");
-      createToggle(g, "\u0420\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u043D\u044B\u0435 NBSP", "\u0418\u043D\u0438\u0446\u0438\u0430\u043B\u044B, \xA7, P.S., \u0442. \u0434., \u0432\u0432., \u0433\u0433., \u041E\u041E\u041E, \u0440\u0443\u0431./\u043A\u043E\u043F.", "enableExtendedNbsp");
-      createToggle(g, "NBSP \u0432 \u043A\u043E\u043D\u0446\u0435 \u0444\u0440\u0430\u0437\u044B", "\u041D\u0435 \u043E\u0442\u0440\u044B\u0432\u0430\u0442\u044C \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0435 \u043A\u043E\u0440\u043E\u0442\u043A\u043E\u0435 \u0441\u043B\u043E\u0432\u043E/\u0447\u0438\u0441\u043B\u043E: \xAB\u0437\u0430 5.\xBB, \xAB\u0438 \u0432\u043E\u0442.\xBB.", "enableSentenceEndNbsp");
-      createToggle(g, "\u041B\u0438\u0448\u043D\u0438\u0435 \u043F\u0440\u043E\u0431\u0435\u043B\u044B", "\u0423\u0434\u0430\u043B\u044F\u0442\u044C \u0434\u0432\u043E\u0439\u043D\u044B\u0435 \u043F\u0440\u043E\u0431\u0435\u043B\u044B, \u043F\u0440\u043E\u0431\u0435\u043B\u044B \u043F\u0435\u0440\u0435\u0434 \u043F\u0443\u043D\u043A\u0442\u0443\u0430\u0446\u0438\u0435\u0439.", "enableSpaceCleanup");
+      const g = createCollapsibleGroup(containerEl, t("settings.groups.spacesAndJoins"));
+      const p = "settings.spacesAndJoins";
+      toggle(g, "enableFunctionWords", `${p}.functionWords.name`, `${p}.functionWords.desc`);
+      toggle(g, "enableShortWordsJoin", `${p}.shortWords.name`, `${p}.shortWords.desc`);
+      toggle(g, "enableParticles", `${p}.particles.name`, `${p}.particles.desc`);
+      toggle(g, "enableAddressParts", `${p}.addressParts.name`, `${p}.addressParts.desc`);
+      toggle(g, "enableReferences", `${p}.references.name`, `${p}.references.desc`);
+      toggle(g, "enableUnits", `${p}.units.name`, `${p}.units.desc`);
+      toggle(g, "enableNumberWords", `${p}.numberWords.name`, `${p}.numberWords.desc`);
+      toggle(g, "enableParentheses", `${p}.parentheses.name`, `${p}.parentheses.desc`);
+      toggle(g, "enableNumberAnyWord", `${p}.numberAnyWord.name`, `${p}.numberAnyWord.desc`);
+      toggle(g, "enableExtendedNbsp", `${p}.extendedNbsp.name`, `${p}.extendedNbsp.desc`);
+      toggle(g, "enableSentenceEndNbsp", `${p}.sentenceEndNbsp.name`, `${p}.sentenceEndNbsp.desc`);
+      toggle(g, "enableSpaceCleanup", `${p}.spaceCleanup.name`, `${p}.spaceCleanup.desc`);
     }
     {
-      const g = createCollapsibleGroup(containerEl, "\u0421\u0438\u043C\u0432\u043E\u043B\u044B");
-      createToggle(g, "\u041C\u043D\u043E\u0433\u043E\u0442\u043E\u0447\u0438\u0435", "\xAB...\xBB \u2192 \xAB\u2026\xBB.", "enableEllipsis");
-      createToggle(g, "\u041F\u043E\u0432\u0442\u043E\u0440\u044F\u044E\u0449\u0430\u044F\u0441\u044F \u043F\u0443\u043D\u043A\u0442\u0443\u0430\u0446\u0438\u044F", "!!! \u2192 !, !? \u2192 ?!, ?\u2026 \u2192 ?..", "enablePunctuation");
-      createToggle(g, "\u0421\u0442\u0440\u0435\u043B\u043A\u0438", "-> \u2192 \u2192, => \u2192 \u21D2, --> \u2192 \u27F6", "enableArrows");
-      createToggle(g, "\u041C\u0430\u0442\u0435\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B", "!= \u2192 \u2260, <= \u2192 \u2264, +- \u2192 \xB1", "enableMathSymbols");
-      createToggle(g, "\u041A\u043E\u043F\u0438\u0440\u0430\u0439\u0442", "(c) \u2192 \xA9, (tm) \u2192 \u2122", "enableCopyright");
-      createToggle(g, "\u0414\u0440\u043E\u0431\u0438", "1/2 \u2192 \xBD, 1/4 \u2192 \xBC, 3/4 \u2192 \xBE", "enableFractions");
-      createToggle(g, "\u0410\u043F\u043E\u0441\u0442\u0440\u043E\u0444", "\u041E'\u041A\u043E\u043D\u043D\u043E\u0440 \u2192 \u041E\u2019\u041A\u043E\u043D\u043D\u043E\u0440", "enableApostrophe");
-      createToggle(g, "\u0421\u043F\u0435\u0446\u0441\u0438\u043C\u0432\u043E\u043B\u044B", "\u2116\u2116 \u2192 \u2116, \u2026\u0434\u0440\u0443\u0433 \u2192 \u2026 \u0434\u0440\u0443\u0433", "enableSymbolsMisc");
-      createToggle(g, "\u0420\u0438\u043C\u0441\u043A\u0438\u0435 \u0446\u0438\u0444\u0440\u044B", "\u041A\u0438\u0440\u0438\u043B\u043B\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0425/\u0406 \u0432 \u0440\u0438\u043C\u0441\u043A\u0438\u0445 \u0447\u0438\u0441\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0445 \u2192 \u043B\u0430\u0442\u0438\u043D\u0441\u043A\u0438\u0435: \u0425\u0425I \u2192 XXI.", "enableRomanNumerals");
-      createToggle(g, "\u041F\u043E\u0432\u0442\u043E\u0440\u044B \u0441\u043B\u043E\u0432", "\u0423\u0434\u0430\u043B\u044F\u0442\u044C \u043F\u043E\u0432\u0442\u043E\u0440\u044B: \xAB\u0438 \u0438\xBB \u2192 \xAB\u0438\xBB. \u041E\u0441\u0442\u043E\u0440\u043E\u0436\u043D\u043E: \u043C\u043E\u0436\u0435\u0442 \u0437\u0430\u0434\u0435\u0442\u044C \u043F\u043E\u044D\u0437\u0438\u044E.", "enableWordRepeats");
-      createToggle(g, "\u041F\u0440\u043E\u0431\u0435\u043B \u043F\u043E\u0441\u043B\u0435 \u0437\u043D\u0430\u043A\u043E\u0432", "\u0415\u0441\u043B\u0438 \u043F\u043E\u0441\u043B\u0435 : , ; ! ? \u043D\u0435\u0442 \u043F\u0440\u043E\u0431\u0435\u043B\u0430 \u2014 \u0434\u043E\u0431\u0430\u0432\u0438\u0442\u044C.", "enableForceSpaces");
-      createToggle(g, "\u041D\u043E\u0440\u043C\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u044F NBSP", "\u041F\u0435\u0440\u0435\u0434 \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u043E\u0439 \u0437\u0430\u043C\u0435\u043D\u0438\u0442\u044C NBSP \u043D\u0430 \u043F\u0440\u043E\u0431\u0435\u043B. \u0421\u0442\u0440\u043E\u0433\u0430\u044F \u0438\u0434\u0435\u043C\u043F\u043E\u0442\u0435\u043D\u0442\u043D\u043E\u0441\u0442\u044C, \u043D\u043E \u0442\u0435\u0440\u044F\u0435\u0442 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044C\u0441\u043A\u0438\u0435 NBSP.", "enableNormalizeNbsp");
+      const g = createCollapsibleGroup(containerEl, t("settings.groups.symbols"));
+      const p = "settings.symbols";
+      toggle(g, "enableEllipsis", `${p}.ellipsis.name`, `${p}.ellipsis.desc`);
+      toggle(g, "enablePunctuation", `${p}.punctuation.name`, `${p}.punctuation.desc`);
+      toggle(g, "enableArrows", `${p}.arrows.name`, `${p}.arrows.desc`);
+      toggle(g, "enableMathSymbols", `${p}.mathSymbols.name`, `${p}.mathSymbols.desc`);
+      toggle(g, "enableCopyright", `${p}.copyright.name`, `${p}.copyright.desc`);
+      toggle(g, "enableFractions", `${p}.fractions.name`, `${p}.fractions.desc`);
+      toggle(g, "enableApostrophe", `${p}.apostrophe.name`, `${p}.apostrophe.desc`);
+      toggle(g, "enableSymbolsMisc", `${p}.symbolsMisc.name`, `${p}.symbolsMisc.desc`);
+      toggle(g, "enableRomanNumerals", `${p}.romanNumerals.name`, `${p}.romanNumerals.desc`);
+      toggle(g, "enableWordRepeats", `${p}.wordRepeats.name`, `${p}.wordRepeats.desc`);
+      toggle(g, "enableForceSpaces", `${p}.forceSpaces.name`, `${p}.forceSpaces.desc`);
+      toggle(g, "enableNormalizeNbsp", `${p}.normalizeNbsp.name`, `${p}.normalizeNbsp.desc`);
     }
     {
-      const g = createCollapsibleGroup(containerEl, "\u0427\u0438\u0441\u043B\u0430 \u0438 \u0432\u0430\u043B\u044E\u0442\u0430");
-      createToggle(g, "\u0424\u043E\u0440\u043C\u0430\u0442 \u0447\u0438\u0441\u0435\u043B", "2345123 \u2192 2 345 123, 3.14 \u2192 3,14. \u041D\u0435 \u0442\u0440\u043E\u0433\u0430\u0435\u0442 \u0433\u043E\u0434\u044B \u0438 IP.", "enableNumberFormatting");
-      createToggle(g, "\u0412\u0430\u043B\u044E\u0442\u0430", "100 \u0440\u0443\u0431. \u2192 100 \u20BD, $100 \u2192 100 $.", "enableCurrency");
-      createToggle(g, "\u041F\u043E\u0440\u044F\u0434\u043A\u043E\u0432\u044B\u0435", "25-\u044B\u0439 \u2192 25-\u0439, 10-\u043E\u0433\u043E \u2192 10-\u0433\u043E.", "enableOrdinals");
-      createToggle(g, "ISO-\u0434\u0430\u0442\u044B \u0438 \u043C\u0435\u0441\u044F\u0446\u044B", "2023-10-25 \u2192 25.10.2023, 2 \u041C\u0430\u044F \u2192 2 \u043C\u0430\u044F.", "enableIsoDates");
-      createToggle(g, "\u041C\u043B\u043D/\u043C\u043B\u0440\u0434 NBSP", "5 \u043C\u043B\u043D \u2192 5 \u043C\u043B\u043D.", "enableMillionsNbsp");
-      createToggle(g, "\u0422\u0435\u043B\u0435\u0444\u043E\u043D\u044B", "8 (800) 555-55-50 \u2192 +7 (800) 555-55-50.", "enablePhones");
+      const g = createCollapsibleGroup(containerEl, t("settings.groups.numbers"));
+      const p = "settings.numbers";
+      toggle(g, "enableNumberFormatting", `${p}.numberFormatting.name`, `${p}.numberFormatting.desc`);
+      toggle(g, "enableCurrency", `${p}.currency.name`, `${p}.currency.desc`);
+      toggle(g, "enableOrdinals", `${p}.ordinals.name`, `${p}.ordinals.desc`);
+      toggle(g, "enableIsoDates", `${p}.isoDates.name`, `${p}.isoDates.desc`);
+      toggle(g, "enableMillionsNbsp", `${p}.millionsNbsp.name`, `${p}.millionsNbsp.desc`);
+      toggle(g, "enablePhones", `${p}.phones.name`, `${p}.phones.desc`);
     }
     {
-      const g = createCollapsibleGroup(containerEl, "\u041A\u0430\u0432\u044B\u0447\u043A\u0438 \u0438 \u0442\u0438\u0440\u0435");
-      createToggle(
-        g,
-        "\u041A\u043E\u043D\u0432\u0435\u0440\u0442\u0430\u0446\u0438\u044F \u043A\u0430\u0432\u044B\u0447\u0435\u043A",
-        '"\u043F\u0440\u0438\u0432\u0435\u0442" \u2192 \xAB\u043F\u0440\u0438\u0432\u0435\u0442\xBB, "a "b"" \u2192 \xABa \u201Eb\u201C\xBB.',
-        "enableQuotes"
-      );
-      createToggle(
-        g,
-        "\u0414\u0438\u0430\u043B\u043E\u0433\u043E\u0432\u044B\u0435 \u0442\u0438\u0440\u0435",
-        "- \u041F\u0440\u0438\u0432\u0435\u0442 \u2192 \u2014 \u041F\u0440\u0438\u0432\u0435\u0442 (\u0432 \u043D\u0430\u0447\u0430\u043B\u0435 \u0441\u0442\u0440\u043E\u043A\u0438 \u043F\u0435\u0440\u0435\u0434 \u0437\u0430\u0433\u043B\u0430\u0432\u043D\u043E\u0439).",
-        "enableDialogueDashes"
-      );
-      createToggle(
-        g,
-        "\u0420\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u043D\u044B\u0435 \u0442\u0438\u0440\u0435",
-        "80-90-\u0435, XVII-XVIII, 10-15 \u043C\u0430\u044F, \u043F\u043D-\u0432\u0442, \u043A\u043E\u0435-\u043A\u0442\u043E, \u0438\u0437-\u0437\u0430, \u0441\u043B\u043E\u0432\u043E - \u0441\u043B\u043E\u0432\u043E.",
-        "enableExtendedDashes"
-      );
+      const g = createCollapsibleGroup(containerEl, t("settings.groups.quotesAndDashes"));
+      const p = "settings.quotesAndDashes";
+      toggle(g, "enableQuotes", `${p}.quotes.name`, `${p}.quotes.desc`);
+      toggle(g, "enableDialogueDashes", `${p}.dialogueDashes.name`, `${p}.dialogueDashes.desc`);
+      toggle(g, "enableExtendedDashes", `${p}.extendedDashes.name`, `${p}.extendedDashes.desc`);
     }
     {
-      const g = createCollapsibleGroup(containerEl, "\u0401\u0444\u0438\u043A\u0430\u0442\u043E\u0440");
-      createToggle(g, "\u0401\u0444\u0438\u043A\u0430\u0442\u043E\u0440 (\u0435 \u2192 \u0451)", "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C \xAB\u0435\xBB \u043D\u0430 \xAB\u0451\xBB \u043F\u043E \u0441\u043B\u043E\u0432\u0430\u0440\u044E yo.json.", "enableYo", () => renderYoStatus());
-      new import_obsidian.Setting(g).setName("\u041F\u0443\u0442\u044C \u043A \u0441\u043B\u043E\u0432\u0430\u0440\u044E").setDesc("\u041F\u0430\u043F\u043A\u0430 \u0441 yo.json \u043E\u0442\u043D\u043E\u0441\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u043F\u0430\u043F\u043A\u0438 \u043F\u043B\u0430\u0433\u0438\u043D\u0430. \u041F\u0443\u0441\u0442\u043E = \xABdata/\xBB.").addText((text) => text.setPlaceholder("data").setValue(this.plugin.settings.yoDictionaryPath).onChange(async (value) => {
-        this.plugin.settings.yoDictionaryPath = value.trim();
+      const g = createCollapsibleGroup(containerEl, t("settings.groups.yo"));
+      toggle(g, "enableYo", "settings.yo.enable.name", "settings.yo.enable.desc", () => renderYoStatus());
+      new import_obsidian.Setting(g).setName(t("settings.yo.path.name")).setDesc(t("settings.yo.path.desc")).addText((tx) => tx.setPlaceholder("data").setValue(this.plugin.settings.yoDictionaryPath).onChange(async (v) => {
+        this.plugin.settings.yoDictionaryPath = v.trim();
         await this.plugin.saveSettings();
       }));
-      new import_obsidian.Setting(g).setName("\u041F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0441\u043B\u043E\u0432\u0430\u0440\u044C").addButton((btn) => btn.setButtonText("\u041F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C").setCta().onClick(async () => {
+      new import_obsidian.Setting(g).setName(t("settings.yo.reload.name")).setDesc(t("settings.yo.reload.desc")).addButton((btn) => btn.setButtonText(t("settings.yo.reload.button")).setCta().onClick(async () => {
         await this.plugin.reloadYoDictionary(true);
         renderYoStatus();
       }));
@@ -426,58 +928,97 @@ var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
       renderYoStatus();
     }
     {
-      const g = createCollapsibleGroup(containerEl, "Live-\u0440\u0435\u0436\u0438\u043C");
-      createToggle(
-        g,
-        "\u0416\u0438\u0432\u043E\u0439 \u0440\u0435\u0436\u0438\u043C (\u0431\u0435\u0437 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u043E\u0432)",
-        "\u0410\u0432\u0442\u043E\u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u043F\u0440\u0438 \u0432\u0432\u043E\u0434\u0435. \u041C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B \u0432 live \u041D\u0415 \u0441\u0442\u0430\u0432\u044F\u0442\u0441\u044F. Undo \u043E\u0442\u043A\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u0432\u0441\u044E \u0441\u0442\u0440\u043E\u043A\u0443.",
-        "enableLiveMode",
-        () => this.plugin.updateStatusBar()
-      );
-      new import_obsidian.Setting(g).setName("\u0422\u0440\u0438\u0433\u0433\u0435\u0440\u043D\u044B\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B").setDesc("\u0421\u0438\u043C\u0432\u043E\u043B\u044B, \u043F\u043E\u0441\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u043A\u043E\u0442\u043E\u0440\u044B\u0445 \u0441\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 live. Enter \u043E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0443\u044E \u0441\u0442\u0440\u043E\u043A\u0443.").addText((text) => text.setPlaceholder(' .,!?;:\u2026\u2014\u2013"\xBB)]}').setValue(this.plugin.settings.liveTriggerChars).onChange(async (value) => {
-        this.plugin.settings.liveTriggerChars = value.length > 0 ? value : " ";
+      const g = createCollapsibleGroup(containerEl, t("settings.groups.live"));
+      toggle(g, "enableLiveMode", "settings.live.enable.name", "settings.live.enable.desc", () => this.plugin.updateStatusBar());
+      new import_obsidian.Setting(g).setName(t("settings.live.triggers.name")).setDesc(t("settings.live.triggers.desc")).addText((tx) => tx.setPlaceholder(' .,!?;:\u2026\u2014\u2013"\xBB)]}').setValue(this.plugin.settings.liveTriggerChars).onChange(async (v) => {
+        this.plugin.settings.liveTriggerChars = v.length > 0 ? v : " ";
         await this.plugin.saveSettings();
       }));
     }
     {
-      const g = createCollapsibleGroup(containerEl, "\u0412\u0441\u0442\u0430\u0432\u043A\u0430 \u0442\u0435\u043A\u0441\u0442\u0430");
-      createToggle(
-        g,
-        "\u041E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0442\u044C \u0432\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u043C\u044B\u0439 \u0442\u0435\u043A\u0441\u0442",
-        "\u041F\u0440\u0438 \u0432\u0441\u0442\u0430\u0432\u043A\u0435 \u0438\u0437 \u0431\u0443\u0444\u0435\u0440\u0430 \u043F\u0440\u0438\u043C\u0435\u043D\u044F\u0442\u044C \u0442\u0435\u043A\u0443\u0449\u0438\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u0430 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0438 \u043A \u0442\u0435\u043A\u0441\u0442\u0443. \u041D\u0435 \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442 \u0432\u043D\u0443\u0442\u0440\u0438 code-\u0431\u043B\u043E\u043A\u043E\u0432 \u0438 \u0444\u043E\u0440\u043C\u0443\u043B.",
-        "enablePasteTypograph"
-      );
+      const g = createCollapsibleGroup(containerEl, t("settings.groups.paste"));
+      toggle(g, "enablePasteTypograph", "settings.paste.enable.name", "settings.paste.enable.desc");
     }
     {
-      const g = createCollapsibleGroup(containerEl, "\u0414\u043E\u043F\u043E\u043B\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u043E");
-      createToggle(
+      const g = createCollapsibleGroup(containerEl, t("settings.groups.advanced"));
+      const p = "settings.advanced";
+      toggle(
         g,
-        "\u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044C\u0441\u043A\u0438\u0435 \u0437\u0430\u043C\u0435\u043D\u044B",
-        "\u041F\u0440\u0438\u043C\u0435\u043D\u044F\u0442\u044C \u043F\u0440\u0430\u0432\u0438\u043B\u0430 \u0438\u0437 textarea \u043D\u0438\u0436\u0435.",
         "enableCustomReplacements",
-        (value) => customReplTextArea == null ? void 0 : customReplTextArea.setDisabled(!value)
+        `${p}.customReplacements.name`,
+        `${p}.customReplacements.desc`,
+        (v) => customReplTextArea == null ? void 0 : customReplTextArea.setDisabled(!v)
       );
-      new import_obsidian.Setting(g).setName("\u041F\u0440\u0430\u0432\u0438\u043B\u0430 \u0437\u0430\u043C\u0435\u043D").setDesc(
-        "\u041A\u0430\u0436\u0434\u043E\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u043E \u0441 \u043D\u043E\u0432\u043E\u0439 \u0441\u0442\u0440\u043E\u043A\u0438:\n\u2022 /\u0440\u0435\u0433\u0443\u043B\u044F\u0440\u043A\u0430/\u0444\u043B\u0430\u0433\u0438|\u0437\u0430\u043C\u0435\u043D\u0430\n\u2022 \u0442\u0435\u043A\u0441\u0442|\u0437\u0430\u043C\u0435\u043D\u0430 \u0438\u043B\u0438 \u0442\u0435\u043A\u0441\u0442 -> \u0437\u0430\u043C\u0435\u043D\u0430\n\u2022 !\u0444\u0440\u0430\u0437\u0430 \u2014 \u0437\u0430\u0449\u0438\u0442\u0430\n\u2022 !\u0444\u0440\u0430\u0437\u0430 -> \u0437\u0430\u043C\u0435\u043D\u0430 \u2014 \u043F\u0440\u0438\u043D\u0443\u0434\u0438\u0442\u0435\u043B\u044C\u043D\u0430\u044F\n\u2022 \u0441\u043B\u043E\u0432\u043E \u0441 \xAB\u0451\xBB \u2014 \u0432 \u0441\u043B\u043E\u0432\u0430\u0440\u044C \u0451\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0430"
-      ).addTextArea((text) => {
-        customReplTextArea = text;
-        text.setPlaceholder("/\\b(\u0442\\.\u0435\\.)\\b/gi|\u0442\u043E \u0435\u0441\u0442\u044C\n\u0441\u043B\u043E\u0432\u043E1|\u0441\u043B\u043E\u0432\u043E2\n!\u0432\u0441\u0435 \u043B\u044E\u0434\u0438\n\u0451\u043B\u043A\u0430").setValue(this.plugin.settings.customReplacements).onChange(async (value) => {
-          this.plugin.settings.customReplacements = value;
+      new import_obsidian.Setting(g).setName(t(`${p}.rules.name`)).setDesc(t(`${p}.rules.desc`)).addTextArea((tx) => {
+        customReplTextArea = tx;
+        tx.setPlaceholder(t(`${p}.rules.placeholder`)).setValue(this.plugin.settings.customReplacements).onChange(async (v) => {
+          this.plugin.settings.customReplacements = v;
           await this.plugin.saveSettings();
         });
-        text.setDisabled(!this.plugin.settings.enableCustomReplacements);
+        tx.setDisabled(!this.plugin.settings.enableCustomReplacements);
       });
-      const formatSetting = new import_obsidian.Setting(g).setName("\u0424\u043E\u0440\u043C\u0430\u0442 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432").setDesc(formatDescription(this.plugin.settings.useUnicodeEntities));
-      formatSetting.addToggle((toggle) => toggle.setValue(this.plugin.settings.useUnicodeEntities).onChange(async (value) => {
-        this.plugin.settings.useUnicodeEntities = value;
+      const formatSetting = new import_obsidian.Setting(g).setName(t(`${p}.format.name`)).setDesc(t(this.plugin.settings.useUnicodeEntities ? `${p}.format.descUnicode` : `${p}.format.descHtml`));
+      formatSetting.addToggle((tg) => tg.setValue(this.plugin.settings.useUnicodeEntities).onChange(async (v) => {
+        this.plugin.settings.useUnicodeEntities = v;
         await this.plugin.saveSettings();
-        formatSetting.setDesc(formatDescription(value));
-        new import_obsidian.Notice(`ruTypographOB: ${value ? "Unicode" : "HTML"} \u0444\u043E\u0440\u043C\u0430\u0442`);
+        formatSetting.setDesc(t(v ? `${p}.format.descUnicode` : `${p}.format.descHtml`));
+        new import_obsidian.Notice(v ? t("notices.formatUnicode") : t("notices.formatHtml"));
       }));
-      new import_obsidian.Setting(g).setName("\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043F\u0440\u0435\u0432\u044C\u044E").setDesc("\u041F\u0435\u0440\u0435\u0434 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u0435\u043C \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043C\u043E\u0434\u0430\u043B\u043A\u0443 \u0441\u043E \u0441\u0447\u0451\u0442\u0447\u0438\u043A\u043E\u043C \u0438 diff.").addToggle((toggle) => toggle.setValue(this.plugin.settings.showPreview).onChange(async (value) => {
-        this.plugin.settings.showPreview = value;
+      toggle(g, "showPreview", `${p}.preview.name`, `${p}.preview.desc`);
+    }
+  }
+  renderPresets(containerEl) {
+    const row = containerEl.createEl("div");
+    row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px";
+    const presets = [
+      { id: "strict", nameKey: "settings.presets.strict", tooltipKey: "settings.presets.strict.tooltip" },
+      { id: "soft", nameKey: "settings.presets.soft", tooltipKey: "settings.presets.soft.tooltip" },
+      { id: "publishing", nameKey: "settings.presets.publishing", tooltipKey: "settings.presets.publishing.tooltip" },
+      { id: "hyphens-only", nameKey: "settings.presets.hyphensOnly", tooltipKey: "settings.presets.hyphensOnly.tooltip" }
+    ];
+    for (const p of presets) {
+      const btn = row.createEl("button", { text: t(p.nameKey) });
+      btn.setAttribute("title", t(p.tooltipKey));
+      btn.addEventListener("click", async () => {
+        Object.assign(this.plugin.settings, this.getPresetValues(p.id));
         await this.plugin.saveSettings();
-      }));
+        new import_obsidian.Notice(t("notices.presetApplied", { name: t(p.nameKey) }));
+        this.display();
+      });
+    }
+  }
+  getPresetValues(name) {
+    const allKeys = Object.keys(DEFAULT_SETTINGS).filter((k) => k.startsWith("enable")).filter((k) => k !== "enableLiveMode" && k !== "enableCustomReplacements" && k !== "enablePasteTypograph");
+    const setAll = (v) => Object.fromEntries(allKeys.map((k) => [k, v]));
+    switch (name) {
+      case "hyphens-only":
+        return { ...setAll(false), enableSoftHyphens: true };
+      case "strict":
+        return { ...setAll(true), enableYo: false };
+      case "soft":
+        return {
+          ...setAll(false),
+          enableSoftHyphens: true,
+          enableFunctionWords: true,
+          enableParticles: true,
+          enableUnits: true,
+          enableEllipsis: true,
+          enableQuotes: true,
+          enableCopyright: true,
+          enableFractions: true,
+          enableApostrophe: true,
+          enableIsoDates: true
+        };
+      case "publishing":
+        return {
+          ...setAll(true),
+          enableSoftHyphens: false,
+          enableDialogueDashes: false,
+          enableYo: false,
+          enableWordRepeats: false
+        };
+      default:
+        return {};
     }
   }
 };
@@ -1358,7 +1899,7 @@ var applyCustomReplacements = (text, ctx) => {
           const regex = new RegExp(match[1], match[2] || "g");
           text = text.replace(regex, right);
         } catch (e) {
-          new import_obsidian2.Notice(`Rushyfen: \u041E\u0448\u0438\u0431\u043A\u0430 \u0432 \u0440\u0435\u0433\u0443\u043B\u044F\u0440\u043D\u043E\u043C \u0432\u044B\u0440\u0430\u0436\u0435\u043D\u0438\u0438: ${left}`);
+          new import_obsidian2.Notice(t("errors.regexError", { regex: left }));
           console.error("Rushyfen:", e);
         }
       }
@@ -1451,12 +1992,10 @@ var PreviewModal = class extends import_obsidian3.Modal {
     const { contentEl } = this;
     contentEl.empty();
     const total = this.stats.reduce((sum, s) => sum + s.count, 0);
-    const context = this.isSelection ? "\u0432\u044B\u0434\u0435\u043B\u0435\u043D\u0438\u0435" : "\u0432\u0441\u044F \u0437\u0430\u043C\u0435\u0442\u043A\u0430";
-    contentEl.createEl("h2", {
-      text: `\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0438 (${context}) \u2014 ${total} \u0437\u0430\u043C\u0435\u043D`
-    });
+    const context = this.isSelection ? t("preview.contextSelection") : t("preview.contextAll");
+    contentEl.createEl("h2", { text: t("preview.title", { context, total }) });
     if (this.stats.length > 0) {
-      contentEl.createEl("h3", { text: "\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u043F\u043E \u043F\u0440\u0430\u0432\u0438\u043B\u0430\u043C" });
+      contentEl.createEl("h3", { text: t("preview.changesByRule") });
       const ul = contentEl.createEl("ul");
       for (const { name, count } of this.stats) {
         ul.createEl("li", { text: `${name}: ${count}` });
@@ -1473,63 +2012,35 @@ var PreviewModal = class extends import_obsidian3.Modal {
         changes.push({ no: i + 1, before: b, after: a });
     }
     if (changes.length > 0) {
-      contentEl.createEl("h3", { text: "\u0418\u0437\u043C\u0435\u043D\u0451\u043D\u043D\u044B\u0435 \u0441\u0442\u0440\u043E\u043A\u0438" });
+      contentEl.createEl("h3", { text: t("preview.changedLines") });
       const header = contentEl.createEl("div");
-      header.style.display = "grid";
-      header.style.gridTemplateColumns = "1fr 1fr";
-      header.style.gap = "8px";
-      header.style.marginBottom = "4px";
-      header.style.fontWeight = "bold";
-      header.style.opacity = "0.7";
-      header.createEl("div", { text: "\u0411\u044B\u043B\u043E" });
-      header.createEl("div", { text: "\u0421\u0442\u0430\u043B\u043E" });
+      header.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;font-weight:bold;opacity:0.7";
+      header.createEl("div", { text: t("preview.columnBefore") });
+      header.createEl("div", { text: t("preview.columnAfter") });
       const MAX_SHOW = 20;
       for (const change of changes.slice(0, MAX_SHOW)) {
         const row = contentEl.createEl("div");
-        row.style.display = "grid";
-        row.style.gridTemplateColumns = "1fr 1fr";
-        row.style.gap = "8px";
-        row.style.marginBottom = "6px";
-        row.style.fontSize = "0.9em";
+        row.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;font-size:0.9em";
         const left = row.createEl("div");
-        left.style.padding = "4px";
-        left.style.background = "rgba(255, 80, 80, 0.08)";
-        left.style.borderLeft = "2px solid var(--text-error)";
-        left.style.whiteSpace = "pre-wrap";
-        left.style.wordBreak = "break-word";
-        left.style.color = "var(--text-error)";
+        left.style.cssText = "padding:4px;background:rgba(255,80,80,0.08);border-left:2px solid var(--text-error);white-space:pre-wrap;word-break:break-word;color:var(--text-error)";
         left.textContent = `\u2212 ${this.escapeVisible(change.before)}`;
         const right = row.createEl("div");
-        right.style.padding = "4px";
-        right.style.background = "rgba(80, 200, 80, 0.08)";
-        right.style.borderLeft = "2px solid var(--text-success)";
-        right.style.whiteSpace = "pre-wrap";
-        right.style.wordBreak = "break-word";
-        right.style.color = "var(--text-success)";
+        right.style.cssText = "padding:4px;background:rgba(80,200,80,0.08);border-left:2px solid var(--text-success);white-space:pre-wrap;word-break:break-word;color:var(--text-success)";
         right.textContent = `+ ${this.escapeVisible(change.after)}`;
       }
       if (changes.length > MAX_SHOW) {
-        contentEl.createEl("div", {
-          text: `\u2026\u0438 \u0435\u0449\u0451 ${changes.length - MAX_SHOW} \u0438\u0437\u043C\u0435\u043D\u0451\u043D\u043D\u044B\u0445 \u0441\u0442\u0440\u043E\u043A`,
-          cls: "rushyfen-diff-more"
-        });
+        contentEl.createEl("div", { text: t("preview.moreLines", { n: changes.length - MAX_SHOW }) });
       }
-      contentEl.createEl("p", {
-        text: "\u2423 = \u043D\u0435\u0440\u0430\u0437\u0440\u044B\u0432\u043D\u044B\u0439 \u043F\u0440\u043E\u0431\u0435\u043B (NBSP), \xAC = \u043C\u044F\u0433\u043A\u0438\u0439 \u043F\u0435\u0440\u0435\u043D\u043E\u0441 (SHY)",
-        cls: "rushyfen-diff-legend"
-      });
+      contentEl.createEl("p", { text: t("preview.legend") });
     }
     const btnRow = contentEl.createEl("div");
-    btnRow.style.display = "flex";
-    btnRow.style.gap = "8px";
-    btnRow.style.justifyContent = "flex-end";
-    btnRow.style.marginTop = "16px";
-    const applyBtn = btnRow.createEl("button", { text: "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C", cls: "mod-cta" });
+    btnRow.style.cssText = "display:flex;gap:8px;justify-content:flex-end;margin-top:16px";
+    const applyBtn = btnRow.createEl("button", { text: t("preview.apply"), cls: "mod-cta" });
     applyBtn.addEventListener("click", () => {
       this.onApply();
       this.close();
     });
-    const cancelBtn = btnRow.createEl("button", { text: "\u041E\u0442\u043C\u0435\u043D\u0430" });
+    const cancelBtn = btnRow.createEl("button", { text: t("preview.cancel") });
     cancelBtn.addEventListener("click", () => this.close());
     const disableRow = contentEl.createEl("div");
     disableRow.style.marginTop = "12px";
@@ -1540,7 +2051,7 @@ var PreviewModal = class extends import_obsidian3.Modal {
       if (checkbox.checked)
         this.onDisablePreview();
     });
-    disableRow.createEl("label", { text: " \u0411\u043E\u043B\u044C\u0448\u0435 \u043D\u0435 \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C", attr: { for: checkboxId } });
+    disableRow.createEl("label", { text: t("preview.dontShowAgain"), attr: { for: checkboxId } });
   }
   onClose() {
     this.contentEl.empty();
@@ -1553,11 +2064,12 @@ var PreviewModal = class extends import_obsidian3.Modal {
 // src/confirm-modal.ts
 var import_obsidian4 = require("obsidian");
 var ConfirmModal = class extends import_obsidian4.Modal {
-  constructor(app, title, message, confirmLabel, onConfirm) {
+  constructor(app, title, message, confirmLabel, cancelLabel, onConfirm) {
     super(app);
     this.title = title;
     this.message = message;
     this.confirmLabel = confirmLabel;
+    this.cancelLabel = cancelLabel;
     this.onConfirm = onConfirm;
   }
   onOpen() {
@@ -1565,16 +2077,13 @@ var ConfirmModal = class extends import_obsidian4.Modal {
     contentEl.createEl("h2", { text: this.title });
     contentEl.createEl("p", { text: this.message });
     const btnRow = contentEl.createEl("div");
-    btnRow.style.display = "flex";
-    btnRow.style.gap = "8px";
-    btnRow.style.justifyContent = "flex-end";
-    btnRow.style.marginTop = "16px";
+    btnRow.style.cssText = "display:flex;gap:8px;justify-content:flex-end;margin-top:16px";
     const okBtn = btnRow.createEl("button", { text: this.confirmLabel, cls: "mod-warning" });
     okBtn.addEventListener("click", () => {
       this.onConfirm();
       this.close();
     });
-    const cancelBtn = btnRow.createEl("button", { text: "\u041E\u0442\u043C\u0435\u043D\u0430" });
+    const cancelBtn = btnRow.createEl("button", { text: this.cancelLabel });
     cancelBtn.addEventListener("click", () => this.close());
   }
   onClose() {
@@ -1615,11 +2124,11 @@ function applyTypography(host, editor, mode) {
   const targetText = isSelection ? selection : editor.getValue();
   const cursor = editor.getCursor();
   if (mode !== "hyphens-only" && host.settings.enableYo && Object.keys(host.yoDictionary).length === 0 && !/(^|\n)\s*[^#!\n|]*[ёЁ]/.test(host.settings.customReplacements || "")) {
-    new import_obsidian5.Notice("ruTypographOB: \u0451\u0444\u0438\u043A\u0430\u0442\u043E\u0440 \u0432\u043A\u043B\u044E\u0447\u0451\u043D, \u043D\u043E \u0441\u043B\u043E\u0432\u0430\u0440\u044C \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D. \u0414\u043E\u0431\u0430\u0432\u044C\u0442\u0435 data/yo.json \u0438\u043B\u0438 \u0432\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u0451\u0444\u0438\u043A\u0430\u0442\u043E\u0440.", 6e3);
+    new import_obsidian5.Notice(t("notices.yoNotLoaded", { error: "dictionary empty" }), 6e3);
   }
   const { text, stats } = runPipeline(host, targetText, mode);
   if (text === targetText) {
-    new import_obsidian5.Notice("ruTypographOB: \u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u0439 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E.");
+    new import_obsidian5.Notice(t("notices.changesNotFound"));
     return;
   }
   const total = stats.reduce((sum, s) => sum + s.count, 0);
@@ -1633,7 +2142,7 @@ function applyTypography(host, editor, mode) {
       } catch (e) {
       }
     }
-    new import_obsidian5.Notice(`ruTypographOB: \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u043E \u0437\u0430\u043C\u0435\u043D \u2014 ${total}.`);
+    new import_obsidian5.Notice(t("notices.applied", { count: total }));
   };
   const skipPreview = !host.settings.showPreview || mode === "hyphens-only";
   if (skipPreview) {
@@ -1662,22 +2171,23 @@ function removeAllTypography(host, editor) {
   text = text.replace(/\u00A0/g, " ");
   text = text.replace(/\u00AD/g, "");
   if (text === originalText) {
-    new import_obsidian5.Notice("ruTypographOB: \u0422\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0441\u043A\u0438\u0445 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E.");
+    new import_obsidian5.Notice(t("notices.noSymbols"));
     return;
   }
   const removed = countRemoved(originalText);
   new ConfirmModal(
     host.app,
-    "\u0423\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0435 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0441\u043A\u0438\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B?",
-    `\u0411\u0443\u0434\u0435\u0442 \u0443\u0434\u0430\u043B\u0435\u043D\u043E ${removed} \u043D\u0435\u0440\u0430\u0437\u0440\u044B\u0432\u043D\u044B\u0445 \u043F\u0440\u043E\u0431\u0435\u043B\u043E\u0432 \u0438 \u043C\u044F\u0433\u043A\u0438\u0445 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u043E\u0432 (\u0432 \u0442\u043E\u043C \u0447\u0438\u0441\u043B\u0435 \u0432\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u043D\u044B\u0445 \u0432\u0440\u0443\u0447\u043D\u0443\u044E). \u0414\u0435\u0439\u0441\u0442\u0432\u0438\u0435 \u043D\u0435\u043B\u044C\u0437\u044F \u043E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0438\u043D\u0430\u0447\u0435 \u043A\u0430\u043A \u0447\u0435\u0440\u0435\u0437 Ctrl+Z.`,
-    "\u0423\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0451",
+    t("confirm.removeAll.title"),
+    t("confirm.removeAll.message", { count: removed }),
+    t("confirm.removeAll.confirm"),
+    t("confirm.removeAll.cancel"),
     () => {
       replaceEditorContent(editor, text);
       try {
         editor.setCursor(cursor);
       } catch (e) {
       }
-      new import_obsidian5.Notice(`ruTypographOB: \u0443\u0434\u0430\u043B\u0435\u043D\u043E ${removed} \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432.`);
+      new import_obsidian5.Notice(t("notices.removed", { count: removed }));
     }
   ).open();
 }
@@ -1797,37 +2307,25 @@ var WelcomeModal = class extends import_obsidian7.Modal {
   onOpen() {
     const { contentEl } = this;
     contentEl.empty();
-    contentEl.createEl("h2", { text: "\u{1F44B} \u0414\u043E\u0431\u0440\u043E \u043F\u043E\u0436\u0430\u043B\u043E\u0432\u0430\u0442\u044C \u0432 ruTypographOB" });
-    contentEl.createEl("p", {
-      text: "\u041F\u043B\u0430\u0433\u0438\u043D \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0440\u0430\u0441\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u0442 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0443 \u0432 \u0440\u0443\u0441\u0441\u043A\u043E\u043C \u0442\u0435\u043A\u0441\u0442\u0435: \xAB\u0451\u043B\u043E\u0447\u043A\u0438\xBB, \u043D\u0435\u0440\u0430\u0437\u0440\u044B\u0432\u043D\u044B\u0435 \u043F\u0440\u043E\u0431\u0435\u043B\u044B, \u043C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B, \u0442\u0438\u0440\u0435, \u0447\u0438\u0441\u043B\u0430, \u0432\u0430\u043B\u044E\u0442\u0443 \u0438 \u043C\u043D\u043E\u0433\u043E\u0435 \u0434\u0440\u0443\u0433\u043E\u0435."
-    });
-    contentEl.createEl("h3", { text: "\u0411\u044B\u0441\u0442\u0440\u044B\u0439 \u0441\u0442\u0430\u0440\u0442" });
-    const ul = contentEl.createEl("ul");
-    ul.createEl("li", { text: "Ctrl/Cmd+Shift+T \u2014 \u043F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0443 \u043A \u0437\u0430\u043C\u0435\u0442\u043A\u0435 \u0438\u043B\u0438 \u0432\u044B\u0434\u0435\u043B\u0435\u043D\u0438\u044E" });
-    ul.createEl("li", { text: "Ctrl/Cmd+Shift+Alt+T \u2014 \u043C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B + \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0430" });
-    ul.createEl("li", { text: "Ctrl/Cmd+Alt+T \u2014 \u0432\u043A\u043B/\u0432\u044B\u043A\u043B live-\u0440\u0435\u0436\u0438\u043C (\u0430\u0432\u0442\u043E\u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u043F\u0440\u0438 \u0432\u0432\u043E\u0434\u0435)" });
-    contentEl.createEl("h3", { text: "\u0427\u0442\u043E \u0432\u0430\u0436\u043D\u043E \u0437\u043D\u0430\u0442\u044C" });
-    const ul2 = contentEl.createEl("ul");
-    ul2.createEl("li", { text: "\u041A\u043E\u0434, \u0444\u043E\u0440\u043C\u0443\u043B\u044B, \u0441\u0441\u044B\u043B\u043A\u0438, frontmatter, callouts, Templater \u2014 \u0437\u0430\u0449\u0438\u0449\u0435\u043D\u044B" });
-    ul2.createEl("li", { text: "Undo (Ctrl+Z) \u043E\u0442\u043A\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u043E\u0434\u043D\u0438\u043C \u0448\u0430\u0433\u043E\u043C" });
-    ul2.createEl("li", { text: "30+ \u043F\u0440\u0430\u0432\u0438\u043B \u0432 7 \u0433\u0440\u0443\u043F\u043F\u0430\u0445, 4 \u043F\u0440\u0435\u0441\u0435\u0442\u0430 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A" });
-    contentEl.createEl("h3", { text: "\u041F\u0440\u0435\u0441\u0435\u0442\u044B" });
-    const ul3 = contentEl.createEl("ul");
-    ul3.createEl("li", { text: "\u0421\u0442\u0440\u043E\u0433\u0430\u044F \u2014 \u0432\u0441\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u0430" });
-    ul3.createEl("li", { text: "\u041C\u044F\u0433\u043A\u0430\u044F \u2014 \u0442\u043E\u043B\u044C\u043A\u043E \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u044B\u0435" });
-    ul3.createEl("li", { text: "\u0418\u0437\u0434\u0430\u0442\u0435\u043B\u044C\u0441\u043A\u0430\u044F \u2014 \u0434\u043B\u044F \u0432\u0451\u0440\u0441\u0442\u043A\u0438 (\u0431\u0435\u0437 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u043E\u0432)" });
-    ul3.createEl("li", { text: "\u0422\u043E\u043B\u044C\u043A\u043E \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B \u2014 \u0431\u0435\u0437 \u043E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0445 \u043F\u0440\u0430\u0432\u0438\u043B" });
+    contentEl.createEl("h2", { text: t("welcome.title") });
+    contentEl.createEl("p", { text: t("welcome.intro") });
+    const addList = (title, itemsKey) => {
+      contentEl.createEl("h3", { text: title });
+      const ul = contentEl.createEl("ul");
+      for (const item of t(itemsKey).split("\n"))
+        ul.createEl("li", { text: item });
+    };
+    addList(t("welcome.quickStartTitle"), "welcome.quickStartItems");
+    addList(t("welcome.importantTitle"), "welcome.importantItems");
+    addList(t("welcome.presetsTitle"), "welcome.presetsItems");
     const btnRow = contentEl.createEl("div");
-    btnRow.style.display = "flex";
-    btnRow.style.gap = "8px";
-    btnRow.style.justifyContent = "flex-end";
-    btnRow.style.marginTop = "16px";
-    const okBtn = btnRow.createEl("button", { text: "\u041F\u043E\u043D\u044F\u0442\u043D\u043E", cls: "mod-cta" });
+    btnRow.style.cssText = "display:flex;gap:8px;justify-content:flex-end;margin-top:16px";
+    const okBtn = btnRow.createEl("button", { text: t("welcome.okButton"), cls: "mod-cta" });
     okBtn.addEventListener("click", () => {
       this.onCloseAction({});
       this.close();
     });
-    const settingsBtn = btnRow.createEl("button", { text: "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438" });
+    const settingsBtn = btnRow.createEl("button", { text: t("welcome.settingsButton") });
     settingsBtn.addEventListener("click", () => {
       this.onCloseAction({ openSettings: true });
       this.close();
@@ -1859,33 +2357,37 @@ var RuTypographOBPlugin = class extends import_obsidian8.Plugin {
   }
   async onload() {
     await this.loadSettings();
+    await loadLocales(this.app, this.pluginDir());
+    setLocale(resolveLocale(this.settings.language));
+    this.hypher = createHypher();
+    await this.reloadYoDictionary(false);
     this.hypher = createHypher();
     await this.reloadYoDictionary(false);
     this.addCommand({
       id: "apply-hyphens",
-      name: "\u0420\u0430\u0441\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B",
+      name: t("commands.applyHyphens"),
       hotkeys: [{ modifiers: ["Mod", "Shift"], key: "T" }],
       editorCallback: (editor) => applyTypography(this, editor, "hyphens-only")
     });
     this.addCommand({
       id: "apply-hyphens-and-typography",
-      name: "\u0420\u0430\u0441\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B \u0438 \u043F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0443",
+      name: t("commands.applyHyphensAndTypography"),
       hotkeys: [{ modifiers: ["Mod", "Shift", "Alt"], key: "T" }],
       editorCallback: (editor) => applyTypography(this, editor, "full")
     });
     this.addCommand({
       id: "apply-typography",
-      name: "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0443",
+      name: t("commands.applyTypography"),
       editorCallback: (editor) => applyTypography(this, editor, "typography-only")
     });
     this.addCommand({
       id: "remove-all-typography",
-      name: "\u0423\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0435 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0441\u043A\u0438\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B",
+      name: t("commands.removeAllTypography"),
       editorCallback: (editor) => removeAllTypography(this, editor)
     });
     this.addCommand({
       id: "toggle-live-mode",
-      name: "\u0412\u043A\u043B/\u0432\u044B\u043A\u043B live-\u0440\u0435\u0436\u0438\u043C",
+      name: t("commands.toggleLiveMode"),
       hotkeys: [{ modifiers: ["Mod", "Alt"], key: "T" }],
       callback: () => {
         void this.toggleLiveMode();
@@ -1894,7 +2396,7 @@ var RuTypographOBPlugin = class extends import_obsidian8.Plugin {
     this.statusBarEl = this.addStatusBarItem();
     this.statusBarEl.addClass("rutypograph-status");
     this.statusBarEl.style.cursor = "pointer";
-    this.statusBarEl.setAttribute("aria-label", "ruTypographOB: \u043A\u043B\u0438\u043A \u2014 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0438\u0442\u044C live");
+    this.statusBarEl.setAttribute("aria-label", t("statusBar.liveTooltip"));
     this.statusBarEl.addEventListener("click", () => {
       void this.toggleLiveMode();
     });
@@ -1952,7 +2454,7 @@ var RuTypographOBPlugin = class extends import_obsidian8.Plugin {
     const text = data.getData("text/plain");
     if (!text || text.length < 3)
       return;
-    if (data.types.some((t) => t !== "text/plain" && t !== "text/html"))
+    if (data.types.some((t2) => t2 !== "text/plain" && t2 !== "text/html"))
       return;
     const editor = view.editor;
     const cursor = editor.getCursor();
@@ -1973,10 +2475,10 @@ var RuTypographOBPlugin = class extends import_obsidian8.Plugin {
     if (!this.statusBarEl)
       return;
     if (this.settings.enableLiveMode) {
-      this.statusBarEl.setText("live ON");
+      this.statusBarEl.setText(t("statusBar.liveOn"));
       this.statusBarEl.style.color = "var(--color-green)";
     } else {
-      this.statusBarEl.setText("live OFF");
+      this.statusBarEl.setText(t("statusBar.liveOff"));
       this.statusBarEl.style.color = "var(--text-faint)";
     }
   }
@@ -1984,7 +2486,7 @@ var RuTypographOBPlugin = class extends import_obsidian8.Plugin {
     this.settings.enableLiveMode = !this.settings.enableLiveMode;
     await this.saveSettings();
     this.updateStatusBar();
-    new import_obsidian8.Notice(`ruTypographOB: live ${this.settings.enableLiveMode ? "\u0432\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D"}`);
+    new import_obsidian8.Notice(this.settings.enableLiveMode ? t("notices.liveOn") : t("notices.liveOff"));
   }
   openPluginSettings() {
     const setting = this.app.setting;
@@ -2094,17 +2596,17 @@ var RuTypographOBPlugin = class extends import_obsidian8.Plugin {
    */
   processText(text, opts = {}) {
     const { masked, restore } = protect(text, this.settings.customReplacements || "");
-    let t = toUnicode(masked);
+    let t2 = toUnicode(masked);
     const effective = { ...this.settings };
     if (opts.skipHyphens)
       effective.enableSoftHyphens = false;
-    const { text: transformed } = applyPipeline(t, {
+    const { text: transformed } = applyPipeline(t2, {
       settings: effective,
       hypher: this.hypher,
       yoDictionary: this.yoDictionary
     });
-    t = fromUnicode(transformed, this.settings.useUnicodeEntities);
-    return restore(t);
+    t2 = fromUnicode(transformed, this.settings.useUnicodeEntities);
+    return restore(t2);
   }
   // ─── Словари и настройки ────────────────────────────────────────────
   pluginDir() {
@@ -2129,5 +2631,9 @@ var RuTypographOBPlugin = class extends import_obsidian8.Plugin {
   }
   async saveSettings() {
     await this.saveData(this.settings);
+  }
+  async refreshLocale() {
+    setLocale(resolveLocale(this.settings.language));
+    this.updateStatusBar();
   }
 };

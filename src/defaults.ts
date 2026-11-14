@@ -1,9 +1,28 @@
+/**
+ * Значения по умолчанию для всех настроек.
+ *
+ * Используется в двух местах:
+ *   1. Object.assign({}, DEFAULT_SETTINGS, await loadData()) при загрузке
+ *      — новые поля из будущих версий автоматически получат дефолт;
+ *   2. getPresetValues() в settings-tab.ts — перечисление ключей для
+ *      сброса «все включить / все выключить».
+ *
+ * Принципы выбора дефолтов:
+ *   • безопасное по умолчанию: если правило может что-то сломать,
+ *     оно выключено (arrows, math, dialogueDashes, wordRepeats);
+ *   • частые пожелания включены (softHyphens, quotes, NBSP, даты);
+ *   • спорные — выключены (enableYo — агрессивная замена е→ё,
+ *     enableCommaBeforeConj — риск ложных срабатываний);
+ *   • агрессивные opt-in правила: enableShortWordsJoin, enablePasteTypograph.
+ */
 import type { RushyfenSettings } from './types';
 
 export const DEFAULT_SETTINGS: RushyfenSettings = {
+	// ─── Переносы ───────────────────────────────────────────────────────
 	enableSoftHyphens: true,
 	minWordLength: 5,
 
+	// ─── Пробелы и склейки ──────────────────────────────────────────────
 	enableFunctionWords: true,
 	enableParticles: true,
 	enableAddressParts: true,
@@ -13,8 +32,11 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableParentheses: true,
 	enableSpaceCleanup: true,
 
+	// ─── Символы ────────────────────────────────────────────────────────
 	enableEllipsis: true,
 	enablePunctuation: true,
+	// Стрелки и math-символы меняют смысл символов (`<=` → `≤`),
+	// поэтому по умолчанию ВЫКЛЮЧЕНЫ — вдруг пользователь пишет код.
 	enableArrows: false,
 	enableMathSymbols: false,
 	enableCopyright: true,
@@ -22,6 +44,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableApostrophe: true,
 	enableSymbolsMisc: true,
 
+	// ─── Числа и валюта ─────────────────────────────────────────────────
 	enableNumberFormatting: true,
 	enableCurrency: true,
 	enableOrdinals: true,
@@ -29,32 +52,54 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableMillionsNbsp: true,
 	enablePhones: true,
 
+	// ─── Кавычки и тире ─────────────────────────────────────────────────
 	enableQuotes: true,
+	// Диалоговые тире — рискованно: ломает markdown-списки
+	// с заглавной буквы. По умолчанию выключено.
 	enableDialogueDashes: false,
 	enableExtendedDashes: true,
 
+	// ─── Расширенные NBSP ───────────────────────────────────────────────
 	enableExtendedNbsp: true,
+
+	// ─── Ёфикатор ───────────────────────────────────────────────────────
+	// Выключен: агрессивная замена «е» → «ё» может раздражать.
+	// Требует словаря yo.json — без него не работает.
 	enableYo: false,
 
-	// Волна 2
+	// ─── Волна 2 ────────────────────────────────────────────────────────
 	enableRomanNumerals: true,
+	// Повторы слов — может задеть поэзию («и и» в стихах).
 	enableWordRepeats: false,
 	enableForceSpaces: true,
 	enableNumberAnyWord: true,
 	enableSentenceEndNbsp: true,
+	// Запятые перед «а»/«но» — это орфография, а не типографика.
+	// Не включено в PIPELINE, но флаг есть (для будущего).
 	enableCommaBeforeConj: false,
+	// Нормализация NBSP — теряет пользовательские NBSP. Выключено.
 	enableNormalizeNbsp: false,
 
+	// ─── Дополнительно ──────────────────────────────────────────────────
 	enableCustomReplacements: false,
 	customReplacements: '',
 	useUnicodeEntities: true,
 	showPreview: true,
 	yoDictionaryPath: '',
 
+	// ─── Live-режим ─────────────────────────────────────────────────────
 	enableLiveMode: false,
 	liveTriggerChars: ' .,!?;:…—–"»)]}',
 
+	// ─── Paste ──────────────────────────────────────────────────────────
 	enablePasteTypograph: false,
+
+	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: false,
+
+	// ─── Локализация ────────────────────────────────────────────────────
+	language: 'auto',
+
+	// ─── Welcome ────────────────────────────────────────────────────────
 	welcomeShown: false
 };

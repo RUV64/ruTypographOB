@@ -1,0 +1,43 @@
+name: Fuzz
+
+on:
+  # Еженедельно по воскресеньям в 03:00 UTC.
+  schedule:
+    - cron: '0 3 * * 0'
+  # Возможность запустить вручную.
+  workflow_dispatch:
+    inputs:
+      iterations:
+        description: 'Число итераций (default 5000)'
+        required: false
+        default: '5000'
+      big_size:
+        description: 'Размер большого текста (default 1_000_000)'
+        required: false
+        default: '1000000'
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Run fuzz
+        run: |
+          npx tsx scripts/fuzz-protect.ts \
+            --iterations ${{ github.event.inputs.iterations || '5000' }} \
+            --big-size ${{ github.event.inputs.big_size || '1000000' }} \
+            --seed ${{ github.run_id }}
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-failures
+          path: |
+            tests/real-notes/
+            tests/__snapshots__/

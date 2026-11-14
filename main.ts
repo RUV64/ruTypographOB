@@ -1,3 +1,17 @@
+/**
+ * Точка входа плагина.
+ *
+ * Отвечает за:
+ *   • загрузку настроек, локалей, словаря ёфикатора;
+ *   • регистрацию команд и обработчиков событий;
+ *   • статус-бар с индикатором live-режима;
+ *   • live-обработку editor-change;
+ *   • paste-обработку;
+ *   • welcome-модалку при первом запуске.
+ *
+ * Логика типографики — в src/typography.ts. Здесь только регистрация
+ * и координация.
+ */
 import {
 	Editor, MarkdownView, Notice, Plugin, TAbstractFile, TFile, normalizePath
 } from 'obsidian';
@@ -13,76 +27,124 @@ import { toUnicode, fromUnicode } from './src/format';
 import { applyPipeline } from './src/transforms';
 import { computeProtectedLines } from './src/live-protect';
 import { WelcomeModal } from './src/welcome-modal';
+import { loadLocales, resolveLocale, setLocale, t } from './src/i18n';
 
+/**
+ * Пустой Set — константа, чтобы не создавать каждый раз при fast-path
+ * в getProtectedLines().
+ */
 const EMPTY_SET: ReadonlySet<number> = new Set();
 
+/**
+ * Возвращает папку, в которой лежит main.js плагина.
+ * manifest.dir — недокументированное, но стабильное поле Obsidian,
+ * содержащее путь к папке плагина относительно .obsidian/plugins/.
+ *
+ * Fallback на `.obsidian/plugins/<id>` — на случай, если manifest.dir
+ * нет (старые версии Obsidian).
+ */
 function getManifestDir(plugin: Plugin): string | null {
 	const dir = (plugin.manifest as { dir?: string }).dir;
 	return dir ? normalizePath(dir) : null;
 }
+
 function getConfigDir(app: import('obsidian').App): string {
 	return (app.vault as { configDir?: string }).configDir || '.obsidian';
 }
 
+/**
+ * Плагин. Реализует TypographerHost — это гарантирует через TS,
+ * что у нас есть все поля, ожидаемые typography.ts (app, settings,
+ * hypher, yoDictionary, yoStatus, saveSettings).
+ */
 export default class RuTypographOBPlugin extends Plugin implements TypographerHost {
 	settings: RushyfenSettings;
 	hypher: Hypher;
 	yoDictionary: Record<string, string> = {};
 	yoStatus: YoDictionaryStatus = { loaded: false, count: 0, path: '', error: null };
 
+	// ─── Таймеры и флаги ────────────────────────────────────────────────
+	/** Debounce для watcher'а yo.json (300 мс). */
 	private reloadTimer: ReturnType<typeof setTimeout> | null = null;
+	/** Debounce для live-обработки (300 мс). */
 	private liveTimer: ReturnType<typeof setTimeout> | null = null;
+	/** Флаг рекурсии — наш replaceRange снова вызывает editor-change. */
 	private liveApplying = false;
+	/** Элемент статус-бара (live ON/OFF). */
 	private statusBarEl: HTMLElement | null = null;
 
 	async onload() {
+		// ─── 1. Настройки и локали ──────────────────────────────────────
 		await this.loadSettings();
+		// Локали загружаются ДО setLocale: сначала читаем locales/*.json
+		// из папки плагина (могут быть правки пользователя), потом
+		// применяем язык.
+		await loadLocales(this.app, this.pluginDir());
+		setLocale(resolveLocale(this.settings.language));
+
+		// ─── 2. Hypher и ёфикатор (ОДИН раз) ────────────────────────────
+		// В прошлой версии было дублирование (два createHypher и два
+		// reloadYoDictionary) — исправлено здесь.
 		this.hypher = createHypher();
 		await this.reloadYoDictionary(false);
 
+		// ─── 3. Команды ─────────────────────────────────────────────────
+		// Имена команд берутся из t() на момент onload. При смене языка
+		// переименование команд не произойдёт (addCommand не поддерживает
+		// переименование в Obsidian) — нужна перезагрузка плагина.
 		this.addCommand({
-			id: 'apply-hyphens', name: 'Расставить переносы',
+			id: 'apply-hyphens',
+			name: t('commands.applyHyphens'),
 			hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'T' }],
 			editorCallback: (editor) => applyTypography(this, editor, 'hyphens-only')
 		});
 		this.addCommand({
-			id: 'apply-hyphens-and-typography', name: 'Расставить переносы и применить типографику',
+			id: 'apply-hyphens-and-typography',
+			name: t('commands.applyHyphensAndTypography'),
 			hotkeys: [{ modifiers: ['Mod', 'Shift', 'Alt'], key: 'T' }],
 			editorCallback: (editor) => applyTypography(this, editor, 'full')
 		});
 		this.addCommand({
-			id: 'apply-typography', name: 'Применить типографику',
+			id: 'apply-typography',
+			name: t('commands.applyTypography'),
 			editorCallback: (editor) => applyTypography(this, editor, 'typography-only')
 		});
 		this.addCommand({
-			id: 'remove-all-typography', name: 'Убрать все типографские символы',
+			id: 'remove-all-typography',
+			name: t('commands.removeAllTypography'),
 			editorCallback: (editor) => removeAllTypography(this, editor)
 		});
 		this.addCommand({
-			id: 'toggle-live-mode', name: 'Вкл/выкл live-режим',
+			id: 'toggle-live-mode',
+			name: t('commands.toggleLiveMode'),
 			hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'T' }],
 			callback: () => { void this.toggleLiveMode(); }
 		});
 
-		// Статус-бар
+		// ─── 4. Статус-бар ──────────────────────────────────────────────
 		this.statusBarEl = this.addStatusBarItem();
 		this.statusBarEl.addClass('rutypograph-status');
 		this.statusBarEl.style.cursor = 'pointer';
-		this.statusBarEl.setAttribute('aria-label', 'ruTypographOB: клик — переключить live');
+		this.statusBarEl.setAttribute('aria-label', t('statusBar.liveTooltip'));
+		// Клик по индикатору — toggle live.
 		this.statusBarEl.addEventListener('click', () => { void this.toggleLiveMode(); });
 		this.updateStatusBar();
 
-		// Live
+		// ─── 5. Live-режим (editor-change) ──────────────────────────────
 		this.registerEvent(this.app.workspace.on('editor-change', (editor: Editor) => {
 			this.onEditorChange(editor);
 		}));
 
-		// Paste
+		// ─── 6. Paste-обработка ─────────────────────────────────────────
+		// capture=true — перехватываем до Obsidian. registerDomEvent
+		// автоматически снимет слушатель при onunload.
 		this.registerDomEvent(document, 'paste', (evt: ClipboardEvent) => {
 			this.onPaste(evt);
 		}, true);
 
-		// Yo.json watcher
+		// ─── 7. Watcher yo.json ─────────────────────────────────────────
+		// Если пользователь редактирует yo.json — перезагружаем словарь
+		// с debounce 300 мс (избегаем чтения на каждом keystroke).
 		const onDictChanged = (file: TAbstractFile): void => {
 			if (!(file instanceof TFile)) return;
 			if (!file.path.endsWith('yo.json')) return;
@@ -93,11 +155,14 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		this.registerEvent(this.app.vault.on('create', onDictChanged));
 		this.registerEvent(this.app.vault.on('delete', onDictChanged));
 
+		// ─── 8. Вкладка настроек ────────────────────────────────────────
 		this.addSettingTab(new RushyfenSettingTab(this.app, this));
 
-		// Welcome
+		// ─── 9. Welcome-модалка ─────────────────────────────────────────
+		// Показывается один раз. setTimeout 500 мс — чтобы Obsidian успел
+		// инициализировать workspace (иначе getActiveViewOfType в кнопке
+		// «Открыть настройки» может вернуть null).
 		if (!this.settings.welcomeShown) {
-			// Небольшая задержка, чтобы Obsidian успел загрузить workspace
 			setTimeout(() => {
 				new WelcomeModal(this.app, (opts) => {
 					this.settings.welcomeShown = true;
@@ -109,11 +174,33 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	}
 
 	onunload() {
+		// Снимаем таймеры, чтобы не сработали после выгрузки.
+		// Event listeners (editor-change, paste, vault.on) снимаются
+		// автоматически через registerEvent/registerDomEvent.
 		if (this.reloadTimer) clearTimeout(this.reloadTimer);
 		if (this.liveTimer) clearTimeout(this.liveTimer);
 	}
 
 	// ─── Paste ──────────────────────────────────────────────────────────
+	/**
+	 * Обработчик Ctrl+V.
+	 *
+	 * Порядок проверок:
+	 *   1. Включена ли paste-обработка.
+	 *   2. Не наш ли это replaceSelection (защита от рекурсии).
+	 *   3. Открыт ли MarkdownView и есть ли фокус в редакторе.
+	 *   4. Есть ли data и текст ≥3 символов.
+	 *   5. Не вставка файла/изображения (только text/plain или text/html).
+	 *   6. Не внутри code/math/frontmatter (getProtectedLines).
+	 *
+	 * Если все проверки пройдены:
+	 *   • preventDefault / stopPropagation — иначе Obsidian вставит
+	 *     исходный текст ПОСЛЕ нашего replaceSelection;
+	 *   • replaceSelection(processed) — вставляем обработанный.
+	 *
+	 * try/catch — если пайплайн упадёт, вставляем как есть (пользователь
+	 * не потеряет данные).
+	 */
 	private onPaste(evt: ClipboardEvent): void {
 		if (!this.settings.enablePasteTypograph) return;
 		if (this.liveApplying) return;
@@ -126,10 +213,10 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		const text = data.getData('text/plain');
 		if (!text || text.length < 3) return;
 
-		// Не трогаем вставку файлов/изображений
-		if (data.types.some(t => t !== 'text/plain' && t !== 'text/html')) return;
+		// Не трогаем вставку файлов/изображений.
+		// Переменная type, а не t — чтобы не затенять импортированный t из i18n.
+		if (data.types.some(type => type !== 'text/plain' && type !== 'text/html')) return;
 
-		// Не трогаем вставку внутрь code-блока
 		const editor = view.editor;
 		const cursor = editor.getCursor();
 		if (this.getProtectedLines(editor).has(cursor.line)) return;
@@ -147,24 +234,31 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	}
 
 	// ─── Статус-бар / toggle ────────────────────────────────────────────
+	/** Обновляет текст и цвет индикатора live-режима. */
 	updateStatusBar(): void {
 		if (!this.statusBarEl) return;
 		if (this.settings.enableLiveMode) {
-			this.statusBarEl.setText('live ON');
+			this.statusBarEl.setText(t('statusBar.liveOn'));
 			this.statusBarEl.style.color = 'var(--color-green)';
 		} else {
-			this.statusBarEl.setText('live OFF');
+			this.statusBarEl.setText(t('statusBar.liveOff'));
 			this.statusBarEl.style.color = 'var(--text-faint)';
 		}
 	}
 
+	/** Переключает live-режим. Вызывается из команды, статус-бара, настроек. */
 	async toggleLiveMode(): Promise<void> {
 		this.settings.enableLiveMode = !this.settings.enableLiveMode;
 		await this.saveSettings();
 		this.updateStatusBar();
-		new Notice(`ruTypographOB: live ${this.settings.enableLiveMode ? 'включён' : 'выключен'}`);
+		new Notice(this.settings.enableLiveMode ? t('notices.liveOn') : t('notices.liveOff'));
 	}
 
+	/**
+	 * Открывает вкладку настроек плагина.
+	 * app.setting — недокументированный, но стабильный API Obsidian
+	 * для программного открытия настроек.
+	 */
 	openPluginSettings(): void {
 		const setting = (this.app as { setting?: { open(): void; openTabById(id: string): void } }).setting;
 		if (!setting) return;
@@ -172,44 +266,94 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		setting.openTabById(this.manifest.id);
 	}
 
-	// ─── Live ───────────────────────────────────────────────────────────
+	// ─── Live-режим ─────────────────────────────────────────────────────
+	/**
+	 * Обработчик editor-change.
+	 *
+	 * Логика:
+	 *   1. Не включён live → return.
+	 *   2. Рекурсия → return.
+	 *   3. Сброс предыдущего debounce.
+	 *   4. Если выделение — обработать выделение.
+	 *   5. Enter в начале строки — обработать предыдущую.
+	 *   6. Триггерный символ перед курсором — обработать строку.
+	 *
+	 * Debounce 300 мс: на быстром наборе обработка происходит только
+	 * после паузы. Меньше — дёргает на каждом нажатии, больше — заметная
+	 * задержка.
+
+     * Обёрнут в try/catch: между срабатыванием события и обработкой
+	 * пользователь может закрыть вкладку/редактор, и тогда
+	 * getCursor() / getSelection() / getLine() бросят TypeError.
+	 * В этом случае просто логируем и выходим — ничего страшного,
+	 * следующее событие снова вызовет метод.
+	 */
 	private onEditorChange(editor: Editor): void {
 		if (!this.settings.enableLiveMode) return;
 		if (this.liveApplying) return;
-		if (this.liveTimer) { clearTimeout(this.liveTimer); this.liveTimer = null; }
 
-		if (editor.getSelection().length > 0) {
-			this.liveTimer = setTimeout(() => this.applyLiveSelection(editor), 300);
-			return;
-		}
-
-		const cursor = editor.getCursor();
-		const line = editor.getLine(cursor.line);
-		if (!line) return;
-
-		if (cursor.ch === 0 && cursor.line > 0) {
-			const prevNum = cursor.line - 1;
-			if (this.canProcessLine(editor, prevNum)) {
-				this.liveTimer = setTimeout(() => this.applyLiveLine(editor, prevNum), 300);
+		try {
+			if (this.liveTimer) {
+				clearTimeout(this.liveTimer);
+				this.liveTimer = null;
 			}
-			return;
+
+			// Выделение — обрабатываем его, не строку.
+			if (editor.getSelection().length > 0) {
+				this.liveTimer = setTimeout(() => this.applyLiveSelection(editor), 300);
+				return;
+			}
+
+			const cursor = editor.getCursor();
+			const line = editor.getLine(cursor.line);
+			if (!line) return;
+
+			// Enter в начале строки → обрабатываем предыдущую.
+			if (cursor.ch === 0 && cursor.line > 0) {
+				const prevNum = cursor.line - 1;
+				if (this.canProcessLine(editor, prevNum)) {
+					this.liveTimer = setTimeout(() => this.applyLiveLine(editor, prevNum), 300);
+				}
+				return;
+			}
+
+			// Символ перед курсором ∈ триггеры?
+			const prevChar = line[cursor.ch - 1];
+			const triggers = this.settings.liveTriggerChars || '';
+			if (!prevChar || !triggers.includes(prevChar)) return;
+			if (!this.canProcessLine(editor, cursor.line)) return;
+
+			this.liveTimer = setTimeout(() => this.applyLiveLine(editor, cursor.line), 300);
+		} catch (e) {
+			console.error('[ruTypographOB] editor-change error:', e);
 		}
-
-		const prevChar = line[cursor.ch - 1];
-		const triggers = this.settings.liveTriggerChars || '';
-		if (!prevChar || !triggers.includes(prevChar)) return;
-		if (!this.canProcessLine(editor, cursor.line)) return;
-		this.liveTimer = setTimeout(() => this.applyLiveLine(editor, cursor.line), 300);
 	}
 
+	/**
+	 * Быстрая проверка, можно ли обрабатывать строку.
+	 *   1. Быстрые эвристики (маркеры fence, frontmatter-разделитель).
+	 *   2. Multi-line защита через getProtectedLines().
+	 * Возвращает false при любой ошибке доступа к редактору.
+	 */
 	private canProcessLine(editor: Editor, lineNum: number): boolean {
-		const line = editor.getLine(lineNum);
-		if (!line) return false;
-		if (line.startsWith('```') || line.startsWith('~~~')) return false;
-		if (line.trim() === '---') return false;
-		return !this.getProtectedLines(editor).has(lineNum);
+		try {
+			const line = editor.getLine(lineNum);
+			if (!line) return false;
+			if (line.startsWith('```') || line.startsWith('~~~')) return false;
+			if (line.trim() === '---') return false;
+			return !this.getProtectedLines(editor).has(lineNum);
+		} catch {
+			return false;
+		}
 	}
 
+	/**
+	 * Возвращает Set защищённых multi-line строк.
+	 *
+	 * Fast-path: если в файле нет ```, ~~~, $$ и --- в начале —
+	 * возвращаем пустой Set без прохода по строкам. На типичной
+	 * заметке без кода/формул это спасает ~1–5 мс на каждый keystroke.
+	 */
 	private getProtectedLines(editor: Editor): ReadonlySet<number> {
 		const text = editor.getValue();
 		if (!text.includes('```') && !text.includes('~~~') && !text.includes('$$') && !/^---/.test(text)) {
@@ -218,20 +362,42 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		return computeProtectedLines(text.split('\n'));
 	}
 
+	/**
+	 * Применяет типографику к одной строке. Без мягких переносов.
+	 * Сохраняет позицию курсора, если он был на этой же строке.
+	 *
+	 * liveApplying=true до и после — защита от рекурсии:
+	 * editor.replaceRange вызовет editor-change снова, а внутри
+	 * onEditorChange стоит `if (this.liveApplying) return`.
+
+	 * Весь код в try/catch — редактор мог быть закрыт между
+	 * срабатыванием debounce и вызовом метода.
+	 * Флаг liveApplying снимается в finally — даже при падении.
+	 */
 	private applyLiveLine(editor: Editor, lineNum: number): void {
 		if (this.liveApplying) return;
-		const line = editor.getLine(lineNum);
-		if (!line) return;
 		this.liveApplying = true;
 		try {
+			const line = editor.getLine(lineNum);
+			if (!line) return;
+
 			const processed = this.processText(line, { skipHyphens: true });
 			if (processed === line) return;
+
 			const cursor = editor.getCursor();
 			const onLine = cursor.line === lineNum;
 			const ch = cursor.ch;
-			editor.replaceRange(processed, { line: lineNum, ch: 0 }, { line: lineNum, ch: line.length });
+
+			editor.replaceRange(
+				processed,
+				{ line: lineNum, ch: 0 },
+				{ line: lineNum, ch: line.length }
+			);
+
 			if (onLine) {
-				try { editor.setCursor({ line: lineNum, ch: Math.min(ch, processed.length) }); } catch {}
+				try {
+					editor.setCursor({ line: lineNum, ch: Math.min(ch, processed.length) });
+				} catch { /* позиция вышла за границы — не критично */ }
 			}
 		} catch (e) {
 			console.error('[ruTypographOB] live line error:', e);
@@ -240,12 +406,16 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		}
 	}
 
+	/**
+	 * Применяет типографику к выделению (live-режим).
+	 * Аналогично applyLiveLine — весь код в try/catch.
+	 */
 	private applyLiveSelection(editor: Editor): void {
 		if (this.liveApplying) return;
-		const sel = editor.getSelection();
-		if (!sel) return;
 		this.liveApplying = true;
 		try {
+			const sel = editor.getSelection();
+			if (!sel) return;
 			const processed = this.processText(sel, { skipHyphens: true });
 			if (processed === sel) return;
 			editor.replaceSelection(processed);
@@ -257,46 +427,75 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	}
 
 	/**
-	 * Применяет типографику к строке.
-	 * @param opts.skipHyphens — не ставить мягкие переносы (для live).
+	 * Прогоняет текст через пайплайн (protect → pipeline → restore).
+	 * Используется в live и paste.
+	 *
+	 * @param opts.skipHyphens — не ставить мягкие переносы.
+	 *   Для live всегда true (по ТЗ live без переносов).
+	 *   Для paste — берётся из настроек (по умолчанию ставит).
 	 */
 	private processText(text: string, opts: { skipHyphens?: boolean } = {}): string {
 		const { masked, restore } = protect(text, this.settings.customReplacements || '');
 		let t = toUnicode(masked);
 		const effective: RushyfenSettings = { ...this.settings };
 		if (opts.skipHyphens) effective.enableSoftHyphens = false;
+
 		const { text: transformed } = applyPipeline(t, {
 			settings: effective,
 			hypher: this.hypher,
 			yoDictionary: this.yoDictionary
 		});
+
 		t = fromUnicode(transformed, this.settings.useUnicodeEntities);
 		return restore(t);
 	}
 
 	// ─── Словари и настройки ────────────────────────────────────────────
+	/** Папка плагина (для загрузки yo.json и locales). */
 	private pluginDir(): string {
 		const manifestDir = getManifestDir(this);
 		if (manifestDir) return manifestDir;
 		return normalizePath(`${getConfigDir(this.app)}/plugins/${this.manifest.id}`);
 	}
 
+	/**
+	 * Перезагружает словарь ёфикатора.
+	 * @param showNotice — показывать ли Notice (при авто-перезагрузке
+	 *                     через watcher — false, чтобы не спамить).
+	 */
 	async reloadYoDictionary(showNotice: boolean): Promise<void> {
 		const result = await loadYoDictionary(this.app, this.pluginDir(), this.settings.yoDictionaryPath || '');
 		this.yoDictionary = result.dict;
 		this.yoStatus = result.status;
+
 		if (showNotice) {
+			// Notice на выбранном языке.
 			new Notice(result.status.error
-				? `ruTypographOB: словарь не загружен — ${result.status.error}`
-				: `ruTypographOB: словарь загружен (${result.status.count} слов)`,
+				? t('notices.yoNotLoaded', { error: result.status.error })
+				: t('notices.yoLoaded', { count: result.status.count }),
 				6000);
 		}
 	}
 
 	async loadSettings() {
+		// Object.assign — shallow merge. Новые поля из DEFAULT_SETTINGS
+		// автоматически подхватятся; старые — сохранят пользовательские
+		// значения из data.json.
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
 	}
+
 	async saveSettings() {
 		await this.saveData(this.settings);
+	}
+
+	/**
+	 * Обновляет текущую локаль после смены языка.
+	 * Вызывается из settings-tab при переключении dropdown.
+	 * Обновляет статус-бар (единственный элемент вне settings-tab,
+	 * который зависит от t()).
+	 */
+	async refreshLocale(): Promise<void> {
+		setLocale(resolveLocale(this.settings.language));
+		this.updateStatusBar();
 	}
 }
