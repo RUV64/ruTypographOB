@@ -12,6 +12,7 @@ import { protect } from './src/protect';
 import { toUnicode, fromUnicode } from './src/format';
 import { applyPipeline } from './src/transforms';
 import { computeProtectedLines } from './src/live-protect';
+import { WelcomeModal } from './src/welcome-modal';
 
 const EMPTY_SET: ReadonlySet<number> = new Set();
 
@@ -19,7 +20,6 @@ function getManifestDir(plugin: Plugin): string | null {
 	const dir = (plugin.manifest as { dir?: string }).dir;
 	return dir ? normalizePath(dir) : null;
 }
-
 function getConfigDir(app: import('obsidian').App): string {
 	return (app.vault as { configDir?: string }).configDir || '.obsidian';
 }
@@ -41,59 +41,48 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		await this.reloadYoDictionary(false);
 
 		this.addCommand({
-			id: 'apply-hyphens',
-			name: 'Расставить переносы',
+			id: 'apply-hyphens', name: 'Расставить переносы',
 			hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'T' }],
-			editorCallback: (editor: Editor, _view: MarkdownView) => {
-				applyTypography(this, editor, 'hyphens-only');
-			}
+			editorCallback: (editor) => applyTypography(this, editor, 'hyphens-only')
 		});
-
 		this.addCommand({
-			id: 'apply-hyphens-and-typography',
-			name: 'Расставить переносы и применить типографику',
+			id: 'apply-hyphens-and-typography', name: 'Расставить переносы и применить типографику',
 			hotkeys: [{ modifiers: ['Mod', 'Shift', 'Alt'], key: 'T' }],
-			editorCallback: (editor: Editor, _view: MarkdownView) => {
-				applyTypography(this, editor, 'full');
-			}
+			editorCallback: (editor) => applyTypography(this, editor, 'full')
 		});
-
 		this.addCommand({
-			id: 'apply-typography',
-			name: 'Применить типографику',
-			editorCallback: (editor: Editor, _view: MarkdownView) => {
-				applyTypography(this, editor, 'typography-only');
-			}
+			id: 'apply-typography', name: 'Применить типографику',
+			editorCallback: (editor) => applyTypography(this, editor, 'typography-only')
 		});
-
 		this.addCommand({
-			id: 'remove-all-typography',
-			name: 'Убрать все типографские символы',
-			editorCallback: (editor: Editor, _view: MarkdownView) => {
-				removeAllTypography(this, editor);
-			}
+			id: 'remove-all-typography', name: 'Убрать все типографские символы',
+			editorCallback: (editor) => removeAllTypography(this, editor)
 		});
-
 		this.addCommand({
-			id: 'toggle-live-mode',
-			name: 'Вкл/выкл live-режим',
+			id: 'toggle-live-mode', name: 'Вкл/выкл live-режим',
 			hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'T' }],
 			callback: () => { void this.toggleLiveMode(); }
 		});
 
+		// Статус-бар
 		this.statusBarEl = this.addStatusBarItem();
 		this.statusBarEl.addClass('rutypograph-status');
 		this.statusBarEl.style.cursor = 'pointer';
-		this.statusBarEl.setAttribute('aria-label', 'ruTypographOB: клик — переключить live-режим');
+		this.statusBarEl.setAttribute('aria-label', 'ruTypographOB: клик — переключить live');
 		this.statusBarEl.addEventListener('click', () => { void this.toggleLiveMode(); });
 		this.updateStatusBar();
 
-		this.registerEvent(
-			this.app.workspace.on('editor-change', (editor: Editor) => {
-				this.onEditorChange(editor);
-			})
-		);
+		// Live
+		this.registerEvent(this.app.workspace.on('editor-change', (editor: Editor) => {
+			this.onEditorChange(editor);
+		}));
 
+		// Paste
+		this.registerDomEvent(document, 'paste', (evt: ClipboardEvent) => {
+			this.onPaste(evt);
+		}, true);
+
+		// Yo.json watcher
 		const onDictChanged = (file: TAbstractFile): void => {
 			if (!(file instanceof TFile)) return;
 			if (!file.path.endsWith('yo.json')) return;
@@ -105,6 +94,18 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		this.registerEvent(this.app.vault.on('delete', onDictChanged));
 
 		this.addSettingTab(new RushyfenSettingTab(this.app, this));
+
+		// Welcome
+		if (!this.settings.welcomeShown) {
+			// Небольшая задержка, чтобы Obsidian успел загрузить workspace
+			setTimeout(() => {
+				new WelcomeModal(this.app, (opts) => {
+					this.settings.welcomeShown = true;
+					void this.saveSettings();
+					if (opts.openSettings) this.openPluginSettings();
+				}).open();
+			}, 500);
+		}
 	}
 
 	onunload() {
@@ -112,7 +113,40 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		if (this.liveTimer) clearTimeout(this.liveTimer);
 	}
 
-	// ─── Статус-бар и toggle ────────────────────────────────────────────
+	// ─── Paste ──────────────────────────────────────────────────────────
+	private onPaste(evt: ClipboardEvent): void {
+		if (!this.settings.enablePasteTypograph) return;
+		if (this.liveApplying) return;
+
+		const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+		if (!view || !view.editor.hasFocus()) return;
+
+		const data = evt.clipboardData;
+		if (!data) return;
+		const text = data.getData('text/plain');
+		if (!text || text.length < 3) return;
+
+		// Не трогаем вставку файлов/изображений
+		if (data.types.some(t => t !== 'text/plain' && t !== 'text/html')) return;
+
+		// Не трогаем вставку внутрь code-блока
+		const editor = view.editor;
+		const cursor = editor.getCursor();
+		if (this.getProtectedLines(editor).has(cursor.line)) return;
+
+		evt.preventDefault();
+		evt.stopPropagation();
+
+		try {
+			const processed = this.processText(text);
+			editor.replaceSelection(processed);
+		} catch (e) {
+			console.error('[ruTypographOB] paste error:', e);
+			editor.replaceSelection(text);
+		}
+	}
+
+	// ─── Статус-бар / toggle ────────────────────────────────────────────
 	updateStatusBar(): void {
 		if (!this.statusBarEl) return;
 		if (this.settings.enableLiveMode) {
@@ -128,18 +162,21 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		this.settings.enableLiveMode = !this.settings.enableLiveMode;
 		await this.saveSettings();
 		this.updateStatusBar();
-		new Notice(`ruTypographOB: live-режим ${this.settings.enableLiveMode ? 'включён' : 'выключен'}`);
+		new Notice(`ruTypographOB: live ${this.settings.enableLiveMode ? 'включён' : 'выключен'}`);
 	}
 
-	// ─── Live: обработка editor-change ──────────────────────────────────
+	openPluginSettings(): void {
+		const setting = (this.app as { setting?: { open(): void; openTabById(id: string): void } }).setting;
+		if (!setting) return;
+		setting.open();
+		setting.openTabById(this.manifest.id);
+	}
+
+	// ─── Live ───────────────────────────────────────────────────────────
 	private onEditorChange(editor: Editor): void {
 		if (!this.settings.enableLiveMode) return;
 		if (this.liveApplying) return;
-
-		if (this.liveTimer) {
-			clearTimeout(this.liveTimer);
-			this.liveTimer = null;
-		}
+		if (this.liveTimer) { clearTimeout(this.liveTimer); this.liveTimer = null; }
 
 		if (editor.getSelection().length > 0) {
 			this.liveTimer = setTimeout(() => this.applyLiveSelection(editor), 300);
@@ -162,7 +199,6 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		const triggers = this.settings.liveTriggerChars || '';
 		if (!prevChar || !triggers.includes(prevChar)) return;
 		if (!this.canProcessLine(editor, cursor.line)) return;
-
 		this.liveTimer = setTimeout(() => this.applyLiveLine(editor, cursor.line), 300);
 	}
 
@@ -176,82 +212,42 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 
 	private getProtectedLines(editor: Editor): ReadonlySet<number> {
 		const text = editor.getValue();
-		if (
-			!text.includes('```') &&
-			!text.includes('~~~') &&
-			!text.includes('$$') &&
-			!/^---/.test(text)
-		) {
+		if (!text.includes('```') && !text.includes('~~~') && !text.includes('$$') && !/^---/.test(text)) {
 			return EMPTY_SET;
 		}
 		return computeProtectedLines(text.split('\n'));
 	}
 
-    /**
-     * Применяет типографику к одной строке.
-     *
-     * Курсор отслеживается через сентинел \uE003, вставляемый в позицию
-     * курсора перед прогоном. После трансформации находим сентинел в
-     * результате и ставим курсор туда. Это решает проблему «съезда»
-     * курсора, когда cleanupSpaces/convertQuotes меняют длину строки.
-     *
-     * Если сентинел «погиб» (пользовательская замена его съела) —
-     * fallback на Math.min(cursorCh, processed.length).
-     */
-    private applyLiveLine(editor: Editor, lineNum: number): void {
-	    if (this.liveApplying) return;
-	    const line = editor.getLine(lineNum);
-	    if (!line) return;
-
-	    const cursor = editor.getCursor();
-	    const cursorOnLine = cursor.line === lineNum;
-	    const cursorCh = cursor.ch;
-
-	    this.liveApplying = true;
-	    try {
-		    const SENTINEL = '\uE003';
-		    const withMarker = cursorOnLine
-			    ? line.slice(0, cursorCh) + SENTINEL + line.slice(cursorCh)
-			    : line;
-
-		    const processedMarker = this.processLive(withMarker);
-
-		    const idx = processedMarker.indexOf(SENTINEL);
-		    const processed = idx >= 0
-			    ? processedMarker.slice(0, idx) + processedMarker.slice(idx + SENTINEL.length)
-			    : processedMarker;
-
-		    if (processed === line) return;
-
-		    editor.replaceRange(
-			    processed,
-			    { line: lineNum, ch: 0 },
-			    { line: lineNum, ch: line.length }
-		    );
-
-		    if (cursorOnLine) {
-			    const newCh = idx >= 0 ? idx : Math.min(cursorCh, processed.length);
-			    try {
-				    editor.setCursor({ line: lineNum, ch: newCh });
-			    } catch {
-				    /* позиция могла выйти за границы */
-			    }
-		    }
-	    } catch (e) {
-		    console.error('[ruTypographOB] live line error:', e);
-	    } finally {
-		    this.liveApplying = false;
-	    }
-    }
-	private applyLiveSelection(editor: Editor): void {
+	private applyLiveLine(editor: Editor, lineNum: number): void {
 		if (this.liveApplying) return;
-		const selection = editor.getSelection();
-		if (!selection) return;
-
+		const line = editor.getLine(lineNum);
+		if (!line) return;
 		this.liveApplying = true;
 		try {
-			const processed = this.processLive(selection);
-			if (processed === selection) return;
+			const processed = this.processText(line, { skipHyphens: true });
+			if (processed === line) return;
+			const cursor = editor.getCursor();
+			const onLine = cursor.line === lineNum;
+			const ch = cursor.ch;
+			editor.replaceRange(processed, { line: lineNum, ch: 0 }, { line: lineNum, ch: line.length });
+			if (onLine) {
+				try { editor.setCursor({ line: lineNum, ch: Math.min(ch, processed.length) }); } catch {}
+			}
+		} catch (e) {
+			console.error('[ruTypographOB] live line error:', e);
+		} finally {
+			this.liveApplying = false;
+		}
+	}
+
+	private applyLiveSelection(editor: Editor): void {
+		if (this.liveApplying) return;
+		const sel = editor.getSelection();
+		if (!sel) return;
+		this.liveApplying = true;
+		try {
+			const processed = this.processText(sel, { skipHyphens: true });
+			if (processed === sel) return;
 			editor.replaceSelection(processed);
 		} catch (e) {
 			console.error('[ruTypographOB] live selection error:', e);
@@ -260,10 +256,15 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		}
 	}
 
-	private processLive(text: string): string {
+	/**
+	 * Применяет типографику к строке.
+	 * @param opts.skipHyphens — не ставить мягкие переносы (для live).
+	 */
+	private processText(text: string, opts: { skipHyphens?: boolean } = {}): string {
 		const { masked, restore } = protect(text, this.settings.customReplacements || '');
 		let t = toUnicode(masked);
-		const effective: RushyfenSettings = { ...this.settings, enableSoftHyphens: false };
+		const effective: RushyfenSettings = { ...this.settings };
+		if (opts.skipHyphens) effective.enableSoftHyphens = false;
 		const { text: transformed } = applyPipeline(t, {
 			settings: effective,
 			hypher: this.hypher,
@@ -273,92 +274,29 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		return restore(t);
 	}
 
-	// ─── Словари ────────────────────────────────────────────────────────
+	// ─── Словари и настройки ────────────────────────────────────────────
 	private pluginDir(): string {
 		const manifestDir = getManifestDir(this);
 		if (manifestDir) return manifestDir;
 		return normalizePath(`${getConfigDir(this.app)}/plugins/${this.manifest.id}`);
 	}
 
-	/** Путь к пользовательским настройкам: <plugin>/data/settings.json. */
-	private settingsFilePath(): string {
-		return normalizePath(`${this.pluginDir()}/data/settings.json`);
-	}
-
 	async reloadYoDictionary(showNotice: boolean): Promise<void> {
-		const result = await loadYoDictionary(
-			this.app,
-			this.pluginDir(),
-			this.settings.yoDictionaryPath || ''
-		);
+		const result = await loadYoDictionary(this.app, this.pluginDir(), this.settings.yoDictionaryPath || '');
 		this.yoDictionary = result.dict;
 		this.yoStatus = result.status;
-
 		if (showNotice) {
-			if (result.status.error) {
-				new Notice(`ruTypographOB: словарь ёфикатора не загружен — ${result.status.error}`, 6000);
-			} else {
-				new Notice(`ruTypographOB: словарь ёфикатора загружен (${result.status.count} слов)`, 4000);
-			}
+			new Notice(result.status.error
+				? `ruTypographOB: словарь не загружен — ${result.status.error}`
+				: `ruTypographOB: словарь загружен (${result.status.count} слов)`,
+				6000);
 		}
 	}
 
-	// ─── Настройки: load / save ─────────────────────────────────────────
-	/**
-	 * Загружает настройки.
-	 *   1. Если <plugin>/data/settings.json есть — читаем его.
-	 *   2. Иначе — миграция из Obsidian data.json (старый формат).
-	 *   3. Иначе — DEFAULT_SETTINGS + запись файла.
-	 */
 	async loadSettings() {
-		const settingsPath = this.settingsFilePath();
-		const fileData = await this.tryReadJson(settingsPath);
-		if (fileData) {
-			this.settings = Object.assign({}, DEFAULT_SETTINGS, fileData);
-			return;
-		}
-
-		// Миграция из data.json (стандартный Obsidian loadData)
-		const legacy = await this.loadData();
-		if (legacy && typeof legacy === 'object' && Object.keys(legacy as object).length > 0) {
-			this.settings = Object.assign({}, DEFAULT_SETTINGS, legacy);
-			await this.saveSettings();
-			new Notice('ruTypographOB: настройки перенесены в data/settings.json', 5000);
-			return;
-		}
-
-		// Первый запуск
-		this.settings = Object.assign({}, DEFAULT_SETTINGS);
-		await this.saveSettings();
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
 	}
-
-	/** Сохраняет настройки в data/settings.json. Создаёт папку при необходимости. */
 	async saveSettings() {
-		const settingsPath = this.settingsFilePath();
-		try {
-			const dataDir = normalizePath(`${this.pluginDir()}/data`);
-			if (!(await this.app.vault.adapter.exists(dataDir))) {
-				await this.app.vault.adapter.mkdir(dataDir);
-			}
-			await this.app.vault.adapter.write(
-				settingsPath,
-				JSON.stringify(this.settings, null, 2)
-			);
-		} catch (e) {
-			console.error('[ruTypographOB] saveSettings:', e);
-			new Notice(`ruTypographOB: не удалось сохранить настройки — ${(e as Error).message}`, 6000);
-		}
-	}
-
-	/** Пытается прочитать JSON-объект из файла. Возвращает null при любой ошибке. */
-	private async tryReadJson(path: string): Promise<Record<string, unknown> | null> {
-		try {
-			const raw = await this.app.vault.adapter.read(path);
-			const parsed = JSON.parse(raw.replace(/^\uFEFF/, '').trim());
-			if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
-			return parsed as Record<string, unknown>;
-		} catch {
-			return null;
-		}
+		await this.saveData(this.settings);
 	}
 }

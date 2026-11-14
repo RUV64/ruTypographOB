@@ -165,7 +165,7 @@ __export(main_exports, {
   default: () => RuTypographOBPlugin
 });
 module.exports = __toCommonJS(main_exports);
-var import_obsidian7 = require("obsidian");
+var import_obsidian8 = require("obsidian");
 
 // src/defaults.ts
 var DEFAULT_SETTINGS = {
@@ -185,24 +185,37 @@ var DEFAULT_SETTINGS = {
   enableMathSymbols: false,
   enableCopyright: true,
   enableFractions: true,
+  enableApostrophe: true,
+  enableSymbolsMisc: true,
   enableNumberFormatting: true,
   enableCurrency: true,
   enableOrdinals: true,
   enableIsoDates: true,
+  enableMillionsNbsp: true,
+  enablePhones: true,
   enableQuotes: true,
   enableDialogueDashes: false,
   enableExtendedDashes: true,
-  enableLiveMode: false,
-  liveTriggerChars: ' .,!?;:\u2026\u2014\u2013"\xBB)]}',
-  // A9: расширенные NBSP — включены
   enableExtendedNbsp: true,
-  // A11: ёфикатор — выключен по умолчанию (агрессивная замена е→ё)
   enableYo: false,
+  // Волна 2
+  enableRomanNumerals: true,
+  enableWordRepeats: false,
+  enableForceSpaces: true,
+  enableNumberAnyWord: true,
+  enableSentenceEndNbsp: true,
+  enableCommaBeforeConj: false,
+  enableNormalizeNbsp: false,
   enableCustomReplacements: false,
   customReplacements: "",
   useUnicodeEntities: true,
   showPreview: true,
-  yoDictionaryPath: ""
+  yoDictionaryPath: "",
+  enableLiveMode: false,
+  liveTriggerChars: ' .,!?;:\u2026\u2014\u2013"\xBB)]}',
+  enablePasteTypograph: false,
+  enableShortWordsJoin: false,
+  welcomeShown: false
 };
 
 // src/hyphenator.ts
@@ -214,25 +227,16 @@ function createHypher() {
 
 // src/settings-tab.ts
 var import_obsidian = require("obsidian");
-var formatDescription = (unicode) => unicode ? "\u0421\u0435\u0439\u0447\u0430\u0441: Unicode (\\u00A0, \\u00AD). \u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0443\u0435\u0442\u0441\u044F \u2014 \u043D\u0435\u0432\u0438\u0434\u0438\u043C\u044B\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B \u043A\u043E\u0440\u0440\u0435\u043A\u0442\u043D\u043E \u043E\u0442\u043E\u0431\u0440\u0430\u0436\u0430\u044E\u0442\u0441\u044F \u0432\u043E \u0432\u0441\u0435\u0445 \u0440\u0435\u0436\u0438\u043C\u0430\u0445 Obsidian \u0438 \u043D\u0435 \u043B\u043E\u043C\u0430\u044E\u0442 \u043F\u043E\u0438\u0441\u043A \u043F\u043E \u0444\u0430\u0439\u043B\u0443." : "\u0421\u0435\u0439\u0447\u0430\u0441: HTML (&nbsp;, &shy;). \u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u0442\u043E\u043B\u044C\u043A\u043E \u0434\u043B\u044F \u044D\u043A\u0441\u043F\u043E\u0440\u0442\u0430 \u0432 HTML \u2014 \u0432 \u043E\u0431\u044B\u0447\u043D\u044B\u0445 \u0437\u0430\u043C\u0435\u0442\u043A\u0430\u0445 \u043B\u043E\u043C\u0430\u0435\u0442 \u043F\u043E\u0438\u0441\u043A \u043F\u043E \u0444\u0430\u0439\u043B\u0443 \u0438 \u043D\u0435 \u0434\u0435\u043A\u043E\u0434\u0438\u0440\u0443\u0435\u0442\u0441\u044F \u0432 live preview.";
+var formatDescription = (unicode) => unicode ? "\u0421\u0435\u0439\u0447\u0430\u0441: Unicode (\\u00A0, \\u00AD)." : "\u0421\u0435\u0439\u0447\u0430\u0441: HTML (&nbsp;, &shy;).";
 var expandedGroups = /* @__PURE__ */ new Set();
 function createCollapsibleGroup(parent, title) {
   const header = parent.createEl("h3", { cls: "rutypograph-group-header" });
-  header.style.cursor = "pointer";
-  header.style.userSelect = "none";
-  header.style.display = "flex";
-  header.style.alignItems = "center";
-  header.style.gap = "6px";
+  header.style.cssText = "cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px";
   const arrow = header.createSpan({ text: expandedGroups.has(title) ? "\u25BE" : "\u25B8" });
-  arrow.style.display = "inline-block";
-  arrow.style.width = "1em";
-  arrow.style.fontSize = "0.85em";
-  arrow.style.opacity = "0.7";
+  arrow.style.cssText = "display:inline-block;width:1em;font-size:0.85em;opacity:0.7";
   header.createSpan({ text: title });
   const body = parent.createEl("div");
-  body.style.display = expandedGroups.has(title) ? "block" : "none";
-  body.style.marginLeft = "18px";
-  body.style.marginBottom = "8px";
+  body.style.cssText = `display:${expandedGroups.has(title) ? "block" : "none"};margin-left:18px;margin-bottom:8px`;
   header.addEventListener("click", () => {
     const isOpen = expandedGroups.has(title);
     if (isOpen) {
@@ -246,6 +250,41 @@ function createCollapsibleGroup(parent, title) {
     }
   });
   return body;
+}
+function getPresetValues(name) {
+  const allKeys = Object.keys(DEFAULT_SETTINGS).filter((k) => k.startsWith("enable")).filter((k) => k !== "enableLiveMode" && k !== "enableCustomReplacements" && k !== "enablePasteTypograph");
+  const setAll = (v) => Object.fromEntries(allKeys.map((k) => [k, v]));
+  switch (name) {
+    case "hyphens-only":
+      return { ...setAll(false), enableSoftHyphens: true };
+    case "strict":
+      return { ...setAll(true), enableCommaBeforeConj: false, enableYo: false };
+    case "soft":
+      return {
+        ...setAll(false),
+        enableSoftHyphens: true,
+        enableFunctionWords: true,
+        enableParticles: true,
+        enableUnits: true,
+        enableEllipsis: true,
+        enableQuotes: true,
+        enableCopyright: true,
+        enableFractions: true,
+        enableApostrophe: true,
+        enableIsoDates: true
+      };
+    case "publishing":
+      return {
+        ...setAll(true),
+        enableSoftHyphens: false,
+        enableDialogueDashes: false,
+        enableYo: false,
+        enableCommaBeforeConj: false,
+        enableWordRepeats: false
+      };
+    default:
+      return {};
+  }
 }
 var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
   constructor(app, plugin) {
@@ -264,10 +303,7 @@ var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
       yoStatusContainer.empty();
       const s = this.plugin.yoStatus;
       const text = s.error ? `\u26A0 \u0421\u043B\u043E\u0432\u0430\u0440\u044C \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D: ${s.error} (${s.path})` : `\u2714 \u0417\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u043E ${s.count} \u0441\u043B\u043E\u0432 \u0438\u0437 ${s.path}`;
-      yoStatusContainer.createEl("div", {
-        text,
-        cls: "setting-item-description"
-      });
+      yoStatusContainer.createEl("div", { text, cls: "setting-item-description" });
     };
     const createToggle = (parent, name, desc, key, afterSave) => {
       new import_obsidian.Setting(parent).setName(name).setDesc(desc).addToggle((toggle) => toggle.setValue(this.plugin.settings[key]).onChange(async (value) => {
@@ -277,106 +313,112 @@ var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
       }));
     };
     {
+      const presetRow = containerEl.createEl("div");
+      presetRow.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px";
+      const presets = [
+        ["strict", "\u0421\u0442\u0440\u043E\u0433\u0430\u044F", "\u0412\u0441\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u0430 (\u043A\u0440\u043E\u043C\u0435 \u0440\u0438\u0441\u043A\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u0438 \u0451\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0430)"],
+        ["soft", "\u041C\u044F\u0433\u043A\u0430\u044F", "\u0422\u043E\u043B\u044C\u043A\u043E \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u044B\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u0430"],
+        ["publishing", "\u0418\u0437\u0434\u0430\u0442\u0435\u043B\u044C\u0441\u043A\u0430\u044F", "\u0422\u0438\u043F\u043E\u0433\u0440\u0430\u0444.ru-\u0441\u0442\u0438\u043B\u044C, \u0431\u0435\u0437 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u043E\u0432"],
+        ["hyphens-only", "\u0422\u043E\u043B\u044C\u043A\u043E \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B", "\u0422\u043E\u043B\u044C\u043A\u043E \u043C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B"]
+      ];
+      for (const [id, label, desc] of presets) {
+        const btn = presetRow.createEl("button", { text: label });
+        btn.setAttribute("title", desc);
+        btn.addEventListener("click", async () => {
+          const preset = getPresetValues(id);
+          Object.assign(this.plugin.settings, preset);
+          await this.plugin.saveSettings();
+          new import_obsidian.Notice(`ruTypographOB: \u043F\u0440\u0438\u043C\u0435\u043D\u0451\u043D \u043F\u0440\u0435\u0441\u0435\u0442 \xAB${label}\xBB`);
+          this.display();
+        });
+      }
+    }
+    {
       const g = createCollapsibleGroup(containerEl, "\u041F\u0435\u0440\u0435\u043D\u043E\u0441\u044B");
       createToggle(
         g,
         "\u041C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B",
-        "\u0414\u043E\u0431\u0430\u0432\u043B\u044F\u0442\u044C \u043C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B (U+00AD) \u0432\u043D\u0443\u0442\u0440\u0438 \u0434\u043B\u0438\u043D\u043D\u044B\u0445 \u0440\u0443\u0441\u0441\u043A\u0438\u0445 \u0441\u043B\u043E\u0432. \u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F \u0431\u0438\u0431\u043B\u0438\u043E\u0442\u0435\u043A\u0430 Hypher.",
+        "\u0414\u043E\u0431\u0430\u0432\u043B\u044F\u0442\u044C \u043C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B (U+00AD) \u0432\u043D\u0443\u0442\u0440\u0438 \u0434\u043B\u0438\u043D\u043D\u044B\u0445 \u0440\u0443\u0441\u0441\u043A\u0438\u0445 \u0441\u043B\u043E\u0432.",
         "enableSoftHyphens"
       );
-      new import_obsidian.Setting(g).setName("\u041C\u0438\u043D\u0438\u043C\u0430\u043B\u044C\u043D\u0430\u044F \u0434\u043B\u0438\u043D\u0430 \u0441\u043B\u043E\u0432\u0430 \u0434\u043B\u044F \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u0430").setDesc("\u0421\u043B\u043E\u0432\u0430 \u043A\u043E\u0440\u043E\u0447\u0435 \u044D\u0442\u043E\u0433\u043E \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F \u043D\u0435 \u0440\u0430\u0437\u0431\u0438\u0432\u0430\u044E\u0442\u0441\u044F. \u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442 \u0434\u043B\u044F \u0440\u0443\u0441\u0441\u043A\u043E\u0433\u043E \u2014 5 (\u043C\u0438\u043D\u0438\u043C\u0443\u043C 2 \u0431\u0443\u043A\u0432\u044B \u0441\u043B\u0435\u0432\u0430 + 3 \u0441\u043F\u0440\u0430\u0432\u0430 \u0438\u043B\u0438 \u043D\u0430\u043E\u0431\u043E\u0440\u043E\u0442).").addSlider((slider) => slider.setLimits(3, 8, 1).setValue(this.plugin.settings.minWordLength).setDynamicTooltip().onChange(async (value) => {
+      new import_obsidian.Setting(g).setName("\u041C\u0438\u043D\u0438\u043C\u0430\u043B\u044C\u043D\u0430\u044F \u0434\u043B\u0438\u043D\u0430 \u0441\u043B\u043E\u0432\u0430 \u0434\u043B\u044F \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u0430").setDesc("\u0421\u043B\u043E\u0432\u0430 \u043A\u043E\u0440\u043E\u0447\u0435 \u044D\u0442\u043E\u0433\u043E \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F \u043D\u0435 \u0440\u0430\u0437\u0431\u0438\u0432\u0430\u044E\u0442\u0441\u044F.").addSlider((slider) => slider.setLimits(3, 8, 1).setValue(this.plugin.settings.minWordLength).setDynamicTooltip().onChange(async (value) => {
         this.plugin.settings.minWordLength = value;
         await this.plugin.saveSettings();
       }));
     }
     {
       const g = createCollapsibleGroup(containerEl, "\u041F\u0440\u043E\u0431\u0435\u043B\u044B \u0438 \u0441\u043A\u043B\u0435\u0439\u043A\u0438");
-      createToggle(g, "\u0421\u043B\u0443\u0436\u0435\u0431\u043D\u044B\u0435 \u0441\u043B\u043E\u0432\u0430", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u043F\u0440\u0435\u0434\u043B\u043E\u0433\u0438 \u0438 \u0441\u043E\u044E\u0437\u044B \u0441\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u043C \u0441\u043B\u043E\u0432\u043E\u043C.", "enableFunctionWords");
-      createToggle(g, "\u0427\u0430\u0441\u0442\u0438\u0446\u044B", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0447\u0430\u0441\u0442\u0438\u0446\u044B \xAB\u0431\u044B\xBB, \xAB\u043B\u0438\xBB, \xAB\u0436\u0435\xBB \u0441 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u043C \u0441\u043B\u043E\u0432\u043E\u043C (\u0435\u0441\u043B\u0438 \u0431\u044B, \u0447\u0442\u043E \u043B\u0438, \u0437\u0434\u0435\u0441\u044C \u0436\u0435).", "enableParticles");
-      createToggle(g, "\u0410\u0434\u0440\u0435\u0441\u043D\u044B\u0435 \u0447\u0430\u0441\u0442\u0438", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0430\u0434\u0440\u0435\u0441\u043D\u044B\u0435 \u0447\u0430\u0441\u0442\u0438 \u0441 \u043D\u043E\u043C\u0435\u0440\u043E\u043C (\u0434\u043E\u043C 14, \u041B\u0438\u0431\u0438\u0445\u043D\u0435\u0445\u0442\u0430 14).", "enableAddressParts");
-      createToggle(g, "\u0421\u0441\u044B\u043B\u043A\u0438 (\u2116, \xA7, \u0441\u0442\u0440.)", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0441\u043E\u043A\u0440\u0430\u0449\u0435\u043D\u0438\u044F \u0441 \u043D\u043E\u043C\u0435\u0440\u043E\u043C: \u2116 5, \xA7 3, \u0441\u0442\u0440. 10, \u0440\u0438\u0441. 2, \u0442\u0430\u0431\u043B. 4, \u0433. 2024, \u0432. 5.", "enableReferences");
-      createToggle(g, "\u0415\u0434\u0438\u043D\u0438\u0446\u044B \u0438\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0447\u0438\u0441\u043B\u043E \u0441 \u0435\u0434\u0438\u043D\u0438\u0446\u0435\u0439 \u0438\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F (15 \u043A\u0433, 25 \xB0C, 25 \xB0\u0421 \u0441 \u043A\u0438\u0440\u0438\u043B\u043B\u0438\u0447\u0435\u0441\u043A\u043E\u0439 \u0421).", "enableUnits");
-      createToggle(g, "\u0427\u0438\u0441\u043B\u0430 \u0438 \u0441\u043B\u043E\u0432\u0430", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0447\u0438\u0441\u043B\u043E \u0441\u043E \u0441\u043B\u043E\u0432\u043E\u043C (5 \u043B\u0435\u0442, 2024 \u0433\u043E\u0434, 5\u20136 \u043B\u0435\u0442).", "enableNumberWords");
-      createToggle(g, "\u0421\u043B\u043E\u0432\u043E \u0441 \u0430\u0431\u0431\u0440\u0435\u0432\u0438\u0430\u0442\u0443\u0440\u043E\u0439", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0441\u043B\u043E\u0432\u043E \u0441 \u0430\u0431\u0431\u0440\u0435\u0432\u0438\u0430\u0442\u0443\u0440\u043E\u0439 \u0432 \u0441\u043A\u043E\u0431\u043A\u0430\u0445: \u0442\u0435\u043A\u0441\u0442 (\u043A\u0433).", "enableParentheses");
-      createToggle(g, "\u0420\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u043D\u044B\u0435 NBSP", "\u0418\u043D\u0438\u0446\u0438\u0430\u043B\u044B (\u0410.\u0421. \u041F\u0443\u0448\u043A\u0438\u043D), \xA7 5, P.S./P.P.S., \u0441\u043C./\u0438\u043C., \u043C\xB2/\u043C\xB3, lpi/dpi.", "enableExtendedNbsp");
-      createToggle(g, "\u041B\u0438\u0448\u043D\u0438\u0435 \u043F\u0440\u043E\u0431\u0435\u043B\u044B", "\u0423\u0434\u0430\u043B\u044F\u0442\u044C \u0434\u0432\u043E\u0439\u043D\u044B\u0435 \u043F\u0440\u043E\u0431\u0435\u043B\u044B, \u043F\u0440\u043E\u0431\u0435\u043B\u044B \u043F\u0435\u0440\u0435\u0434 \u0437\u043D\u0430\u043A\u0430\u043C\u0438 \u043F\u0440\u0435\u043F\u0438\u043D\u0430\u043D\u0438\u044F \u0438 \u043F\u043E\u0441\u043B\u0435 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u044E\u0449\u0438\u0445 \u0441\u043A\u043E\u0431\u043E\u043A/\u043A\u0430\u0432\u044B\u0447\u0435\u043A. \u041D\u0435 \u0442\u0440\u043E\u0433\u0430\u0435\u0442 NBSP \u0438 \u043E\u0442\u0441\u0442\u0443\u043F\u044B \u0432 \u043D\u0430\u0447\u0430\u043B\u0435 \u0441\u0442\u0440\u043E\u043A.", "enableSpaceCleanup");
+      createToggle(g, "\u0421\u043B\u0443\u0436\u0435\u0431\u043D\u044B\u0435 \u0441\u043B\u043E\u0432\u0430", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u043F\u0440\u0435\u0434\u043B\u043E\u0433\u0438, \u0441\u043E\u044E\u0437\u044B \u0438 \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435 (1\u20132 \u0441\u0438\u043C\u0432\u043E\u043B\u0430) \u0441\u043B\u043E\u0432\u0430 \u0441\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u043C \u0441\u043B\u043E\u0432\u043E\u043C.", "enableFunctionWords");
+      createToggle(
+        g,
+        "\u041A\u043E\u0440\u043E\u0442\u043A\u0438\u0435 \u0441\u043B\u043E\u0432\u0430 (1\u20132 \u0431\u0443\u043A\u0432\u044B)",
+        "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435 \u0441\u043B\u043E\u0432\u0430 \u0441\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u043C: \xAB\u043E\u043D \u0431\u044B\u043B\xBB \u2192 \xAB\u043E\u043D \u0431\u044B\u043B\xBB. \u041D\u0435\u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u043E\u0435 \u043F\u043E\u0432\u0435\u0434\u0435\u043D\u0438\u0435 (\u043E\u0431\u044B\u0447\u043D\u043E \u0432 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0435 \u0441\u043A\u043B\u0435\u0438\u0432\u0430\u044E\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0440\u0435\u0434\u043B\u043E\u0433\u0438/\u0441\u043E\u044E\u0437\u044B/\u0447\u0430\u0441\u0442\u0438\u0446\u044B). \u0412\u043A\u043B\u044E\u0447\u0430\u0439\u0442\u0435, \u0435\u0441\u043B\u0438 \u043D\u0443\u0436\u043D\u0430 \u0432\u0451\u0440\u0441\u0442\u043A\u0430 \u0431\u0435\u0437 \u0432\u0438\u0441\u044F\u0447\u0438\u0445 \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0445 \u0441\u043B\u043E\u0432.",
+        "enableShortWordsJoin"
+      );
+      createToggle(g, "\u0427\u0430\u0441\u0442\u0438\u0446\u044B", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \xAB\u0431\u044B\xBB, \xAB\u043B\u0438\xBB, \xAB\u0436\u0435\xBB \u0441 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u043C \u0441\u043B\u043E\u0432\u043E\u043C.", "enableParticles");
+      createToggle(g, "\u0410\u0434\u0440\u0435\u0441\u043D\u044B\u0435 \u0447\u0430\u0441\u0442\u0438", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0430\u0434\u0440\u0435\u0441\u043D\u044B\u0435 \u0447\u0430\u0441\u0442\u0438 \u0441 \u043D\u043E\u043C\u0435\u0440\u043E\u043C.", "enableAddressParts");
+      createToggle(g, "\u0421\u0441\u044B\u043B\u043A\u0438 (\u2116, \xA7, \u0441\u0442\u0440.)", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0441\u043E\u043A\u0440\u0430\u0449\u0435\u043D\u0438\u044F \u0441 \u043D\u043E\u043C\u0435\u0440\u043E\u043C.", "enableReferences");
+      createToggle(g, "\u0415\u0434\u0438\u043D\u0438\u0446\u044B \u0438\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0447\u0438\u0441\u043B\u043E \u0441 \u0435\u0434\u0438\u043D\u0438\u0446\u0435\u0439 (15 \u043A\u0433, 25 \xB0C).", "enableUnits");
+      createToggle(g, "\u0427\u0438\u0441\u043B\u0430 \u0438 \u0441\u043B\u043E\u0432\u0430", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0447\u0438\u0441\u043B\u043E \u0441\u043E \u0441\u043B\u043E\u0432\u043E\u043C (5 \u043B\u0435\u0442, 5 \u043C\u0430\u044F).", "enableNumberWords");
+      createToggle(g, "\u0421\u043B\u043E\u0432\u043E \u0441 \u0430\u0431\u0431\u0440\u0435\u0432\u0438\u0430\u0442\u0443\u0440\u043E\u0439", "\u0421\u043A\u043B\u0435\u0438\u0432\u0430\u0442\u044C \u0441\u043B\u043E\u0432\u043E \u0441 \u0430\u0431\u0431\u0440\u0435\u0432\u0438\u0430\u0442\u0443\u0440\u043E\u0439 \u0432 \u0441\u043A\u043E\u0431\u043A\u0430\u0445.", "enableParentheses");
+      createToggle(g, "NBSP \u043F\u043E\u0441\u043B\u0435 \u0447\u0438\u0441\u043B\u0430", "\u041E\u0431\u0449\u0435\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u043E: 5 \u0433\u0440\u0430\u043C\u043C \u2192 5 \u0433\u0440\u0430\u043C\u043C (NBSP \u043C\u0435\u0436\u0434\u0443 \u0447\u0438\u0441\u043B\u043E\u043C \u0438 \u043B\u044E\u0431\u044B\u043C \u0441\u043B\u043E\u0432\u043E\u043C).", "enableNumberAnyWord");
+      createToggle(g, "\u0420\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u043D\u044B\u0435 NBSP", "\u0418\u043D\u0438\u0446\u0438\u0430\u043B\u044B, \xA7, P.S., \u0442. \u0434., \u0432\u0432., \u0433\u0433., \u041E\u041E\u041E, \u0440\u0443\u0431./\u043A\u043E\u043F.", "enableExtendedNbsp");
+      createToggle(g, "NBSP \u0432 \u043A\u043E\u043D\u0446\u0435 \u0444\u0440\u0430\u0437\u044B", "\u041D\u0435 \u043E\u0442\u0440\u044B\u0432\u0430\u0442\u044C \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0435 \u043A\u043E\u0440\u043E\u0442\u043A\u043E\u0435 \u0441\u043B\u043E\u0432\u043E/\u0447\u0438\u0441\u043B\u043E: \xAB\u0437\u0430 5.\xBB, \xAB\u0438 \u0432\u043E\u0442.\xBB.", "enableSentenceEndNbsp");
+      createToggle(g, "\u041B\u0438\u0448\u043D\u0438\u0435 \u043F\u0440\u043E\u0431\u0435\u043B\u044B", "\u0423\u0434\u0430\u043B\u044F\u0442\u044C \u0434\u0432\u043E\u0439\u043D\u044B\u0435 \u043F\u0440\u043E\u0431\u0435\u043B\u044B, \u043F\u0440\u043E\u0431\u0435\u043B\u044B \u043F\u0435\u0440\u0435\u0434 \u043F\u0443\u043D\u043A\u0442\u0443\u0430\u0446\u0438\u0435\u0439.", "enableSpaceCleanup");
     }
     {
       const g = createCollapsibleGroup(containerEl, "\u0421\u0438\u043C\u0432\u043E\u043B\u044B");
-      createToggle(g, "\u041C\u043D\u043E\u0433\u043E\u0442\u043E\u0447\u0438\u0435", "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C \xAB...\xBB \u043D\u0430 \xAB\u2026\xBB (U+2026).", "enableEllipsis");
-      createToggle(g, "\u041F\u043E\u0432\u0442\u043E\u0440\u044F\u044E\u0449\u0430\u044F\u0441\u044F \u043F\u0443\u043D\u043A\u0442\u0443\u0430\u0446\u0438\u044F", "\u0421\u0445\u043B\u043E\u043F\u044B\u0432\u0430\u0442\u044C !!! \u2192 !, ??? \u2192 ?, !? \u2192 ?! (\u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442 \u0440\u0443\u0441\u0441\u043A\u043E\u0439 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0438).", "enablePunctuation");
-      createToggle(g, "\u0421\u0442\u0440\u0435\u043B\u043A\u0438", "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C ASCII-\u0441\u0442\u0440\u0435\u043B\u043A\u0438: -> \u2192 \u2192, => \u2192 \u21D2, <- \u2192 \u2190, --> \u2192 \u27F6, <-> \u2192 \u2194, <=> \u2192 \u21D4.", "enableArrows");
-      createToggle(g, "\u041C\u0430\u0442\u0435\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B", "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C != \u2192 \u2260, <= \u2192 \u2264, >= \u2192 \u2265, +- \u2192 \xB1.", "enableMathSymbols");
-      createToggle(g, "\u041A\u043E\u043F\u0438\u0440\u0430\u0439\u0442", "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C (c) \u2192 \xA9, (tm) \u2192 \u2122, (r) \u2192 \xAE.", "enableCopyright");
-      createToggle(
-        g,
-        "\u0414\u0440\u043E\u0431\u0438",
-        "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C \u043F\u0440\u043E\u0441\u0442\u044B\u0435 \u0434\u0440\u043E\u0431\u0438 \u043D\u0430 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0441\u043A\u0438\u0435: 1/2 \u2192 \xBD, 1/3 \u2192 \u2153, 2/3 \u2192 \u2154, 1/4 \u2192 \xBC, 3/4 \u2192 \xBE, 1/5\u20264/5, 1/6 \u2192 \u2159, 5/6 \u2192 \u215A, 1/7 \u2192 \u2150, 1/8 \u2192 \u215B, 3/8 \u2192 \u215C, 7/8 \u2192 \u215E, 1/9 \u2192 \u2151, 1/10 \u2192 \u2152. \u041D\u0435 \u0442\u0440\u043E\u0433\u0430\u0435\u0442 \u0434\u0430\u0442\u044B \u0438 \u0447\u0438\u0441\u043B\u0430 \u0441 \u0434\u0440\u043E\u0431\u043D\u043E\u0439 \u0447\u0430\u0441\u0442\u044C\u044E.",
-        "enableFractions"
-      );
+      createToggle(g, "\u041C\u043D\u043E\u0433\u043E\u0442\u043E\u0447\u0438\u0435", "\xAB...\xBB \u2192 \xAB\u2026\xBB.", "enableEllipsis");
+      createToggle(g, "\u041F\u043E\u0432\u0442\u043E\u0440\u044F\u044E\u0449\u0430\u044F\u0441\u044F \u043F\u0443\u043D\u043A\u0442\u0443\u0430\u0446\u0438\u044F", "!!! \u2192 !, !? \u2192 ?!, ?\u2026 \u2192 ?..", "enablePunctuation");
+      createToggle(g, "\u0421\u0442\u0440\u0435\u043B\u043A\u0438", "-> \u2192 \u2192, => \u2192 \u21D2, --> \u2192 \u27F6", "enableArrows");
+      createToggle(g, "\u041C\u0430\u0442\u0435\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B", "!= \u2192 \u2260, <= \u2192 \u2264, +- \u2192 \xB1", "enableMathSymbols");
+      createToggle(g, "\u041A\u043E\u043F\u0438\u0440\u0430\u0439\u0442", "(c) \u2192 \xA9, (tm) \u2192 \u2122", "enableCopyright");
+      createToggle(g, "\u0414\u0440\u043E\u0431\u0438", "1/2 \u2192 \xBD, 1/4 \u2192 \xBC, 3/4 \u2192 \xBE", "enableFractions");
+      createToggle(g, "\u0410\u043F\u043E\u0441\u0442\u0440\u043E\u0444", "\u041E'\u041A\u043E\u043D\u043D\u043E\u0440 \u2192 \u041E\u2019\u041A\u043E\u043D\u043D\u043E\u0440", "enableApostrophe");
+      createToggle(g, "\u0421\u043F\u0435\u0446\u0441\u0438\u043C\u0432\u043E\u043B\u044B", "\u2116\u2116 \u2192 \u2116, \u2026\u0434\u0440\u0443\u0433 \u2192 \u2026 \u0434\u0440\u0443\u0433", "enableSymbolsMisc");
+      createToggle(g, "\u0420\u0438\u043C\u0441\u043A\u0438\u0435 \u0446\u0438\u0444\u0440\u044B", "\u041A\u0438\u0440\u0438\u043B\u043B\u0438\u0447\u0435\u0441\u043A\u0438\u0435 \u0425/\u0406 \u0432 \u0440\u0438\u043C\u0441\u043A\u0438\u0445 \u0447\u0438\u0441\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0445 \u2192 \u043B\u0430\u0442\u0438\u043D\u0441\u043A\u0438\u0435: \u0425\u0425I \u2192 XXI.", "enableRomanNumerals");
+      createToggle(g, "\u041F\u043E\u0432\u0442\u043E\u0440\u044B \u0441\u043B\u043E\u0432", "\u0423\u0434\u0430\u043B\u044F\u0442\u044C \u043F\u043E\u0432\u0442\u043E\u0440\u044B: \xAB\u0438 \u0438\xBB \u2192 \xAB\u0438\xBB. \u041E\u0441\u0442\u043E\u0440\u043E\u0436\u043D\u043E: \u043C\u043E\u0436\u0435\u0442 \u0437\u0430\u0434\u0435\u0442\u044C \u043F\u043E\u044D\u0437\u0438\u044E.", "enableWordRepeats");
+      createToggle(g, "\u041F\u0440\u043E\u0431\u0435\u043B \u043F\u043E\u0441\u043B\u0435 \u0437\u043D\u0430\u043A\u043E\u0432", "\u0415\u0441\u043B\u0438 \u043F\u043E\u0441\u043B\u0435 : , ; ! ? \u043D\u0435\u0442 \u043F\u0440\u043E\u0431\u0435\u043B\u0430 \u2014 \u0434\u043E\u0431\u0430\u0432\u0438\u0442\u044C.", "enableForceSpaces");
+      createToggle(g, "\u041D\u043E\u0440\u043C\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u044F NBSP", "\u041F\u0435\u0440\u0435\u0434 \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u043E\u0439 \u0437\u0430\u043C\u0435\u043D\u0438\u0442\u044C NBSP \u043D\u0430 \u043F\u0440\u043E\u0431\u0435\u043B. \u0421\u0442\u0440\u043E\u0433\u0430\u044F \u0438\u0434\u0435\u043C\u043F\u043E\u0442\u0435\u043D\u0442\u043D\u043E\u0441\u0442\u044C, \u043D\u043E \u0442\u0435\u0440\u044F\u0435\u0442 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044C\u0441\u043A\u0438\u0435 NBSP.", "enableNormalizeNbsp");
     }
     {
       const g = createCollapsibleGroup(containerEl, "\u0427\u0438\u0441\u043B\u0430 \u0438 \u0432\u0430\u043B\u044E\u0442\u0430");
-      createToggle(
-        g,
-        "\u0424\u043E\u0440\u043C\u0430\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435 \u0447\u0438\u0441\u0435\u043B",
-        "\u0420\u0430\u0437\u0431\u0438\u0432\u0430\u0442\u044C \u0434\u043B\u0438\u043D\u043D\u044B\u0435 \u0447\u0438\u0441\u043B\u0430 \u043F\u043E \u0440\u0430\u0437\u0440\u044F\u0434\u0430\u043C: 2345123 \u2192 2 345 123. \u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C \u0434\u0435\u0441\u044F\u0442\u0438\u0447\u043D\u0443\u044E \u0442\u043E\u0447\u043A\u0443 \u043D\u0430 \u0437\u0430\u043F\u044F\u0442\u0443\u044E: 3.14 \u2192 3,14. \u041D\u0435 \u0442\u0440\u043E\u0433\u0430\u0435\u0442 \u0433\u043E\u0434\u044B (1900\u20132100 \u0431\u0435\u0437 \u043C\u0430\u0440\u043A\u0435\u0440\u0430), \u0434\u0430\u0442\u044B \u0438 IP-\u0430\u0434\u0440\u0435\u0441\u0430.",
-        "enableNumberFormatting"
-      );
-      createToggle(
-        g,
-        "\u0412\u0430\u043B\u044E\u0442\u0430",
-        "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C \u0442\u0435\u043A\u0441\u0442\u043E\u0432\u044B\u0435 \u043E\u0431\u043E\u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F \u0432\u0430\u043B\u044E\u0442 \u043D\u0430 \u0441\u0438\u043C\u0432\u043E\u043B\u044B \u0438 \u0441\u0442\u0430\u0432\u0438\u0442\u044C \u0438\u0445 \u043F\u043E\u0441\u043B\u0435 \u0447\u0438\u0441\u043B\u0430 \u0447\u0435\u0440\u0435\u0437 NBSP: 100 \u0440\u0443\u0431. \u2192 100 \u20BD, 50 USD \u2192 50 $, 25 EUR \u2192 25 \u20AC. \u041F\u0435\u0440\u0435\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u0442 \u0443\u0436\u0435 \u0441\u0442\u043E\u044F\u0449\u0438\u0439 \u0441\u0438\u043C\u0432\u043E\u043B: $100 \u2192 100 $.",
-        "enableCurrency"
-      );
-      createToggle(
-        g,
-        "\u041F\u043E\u0440\u044F\u0434\u043A\u043E\u0432\u044B\u0435 \u0447\u0438\u0441\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435",
-        "\u0418\u0441\u043F\u0440\u0430\u0432\u043B\u044F\u0442\u044C \u043E\u043A\u043E\u043D\u0447\u0430\u043D\u0438\u044F \u043F\u043E\u0440\u044F\u0434\u043A\u043E\u0432\u044B\u0445 \u0447\u0438\u0441\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0445: 25-\u044B\u0439 \u2192 25-\u0439, 10-\u043E\u0439 \u2192 10-\u0439, 3-\u0430\u044F \u2192 3-\u044F, 10-\u043E\u0433\u043E \u2192 10-\u0433\u043E, 5-\u043E\u043C\u0443 \u2192 5-\u043C\u0443.",
-        "enableOrdinals"
-      );
-      createToggle(
-        g,
-        "ISO-\u0434\u0430\u0442\u044B",
-        "\u041F\u0435\u0440\u0435\u0432\u043E\u0434\u0438\u0442\u044C \u0434\u0430\u0442\u044B \u0438\u0437 \u0444\u043E\u0440\u043C\u0430\u0442\u0430 ISO \u0432 \u0440\u0443\u0441\u0441\u043A\u0438\u0439: 2023-10-25 \u2192 25.10.2023.",
-        "enableIsoDates"
-      );
+      createToggle(g, "\u0424\u043E\u0440\u043C\u0430\u0442 \u0447\u0438\u0441\u0435\u043B", "2345123 \u2192 2 345 123, 3.14 \u2192 3,14. \u041D\u0435 \u0442\u0440\u043E\u0433\u0430\u0435\u0442 \u0433\u043E\u0434\u044B \u0438 IP.", "enableNumberFormatting");
+      createToggle(g, "\u0412\u0430\u043B\u044E\u0442\u0430", "100 \u0440\u0443\u0431. \u2192 100 \u20BD, $100 \u2192 100 $.", "enableCurrency");
+      createToggle(g, "\u041F\u043E\u0440\u044F\u0434\u043A\u043E\u0432\u044B\u0435", "25-\u044B\u0439 \u2192 25-\u0439, 10-\u043E\u0433\u043E \u2192 10-\u0433\u043E.", "enableOrdinals");
+      createToggle(g, "ISO-\u0434\u0430\u0442\u044B \u0438 \u043C\u0435\u0441\u044F\u0446\u044B", "2023-10-25 \u2192 25.10.2023, 2 \u041C\u0430\u044F \u2192 2 \u043C\u0430\u044F.", "enableIsoDates");
+      createToggle(g, "\u041C\u043B\u043D/\u043C\u043B\u0440\u0434 NBSP", "5 \u043C\u043B\u043D \u2192 5 \u043C\u043B\u043D.", "enableMillionsNbsp");
+      createToggle(g, "\u0422\u0435\u043B\u0435\u0444\u043E\u043D\u044B", "8 (800) 555-55-50 \u2192 +7 (800) 555-55-50.", "enablePhones");
     }
     {
       const g = createCollapsibleGroup(containerEl, "\u041A\u0430\u0432\u044B\u0447\u043A\u0438 \u0438 \u0442\u0438\u0440\u0435");
       createToggle(
         g,
         "\u041A\u043E\u043D\u0432\u0435\u0440\u0442\u0430\u0446\u0438\u044F \u043A\u0430\u0432\u044B\u0447\u0435\u043A",
-        '\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C \u043F\u0440\u044F\u043C\u044B\u0435 \u043A\u0430\u0432\u044B\u0447\u043A\u0438 \u043D\u0430 \xAB\u0451\u043B\u043E\u0447\u043A\u0438\xBB \u0441 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u043E\u0439 \u0432\u043B\u043E\u0436\u0435\u043D\u043D\u043E\u0441\u0442\u0438: "\u043F\u0440\u0438\u0432\u0435\u0442" \u2192 \xAB\u043F\u0440\u0438\u0432\u0435\u0442\xBB, "\u043E\u043D \u0441\u043A\u0430\u0437\u0430\u043B "\u043F\u0440\u0438\u0432\u0435\u0442"" \u2192 \xAB\u043E\u043D \u0441\u043A\u0430\u0437\u0430\u043B \u201E\u043F\u0440\u0438\u0432\u0435\u0442\u201C\xBB. \u0423\u0436\u0435 \u0433\u043E\u0442\u043E\u0432\u044B\u0435 \xAB\u0451\u043B\u043E\u0447\u043A\u0438\xBB \u0438 \u201E\u043B\u0430\u043F\u043A\u0438\u201C \u043D\u0435 \u0442\u0440\u043E\u0433\u0430\u044E\u0442\u0441\u044F.',
+        '"\u043F\u0440\u0438\u0432\u0435\u0442" \u2192 \xAB\u043F\u0440\u0438\u0432\u0435\u0442\xBB, "a "b"" \u2192 \xABa \u201Eb\u201C\xBB.',
         "enableQuotes"
       );
       createToggle(
         g,
         "\u0414\u0438\u0430\u043B\u043E\u0433\u043E\u0432\u044B\u0435 \u0442\u0438\u0440\u0435",
-        "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C \xAB- \xBB \u043D\u0430 \xAB\u2014 \xBB \u0432 \u043D\u0430\u0447\u0430\u043B\u0435 \u0441\u0442\u0440\u043E\u043A\u0438, \u0435\u0441\u043B\u0438 \u0434\u0430\u043B\u044C\u0448\u0435 \u0438\u0434\u0451\u0442 \u0437\u0430\u0433\u043B\u0430\u0432\u043D\u0430\u044F \u0431\u0443\u043A\u0432\u0430 \u0438\u043B\u0438 \u043A\u0430\u0432\u044B\u0447\u043A\u0430. Markdown-\u0441\u043F\u0438\u0441\u043E\u043A \u0441\u043E \u0441\u0442\u0440\u043E\u0447\u043D\u043E\u0439 \u043D\u0435 \u0442\u0440\u043E\u0433\u0430\u0435\u0442\u0441\u044F; \u0441\u043F\u0438\u0441\u043E\u043A \u0441 \u0437\u0430\u0433\u043B\u0430\u0432\u043D\u043E\u0439 \u043E\u0448\u0438\u0431\u043E\u0447\u043D\u043E \u043F\u0440\u0435\u0432\u0440\u0430\u0442\u0438\u0442\u0441\u044F \u0432 \u0442\u0438\u0440\u0435.",
+        "- \u041F\u0440\u0438\u0432\u0435\u0442 \u2192 \u2014 \u041F\u0440\u0438\u0432\u0435\u0442 (\u0432 \u043D\u0430\u0447\u0430\u043B\u0435 \u0441\u0442\u0440\u043E\u043A\u0438 \u043F\u0435\u0440\u0435\u0434 \u0437\u0430\u0433\u043B\u0430\u0432\u043D\u043E\u0439).",
         "enableDialogueDashes"
       );
       createToggle(
         g,
-        "\u0420\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u043D\u044B\u0435 \u0442\u0438\u0440\u0435 \u0438 \u0434\u0435\u0444\u0438\u0441\u044B",
-        "\u0414\u0435\u0441\u044F\u0442\u0438\u043B\u0435\u0442\u0438\u044F: 80-90-\u0435 \u2192 80\u201490-\u0435. \u0427\u0430\u0441\u0442\u0438\u0446\u044B \u0438 \u043F\u0440\u0435\u0434\u043B\u043E\u0433\u0438: \u043A\u043E\u0435 \u043A\u0442\u043E \u2192 \u043A\u043E\u0435-\u043A\u0442\u043E, \u043A\u0442\u043E \u043B\u0438\u0431\u043E \u2192 \u043A\u0442\u043E-\u043B\u0438\u0431\u043E, \u0432\u0441\u0451 \u0442\u0430\u043A\u0438 \u2192 \u0432\u0441\u0451-\u0442\u0430\u043A\u0438, \u0438\u0437 \u0437\u0430 \u2192 \u0438\u0437-\u0437\u0430.",
+        "\u0420\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u043D\u044B\u0435 \u0442\u0438\u0440\u0435",
+        "80-90-\u0435, XVII-XVIII, 10-15 \u043C\u0430\u044F, \u043F\u043D-\u0432\u0442, \u043A\u043E\u0435-\u043A\u0442\u043E, \u0438\u0437-\u0437\u0430, \u0441\u043B\u043E\u0432\u043E - \u0441\u043B\u043E\u0432\u043E.",
         "enableExtendedDashes"
       );
     }
     {
       const g = createCollapsibleGroup(containerEl, "\u0401\u0444\u0438\u043A\u0430\u0442\u043E\u0440");
-      createToggle(
-        g,
-        "\u0401\u0444\u0438\u043A\u0430\u0442\u043E\u0440 (\u0435 \u2192 \u0451)",
-        "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C \xAB\u0435\xBB \u043D\u0430 \xAB\u0451\xBB \u043F\u043E \u0441\u043B\u043E\u0432\u0430\u0440\u044E yo.json \u0438 \u043F\u043E \u0441\u043B\u043E\u0432\u0430\u043C \u0441 \xAB\u0451\xBB \u0432 \xAB\u041F\u0440\u0430\u0432\u0438\u043B\u0430\u0445 \u0437\u0430\u043C\u0435\u043D\xBB. \u0422\u0440\u0435\u0431\u0443\u0435\u0442 \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0438 \u0441\u043B\u043E\u0432\u0430\u0440\u044F \u2014 \u0441\u043C. \u0441\u0442\u0430\u0442\u0443\u0441 \u043D\u0438\u0436\u0435.",
-        "enableYo",
-        () => renderYoStatus()
-      );
-      new import_obsidian.Setting(g).setName("\u041F\u0443\u0442\u044C \u043A \u0441\u043B\u043E\u0432\u0430\u0440\u044E \u0451\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0430").setDesc("\u041F\u0430\u043F\u043A\u0430 \u043E\u0442\u043D\u043E\u0441\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u043F\u0430\u043F\u043A\u0438 \u043F\u043B\u0430\u0433\u0438\u043D\u0430, \u0432\u043D\u0443\u0442\u0440\u0438 \u043A\u043E\u0442\u043E\u0440\u043E\u0439 \u043B\u0435\u0436\u0438\u0442 yo.json. \u041F\u0443\u0441\u0442\u043E = \xABdata/\xBB. \u041F\u0440\u0438\u043C\u0435\u0440: \xABdata\xBB \u2192 <plugin>/data/yo.json.").addText((text) => text.setPlaceholder("data").setValue(this.plugin.settings.yoDictionaryPath).onChange(async (value) => {
+      createToggle(g, "\u0401\u0444\u0438\u043A\u0430\u0442\u043E\u0440 (\u0435 \u2192 \u0451)", "\u0417\u0430\u043C\u0435\u043D\u044F\u0442\u044C \xAB\u0435\xBB \u043D\u0430 \xAB\u0451\xBB \u043F\u043E \u0441\u043B\u043E\u0432\u0430\u0440\u044E yo.json.", "enableYo", () => renderYoStatus());
+      new import_obsidian.Setting(g).setName("\u041F\u0443\u0442\u044C \u043A \u0441\u043B\u043E\u0432\u0430\u0440\u044E").setDesc("\u041F\u0430\u043F\u043A\u0430 \u0441 yo.json \u043E\u0442\u043D\u043E\u0441\u0438\u0442\u0435\u043B\u044C\u043D\u043E \u043F\u0430\u043F\u043A\u0438 \u043F\u043B\u0430\u0433\u0438\u043D\u0430. \u041F\u0443\u0441\u0442\u043E = \xABdata/\xBB.").addText((text) => text.setPlaceholder("data").setValue(this.plugin.settings.yoDictionaryPath).onChange(async (value) => {
         this.plugin.settings.yoDictionaryPath = value.trim();
         await this.plugin.saveSettings();
       }));
-      new import_obsidian.Setting(g).setName("\u041F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0441\u043B\u043E\u0432\u0430\u0440\u044C").setDesc("\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0438\u044F \u0432 yo.json \u0431\u0435\u0437 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u043A\u0430 Obsidian.").addButton((btn) => btn.setButtonText("\u041F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C").setCta().onClick(async () => {
+      new import_obsidian.Setting(g).setName("\u041F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0441\u043B\u043E\u0432\u0430\u0440\u044C").addButton((btn) => btn.setButtonText("\u041F\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C").setCta().onClick(async () => {
         await this.plugin.reloadYoDictionary(true);
         renderYoStatus();
       }));
@@ -388,34 +430,38 @@ var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
       createToggle(
         g,
         "\u0416\u0438\u0432\u043E\u0439 \u0440\u0435\u0436\u0438\u043C (\u0431\u0435\u0437 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u043E\u0432)",
-        "\u0410\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u043F\u0440\u0438\u043C\u0435\u043D\u044F\u0442\u044C \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0443 \u043F\u0440\u0438 \u0432\u0432\u043E\u0434\u0435. \u041C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B \u0432 live-\u0440\u0435\u0436\u0438\u043C\u0435 \u041D\u0415 \u0441\u0442\u0430\u0432\u044F\u0442\u0441\u044F. \u041E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u0442\u0435\u043A\u0443\u0449\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430 (\u0438\u043B\u0438 \u0432\u044B\u0434\u0435\u043B\u0435\u043D\u0438\u0435). \u041C\u043D\u043E\u0433\u043E\u0441\u0442\u0440\u043E\u0447\u043D\u044B\u0435 code-\u0431\u043B\u043E\u043A\u0438 \u0438 $$\u2026$$ \u0437\u0430\u0449\u0438\u0449\u0435\u043D\u044B. Undo \u043E\u0442\u043A\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u0432\u0441\u044E \u0441\u0442\u0440\u043E\u043A\u0443.",
+        "\u0410\u0432\u0442\u043E\u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u043F\u0440\u0438 \u0432\u0432\u043E\u0434\u0435. \u041C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B \u0432 live \u041D\u0415 \u0441\u0442\u0430\u0432\u044F\u0442\u0441\u044F. Undo \u043E\u0442\u043A\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u0432\u0441\u044E \u0441\u0442\u0440\u043E\u043A\u0443.",
         "enableLiveMode",
         () => this.plugin.updateStatusBar()
       );
-      new import_obsidian.Setting(g).setName("\u0422\u0440\u0438\u0433\u0433\u0435\u0440\u043D\u044B\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B").setDesc(
-        "\u0421\u0438\u043C\u0432\u043E\u043B\u044B, \u043F\u043E\u0441\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u043A\u043E\u0442\u043E\u0440\u044B\u0445 \u0441\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 live-\u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u0430. \u041F\u0440\u043E\u0431\u0435\u043B \u2014 \u0441\u0430\u043C\u044B\u0439 \u0447\u0430\u0441\u0442\u044B\u0439 \u0442\u0440\u0438\u0433\u0433\u0435\u0440; Enter \u043E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E (\u043E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0443\u044E \u0441\u0442\u0440\u043E\u043A\u0443). \u041F\u0443\u0441\u0442\u043E\u0435 \u043F\u043E\u043B\u0435 = \u043F\u0440\u043E\u0431\u0435\u043B."
-      ).addText((text) => text.setPlaceholder(' .,!?;:\u2026\u2014\u2013"\xBB)]}').setValue(this.plugin.settings.liveTriggerChars).onChange(async (value) => {
-        const chars = value.length > 0 ? value : " ";
-        this.plugin.settings.liveTriggerChars = chars;
+      new import_obsidian.Setting(g).setName("\u0422\u0440\u0438\u0433\u0433\u0435\u0440\u043D\u044B\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B").setDesc("\u0421\u0438\u043C\u0432\u043E\u043B\u044B, \u043F\u043E\u0441\u043B\u0435 \u0432\u0432\u043E\u0434\u0430 \u043A\u043E\u0442\u043E\u0440\u044B\u0445 \u0441\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 live. Enter \u043E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0443\u044E \u0441\u0442\u0440\u043E\u043A\u0443.").addText((text) => text.setPlaceholder(' .,!?;:\u2026\u2014\u2013"\xBB)]}').setValue(this.plugin.settings.liveTriggerChars).onChange(async (value) => {
+        this.plugin.settings.liveTriggerChars = value.length > 0 ? value : " ";
         await this.plugin.saveSettings();
       }));
+    }
+    {
+      const g = createCollapsibleGroup(containerEl, "\u0412\u0441\u0442\u0430\u0432\u043A\u0430 \u0442\u0435\u043A\u0441\u0442\u0430");
+      createToggle(
+        g,
+        "\u041E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0442\u044C \u0432\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u043C\u044B\u0439 \u0442\u0435\u043A\u0441\u0442",
+        "\u041F\u0440\u0438 \u0432\u0441\u0442\u0430\u0432\u043A\u0435 \u0438\u0437 \u0431\u0443\u0444\u0435\u0440\u0430 \u043F\u0440\u0438\u043C\u0435\u043D\u044F\u0442\u044C \u0442\u0435\u043A\u0443\u0449\u0438\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u0430 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0438 \u043A \u0442\u0435\u043A\u0441\u0442\u0443. \u041D\u0435 \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442 \u0432\u043D\u0443\u0442\u0440\u0438 code-\u0431\u043B\u043E\u043A\u043E\u0432 \u0438 \u0444\u043E\u0440\u043C\u0443\u043B.",
+        "enablePasteTypograph"
+      );
     }
     {
       const g = createCollapsibleGroup(containerEl, "\u0414\u043E\u043F\u043E\u043B\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u043E");
       createToggle(
         g,
         "\u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044C\u0441\u043A\u0438\u0435 \u0437\u0430\u043C\u0435\u043D\u044B",
-        "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044C\u0441\u043A\u0438\u0445 \u0437\u0430\u043C\u0435\u043D. \u0415\u0441\u043B\u0438 \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u043E \u2014 textarea \u043D\u0438\u0436\u0435 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430.",
+        "\u041F\u0440\u0438\u043C\u0435\u043D\u044F\u0442\u044C \u043F\u0440\u0430\u0432\u0438\u043B\u0430 \u0438\u0437 textarea \u043D\u0438\u0436\u0435.",
         "enableCustomReplacements",
         (value) => customReplTextArea == null ? void 0 : customReplTextArea.setDisabled(!value)
       );
       new import_obsidian.Setting(g).setName("\u041F\u0440\u0430\u0432\u0438\u043B\u0430 \u0437\u0430\u043C\u0435\u043D").setDesc(
-        "\u041A\u0430\u0436\u0434\u043E\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u043E \u0441 \u043D\u043E\u0432\u043E\u0439 \u0441\u0442\u0440\u043E\u043A\u0438. \u0424\u043E\u0440\u043C\u0430\u0442:\n\u2022 /\u0440\u0435\u0433\u0443\u043B\u044F\u0440\u043A\u0430/\u0444\u043B\u0430\u0433\u0438|\u0437\u0430\u043C\u0435\u043D\u0430 \u2014 regex-\u0440\u0435\u0436\u0438\u043C\n\u2022 \u0442\u0435\u043A\u0441\u0442|\u0437\u0430\u043C\u0435\u043D\u0430 \u2014 plain-\u0440\u0435\u0436\u0438\u043C\n\u2022 !\u0444\u0440\u0430\u0437\u0430 \u2014 \u0437\u0430\u0449\u0438\u0442\u0430 \u043E\u0442 \u0432\u0441\u0435\u0445 \u043F\u0440\u0430\u0432\u0438\u043B (\u043D\u0435 \u0437\u0430\u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F)\n\u2022 !\u0444\u0440\u0430\u0437\u0430 -> \u0437\u0430\u043C\u0435\u043D\u0430 \u2014 \u043F\u0440\u0438\u043D\u0443\u0434\u0438\u0442\u0435\u043B\u044C\u043D\u0430\u044F \u0437\u0430\u043C\u0435\u043D\u0430 \u0441 \u0437\u0430\u0449\u0438\u0442\u043E\u0439 \u043E\u0442 \u0434\u0440\u0443\u0433\u0438\u0445 \u043F\u0440\u0430\u0432\u0438\u043B\n\u2022 \u0441\u043B\u043E\u0432\u043E \u0441 \xAB\u0451\xBB \u2014 \u0434\u043E\u0431\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0432 \u0441\u043B\u043E\u0432\u0430\u0440\u044C \u0451\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0430\n\u2022 #... \u2014 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439"
+        "\u041A\u0430\u0436\u0434\u043E\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u043E \u0441 \u043D\u043E\u0432\u043E\u0439 \u0441\u0442\u0440\u043E\u043A\u0438:\n\u2022 /\u0440\u0435\u0433\u0443\u043B\u044F\u0440\u043A\u0430/\u0444\u043B\u0430\u0433\u0438|\u0437\u0430\u043C\u0435\u043D\u0430\n\u2022 \u0442\u0435\u043A\u0441\u0442|\u0437\u0430\u043C\u0435\u043D\u0430 \u0438\u043B\u0438 \u0442\u0435\u043A\u0441\u0442 -> \u0437\u0430\u043C\u0435\u043D\u0430\n\u2022 !\u0444\u0440\u0430\u0437\u0430 \u2014 \u0437\u0430\u0449\u0438\u0442\u0430\n\u2022 !\u0444\u0440\u0430\u0437\u0430 -> \u0437\u0430\u043C\u0435\u043D\u0430 \u2014 \u043F\u0440\u0438\u043D\u0443\u0434\u0438\u0442\u0435\u043B\u044C\u043D\u0430\u044F\n\u2022 \u0441\u043B\u043E\u0432\u043E \u0441 \xAB\u0451\xBB \u2014 \u0432 \u0441\u043B\u043E\u0432\u0430\u0440\u044C \u0451\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0430"
       ).addTextArea((text) => {
         customReplTextArea = text;
-        text.setPlaceholder(
-          "/\\b(\u0442\\.\u0435\\.)\\b/gi|\u0442\u043E \u0435\u0441\u0442\u044C\n\u0441\u043B\u043E\u0432\u043E1|\u0441\u043B\u043E\u0432\u043E2\n!\u0432\u0441\u0435 \u043B\u044E\u0434\u0438\n\u0451\u043B\u043A\u0430"
-        ).setValue(this.plugin.settings.customReplacements).onChange(async (value) => {
+        text.setPlaceholder("/\\b(\u0442\\.\u0435\\.)\\b/gi|\u0442\u043E \u0435\u0441\u0442\u044C\n\u0441\u043B\u043E\u0432\u043E1|\u0441\u043B\u043E\u0432\u043E2\n!\u0432\u0441\u0435 \u043B\u044E\u0434\u0438\n\u0451\u043B\u043A\u0430").setValue(this.plugin.settings.customReplacements).onChange(async (value) => {
           this.plugin.settings.customReplacements = value;
           await this.plugin.saveSettings();
         });
@@ -426,9 +472,9 @@ var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
         this.plugin.settings.useUnicodeEntities = value;
         await this.plugin.saveSettings();
         formatSetting.setDesc(formatDescription(value));
-        new import_obsidian.Notice(`ruTypographOB: \u0442\u0435\u043F\u0435\u0440\u044C \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F ${value ? "Unicode" : "HTML"} \u0444\u043E\u0440\u043C\u0430\u0442`);
+        new import_obsidian.Notice(`ruTypographOB: ${value ? "Unicode" : "HTML"} \u0444\u043E\u0440\u043C\u0430\u0442`);
       }));
-      new import_obsidian.Setting(g).setName("\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043F\u0440\u0435\u0432\u044C\u044E").setDesc("\u041F\u0435\u0440\u0435\u0434 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u0435\u043C \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043C\u043E\u0434\u0430\u043B\u043A\u0443 \u0441\u043E \u0441\u0447\u0451\u0442\u0447\u0438\u043A\u043E\u043C \u0437\u0430\u043C\u0435\u043D \u0438 diff. \u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0443\u0435\u0442\u0441\u044F \u0434\u043B\u044F \u043F\u0435\u0440\u0432\u043E\u0433\u043E \u0437\u0430\u043F\u0443\u0441\u043A\u0430 \u2014 \u043F\u043E\u0442\u043E\u043C \u043C\u043E\u0436\u043D\u043E \u043E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C.").addToggle((toggle) => toggle.setValue(this.plugin.settings.showPreview).onChange(async (value) => {
+      new import_obsidian.Setting(g).setName("\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043F\u0440\u0435\u0432\u044C\u044E").setDesc("\u041F\u0435\u0440\u0435\u0434 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u0435\u043C \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043C\u043E\u0434\u0430\u043B\u043A\u0443 \u0441\u043E \u0441\u0447\u0451\u0442\u0447\u0438\u043A\u043E\u043C \u0438 diff.").addToggle((toggle) => toggle.setValue(this.plugin.settings.showPreview).onChange(async (value) => {
         this.plugin.settings.showPreview = value;
         await this.plugin.saveSettings();
       }));
@@ -531,22 +577,25 @@ var fixPunctuation = (text) => {
   repl(/;{2,}/g, ";");
   repl(/:{2,}/g, ":");
   repl(/!\?/g, "?!");
+  repl(/\?…/g, "?..");
+  repl(/!…/g, "!..");
+  repl(/…,/g, "\u2026");
   return { text, count };
 };
 var convertArrows = (text) => {
   let count = 0;
-  const inc = (replacement) => () => {
+  const inc = (r) => () => {
     count++;
-    return replacement;
+    return r;
   };
   const result = text.replace(/<=>/g, inc("\u21D4")).replace(/<->/g, inc("\u2194")).replace(/-->/g, inc("\u27F6")).replace(/=>/g, inc("\u21D2")).replace(/->/g, inc("\u2192")).replace(/<-/g, inc("\u2190"));
   return { text: result, count };
 };
 var convertMathSymbols = (text) => {
   let count = 0;
-  const inc = (replacement) => () => {
+  const inc = (r) => () => {
     count++;
-    return replacement;
+    return r;
   };
   const result = text.replace(/!=/g, inc("\u2260")).replace(/<=/g, inc("\u2264")).replace(/>=/g, inc("\u2265")).replace(/\+\-/g, inc("\xB1"));
   return { text: result, count };
@@ -557,6 +606,102 @@ var convertCopyright = (text) => {
   const result = text.replace(/\((c|tm|r)\)/gi, (_, m) => {
     count++;
     return map[m.toLowerCase()];
+  });
+  return { text: result, count };
+};
+var convertFractions = (text) => {
+  let count = 0;
+  const map = { "1/2": "\xBD", "1/4": "\xBC", "3/4": "\xBE" };
+  const result = text.replace(
+    /(?<![\dа-яёa-z])(1\/2|1\/4|3\/4)(?![\dа-яёa-z])/gi,
+    (m) => {
+      var _a;
+      count++;
+      return (_a = map[m]) != null ? _a : m;
+    }
+  );
+  return { text: result, count };
+};
+var convertApostrophe = (text) => {
+  let count = 0;
+  const result = text.replace(
+    /([а-яёa-z])'([а-яёa-z])/gi,
+    (_, a, b) => {
+      count++;
+      return `${a}\u2019${b}`;
+    }
+  );
+  return { text: result, count };
+};
+var convertSymbolsMisc = (text) => {
+  let count = 0;
+  text = text.replace(/№\s*№/g, () => {
+    count++;
+    return "\u2116";
+  });
+  text = text.replace(/…,/g, () => {
+    count++;
+    return "\u2026";
+  });
+  text = text.replace(/…(?=[А-ЯЁа-яё])/g, () => {
+    count++;
+    return "\u2026 ";
+  });
+  return { text, count };
+};
+var removeBOM = (text) => {
+  const cleaned = text.replace(/^\uFEFF/, "");
+  return { text: cleaned, count: cleaned !== text ? 1 : 0 };
+};
+var convertRomanNumerals = (text) => {
+  let count = 0;
+  const map = {
+    "\u0425": "X",
+    "\u0445": "x",
+    "\u0406": "I",
+    "\u0456": "i"
+  };
+  const result = text.replace(
+    /(?<![а-яёa-z])([IVXLCDMХхІі]{2,})(?![а-яёa-z])/g,
+    (word) => {
+      if (!/[ХхІі]/.test(word))
+        return word;
+      count++;
+      return word.split("").map((c) => {
+        var _a;
+        return (_a = map[c]) != null ? _a : c;
+      }).join("");
+    }
+  );
+  return { text: result, count };
+};
+var removeWordRepeats = (text) => {
+  let count = 0;
+  const result = text.replace(
+    /(?<![а-яёa-z])([а-яёa-z]+)[ \t]+\1(?![а-яёa-z])/gi,
+    (_, w) => {
+      count++;
+      return w;
+    }
+  );
+  return { text: result, count };
+};
+var forceSpacesAfterPunct = (text) => {
+  let count = 0;
+  const result = text.replace(
+    /([:,;!?…])(?=[а-яёa-zА-ЯЁ])/g,
+    (_, p) => {
+      count++;
+      return `${p} `;
+    }
+  );
+  return { text: result, count };
+};
+var normalizeNbsp = (text) => {
+  let count = 0;
+  const result = text.replace(/\u00A0/g, () => {
+    count++;
+    return " ";
   });
   return { text: result, count };
 };
@@ -621,7 +766,7 @@ var convertCurrency = (text) => {
     }
   );
   text = text.replace(
-    /(?<![\d$\u00A0])([$€₽£])\s*(\d+(?:[.,]\d+)?)/g,
+    /([$€₽£])\s*(\d+(?:[.,]\d+)?)/g,
     (_, sym, num) => {
       count++;
       return `${num}${NBSP}${sym}`;
@@ -679,6 +824,68 @@ var convertIsoDates = (text) => {
     count++;
     return `${d}.${m}.${y}`;
   });
+  const months = "\u042F\u043D\u0432\u0430\u0440[\u044C\u044F]|\u0424\u0435\u0432\u0440\u0430\u043B[\u044C\u044F]|\u041C\u0430\u0440\u0442\u0430?|\u0410\u043F\u0440\u0435\u043B[\u044C\u044F]|\u041C\u0430[\u0439\u044F]|\u0418\u044E\u043D[\u044C\u044F]|\u0418\u044E\u043B[\u044C\u044F]|\u0410\u0432\u0433\u0443\u0441\u0442\u0430?|\u0421\u0435\u043D\u0442\u044F\u0431\u0440[\u044C\u044F]|\u041E\u043A\u0442\u044F\u0431\u0440[\u044C\u044F]|\u041D\u043E\u044F\u0431\u0440[\u044C\u044F]|\u0414\u0435\u043A\u0430\u0431\u0440[\u044C\u044F]";
+  const weekdays = "\u041F\u043E\u043D\u0435\u0434\u0435\u043B\u044C\u043D\u0438\u043A[\u0430]?|\u0412\u0442\u043E\u0440\u043D\u0438\u043A[\u0430]?|\u0421\u0440\u0435\u0434[\u0430\u044B\u0443]|\u0427\u0435\u0442\u0432\u0435\u0440\u0433[\u0430]?|\u041F\u044F\u0442\u043D\u0438\u0446[\u0430\u044B\u0443]|\u0421\u0443\u0431\u0431\u043E\u0442[\u0430\u044B\u0443]|\u0412\u043E\u0441\u043A\u0440\u0435\u0441\u0435\u043D\u044C[\u044F\u0435]";
+  text = text.replace(
+    new RegExp(`(?<!\\d)(\\d{1,2})\\s+(${months}|${weekdays})(?![\u0430-\u044F\u0451])`, "g"),
+    (_, num, w) => {
+      count++;
+      return `${num} ${w.toLowerCase()}`;
+    }
+  );
+  return { text, count };
+};
+var joinMillionsNbsp = (text) => {
+  let count = 0;
+  const result = text.replace(
+    /(\d)\s*(тыс\.?|млн|млрд|трлн)(?![а-яёa-z])/gi,
+    (_, num, unit) => {
+      count++;
+      return `${num}${NBSP}${unit}`;
+    }
+  );
+  return { text: result, count };
+};
+var convertPhones = (text) => {
+  let count = 0;
+  const result = text.replace(
+    /(\+7|8)[\s-]*\(?(\d{3,4})\)?\s*-?\s*(\d{3})\s*-?\s*(\d{2})\s*-?\s*(\d{2})/g,
+    (_, code, area, a, b, c) => {
+      if (code === "+7" && area.length === 3)
+        return `+7 (${area}) ${a}-${b}-${c}`;
+      count++;
+      return `+7 (${area}) ${a}-${b}-${c}`;
+    }
+  );
+  return { text: result, count };
+};
+var joinNumberAnyWord = (text) => {
+  let count = 0;
+  const result = text.replace(
+    /(\d)[ \t]+([а-яёА-ЯЁ])/g,
+    (_, num, letter) => {
+      count++;
+      return `${num}${NBSP}${letter}`;
+    }
+  );
+  return { text: result, count };
+};
+var sentenceEndNbsp = (text) => {
+  let count = 0;
+  text = text.replace(
+    / ([0-9]{1,2})([.!?])(?!\d)/g,
+    (_, n, e) => {
+      count++;
+      return `${NBSP}${n}${e}`;
+    }
+  );
+  text = text.replace(
+    / ([а-яё]{1,3})([.!?])(?=\s+[А-ЯЁ]|\s*$)/gim,
+    (_, w, e) => {
+      count++;
+      return `${NBSP}${w}${e}`;
+    }
+  );
   return { text, count };
 };
 
@@ -705,10 +912,25 @@ var addSoftHyphens = (text, ctx) => {
 };
 
 // src/transforms/joins.ts
+var FUNC_WORDS = (
+  // предлоги
+  "\u0432|\u043D\u0430|\u043F\u043E\u0434|\u0441\u043E|\u0434\u043B\u044F|\u043E\u0442|\u0434\u043E|\u0438\u0437|\u043A|\u0443|\u043F\u0440\u043E|\u0441|\u043E|\u043E\u0431|\u0431\u0435\u0437|\u0447\u0435\u0440\u0435\u0437|\u043C\u0435\u0436\u0434\u0443|\u043D\u0430\u0434|\u043F\u0435\u0440\u0435\u0434|\u043F\u0440\u0438|\u043F\u043E\u0441\u043B\u0435|\u043E\u043A\u043E\u043B\u043E|\u0432\u043E\u0437\u043B\u0435|\u0432\u043E\u043A\u0440\u0443\u0433|\u043A\u0440\u043E\u043C\u0435|\u0441\u043A\u0432\u043E\u0437\u044C|\u0432\u0434\u043E\u043B\u044C|\u0432\u043C\u0435\u0441\u0442\u043E|\u0438|\u0430|\u043D\u043E|\u0438\u043B\u0438|\u043B\u0438\u0431\u043E|\u0435\u0441\u043B\u0438|\u0445\u043E\u0442\u044F|\u043F\u043E\u043A\u0430|\u0435\u0434\u0432\u0430|\u043B\u0438\u0448\u044C|\u0442\u043E\u0436\u0435|\u0442\u0430\u043A\u0436\u0435|\u0436\u0435|\u0431\u044B|\u043B\u0438|\u043B\u044C|\u0432\u0435\u0434\u044C|\u043C\u043E\u043B|\u0434\u0435|\u0432\u043E\u0442|\u0432\u043E\u043D|\u043D\u0435|\u043D\u0438"
+);
 var joinFunctionWords = (text) => {
-  const funcWords = "\u0432|\u043D\u0430|\u043F\u043E\u0434|\u0441\u043E|\u0434\u043B\u044F|\u043E\u0442|\u0434\u043E|\u0438\u0437|\u043A|\u0443|\u0438|\u0430|\u043D\u043E|\u0438\u043B\u0438|\u0436\u0435|\u0431\u044B|\u043B\u0438|\u043F\u0440\u043E|\u0441|\u043E|\u043E\u0431|\u0431\u0435\u0437|\u0447\u0435\u0440\u0435\u0437|\u043C\u0435\u0436\u0434\u0443|\u043D\u0430\u0434|\u043F\u0435\u0440\u0435\u0434|\u043F\u0440\u0438|\u043D\u0435|\u043D\u0438";
   const regex = new RegExp(
-    `(?<![\u0430-\u044F\u0451])(${funcWords})\\s+(?!(?:${funcWords})(?:\\s|$))(?=[\u0430-\u044F\u0451a-z])`,
+    `(?<![\u0430-\u044F\u0451])(${FUNC_WORDS})[ \\t]+(?!(?:${FUNC_WORDS})(?:[ \\t\\u00A0]|$))(?=[\u0430-\u044F\u0451a-z])`,
+    "gi"
+  );
+  let count = 0;
+  const result = text.replace(regex, (_, p1) => {
+    count++;
+    return `${p1}${NBSP}`;
+  });
+  return { text: result, count };
+};
+var joinShortWords = (text) => {
+  const regex = new RegExp(
+    `(?<![\u0430-\u044F\u0451])([\u0430-\u044F\u0451]{1,2})[ \\t]+(?!(?:${FUNC_WORDS})(?:[ \\t\\u00A0]|$))(?=[\u0430-\u044F\u0451a-z])`,
     "gi"
   );
   let count = 0;
@@ -771,7 +993,7 @@ var joinUnits = (text) => {
   return { text: result, count };
 };
 var joinNumberWords = (text) => {
-  const words = "\u0433\u043E\u0434|\u0433\u043E\u0434\u0430|\u043B\u0435\u0442|\u043C\u0435\u0441\u044F\u0446|\u043C\u0435\u0441\u044F\u0446\u0430|\u043C\u0435\u0441\u044F\u0446\u0435\u0432|\u043D\u0435\u0434\u0435\u043B\u044F|\u043D\u0435\u0434\u0435\u043B\u0438|\u043D\u0435\u0434\u0435\u043B\u044C|\u0434\u0435\u043D\u044C|\u0434\u043D\u044F|\u0434\u043D\u0435\u0439|\u0447\u0430\u0441|\u0447\u0430\u0441\u0430|\u0447\u0430\u0441\u043E\u0432|\u043C\u0438\u043D\u0443\u0442\u0430|\u043C\u0438\u043D\u0443\u0442\u044B|\u043C\u0438\u043D\u0443\u0442|\u0441\u0435\u043A\u0443\u043D\u0434\u0430|\u0441\u0435\u043A\u0443\u043D\u0434\u044B|\u0441\u0435\u043A\u0443\u043D\u0434|\u0440\u0430\u0437|\u0440\u0430\u0437\u0430|\u043F\u0440\u043E\u0446\u0435\u043D\u0442|\u043F\u0440\u043E\u0446\u0435\u043D\u0442\u0430|\u043F\u0440\u043E\u0446\u0435\u043D\u0442\u043E\u0432|\u0447\u0435\u043B\u043E\u0432\u0435\u043A|\u0447\u0435\u043B\u043E\u0432\u0435\u043A\u0430|\u043B\u044E\u0434\u0435\u0439|\u0448\u0442\u0443\u043A\u0430|\u0448\u0442\u0443\u043A\u0438|\u0448\u0442\u0443\u043A|\u0442\u044B\u0441\u044F\u0447|\u0442\u044B\u0441\u044F\u0447\u0438|\u043C\u0438\u043B\u043B\u0438\u043E\u043D\u043E\u0432|\u043C\u0438\u043B\u043B\u0438\u0430\u0440\u0434\u043E\u0432";
+  const words = "\u0433\u043E\u0434|\u0433\u043E\u0434\u0430|\u043B\u0435\u0442|\u043C\u0435\u0441\u044F\u0446|\u043C\u0435\u0441\u044F\u0446\u0430|\u043C\u0435\u0441\u044F\u0446\u0435\u0432|\u043D\u0435\u0434\u0435\u043B\u044F|\u043D\u0435\u0434\u0435\u043B\u0438|\u043D\u0435\u0434\u0435\u043B\u044C|\u0434\u0435\u043D\u044C|\u0434\u043D\u044F|\u0434\u043D\u0435\u0439|\u0447\u0430\u0441|\u0447\u0430\u0441\u0430|\u0447\u0430\u0441\u043E\u0432|\u043C\u0438\u043D\u0443\u0442\u0430|\u043C\u0438\u043D\u0443\u0442\u044B|\u043C\u0438\u043D\u0443\u0442|\u0441\u0435\u043A\u0443\u043D\u0434\u0430|\u0441\u0435\u043A\u0443\u043D\u0434\u044B|\u0441\u0435\u043A\u0443\u043D\u0434|\u0440\u0430\u0437|\u0440\u0430\u0437\u0430|\u043F\u0440\u043E\u0446\u0435\u043D\u0442|\u043F\u0440\u043E\u0446\u0435\u043D\u0442\u0430|\u043F\u0440\u043E\u0446\u0435\u043D\u0442\u043E\u0432|\u0447\u0435\u043B\u043E\u0432\u0435\u043A|\u0447\u0435\u043B\u043E\u0432\u0435\u043A\u0430|\u043B\u044E\u0434\u0435\u0439|\u0448\u0442\u0443\u043A\u0430|\u0448\u0442\u0443\u043A\u0438|\u0448\u0442\u0443\u043A|\u0442\u044B\u0441\u044F\u0447|\u0442\u044B\u0441\u044F\u0447\u0438|\u043C\u0438\u043B\u043B\u0438\u043E\u043D\u043E\u0432|\u043C\u0438\u043B\u043B\u0438\u0430\u0440\u0434\u043E\u0432|\u044F\u043D\u0432\u0430\u0440\u044F|\u0444\u0435\u0432\u0440\u0430\u043B\u044F|\u043C\u0430\u0440\u0442\u0430|\u0430\u043F\u0440\u0435\u043B\u044F|\u043C\u0430\u044F|\u0438\u044E\u043D\u044F|\u0438\u044E\u043B\u044F|\u0430\u0432\u0433\u0443\u0441\u0442\u0430|\u0441\u0435\u043D\u0442\u044F\u0431\u0440\u044F|\u043E\u043A\u0442\u044F\u0431\u0440\u044F|\u043D\u043E\u044F\u0431\u0440\u044F|\u0434\u0435\u043A\u0430\u0431\u0440\u044F";
   const regex = new RegExp(
     `(\\d+(?:[.,]\\d+)?(?:\\s*[-\u2013\u2014]\\s*\\d+(?:[.,]\\d+)?)?)\\s+(${words})(?![\u0430-\u044F\u0451])`,
     "gi"
@@ -802,6 +1024,7 @@ var convertDialogueDashes = (text) => {
   });
   return { text: result, count };
 };
+var MONTHS = "\u044F\u043D\u0432\u0430\u0440[\u044C\u044F]|\u0444\u0435\u0432\u0440\u0430\u043B[\u044C\u044F]|\u043C\u0430\u0440\u0442[\u0430\u0435]?|\u0430\u043F\u0440\u0435\u043B[\u044C\u044F]|\u043C\u0430[\u0439\u044F]|\u0438\u044E\u043D[\u044C\u044F]|\u0438\u044E\u043B[\u044C\u044F]|\u0430\u0432\u0433\u0443\u0441\u0442[\u0430\u0435]?|\u0441\u0435\u043D\u0442\u044F\u0431\u0440[\u044C\u044F]|\u043E\u043A\u0442\u044F\u0431\u0440[\u044C\u044F]|\u043D\u043E\u044F\u0431\u0440[\u044C\u044F]|\u0434\u0435\u043A\u0430\u0431\u0440[\u044C\u044F]";
 var extendDashes = (text) => {
   let count = 0;
   text = text.replace(/(\d{2})\s*-\s*(\d{2}-[ех]\s+гг\.?)/gi, (_, a, b) => {
@@ -809,24 +1032,87 @@ var extendDashes = (text) => {
     return `${a}\u2014${b}`;
   });
   text = text.replace(
-    /(?<![а-яёa-z])(кое|кто|что|где|как|когда|все|всё|верно|де)\s+-\s+([а-яё]+)(?![а-яёa-z])/gi,
+    /(?<![А-ЯЁIVXLCDM])([IVXLCDM]+)\s*-\s*([IVXLCDM]+)(?![А-ЯЁIVXLCDM])/g,
+    (_, a, b) => {
+      count++;
+      return `${a}\u2014${b}`;
+    }
+  );
+  text = text.replace(
+    /(?<!\d)(1\d{3}|2\d{3})\s*-\s*(1\d{3}|2\d{3})(?!\d)/g,
+    (_, a, b) => {
+      count++;
+      return `${a}\u2014${b}`;
+    }
+  );
+  text = text.replace(
+    new RegExp(`(?<![\u0430-\u044F\u0451])(${MONTHS})\\s*-\\s*(${MONTHS})(?![\u0430-\u044F\u0451])`, "gi"),
+    (_, a, b) => {
+      count++;
+      return `${a}\u2014${b}`;
+    }
+  );
+  text = text.replace(
+    new RegExp(`(?<!\\d)(\\d{1,2})\\s*-\\s*(\\d{1,2})\\s+(${MONTHS})(?![\u0430-\u044F\u0451])`, "gi"),
+    (_, a, b, m) => {
+      count++;
+      return `${a}\u2014${b} ${m}`;
+    }
+  );
+  text = text.replace(
+    /(?<![а-яё])(пн|вт|ср|чт|пт|сб|вс)\s*-\s*(пн|вт|ср|чт|пт|сб|вс)(?![а-яё])/g,
+    (_, a, b) => {
+      count++;
+      return `${a}\u2014${b}`;
+    }
+  );
+  text = text.replace(
+    /(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g,
+    (_, a, b) => {
+      count++;
+      return `${a}\u2014${b}`;
+    }
+  );
+  text = text.replace(
+    /(?<![а-яё])(кое|кой)\s*-?\s*(кто|что|где|куда|откуда|как|когда|чей)(?![а-яё])/gi,
     (_, a, b) => {
       count++;
       return `${a}-${b}`;
     }
   );
   text = text.replace(
-    /(?<![а-яёa-z])([а-яё]+)\s+-\s+(то|либо|нибудь|таки)(?![а-яёa-z])/gi,
+    /(?<![а-яё])(де)\s*-?\s*(факто|юре)(?![а-яё])/gi,
     (_, a, b) => {
       count++;
       return `${a}-${b}`;
     }
   );
   text = text.replace(
-    /(?<![а-яёa-z])(из)\s+-\s+(за|под)(?![а-яёa-z])/gi,
+    /(?<![а-яё])(скажи|дай|пойдём|иди|смотри|слушай|покажи|подожди|возьми)\s*-?\s*(ка|кась)(?![а-яё])/gi,
     (_, a, b) => {
       count++;
       return `${a}-${b}`;
+    }
+  );
+  text = text.replace(
+    /(?<![а-яёa-z])(из)\s*-?\s*(за|под)(?![а-яёa-z])/gi,
+    (_, a, b) => {
+      count++;
+      return `${a}-${b}`;
+    }
+  );
+  text = text.replace(
+    /(?<![а-яёa-z])([а-яё]+)\s*-\s*(то|либо|нибудь|таки)(?![а-яёa-z])/gi,
+    (_, a, b) => {
+      count++;
+      return `${a}-${b}`;
+    }
+  );
+  text = text.replace(
+    /(?<![а-яёa-z0-9])([а-яё]+)[ \t]+-[ \t]+([а-яё]+)(?![а-яёa-z0-9])/gi,
+    (_, a, b) => {
+      count++;
+      return `${a} \u2014 ${b}`;
     }
   );
   return { text, count };
@@ -945,6 +1231,34 @@ var extendedNbsp = (text) => {
     return `${s}${NBSP}`;
   });
   text = text.replace(
+    /(?<![а-яёa-z])(т\.)\s+(д\.|п\.|е\.|к\.)(?![а-яёa-z])/gi,
+    (_, a, b) => {
+      count++;
+      return `${a}${NBSP}${b}`;
+    }
+  );
+  text = text.replace(
+    /(?<![а-яёa-z])(г)\.\s*(г)\./gi,
+    () => {
+      count++;
+      return "\u0433\u0433.";
+    }
+  );
+  text = text.replace(
+    /(?<![а-яёa-z])(в)\.\s*(в)\./gi,
+    () => {
+      count++;
+      return "\u0432\u0432.";
+    }
+  );
+  text = text.replace(
+    /(?<![а-яёa-z])(ООО|ОАО|ЗАО|НИИ|ПБОЮЛ)\s+(?=[«"А-ЯЁA-Z])/g,
+    (_, abbr) => {
+      count++;
+      return `${abbr}${NBSP}`;
+    }
+  );
+  text = text.replace(
     /(?<![а-яёa-z])(см\.|им\.)\s+/gi,
     (_, s) => {
       count++;
@@ -970,6 +1284,13 @@ var extendedNbsp = (text) => {
     (_, num, unit) => {
       count++;
       return `${num}${NBSP}${unit}`;
+    }
+  );
+  text = text.replace(
+    /(\d)\s+(руб\.?|коп\.?)(?![а-яёa-z])/gi,
+    (_, n, u) => {
+      count++;
+      return `${n}${NBSP}${u}`;
     }
   );
   return { text, count };
@@ -1049,84 +1370,61 @@ var applyCustomReplacements = (text, ctx) => {
   return { text, count: text !== original ? 1 : 0 };
 };
 
-// src/transforms/fractions.ts
-var FRACTIONS = {
-  "1/10": "\u2152",
-  "1/2": "\xBD",
-  "1/3": "\u2153",
-  "2/3": "\u2154",
-  "1/4": "\xBC",
-  "3/4": "\xBE",
-  "1/5": "\u2155",
-  "2/5": "\u2156",
-  "3/5": "\u2157",
-  "4/5": "\u2158",
-  "1/6": "\u2159",
-  "5/6": "\u215A",
-  "1/7": "\u2150",
-  "1/8": "\u215B",
-  "3/8": "\u215C",
-  "7/8": "\u215E",
-  "1/9": "\u2151"
-};
-var PATTERN = Object.keys(FRACTIONS).sort((a, b) => b.length - a.length).map((s) => s.replace("/", "\\/")).join("|");
-var RE = new RegExp(`(?<![\\d/])(${PATTERN})(?![\\d/])`, "g");
-var convertFractions = (text) => {
-  let count = 0;
-  const result = text.replace(RE, (m) => {
-    const rep = FRACTIONS[m];
-    if (!rep)
-      return m;
-    count++;
-    return rep;
-  });
-  return { text: result, count };
-};
-
 // src/transforms/index.ts
 var PIPELINE = [
-  // 1. Символы
+  { name: "BOM", alwaysOn: true, transform: removeBOM },
+  { name: "\u041D\u043E\u0440\u043C\u0430\u043B\u0438\u0437\u0430\u0446\u0438\u044F NBSP", enabledKey: "enableNormalizeNbsp", transform: normalizeNbsp },
+  // Символы
   { name: "\u041C\u043D\u043E\u0433\u043E\u0442\u043E\u0447\u0438\u0435", enabledKey: "enableEllipsis", transform: convertEllipsis },
   { name: "\u041F\u0443\u043D\u043A\u0442\u0443\u0430\u0446\u0438\u044F", enabledKey: "enablePunctuation", transform: fixPunctuation },
   { name: "\u0421\u0442\u0440\u0435\u043B\u043A\u0438", enabledKey: "enableArrows", transform: convertArrows },
   { name: "\u041C\u0430\u0442\u0435\u043C. \u0441\u0438\u043C\u0432\u043E\u043B\u044B", enabledKey: "enableMathSymbols", transform: convertMathSymbols },
   { name: "\u041A\u043E\u043F\u0438\u0440\u0430\u0439\u0442", enabledKey: "enableCopyright", transform: convertCopyright },
   { name: "\u0414\u0440\u043E\u0431\u0438", enabledKey: "enableFractions", transform: convertFractions },
-  // 2. Числа и валюта
+  { name: "\u0410\u043F\u043E\u0441\u0442\u0440\u043E\u0444", enabledKey: "enableApostrophe", transform: convertApostrophe },
+  { name: "\u0421\u043F\u0435\u0446\u0441\u0438\u043C\u0432\u043E\u043B\u044B", enabledKey: "enableSymbolsMisc", transform: convertSymbolsMisc },
+  { name: "\u0420\u0438\u043C\u0441\u043A\u0438\u0435 \u0446\u0438\u0444\u0440\u044B", enabledKey: "enableRomanNumerals", transform: convertRomanNumerals },
+  { name: "\u041F\u043E\u0432\u0442\u043E\u0440\u044B \u0441\u043B\u043E\u0432", enabledKey: "enableWordRepeats", transform: removeWordRepeats },
+  { name: "\u041F\u0440\u043E\u0431\u0435\u043B\u044B \u043F\u043E\u0441\u043B\u0435 \u0437\u043D\u0430\u043A\u043E\u0432", enabledKey: "enableForceSpaces", transform: forceSpacesAfterPunct },
+  // Числа и валюта
   { name: "\u0424\u043E\u0440\u043C\u0430\u0442 \u0447\u0438\u0441\u0435\u043B", enabledKey: "enableNumberFormatting", transform: formatNumbers },
   { name: "\u0412\u0430\u043B\u044E\u0442\u0430", enabledKey: "enableCurrency", transform: convertCurrency },
   { name: "\u041F\u043E\u0440\u044F\u0434\u043A\u043E\u0432\u044B\u0435", enabledKey: "enableOrdinals", transform: fixOrdinals },
   { name: "ISO-\u0434\u0430\u0442\u044B", enabledKey: "enableIsoDates", transform: convertIsoDates },
-  // 3. Тире (расширенные)
+  { name: "\u0422\u0435\u043B\u0435\u0444\u043E\u043D\u044B", enabledKey: "enablePhones", transform: convertPhones },
+  { name: "\u041C\u043B\u043D/\u043C\u043B\u0440\u0434", enabledKey: "enableMillionsNbsp", transform: joinMillionsNbsp },
+  // Тире
   { name: "\u0420\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u043D\u044B\u0435 \u0442\u0438\u0440\u0435", enabledKey: "enableExtendedDashes", transform: extendDashes },
-  // 4. Переносы
+  // Переносы
   { name: "\u041C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B", enabledKey: "enableSoftHyphens", transform: addSoftHyphens },
-  // 5. Склейки
+  // Склейки
   { name: "\u0421\u043B\u0443\u0436\u0435\u0431\u043D\u044B\u0435 \u0441\u043B\u043E\u0432\u0430", enabledKey: "enableFunctionWords", transform: joinFunctionWords },
+  { name: "\u041A\u043E\u0440\u043E\u0442\u043A\u0438\u0435 \u0441\u043B\u043E\u0432\u0430", enabledKey: "enableShortWordsJoin", transform: joinShortWords },
   { name: "\u0427\u0430\u0441\u0442\u0438\u0446\u044B", enabledKey: "enableParticles", transform: joinParticles },
   { name: "\u0410\u0434\u0440\u0435\u0441\u043D\u044B\u0435 \u0447\u0430\u0441\u0442\u0438", enabledKey: "enableAddressParts", transform: joinAddressParts },
-  { name: "\u0421\u0441\u044B\u043B\u043A\u0438 (\u2116, \xA7, \u0441\u0442\u0440.)", enabledKey: "enableReferences", transform: joinReferences },
-  { name: "\u0415\u0434\u0438\u043D\u0438\u0446\u044B \u0438\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F", enabledKey: "enableUnits", transform: joinUnits },
+  { name: "\u0421\u0441\u044B\u043B\u043A\u0438", enabledKey: "enableReferences", transform: joinReferences },
+  { name: "\u0415\u0434\u0438\u043D\u0438\u0446\u044B", enabledKey: "enableUnits", transform: joinUnits },
   { name: "\u0427\u0438\u0441\u043B\u0430 \u0438 \u0441\u043B\u043E\u0432\u0430", enabledKey: "enableNumberWords", transform: joinNumberWords },
   { name: "\u0421\u043A\u043E\u0431\u043A\u0438", enabledKey: "enableParentheses", transform: joinParentheses },
-  // 6. Расширенные NBSP (A9)
+  { name: "NBSP \u043F\u043E\u0441\u043B\u0435 \u0447\u0438\u0441\u043B\u0430", enabledKey: "enableNumberAnyWord", transform: joinNumberAnyWord },
+  // NBSP
   { name: "\u0418\u043D\u0438\u0446\u0438\u0430\u043B\u044B, \xA7, P.S.", enabledKey: "enableExtendedNbsp", transform: extendedNbsp },
-  // 7. Диалоговые тире
+  { name: "NBSP \u0432 \u043A\u043E\u043D\u0446\u0435 \u0444\u0440\u0430\u0437\u044B", enabledKey: "enableSentenceEndNbsp", transform: sentenceEndNbsp },
+  // Диалоговые тире, кавычки
   { name: "\u0414\u0438\u0430\u043B\u043E\u0433\u043E\u0432\u044B\u0435 \u0442\u0438\u0440\u0435", enabledKey: "enableDialogueDashes", transform: convertDialogueDashes },
-  // 8. Кавычки
   { name: "\u041A\u0430\u0432\u044B\u0447\u043A\u0438", enabledKey: "enableQuotes", transform: convertQuotes },
-  // 9. Ёфикатор (A11)
+  // Ёфикатор
   { name: "\u0401\u0444\u0438\u043A\u0430\u0442\u043E\u0440", enabledKey: "enableYo", transform: applyYo },
-  // 10. Пробелы (финальная косметика)
+  // Пробелы
   { name: "\u041B\u0438\u0448\u043D\u0438\u0435 \u043F\u0440\u043E\u0431\u0435\u043B\u044B", enabledKey: "enableSpaceCleanup", transform: cleanupSpaces },
-  // 11. Пользовательские замены
+  // Замены
   { name: "\u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044C\u0441\u043A\u0438\u0435 \u0437\u0430\u043C\u0435\u043D\u044B", enabledKey: "enableCustomReplacements", transform: applyCustomReplacements }
 ];
 function applyPipeline(text, ctx) {
   const stats = [];
   let current = text;
   for (const entry of PIPELINE) {
-    if (!ctx.settings[entry.enabledKey])
+    if (!entry.alwaysOn && entry.enabledKey && !ctx.settings[entry.enabledKey])
       continue;
     const result = entry.transform(current, ctx);
     if (result.count > 0)
@@ -1176,14 +1474,39 @@ var PreviewModal = class extends import_obsidian3.Modal {
     }
     if (changes.length > 0) {
       contentEl.createEl("h3", { text: "\u0418\u0437\u043C\u0435\u043D\u0451\u043D\u043D\u044B\u0435 \u0441\u0442\u0440\u043E\u043A\u0438" });
+      const header = contentEl.createEl("div");
+      header.style.display = "grid";
+      header.style.gridTemplateColumns = "1fr 1fr";
+      header.style.gap = "8px";
+      header.style.marginBottom = "4px";
+      header.style.fontWeight = "bold";
+      header.style.opacity = "0.7";
+      header.createEl("div", { text: "\u0411\u044B\u043B\u043E" });
+      header.createEl("div", { text: "\u0421\u0442\u0430\u043B\u043E" });
       const MAX_SHOW = 20;
       for (const change of changes.slice(0, MAX_SHOW)) {
-        const row = contentEl.createEl("div", { cls: "rushyfen-diff-row" });
-        row.createEl("div", { text: `\u0421\u0442\u0440\u043E\u043A\u0430 ${change.no}:`, cls: "rushyfen-diff-line-no" });
-        const before = row.createEl("div", { text: `\u2212 ${this.escapeVisible(change.before)}` });
-        before.style.color = "var(--text-error)";
-        const after = row.createEl("div", { text: `+ ${this.escapeVisible(change.after)}` });
-        after.style.color = "var(--text-success)";
+        const row = contentEl.createEl("div");
+        row.style.display = "grid";
+        row.style.gridTemplateColumns = "1fr 1fr";
+        row.style.gap = "8px";
+        row.style.marginBottom = "6px";
+        row.style.fontSize = "0.9em";
+        const left = row.createEl("div");
+        left.style.padding = "4px";
+        left.style.background = "rgba(255, 80, 80, 0.08)";
+        left.style.borderLeft = "2px solid var(--text-error)";
+        left.style.whiteSpace = "pre-wrap";
+        left.style.wordBreak = "break-word";
+        left.style.color = "var(--text-error)";
+        left.textContent = `\u2212 ${this.escapeVisible(change.before)}`;
+        const right = row.createEl("div");
+        right.style.padding = "4px";
+        right.style.background = "rgba(80, 200, 80, 0.08)";
+        right.style.borderLeft = "2px solid var(--text-success)";
+        right.style.whiteSpace = "pre-wrap";
+        right.style.wordBreak = "break-word";
+        right.style.color = "var(--text-success)";
+        right.textContent = `+ ${this.escapeVisible(change.after)}`;
       }
       if (changes.length > MAX_SHOW) {
         contentEl.createEl("div", {
@@ -1196,7 +1519,7 @@ var PreviewModal = class extends import_obsidian3.Modal {
         cls: "rushyfen-diff-legend"
       });
     }
-    const btnRow = contentEl.createEl("div", { cls: "rushyfen-buttons" });
+    const btnRow = contentEl.createEl("div");
     btnRow.style.display = "flex";
     btnRow.style.gap = "8px";
     btnRow.style.justifyContent = "flex-end";
@@ -1208,9 +1531,9 @@ var PreviewModal = class extends import_obsidian3.Modal {
     });
     const cancelBtn = btnRow.createEl("button", { text: "\u041E\u0442\u043C\u0435\u043D\u0430" });
     cancelBtn.addEventListener("click", () => this.close());
-    const disableRow = contentEl.createEl("div", { cls: "rushyfen-disable-preview" });
+    const disableRow = contentEl.createEl("div");
     disableRow.style.marginTop = "12px";
-    const checkboxId = `rushyfen-disable-preview-${Date.now()}`;
+    const checkboxId = `rutypograph-disable-preview-${Date.now()}`;
     const checkbox = disableRow.createEl("input", { type: "checkbox" });
     checkbox.id = checkboxId;
     checkbox.addEventListener("change", () => {
@@ -1464,16 +1787,67 @@ function computeProtectedLines(lines) {
   return result;
 }
 
+// src/welcome-modal.ts
+var import_obsidian7 = require("obsidian");
+var WelcomeModal = class extends import_obsidian7.Modal {
+  constructor(app, onCloseAction) {
+    super(app);
+    this.onCloseAction = onCloseAction;
+  }
+  onOpen() {
+    const { contentEl } = this;
+    contentEl.empty();
+    contentEl.createEl("h2", { text: "\u{1F44B} \u0414\u043E\u0431\u0440\u043E \u043F\u043E\u0436\u0430\u043B\u043E\u0432\u0430\u0442\u044C \u0432 ruTypographOB" });
+    contentEl.createEl("p", {
+      text: "\u041F\u043B\u0430\u0433\u0438\u043D \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438 \u0440\u0430\u0441\u0441\u0442\u0430\u0432\u043B\u044F\u0435\u0442 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0443 \u0432 \u0440\u0443\u0441\u0441\u043A\u043E\u043C \u0442\u0435\u043A\u0441\u0442\u0435: \xAB\u0451\u043B\u043E\u0447\u043A\u0438\xBB, \u043D\u0435\u0440\u0430\u0437\u0440\u044B\u0432\u043D\u044B\u0435 \u043F\u0440\u043E\u0431\u0435\u043B\u044B, \u043C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B, \u0442\u0438\u0440\u0435, \u0447\u0438\u0441\u043B\u0430, \u0432\u0430\u043B\u044E\u0442\u0443 \u0438 \u043C\u043D\u043E\u0433\u043E\u0435 \u0434\u0440\u0443\u0433\u043E\u0435."
+    });
+    contentEl.createEl("h3", { text: "\u0411\u044B\u0441\u0442\u0440\u044B\u0439 \u0441\u0442\u0430\u0440\u0442" });
+    const ul = contentEl.createEl("ul");
+    ul.createEl("li", { text: "Ctrl/Cmd+Shift+T \u2014 \u043F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0443 \u043A \u0437\u0430\u043C\u0435\u0442\u043A\u0435 \u0438\u043B\u0438 \u0432\u044B\u0434\u0435\u043B\u0435\u043D\u0438\u044E" });
+    ul.createEl("li", { text: "Ctrl/Cmd+Shift+Alt+T \u2014 \u043C\u044F\u0433\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B + \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0430" });
+    ul.createEl("li", { text: "Ctrl/Cmd+Alt+T \u2014 \u0432\u043A\u043B/\u0432\u044B\u043A\u043B live-\u0440\u0435\u0436\u0438\u043C (\u0430\u0432\u0442\u043E\u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u043F\u0440\u0438 \u0432\u0432\u043E\u0434\u0435)" });
+    contentEl.createEl("h3", { text: "\u0427\u0442\u043E \u0432\u0430\u0436\u043D\u043E \u0437\u043D\u0430\u0442\u044C" });
+    const ul2 = contentEl.createEl("ul");
+    ul2.createEl("li", { text: "\u041A\u043E\u0434, \u0444\u043E\u0440\u043C\u0443\u043B\u044B, \u0441\u0441\u044B\u043B\u043A\u0438, frontmatter, callouts, Templater \u2014 \u0437\u0430\u0449\u0438\u0449\u0435\u043D\u044B" });
+    ul2.createEl("li", { text: "Undo (Ctrl+Z) \u043E\u0442\u043A\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u0438\u0435 \u043E\u0434\u043D\u0438\u043C \u0448\u0430\u0433\u043E\u043C" });
+    ul2.createEl("li", { text: "30+ \u043F\u0440\u0430\u0432\u0438\u043B \u0432 7 \u0433\u0440\u0443\u043F\u043F\u0430\u0445, 4 \u043F\u0440\u0435\u0441\u0435\u0442\u0430 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A" });
+    contentEl.createEl("h3", { text: "\u041F\u0440\u0435\u0441\u0435\u0442\u044B" });
+    const ul3 = contentEl.createEl("ul");
+    ul3.createEl("li", { text: "\u0421\u0442\u0440\u043E\u0433\u0430\u044F \u2014 \u0432\u0441\u0435 \u043F\u0440\u0430\u0432\u0438\u043B\u0430" });
+    ul3.createEl("li", { text: "\u041C\u044F\u0433\u043A\u0430\u044F \u2014 \u0442\u043E\u043B\u044C\u043A\u043E \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u044B\u0435" });
+    ul3.createEl("li", { text: "\u0418\u0437\u0434\u0430\u0442\u0435\u043B\u044C\u0441\u043A\u0430\u044F \u2014 \u0434\u043B\u044F \u0432\u0451\u0440\u0441\u0442\u043A\u0438 (\u0431\u0435\u0437 \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u043E\u0432)" });
+    ul3.createEl("li", { text: "\u0422\u043E\u043B\u044C\u043A\u043E \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B \u2014 \u0431\u0435\u0437 \u043E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0445 \u043F\u0440\u0430\u0432\u0438\u043B" });
+    const btnRow = contentEl.createEl("div");
+    btnRow.style.display = "flex";
+    btnRow.style.gap = "8px";
+    btnRow.style.justifyContent = "flex-end";
+    btnRow.style.marginTop = "16px";
+    const okBtn = btnRow.createEl("button", { text: "\u041F\u043E\u043D\u044F\u0442\u043D\u043E", cls: "mod-cta" });
+    okBtn.addEventListener("click", () => {
+      this.onCloseAction({});
+      this.close();
+    });
+    const settingsBtn = btnRow.createEl("button", { text: "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438" });
+    settingsBtn.addEventListener("click", () => {
+      this.onCloseAction({ openSettings: true });
+      this.close();
+    });
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+};
+
 // main.ts
 var EMPTY_SET = /* @__PURE__ */ new Set();
 function getManifestDir(plugin) {
   const dir = plugin.manifest.dir;
-  return dir ? (0, import_obsidian7.normalizePath)(dir) : null;
+  return dir ? (0, import_obsidian8.normalizePath)(dir) : null;
 }
 function getConfigDir(app) {
   return app.vault.configDir || ".obsidian";
 }
-var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
+var RuTypographOBPlugin = class extends import_obsidian8.Plugin {
   constructor() {
     super(...arguments);
     this.yoDictionary = {};
@@ -1491,31 +1865,23 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
       id: "apply-hyphens",
       name: "\u0420\u0430\u0441\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B",
       hotkeys: [{ modifiers: ["Mod", "Shift"], key: "T" }],
-      editorCallback: (editor, _view) => {
-        applyTypography(this, editor, "hyphens-only");
-      }
+      editorCallback: (editor) => applyTypography(this, editor, "hyphens-only")
     });
     this.addCommand({
       id: "apply-hyphens-and-typography",
       name: "\u0420\u0430\u0441\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u043F\u0435\u0440\u0435\u043D\u043E\u0441\u044B \u0438 \u043F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0443",
       hotkeys: [{ modifiers: ["Mod", "Shift", "Alt"], key: "T" }],
-      editorCallback: (editor, _view) => {
-        applyTypography(this, editor, "full");
-      }
+      editorCallback: (editor) => applyTypography(this, editor, "full")
     });
     this.addCommand({
       id: "apply-typography",
       name: "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0438\u043A\u0443",
-      editorCallback: (editor, _view) => {
-        applyTypography(this, editor, "typography-only");
-      }
+      editorCallback: (editor) => applyTypography(this, editor, "typography-only")
     });
     this.addCommand({
       id: "remove-all-typography",
       name: "\u0423\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0435 \u0442\u0438\u043F\u043E\u0433\u0440\u0430\u0444\u0441\u043A\u0438\u0435 \u0441\u0438\u043C\u0432\u043E\u043B\u044B",
-      editorCallback: (editor, _view) => {
-        removeAllTypography(this, editor);
-      }
+      editorCallback: (editor) => removeAllTypography(this, editor)
     });
     this.addCommand({
       id: "toggle-live-mode",
@@ -1528,18 +1894,19 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
     this.statusBarEl = this.addStatusBarItem();
     this.statusBarEl.addClass("rutypograph-status");
     this.statusBarEl.style.cursor = "pointer";
-    this.statusBarEl.setAttribute("aria-label", "ruTypographOB: \u043A\u043B\u0438\u043A \u2014 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0438\u0442\u044C live-\u0440\u0435\u0436\u0438\u043C");
+    this.statusBarEl.setAttribute("aria-label", "ruTypographOB: \u043A\u043B\u0438\u043A \u2014 \u043F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0438\u0442\u044C live");
     this.statusBarEl.addEventListener("click", () => {
       void this.toggleLiveMode();
     });
     this.updateStatusBar();
-    this.registerEvent(
-      this.app.workspace.on("editor-change", (editor) => {
-        this.onEditorChange(editor);
-      })
-    );
+    this.registerEvent(this.app.workspace.on("editor-change", (editor) => {
+      this.onEditorChange(editor);
+    }));
+    this.registerDomEvent(document, "paste", (evt) => {
+      this.onPaste(evt);
+    }, true);
     const onDictChanged = (file) => {
-      if (!(file instanceof import_obsidian7.TFile))
+      if (!(file instanceof import_obsidian8.TFile))
         return;
       if (!file.path.endsWith("yo.json"))
         return;
@@ -1553,6 +1920,16 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
     this.registerEvent(this.app.vault.on("create", onDictChanged));
     this.registerEvent(this.app.vault.on("delete", onDictChanged));
     this.addSettingTab(new RushyfenSettingTab(this.app, this));
+    if (!this.settings.welcomeShown) {
+      setTimeout(() => {
+        new WelcomeModal(this.app, (opts) => {
+          this.settings.welcomeShown = true;
+          void this.saveSettings();
+          if (opts.openSettings)
+            this.openPluginSettings();
+        }).open();
+      }, 500);
+    }
   }
   onunload() {
     if (this.reloadTimer)
@@ -1560,7 +1937,38 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
     if (this.liveTimer)
       clearTimeout(this.liveTimer);
   }
-  // ─── Статус-бар и toggle ────────────────────────────────────────────
+  // ─── Paste ──────────────────────────────────────────────────────────
+  onPaste(evt) {
+    if (!this.settings.enablePasteTypograph)
+      return;
+    if (this.liveApplying)
+      return;
+    const view = this.app.workspace.getActiveViewOfType(import_obsidian8.MarkdownView);
+    if (!view || !view.editor.hasFocus())
+      return;
+    const data = evt.clipboardData;
+    if (!data)
+      return;
+    const text = data.getData("text/plain");
+    if (!text || text.length < 3)
+      return;
+    if (data.types.some((t) => t !== "text/plain" && t !== "text/html"))
+      return;
+    const editor = view.editor;
+    const cursor = editor.getCursor();
+    if (this.getProtectedLines(editor).has(cursor.line))
+      return;
+    evt.preventDefault();
+    evt.stopPropagation();
+    try {
+      const processed = this.processText(text);
+      editor.replaceSelection(processed);
+    } catch (e) {
+      console.error("[ruTypographOB] paste error:", e);
+      editor.replaceSelection(text);
+    }
+  }
+  // ─── Статус-бар / toggle ────────────────────────────────────────────
   updateStatusBar() {
     if (!this.statusBarEl)
       return;
@@ -1576,9 +1984,16 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
     this.settings.enableLiveMode = !this.settings.enableLiveMode;
     await this.saveSettings();
     this.updateStatusBar();
-    new import_obsidian7.Notice(`ruTypographOB: live-\u0440\u0435\u0436\u0438\u043C ${this.settings.enableLiveMode ? "\u0432\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D"}`);
+    new import_obsidian8.Notice(`ruTypographOB: live ${this.settings.enableLiveMode ? "\u0432\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D"}`);
   }
-  // ─── Live: обработка editor-change ──────────────────────────────────
+  openPluginSettings() {
+    const setting = this.app.setting;
+    if (!setting)
+      return;
+    setting.open();
+    setting.openTabById(this.manifest.id);
+  }
+  // ─── Live ───────────────────────────────────────────────────────────
   onEditorChange(editor) {
     if (!this.settings.enableLiveMode)
       return;
@@ -1628,44 +2043,24 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
     }
     return computeProtectedLines(text.split("\n"));
   }
-  /**
-   * Применяет типографику к одной строке.
-   *
-   * Курсор отслеживается через сентинел \uE003, вставляемый в позицию
-   * курсора перед прогоном. После трансформации находим сентинел в
-   * результате и ставим курсор туда. Это решает проблему «съезда»
-   * курсора, когда cleanupSpaces/convertQuotes меняют длину строки.
-   *
-   * Если сентинел «погиб» (пользовательская замена его съела) —
-   * fallback на Math.min(cursorCh, processed.length).
-   */
   applyLiveLine(editor, lineNum) {
     if (this.liveApplying)
       return;
     const line = editor.getLine(lineNum);
     if (!line)
       return;
-    const cursor = editor.getCursor();
-    const cursorOnLine = cursor.line === lineNum;
-    const cursorCh = cursor.ch;
     this.liveApplying = true;
     try {
-      const SENTINEL2 = "\uE003";
-      const withMarker = cursorOnLine ? line.slice(0, cursorCh) + SENTINEL2 + line.slice(cursorCh) : line;
-      const processedMarker = this.processLive(withMarker);
-      const idx = processedMarker.indexOf(SENTINEL2);
-      const processed = idx >= 0 ? processedMarker.slice(0, idx) + processedMarker.slice(idx + SENTINEL2.length) : processedMarker;
+      const processed = this.processText(line, { skipHyphens: true });
       if (processed === line)
         return;
-      editor.replaceRange(
-        processed,
-        { line: lineNum, ch: 0 },
-        { line: lineNum, ch: line.length }
-      );
-      if (cursorOnLine) {
-        const newCh = idx >= 0 ? idx : Math.min(cursorCh, processed.length);
+      const cursor = editor.getCursor();
+      const onLine = cursor.line === lineNum;
+      const ch = cursor.ch;
+      editor.replaceRange(processed, { line: lineNum, ch: 0 }, { line: lineNum, ch: line.length });
+      if (onLine) {
         try {
-          editor.setCursor({ line: lineNum, ch: newCh });
+          editor.setCursor({ line: lineNum, ch: Math.min(ch, processed.length) });
         } catch (e) {
         }
       }
@@ -1678,13 +2073,13 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
   applyLiveSelection(editor) {
     if (this.liveApplying)
       return;
-    const selection = editor.getSelection();
-    if (!selection)
+    const sel = editor.getSelection();
+    if (!sel)
       return;
     this.liveApplying = true;
     try {
-      const processed = this.processLive(selection);
-      if (processed === selection)
+      const processed = this.processText(sel, { skipHyphens: true });
+      if (processed === sel)
         return;
       editor.replaceSelection(processed);
     } catch (e) {
@@ -1693,10 +2088,16 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
       this.liveApplying = false;
     }
   }
-  processLive(text) {
+  /**
+   * Применяет типографику к строке.
+   * @param opts.skipHyphens — не ставить мягкие переносы (для live).
+   */
+  processText(text, opts = {}) {
     const { masked, restore } = protect(text, this.settings.customReplacements || "");
     let t = toUnicode(masked);
-    const effective = { ...this.settings, enableSoftHyphens: false };
+    const effective = { ...this.settings };
+    if (opts.skipHyphens)
+      effective.enableSoftHyphens = false;
     const { text: transformed } = applyPipeline(t, {
       settings: effective,
       hypher: this.hypher,
@@ -1705,84 +2106,28 @@ var RuTypographOBPlugin = class extends import_obsidian7.Plugin {
     t = fromUnicode(transformed, this.settings.useUnicodeEntities);
     return restore(t);
   }
-  // ─── Словари ────────────────────────────────────────────────────────
+  // ─── Словари и настройки ────────────────────────────────────────────
   pluginDir() {
     const manifestDir = getManifestDir(this);
     if (manifestDir)
       return manifestDir;
-    return (0, import_obsidian7.normalizePath)(`${getConfigDir(this.app)}/plugins/${this.manifest.id}`);
-  }
-  /** Путь к пользовательским настройкам: <plugin>/data/settings.json. */
-  settingsFilePath() {
-    return (0, import_obsidian7.normalizePath)(`${this.pluginDir()}/data/settings.json`);
+    return (0, import_obsidian8.normalizePath)(`${getConfigDir(this.app)}/plugins/${this.manifest.id}`);
   }
   async reloadYoDictionary(showNotice) {
-    const result = await loadYoDictionary(
-      this.app,
-      this.pluginDir(),
-      this.settings.yoDictionaryPath || ""
-    );
+    const result = await loadYoDictionary(this.app, this.pluginDir(), this.settings.yoDictionaryPath || "");
     this.yoDictionary = result.dict;
     this.yoStatus = result.status;
     if (showNotice) {
-      if (result.status.error) {
-        new import_obsidian7.Notice(`ruTypographOB: \u0441\u043B\u043E\u0432\u0430\u0440\u044C \u0451\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0430 \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D \u2014 ${result.status.error}`, 6e3);
-      } else {
-        new import_obsidian7.Notice(`ruTypographOB: \u0441\u043B\u043E\u0432\u0430\u0440\u044C \u0451\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0430 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D (${result.status.count} \u0441\u043B\u043E\u0432)`, 4e3);
-      }
-    }
-  }
-  // ─── Настройки: load / save ─────────────────────────────────────────
-  /**
-   * Загружает настройки.
-   *   1. Если <plugin>/data/settings.json есть — читаем его.
-   *   2. Иначе — миграция из Obsidian data.json (старый формат).
-   *   3. Иначе — DEFAULT_SETTINGS + запись файла.
-   */
-  async loadSettings() {
-    const settingsPath = this.settingsFilePath();
-    const fileData = await this.tryReadJson(settingsPath);
-    if (fileData) {
-      this.settings = Object.assign({}, DEFAULT_SETTINGS, fileData);
-      return;
-    }
-    const legacy = await this.loadData();
-    if (legacy && typeof legacy === "object" && Object.keys(legacy).length > 0) {
-      this.settings = Object.assign({}, DEFAULT_SETTINGS, legacy);
-      await this.saveSettings();
-      new import_obsidian7.Notice("ruTypographOB: \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043F\u0435\u0440\u0435\u043D\u0435\u0441\u0435\u043D\u044B \u0432 data/settings.json", 5e3);
-      return;
-    }
-    this.settings = Object.assign({}, DEFAULT_SETTINGS);
-    await this.saveSettings();
-  }
-  /** Сохраняет настройки в data/settings.json. Создаёт папку при необходимости. */
-  async saveSettings() {
-    const settingsPath = this.settingsFilePath();
-    try {
-      const dataDir = (0, import_obsidian7.normalizePath)(`${this.pluginDir()}/data`);
-      if (!await this.app.vault.adapter.exists(dataDir)) {
-        await this.app.vault.adapter.mkdir(dataDir);
-      }
-      await this.app.vault.adapter.write(
-        settingsPath,
-        JSON.stringify(this.settings, null, 2)
+      new import_obsidian8.Notice(
+        result.status.error ? `ruTypographOB: \u0441\u043B\u043E\u0432\u0430\u0440\u044C \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D \u2014 ${result.status.error}` : `ruTypographOB: \u0441\u043B\u043E\u0432\u0430\u0440\u044C \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D (${result.status.count} \u0441\u043B\u043E\u0432)`,
+        6e3
       );
-    } catch (e) {
-      console.error("[ruTypographOB] saveSettings:", e);
-      new import_obsidian7.Notice(`ruTypographOB: \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u2014 ${e.message}`, 6e3);
     }
   }
-  /** Пытается прочитать JSON-объект из файла. Возвращает null при любой ошибке. */
-  async tryReadJson(path) {
-    try {
-      const raw = await this.app.vault.adapter.read(path);
-      const parsed = JSON.parse(raw.replace(/^\uFEFF/, "").trim());
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
-        return null;
-      return parsed;
-    } catch (e) {
-      return null;
-    }
+  async loadSettings() {
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+  }
+  async saveSettings() {
+    await this.saveData(this.settings);
   }
 };

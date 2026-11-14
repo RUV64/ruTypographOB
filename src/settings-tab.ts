@@ -1,62 +1,60 @@
 import { App, Notice, PluginSettingTab, Setting, TextAreaComponent } from 'obsidian';
 import type RuTypographOBPlugin from '../main';
 import type { RushyfenSettings } from './types';
+import { DEFAULT_SETTINGS } from './defaults';
 
 const formatDescription = (unicode: boolean): string =>
 	unicode
-		? 'Сейчас: Unicode (\\u00A0, \\u00AD). Рекомендуется — невидимые символы корректно отображаются во всех режимах Obsidian и не ломают поиск по файлу.'
-		: 'Сейчас: HTML (&nbsp;, &shy;). Используйте только для экспорта в HTML — в обычных заметках ломает поиск по файлу и не декодируется в live preview.';
+		? 'Сейчас: Unicode (\\u00A0, \\u00AD).'
+		: 'Сейчас: HTML (&nbsp;, &shy;).';
 
-/**
- * Состояние раскрытия групп. По умолчанию — все свёрнуты.
- * Живёт на уровне модуля, чтобы Obsidian переживал перерисовку
- * вкладки (display() вызывается при каждом открытии настроек).
- * Ключ — заголовок группы.
- */
 const expandedGroups = new Set<string>();
 
-/**
- * Заголовок группы с треугольником и кликом.
- * Возвращает контейнер для содержимого — его наполняет вызывающий код.
- */
-function createCollapsibleGroup(
-	parent: HTMLElement,
-	title: string
-): HTMLElement {
+function createCollapsibleGroup(parent: HTMLElement, title: string): HTMLElement {
 	const header = parent.createEl('h3', { cls: 'rutypograph-group-header' });
-	header.style.cursor = 'pointer';
-	header.style.userSelect = 'none';
-	header.style.display = 'flex';
-	header.style.alignItems = 'center';
-	header.style.gap = '6px';
-
+	header.style.cssText = 'cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px';
 	const arrow = header.createSpan({ text: expandedGroups.has(title) ? '▾' : '▸' });
-	arrow.style.display = 'inline-block';
-	arrow.style.width = '1em';
-	arrow.style.fontSize = '0.85em';
-	arrow.style.opacity = '0.7';
-
+	arrow.style.cssText = 'display:inline-block;width:1em;font-size:0.85em;opacity:0.7';
 	header.createSpan({ text: title });
-
 	const body = parent.createEl('div');
-	body.style.display = expandedGroups.has(title) ? 'block' : 'none';
-	body.style.marginLeft = '18px';   // визуальный отступ для содержимого
-	body.style.marginBottom = '8px';
-
+	body.style.cssText = `display:${expandedGroups.has(title) ? 'block' : 'none'};margin-left:18px;margin-bottom:8px`;
 	header.addEventListener('click', () => {
 		const isOpen = expandedGroups.has(title);
-		if (isOpen) {
-			expandedGroups.delete(title);
-			body.style.display = 'none';
-			arrow.textContent = '▸';
-		} else {
-			expandedGroups.add(title);
-			body.style.display = 'block';
-			arrow.textContent = '▾';
-		}
+		if (isOpen) { expandedGroups.delete(title); body.style.display = 'none'; arrow.textContent = '▸'; }
+		else { expandedGroups.add(title); body.style.display = 'block'; arrow.textContent = '▾'; }
 	});
-
 	return body;
+}
+
+function getPresetValues(name: string): Partial<RushyfenSettings> {
+	const allKeys = (Object.keys(DEFAULT_SETTINGS) as (keyof RushyfenSettings)[])
+		.filter(k => k.startsWith('enable'))
+		.filter(k => k !== 'enableLiveMode' && k !== 'enableCustomReplacements' && k !== 'enablePasteTypograph');
+	const setAll = (v: boolean): Partial<RushyfenSettings> =>
+		Object.fromEntries(allKeys.map(k => [k, v])) as Partial<RushyfenSettings>;
+
+	switch (name) {
+		case 'hyphens-only':
+			return { ...setAll(false), enableSoftHyphens: true };
+		case 'strict':
+			return { ...setAll(true), enableCommaBeforeConj: false, enableYo: false };
+		case 'soft':
+			return {
+				...setAll(false),
+				enableSoftHyphens: true, enableFunctionWords: true, enableParticles: true,
+				enableUnits: true, enableEllipsis: true, enableQuotes: true,
+				enableCopyright: true, enableFractions: true, enableApostrophe: true,
+				enableIsoDates: true
+			};
+		case 'publishing':
+			return {
+				...setAll(true),
+				enableSoftHyphens: false, enableDialogueDashes: false,
+				enableYo: false, enableCommaBeforeConj: false, enableWordRepeats: false
+			};
+		default:
+			return {};
+	}
 }
 
 export class RushyfenSettingTab extends PluginSettingTab {
@@ -72,22 +70,9 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		containerEl.empty();
 		containerEl.createEl('h2', { text: 'Настройки ruTypographOB' });
 
-		// ─── Контейнеры специальных контролов ────────────────────────────
-		// Объявлены ДО групп, чтобы их можно было использовать
-		// в замыканиях (afterSave, renderYoStatus).
 		let customReplTextArea: TextAreaComponent | undefined;
 		let yoStatusContainer: HTMLElement | null = null;
 
-		/**
-		 * Отрисовка статуса ёфикатора.
-		 *
-		 * Объявлена как стрелочная функция ДО первого использования,
-		 * чтобы захватить `this` из display() и не попасть в TDZ
-		 * (как было бы с `function` в конце display()).
-		 *
-		 * Замыкается на `yoStatusContainer` (let) — на момент вызова
-		 * она уже инициализирована (в блоке «Ёфикатор»).
-		 */
 		const renderYoStatus = (): void => {
 			if (!yoStatusContainer) return;
 			yoStatusContainer.empty();
@@ -95,19 +80,11 @@ export class RushyfenSettingTab extends PluginSettingTab {
 			const text = s.error
 				? `⚠ Словарь не загружен: ${s.error} (${s.path})`
 				: `✔ Загружено ${s.count} слов из ${s.path}`;
-			yoStatusContainer.createEl('div', {
-				text,
-				cls: 'setting-item-description'
-			});
+			yoStatusContainer.createEl('div', { text, cls: 'setting-item-description' });
 		};
 
-		/**
-		 * Хелпер для тумблеров. Стрелка — `this` захвачен из display().
-		 */
 		const createToggle = (
-			parent: HTMLElement,
-			name: string,
-			desc: string,
+			parent: HTMLElement, name: string, desc: string,
 			key: keyof RushyfenSettings,
 			afterSave?: (value: boolean) => void
 		) => {
@@ -123,18 +100,38 @@ export class RushyfenSettingTab extends PluginSettingTab {
 					}));
 		};
 
+		// ─── Пресеты ────────────────────────────────────────────────────
+		{
+			const presetRow = containerEl.createEl('div');
+			presetRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px';
+			const presets: [string, string, string][] = [
+				['strict', 'Строгая', 'Все правила (кроме рискованных и ёфикатора)'],
+				['soft', 'Мягкая', 'Только безопасные правила'],
+				['publishing', 'Издательская', 'Типограф.ru-стиль, без переносов'],
+				['hyphens-only', 'Только переносы', 'Только мягкие переносы']
+			];
+			for (const [id, label, desc] of presets) {
+				const btn = presetRow.createEl('button', { text: label });
+				btn.setAttribute('title', desc);
+				btn.addEventListener('click', async () => {
+					const preset = getPresetValues(id);
+					Object.assign(this.plugin.settings, preset);
+					await this.plugin.saveSettings();
+					new Notice(`ruTypographOB: применён пресет «${label}»`);
+					this.display();
+				});
+			}
+		}
+
 		// ─── Переносы ───────────────────────────────────────────────────
 		{
 			const g = createCollapsibleGroup(containerEl, 'Переносы');
-			createToggle(
-				g,
-				'Мягкие переносы',
-				'Добавлять мягкие переносы (U+00AD) внутри длинных русских слов. Используется библиотека Hypher.',
-				'enableSoftHyphens'
-			);
+			createToggle(g, 'Мягкие переносы',
+				'Добавлять мягкие переносы (U+00AD) внутри длинных русских слов.',
+				'enableSoftHyphens');
 			new Setting(g)
 				.setName('Минимальная длина слова для переноса')
-				.setDesc('Слова короче этого значения не разбиваются. Стандарт для русского — 5 (минимум 2 буквы слева + 3 справа или наоборот).')
+				.setDesc('Слова короче этого значения не разбиваются.')
 				.addSlider(slider => slider
 					.setLimits(3, 8, 1)
 					.setValue(this.plugin.settings.minWordLength)
@@ -148,98 +145,73 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		// ─── Пробелы и склейки ──────────────────────────────────────────
 		{
 			const g = createCollapsibleGroup(containerEl, 'Пробелы и склейки');
-			createToggle(g, 'Служебные слова', 'Склеивать предлоги и союзы со следующим словом.', 'enableFunctionWords');
-			createToggle(g, 'Частицы', 'Склеивать частицы «бы», «ли», «же» с предыдущим словом (если бы, что ли, здесь же).', 'enableParticles');
-			createToggle(g, 'Адресные части', 'Склеивать адресные части с номером (дом 14, Либихнехта 14).', 'enableAddressParts');
-			createToggle(g, 'Ссылки (№, §, стр.)', 'Склеивать сокращения с номером: № 5, § 3, стр. 10, рис. 2, табл. 4, г. 2024, в. 5.', 'enableReferences');
-			createToggle(g, 'Единицы измерения', 'Склеивать число с единицей измерения (15 кг, 25 °C, 25 °С с кириллической С).', 'enableUnits');
-			createToggle(g, 'Числа и слова', 'Склеивать число со словом (5 лет, 2024 год, 5–6 лет).', 'enableNumberWords');
-			createToggle(g, 'Слово с аббревиатурой', 'Склеивать слово с аббревиатурой в скобках: текст (кг).', 'enableParentheses');
-			createToggle(g, 'Расширенные NBSP', 'Инициалы (А.С. Пушкин), § 5, P.S./P.P.S., см./им., м²/м³, lpi/dpi.', 'enableExtendedNbsp');
-			createToggle(g, 'Лишние пробелы', 'Удалять двойные пробелы, пробелы перед знаками препинания и после открывающих скобок/кавычек. Не трогает NBSP и отступы в начале строк.', 'enableSpaceCleanup');
+			createToggle(g, 'Служебные слова', 'Склеивать предлоги, союзы и короткие (1–2 символа) слова со следующим словом.', 'enableFunctionWords');
+            createToggle(
+	            g,
+	            'Короткие слова (1–2 буквы)',
+	            'Склеивать короткие слова со следующим: «он был» → «он был». ' +
+	            'Нестандартное поведение (обычно в типографике склеивают только предлоги/союзы/частицы). ' +
+	            'Включайте, если нужна вёрстка без висячих коротких слов.',
+	            'enableShortWordsJoin'
+            );
+			createToggle(g, 'Частицы', 'Склеивать «бы», «ли», «же» с предыдущим словом.', 'enableParticles');
+			createToggle(g, 'Адресные части', 'Склеивать адресные части с номером.', 'enableAddressParts');
+			createToggle(g, 'Ссылки (№, §, стр.)', 'Склеивать сокращения с номером.', 'enableReferences');
+			createToggle(g, 'Единицы измерения', 'Склеивать число с единицей (15 кг, 25 °C).', 'enableUnits');
+			createToggle(g, 'Числа и слова', 'Склеивать число со словом (5 лет, 5 мая).', 'enableNumberWords');
+			createToggle(g, 'Слово с аббревиатурой', 'Склеивать слово с аббревиатурой в скобках.', 'enableParentheses');
+			createToggle(g, 'NBSP после числа', 'Общее правило: 5 грамм → 5 грамм (NBSP между числом и любым словом).', 'enableNumberAnyWord');
+			createToggle(g, 'Расширенные NBSP', 'Инициалы, §, P.S., т. д., вв., гг., ООО, руб./коп.', 'enableExtendedNbsp');
+			createToggle(g, 'NBSP в конце фразы', 'Не отрывать последнее короткое слово/число: «за 5.», «и вот.».', 'enableSentenceEndNbsp');
+			createToggle(g, 'Лишние пробелы', 'Удалять двойные пробелы, пробелы перед пунктуацией.', 'enableSpaceCleanup');
 		}
 
 		// ─── Символы ────────────────────────────────────────────────────
 		{
 			const g = createCollapsibleGroup(containerEl, 'Символы');
-			createToggle(g, 'Многоточие', 'Заменять «...» на «…» (U+2026).', 'enableEllipsis');
-			createToggle(g, 'Повторяющаяся пунктуация', 'Схлопывать !!! → !, ??? → ?, !? → ?! (стандарт русской типографики).', 'enablePunctuation');
-			createToggle(g, 'Стрелки', 'Заменять ASCII-стрелки: -> → →, => → ⇒, <- → ←, --> → ⟶, <-> → ↔, <=> → ⇔.', 'enableArrows');
-			createToggle(g, 'Математические символы', 'Заменять != → ≠, <= → ≤, >= → ≥, +- → ±.', 'enableMathSymbols');
-			createToggle(g, 'Копирайт', 'Заменять (c) → ©, (tm) → ™, (r) → ®.', 'enableCopyright');
-            createToggle(
-	            g,
-	            'Дроби',
-	            'Заменять простые дроби на типографские: 1/2 → ½, 1/3 → ⅓, 2/3 → ⅔, 1/4 → ¼, 3/4 → ¾, 1/5…4/5, 1/6 → ⅙, 5/6 → ⅚, 1/7 → ⅐, 1/8 → ⅛, 3/8 → ⅜, 7/8 → ⅞, 1/9 → ⅑, 1/10 → ⅒. Не трогает даты и числа с дробной частью.',
-	            'enableFractions'
-            );
+			createToggle(g, 'Многоточие', '«...» → «…».', 'enableEllipsis');
+			createToggle(g, 'Повторяющаяся пунктуация', '!!! → !, !? → ?!, ?… → ?..', 'enablePunctuation');
+			createToggle(g, 'Стрелки', '-> → →, => → ⇒, --> → ⟶', 'enableArrows');
+			createToggle(g, 'Математические символы', '!= → ≠, <= → ≤, +- → ±', 'enableMathSymbols');
+			createToggle(g, 'Копирайт', '(c) → ©, (tm) → ™', 'enableCopyright');
+			createToggle(g, 'Дроби', '1/2 → ½, 1/4 → ¼, 3/4 → ¾', 'enableFractions');
+			createToggle(g, 'Апостроф', "О'Коннор → О’Коннор", 'enableApostrophe');
+			createToggle(g, 'Спецсимволы', '№№ → №, …друг → … друг', 'enableSymbolsMisc');
+			createToggle(g, 'Римские цифры', 'Кириллические Х/І в римских числительных → латинские: ХХI → XXI.', 'enableRomanNumerals');
+			createToggle(g, 'Повторы слов', 'Удалять повторы: «и и» → «и». Осторожно: может задеть поэзию.', 'enableWordRepeats');
+			createToggle(g, 'Пробел после знаков', 'Если после : , ; ! ? нет пробела — добавить.', 'enableForceSpaces');
+			createToggle(g, 'Нормализация NBSP', 'Перед обработкой заменить NBSP на пробел. Строгая идемпотентность, но теряет пользовательские NBSP.', 'enableNormalizeNbsp');
 		}
 
 		// ─── Числа и валюта ────────────────────────────────────────────
 		{
 			const g = createCollapsibleGroup(containerEl, 'Числа и валюта');
-			createToggle(
-				g,
-				'Форматирование чисел',
-				'Разбивать длинные числа по разрядам: 2345123 → 2 345 123. Заменять десятичную точку на запятую: 3.14 → 3,14. Не трогает годы (1900–2100 без маркера), даты и IP-адреса.',
-				'enableNumberFormatting'
-			);
-			createToggle(
-				g,
-				'Валюта',
-				'Заменять текстовые обозначения валют на символы и ставить их после числа через NBSP: 100 руб. → 100 ₽, 50 USD → 50 $, 25 EUR → 25 €. Переставляет уже стоящий символ: $100 → 100 $.',
-				'enableCurrency'
-			);
-			createToggle(
-				g,
-				'Порядковые числительные',
-				'Исправлять окончания порядковых числительных: 25-ый → 25-й, 10-ой → 10-й, 3-ая → 3-я, 10-ого → 10-го, 5-ому → 5-му.',
-				'enableOrdinals'
-			);
-			createToggle(
-				g,
-				'ISO-даты',
-				'Переводить даты из формата ISO в русский: 2023-10-25 → 25.10.2023.',
-				'enableIsoDates'
-			);
+			createToggle(g, 'Формат чисел', '2345123 → 2 345 123, 3.14 → 3,14. Не трогает годы и IP.', 'enableNumberFormatting');
+			createToggle(g, 'Валюта', '100 руб. → 100 ₽, $100 → 100 $.', 'enableCurrency');
+			createToggle(g, 'Порядковые', '25-ый → 25-й, 10-ого → 10-го.', 'enableOrdinals');
+			createToggle(g, 'ISO-даты и месяцы', '2023-10-25 → 25.10.2023, 2 Мая → 2 мая.', 'enableIsoDates');
+			createToggle(g, 'Млн/млрд NBSP', '5 млн → 5 млн.', 'enableMillionsNbsp');
+			createToggle(g, 'Телефоны', '8 (800) 555-55-50 → +7 (800) 555-55-50.', 'enablePhones');
 		}
 
 		// ─── Кавычки и тире ─────────────────────────────────────────────
 		{
 			const g = createCollapsibleGroup(containerEl, 'Кавычки и тире');
-			createToggle(
-				g,
-				'Конвертация кавычек',
-				'Заменять прямые кавычки на «ёлочки» с поддержкой вложенности: "привет" → «привет», "он сказал "привет"" → «он сказал „привет“». Уже готовые «ёлочки» и „лапки“ не трогаются.',
-				'enableQuotes'
-			);
-			createToggle(
-				g,
-				'Диалоговые тире',
-				'Заменять «- » на «— » в начале строки, если дальше идёт заглавная буква или кавычка. Markdown-список со строчной не трогается; список с заглавной ошибочно превратится в тире.',
-				'enableDialogueDashes'
-			);
-			createToggle(
-				g,
-				'Расширенные тире и дефисы',
-				'Десятилетия: 80-90-е → 80—90-е. Частицы и предлоги: кое кто → кое-кто, кто либо → кто-либо, всё таки → всё-таки, из за → из-за.',
-				'enableExtendedDashes'
-			);
+			createToggle(g, 'Конвертация кавычек',
+				'"привет" → «привет», "a "b"" → «a „b“».', 'enableQuotes');
+			createToggle(g, 'Диалоговые тире',
+				'- Привет → — Привет (в начале строки перед заглавной).', 'enableDialogueDashes');
+			createToggle(g, 'Расширенные тире',
+				'80-90-е, XVII-XVIII, 10-15 мая, пн-вт, кое-кто, из-за, слово - слово.', 'enableExtendedDashes');
 		}
 
 		// ─── Ёфикатор ───────────────────────────────────────────────────
 		{
 			const g = createCollapsibleGroup(containerEl, 'Ёфикатор');
-			createToggle(
-				g,
-				'Ёфикатор (е → ё)',
-				'Заменять «е» на «ё» по словарю yo.json и по словам с «ё» в «Правилах замен». Требует загрузки словаря — см. статус ниже.',
-				'enableYo',
-				() => renderYoStatus()
-			);
+			createToggle(g, 'Ёфикатор (е → ё)', 'Заменять «е» на «ё» по словарю yo.json.', 'enableYo', () => renderYoStatus());
 			new Setting(g)
-				.setName('Путь к словарю ёфикатора')
-				.setDesc('Папка относительно папки плагина, внутри которой лежит yo.json. Пусто = «data/». Пример: «data» → <plugin>/data/yo.json.')
+				.setName('Путь к словарю')
+				.setDesc('Папка с yo.json относительно папки плагина. Пусто = «data/».')
 				.addText(text => text
 					.setPlaceholder('data')
 					.setValue(this.plugin.settings.yoDictionaryPath)
@@ -249,7 +221,6 @@ export class RushyfenSettingTab extends PluginSettingTab {
 					}));
 			new Setting(g)
 				.setName('Перезагрузить словарь')
-				.setDesc('Применить изменения в yo.json без перезапуска Obsidian.')
 				.addButton(btn => btn
 					.setButtonText('Перезагрузить')
 					.setCta()
@@ -257,9 +228,6 @@ export class RushyfenSettingTab extends PluginSettingTab {
 						await this.plugin.reloadYoDictionary(true);
 						renderYoStatus();
 					}));
-
-			// Контейнер инициализируется здесь — замыкание renderYoStatus
-			// видит его через let-переменную.
 			yoStatusContainer = g.createEl('div');
 			renderYoStatus();
 		}
@@ -267,63 +235,50 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		// ─── Live-режим ─────────────────────────────────────────────────
 		{
 			const g = createCollapsibleGroup(containerEl, 'Live-режим');
-			createToggle(
-				g,
-				'Живой режим (без переносов)',
-				'Автоматически применять типографику при вводе. Мягкие переносы в live-режиме НЕ ставятся. ' +
-				'Обрабатывается текущая строка (или выделение). Многострочные code-блоки и $$…$$ защищены. ' +
-				'Undo откатывает всю строку.',
-				'enableLiveMode',
-				() => this.plugin.updateStatusBar()
-			);
-
+			createToggle(g, 'Живой режим (без переносов)',
+				'Автоприменение при вводе. Мягкие переносы в live НЕ ставятся. Undo откатывает всю строку.',
+				'enableLiveMode', () => this.plugin.updateStatusBar());
 			new Setting(g)
 				.setName('Триггерные символы')
-				.setDesc(
-					'Символы, после ввода которых срабатывает live-обработка. ' +
-					'Пробел — самый частый триггер; Enter обрабатывается отдельно (обрабатывает предыдущую строку). ' +
-					'Пустое поле = пробел.'
-				)
+				.setDesc('Символы, после ввода которых срабатывает live. Enter обрабатывает предыдущую строку.')
 				.addText(text => text
 					.setPlaceholder(' .,!?;:…—–"»)]}')
 					.setValue(this.plugin.settings.liveTriggerChars)
 					.onChange(async (value) => {
-						const chars = value.length > 0 ? value : ' ';
-						this.plugin.settings.liveTriggerChars = chars;
+						this.plugin.settings.liveTriggerChars = value.length > 0 ? value : ' ';
 						await this.plugin.saveSettings();
 					}));
+		}
+
+		// ─── Paste ──────────────────────────────────────────────────────
+		{
+			const g = createCollapsibleGroup(containerEl, 'Вставка текста');
+			createToggle(g, 'Обрабатывать вставляемый текст',
+				'При вставке из буфера применять текущие правила типографики к тексту. Не работает внутри code-блоков и формул.',
+				'enablePasteTypograph');
 		}
 
 		// ─── Дополнительно ──────────────────────────────────────────────
 		{
 			const g = createCollapsibleGroup(containerEl, 'Дополнительно');
-			createToggle(
-				g,
-				'Пользовательские замены',
-				'Включить применение пользовательских замен. Если выключено — textarea ниже недоступна.',
+			createToggle(g, 'Пользовательские замены',
+				'Применять правила из textarea ниже.',
 				'enableCustomReplacements',
-				(value) => customReplTextArea?.setDisabled(!value)
-			);
+				(value) => customReplTextArea?.setDisabled(!value));
 
 			new Setting(g)
 				.setName('Правила замен')
 				.setDesc(
-					'Каждое правило с новой строки. Формат:\n' +
-					'• /регулярка/флаги|замена — regex-режим\n' +
-					'• текст|замена — plain-режим\n' +
-					'• !фраза — защита от всех правил (не заменяется)\n' +
-					'• !фраза -> замена — принудительная замена с защитой от других правил\n' +
-					'• слово с «ё» — добавляется в словарь ёфикатора\n' +
-					'• #... — комментарий'
+					'Каждое правило с новой строки:\n' +
+					'• /регулярка/флаги|замена\n' +
+					'• текст|замена или текст -> замена\n' +
+					'• !фраза — защита\n' +
+					'• !фраза -> замена — принудительная\n' +
+					'• слово с «ё» — в словарь ёфикатора'
 				)
 				.addTextArea(text => {
 					customReplTextArea = text;
-					text.setPlaceholder(
-						'/\\b(т\\.е\\.)\\b/gi|то есть\n' +
-						'слово1|слово2\n' +
-						'!все люди\n' +
-						'ёлка'
-					)
+					text.setPlaceholder('/\\b(т\\.е\\.)\\b/gi|то есть\nслово1|слово2\n!все люди\nёлка')
 						.setValue(this.plugin.settings.customReplacements)
 						.onChange(async (value) => {
 							this.plugin.settings.customReplacements = value;
@@ -335,19 +290,18 @@ export class RushyfenSettingTab extends PluginSettingTab {
 			const formatSetting = new Setting(g)
 				.setName('Формат символов')
 				.setDesc(formatDescription(this.plugin.settings.useUnicodeEntities));
-
 			formatSetting.addToggle(toggle => toggle
 				.setValue(this.plugin.settings.useUnicodeEntities)
 				.onChange(async (value) => {
 					this.plugin.settings.useUnicodeEntities = value;
 					await this.plugin.saveSettings();
 					formatSetting.setDesc(formatDescription(value));
-					new Notice(`ruTypographOB: теперь используется ${value ? 'Unicode' : 'HTML'} формат`);
+					new Notice(`ruTypographOB: ${value ? 'Unicode' : 'HTML'} формат`);
 				}));
 
 			new Setting(g)
 				.setName('Показывать превью')
-				.setDesc('Перед применением показывать модалку со счётчиком замен и diff. Рекомендуется для первого запуска — потом можно отключить.')
+				.setDesc('Перед применением показывать модалку со счётчиком и diff.')
 				.addToggle(toggle => toggle
 					.setValue(this.plugin.settings.showPreview)
 					.onChange(async (value) => {

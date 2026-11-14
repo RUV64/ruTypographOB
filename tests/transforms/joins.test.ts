@@ -18,7 +18,7 @@ describe('joinFunctionWords', () => {
 		expect(run(joinFunctionWords, 'и он').text).toBe(`и${NBSP}он`);
 	});
 
-    it('«в и что» — склеивается только последняя пара', () => {
+    it('«в и что» — склеивается только «и что»', () => {
 	    const r = run(joinFunctionWords, 'в и что');
 	    expect(r.text).toBe(`в и${NBSP}что`);
 	    expect(r.count).toBe(1);

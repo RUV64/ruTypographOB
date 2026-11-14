@@ -2,28 +2,19 @@ import { NBSP } from '../constants';
 import type { Transform } from '../types';
 
 /**
- * A9: расширенные неразрывные пробелы.
+ * Расширенные NBSP.
  *
- *   А.С. Пушкин          → А.С.\u00A0Пушкин
- *   § 5, ¶ 3             → §\u00A05, ¶\u00A03
- *   P.S., P.P.S.         → P.\u00A0S., P.\u00A0P.\u00A0S.
- *   см. 5, им. Пушкина   → см.\u00A05, им.\u00A0Пушкина
- *   м2, м3               → м²\u00A0(без NBSP — символ приклеен),
- *                          а перед lpi/dpi — NBSP
- *   100 lpi, 300 dpi     → 100\u00A0lpi, 300\u00A0dpi
- *
- * Порядок внутри правила:
- *   1) P.P.S. до P.S. — иначе P.S. съест хвост от P.P.S.
- *   2) Инициалы — до общей точки, чтобы не путать с сокращениями.
- *   3) § / ¶
- *   4) см. / им.
- *   5) м² / м³
- *   6) lpi / dpi
+ * Включает:
+ *   A9 (было): инициалы, §, ¶, P.S./P.P.S., см./им., м²/м³, lpi/dpi.
+ *   #77: т. д., т. п., т. е., т. к. — NBSP между.
+ *   #81: в. в. → вв.
+ *   #92: г.г. → гг.
+ *   #86: ООО, ОАО, ЗАО, НИИ, ПБОЮЛ + NBSP.
  */
 export const extendedNbsp: Transform = (text) => {
 	let count = 0;
 
-	// 1. P.P.S. — до P.S.
+	// P.P.S. — до P.S.
 	text = text.replace(
 		/(?<![а-яёa-z])P\.\s*P\.\s*S\.(?![а-яёa-z])/gi,
 		() => { count++; return `P.${NBSP}P.${NBSP}S.`; }
@@ -33,22 +24,46 @@ export const extendedNbsp: Transform = (text) => {
 		() => { count++; return `P.${NBSP}S.`; }
 	);
 
-	// 2. Инициалы: «А.С. Пушкин», «А. С. Пушкин»
+	// Инициалы: А.С. Пушкин
 	text = text.replace(
 		/(?<![а-яёa-z])([А-ЯЁ]\.\s*[А-ЯЁ]\.)\s+([А-ЯЁ][а-яё]+)/g,
 		(_, ini, sur) => { count++; return `${ini}${NBSP}${sur}`; }
 	);
 
-	// 3. § / ¶
+	// § / ¶
 	text = text.replace(/([§¶])\s+/g, (_, s) => { count++; return `${s}${NBSP}`; });
 
-	// 4. см. / им.
+	// #77 т. д., т. п., т. е., т. к. — NBSP между
+	text = text.replace(
+		/(?<![а-яёa-z])(т\.)\s+(д\.|п\.|е\.|к\.)(?![а-яёa-z])/gi,
+		(_, a, b) => { count++; return `${a}${NBSP}${b}`; }
+	);
+
+	// #92 г.г. → гг.
+	text = text.replace(
+		/(?<![а-яёa-z])(г)\.\s*(г)\./gi,
+		() => { count++; return 'гг.'; }
+	);
+
+	// #81 в. в. → вв.
+	text = text.replace(
+		/(?<![а-яёa-z])(в)\.\s*(в)\./gi,
+		() => { count++; return 'вв.'; }
+	);
+
+	// #86 ООО, ОАО, ЗАО, НИИ, ПБОЮЛ + NBSP
+	text = text.replace(
+		/(?<![а-яёa-z])(ООО|ОАО|ЗАО|НИИ|ПБОЮЛ)\s+(?=[«"А-ЯЁA-Z])/g,
+		(_, abbr) => { count++; return `${abbr}${NBSP}`; }
+	);
+
+	// см. / им.
 	text = text.replace(
 		/(?<![а-яёa-z])(см\.|им\.)\s+/gi,
 		(_, s) => { count++; return `${s}${NBSP}`; }
 	);
 
-	// 5. м² / м³ — символ приклеиваем, NBSP не нужен (надстрочный)
+	// м² / м³
 	text = text.replace(
 		/(?<![а-яёa-z])м\s*2(?![а-яёa-z0-9])/gi,
 		() => { count++; return 'м²'; }
@@ -58,11 +73,18 @@ export const extendedNbsp: Transform = (text) => {
 		() => { count++; return 'м³'; }
 	);
 
-	// 6. lpi / dpi — NBSP перед единицей
+	// lpi / dpi
 	text = text.replace(
 		/(\d+)\s+(lpi|dpi)(?![а-яёa-z])/gi,
 		(_, num, unit) => { count++; return `${num}${NBSP}${unit}`; }
 	);
+
+	// #89: руб. / коп. + NBSP (сработает, только если convertCurrency выключен)
+	text = text.replace(
+		/(\d)\s+(руб\.?|коп\.?)(?![а-яёa-z])/gi,
+		(_, n, u) => { count++; return `${n}${NBSP}${u}`; }
+	);
+
 
 	return { text, count };
 };

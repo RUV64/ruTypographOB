@@ -18,28 +18,43 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableArrows: false,
 	enableMathSymbols: false,
 	enableCopyright: true,
-    enableFractions: true,
+	enableFractions: true,
+	enableApostrophe: true,
+	enableSymbolsMisc: true,
 
 	enableNumberFormatting: true,
 	enableCurrency: true,
 	enableOrdinals: true,
 	enableIsoDates: true,
+	enableMillionsNbsp: true,
+	enablePhones: true,
 
 	enableQuotes: true,
 	enableDialogueDashes: false,
 	enableExtendedDashes: true,
 
-	enableLiveMode: false,
-	liveTriggerChars: ' .,!?;:…—–"»)]}',
-
-	// A9: расширенные NBSP — включены
 	enableExtendedNbsp: true,
-	// A11: ёфикатор — выключен по умолчанию (агрессивная замена е→ё)
 	enableYo: false,
+
+	// Волна 2
+	enableRomanNumerals: true,
+	enableWordRepeats: false,
+	enableForceSpaces: true,
+	enableNumberAnyWord: true,
+	enableSentenceEndNbsp: true,
+	enableCommaBeforeConj: false,
+	enableNormalizeNbsp: false,
 
 	enableCustomReplacements: false,
 	customReplacements: '',
 	useUnicodeEntities: true,
 	showPreview: true,
-	yoDictionaryPath: ''
+	yoDictionaryPath: '',
+
+	enableLiveMode: false,
+	liveTriggerChars: ' .,!?;:…—–"»)]}',
+
+	enablePasteTypograph: false,
+	enableShortWordsJoin: false,
+	welcomeShown: false
 };

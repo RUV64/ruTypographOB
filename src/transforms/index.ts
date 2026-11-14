@@ -1,19 +1,20 @@
 import type {
-	StatEntry,
-	Transform,
-	TransformContext,
-	TransformToggleKey
+	StatEntry, Transform, TransformContext, TransformToggleKey
 } from '../types';
 import {
-	convertEllipsis, fixPunctuation, convertArrows, convertMathSymbols, convertCopyright
+	convertEllipsis, fixPunctuation, convertArrows, convertMathSymbols,
+	convertCopyright, convertFractions, convertApostrophe,
+	convertSymbolsMisc, removeBOM, convertRomanNumerals,
+	removeWordRepeats, forceSpacesAfterPunct, normalizeNbsp
 } from './symbols';
 import {
-	formatNumbers, convertCurrency, fixOrdinals, convertIsoDates
+	formatNumbers, convertCurrency, fixOrdinals, convertIsoDates,
+	joinMillionsNbsp, convertPhones, joinNumberAnyWord, sentenceEndNbsp
 } from './numbers';
 import { addSoftHyphens } from './hyphens';
 import {
 	joinFunctionWords, joinParticles, joinAddressParts, joinReferences,
-	joinUnits, joinNumberWords, joinParentheses
+	joinUnits, joinNumberWords, joinParentheses, joinShortWords
 } from './joins';
 import { convertDialogueDashes, extendDashes } from './dashes';
 import { convertQuotes } from './quotes';
@@ -21,88 +22,85 @@ import { cleanupSpaces } from './spaces';
 import { extendedNbsp } from './extended-nbsp';
 import { applyYo } from './yo';
 import { applyCustomReplacements } from './custom';
-import { convertFractions } from './fractions';
 
 export {
-	convertEllipsis, fixPunctuation, convertArrows, convertMathSymbols, convertCopyright,
+	convertEllipsis, fixPunctuation, convertArrows, convertMathSymbols,
+	convertCopyright, convertFractions, convertApostrophe,
+	convertSymbolsMisc, removeBOM, convertRomanNumerals,
+	removeWordRepeats, forceSpacesAfterPunct, normalizeNbsp,
 	formatNumbers, convertCurrency, fixOrdinals, convertIsoDates,
+	joinMillionsNbsp, convertPhones, joinNumberAnyWord, sentenceEndNbsp,
 	addSoftHyphens,
 	joinFunctionWords, joinParticles, joinAddressParts, joinReferences,
-	joinUnits, joinNumberWords, joinParentheses,
-	convertDialogueDashes, extendDashes,
-	convertQuotes,convertFractions,
-	cleanupSpaces,
-	extendedNbsp,
-	applyYo,
-	applyCustomReplacements
+	joinUnits, joinNumberWords, joinParentheses, joinShortWords,
+	convertDialogueDashes, extendDashes, convertQuotes, cleanupSpaces,
+	extendedNbsp, applyYo, applyCustomReplacements
 };
 
 export interface PipelineEntry {
 	name: string;
-	enabledKey: TransformToggleKey;
+	enabledKey?: TransformToggleKey;
+	alwaysOn?: boolean;
 	transform: Transform;
 }
 
-/**
- * Порядок:
- *   1. Символы (ellipsis, punctuation, arrows, math, copyright).
- *   2. Числа и валюта.
- *   3. Расширенные тире (`80-90-е` до переносов).
- *   4. Мягкие переносы (SHY внутрь слов).
- *   5. join* (служебные, частицы, адреса, ссылки, единицы, числа, скобки).
- *   6. A9: расширенные NBSP (инициалы, §, P.S., см., м², lpi).
- *   7. Диалоговые тире.
- *   8. Кавычки (вложенные).
- *   9. A11: ёфикатор (после всех замен — «е»→«ё» в готовом тексте).
- *  10. Лишние пробелы.
- *  11. Пользовательские замены.
- */
 export const PIPELINE: ReadonlyArray<PipelineEntry> = [
-	// 1. Символы
+	{ name: 'BOM',                    alwaysOn: true,                          transform: removeBOM },
+	{ name: 'Нормализация NBSP',      enabledKey: 'enableNormalizeNbsp',      transform: normalizeNbsp },
+
+	// Символы
 	{ name: 'Многоточие',             enabledKey: 'enableEllipsis',           transform: convertEllipsis },
 	{ name: 'Пунктуация',             enabledKey: 'enablePunctuation',        transform: fixPunctuation },
 	{ name: 'Стрелки',                enabledKey: 'enableArrows',             transform: convertArrows },
 	{ name: 'Матем. символы',         enabledKey: 'enableMathSymbols',        transform: convertMathSymbols },
 	{ name: 'Копирайт',               enabledKey: 'enableCopyright',          transform: convertCopyright },
-    { name: 'Дроби',                  enabledKey: 'enableFractions',          transform: convertFractions },
+	{ name: 'Дроби',                  enabledKey: 'enableFractions',          transform: convertFractions },
+	{ name: 'Апостроф',               enabledKey: 'enableApostrophe',         transform: convertApostrophe },
+	{ name: 'Спецсимволы',            enabledKey: 'enableSymbolsMisc',        transform: convertSymbolsMisc },
+	{ name: 'Римские цифры',          enabledKey: 'enableRomanNumerals',      transform: convertRomanNumerals },
+	{ name: 'Повторы слов',           enabledKey: 'enableWordRepeats',        transform: removeWordRepeats },
+	{ name: 'Пробелы после знаков',   enabledKey: 'enableForceSpaces',        transform: forceSpacesAfterPunct },
 
-	// 2. Числа и валюта
+	// Числа и валюта
 	{ name: 'Формат чисел',           enabledKey: 'enableNumberFormatting',   transform: formatNumbers },
 	{ name: 'Валюта',                 enabledKey: 'enableCurrency',           transform: convertCurrency },
 	{ name: 'Порядковые',             enabledKey: 'enableOrdinals',           transform: fixOrdinals },
 	{ name: 'ISO-даты',               enabledKey: 'enableIsoDates',           transform: convertIsoDates },
+	{ name: 'Телефоны',               enabledKey: 'enablePhones',             transform: convertPhones },
+	{ name: 'Млн/млрд',               enabledKey: 'enableMillionsNbsp',       transform: joinMillionsNbsp },
 
-	// 3. Тире (расширенные)
+	// Тире
 	{ name: 'Расширенные тире',       enabledKey: 'enableExtendedDashes',     transform: extendDashes },
 
-	// 4. Переносы
+	// Переносы
 	{ name: 'Мягкие переносы',        enabledKey: 'enableSoftHyphens',        transform: addSoftHyphens },
 
-	// 5. Склейки
+	// Склейки
 	{ name: 'Служебные слова',        enabledKey: 'enableFunctionWords',      transform: joinFunctionWords },
+    { name: 'Короткие слова',         enabledKey: 'enableShortWordsJoin',     transform: joinShortWords },
 	{ name: 'Частицы',                enabledKey: 'enableParticles',          transform: joinParticles },
 	{ name: 'Адресные части',         enabledKey: 'enableAddressParts',       transform: joinAddressParts },
-	{ name: 'Ссылки (№, §, стр.)',    enabledKey: 'enableReferences',         transform: joinReferences },
-	{ name: 'Единицы измерения',      enabledKey: 'enableUnits',              transform: joinUnits },
+	{ name: 'Ссылки',                 enabledKey: 'enableReferences',         transform: joinReferences },
+	{ name: 'Единицы',                enabledKey: 'enableUnits',              transform: joinUnits },
 	{ name: 'Числа и слова',          enabledKey: 'enableNumberWords',        transform: joinNumberWords },
 	{ name: 'Скобки',                 enabledKey: 'enableParentheses',        transform: joinParentheses },
+	{ name: 'NBSP после числа',       enabledKey: 'enableNumberAnyWord',      transform: joinNumberAnyWord },
 
-	// 6. Расширенные NBSP (A9)
+	// NBSP
 	{ name: 'Инициалы, §, P.S.',      enabledKey: 'enableExtendedNbsp',       transform: extendedNbsp },
+	{ name: 'NBSP в конце фразы',     enabledKey: 'enableSentenceEndNbsp',    transform: sentenceEndNbsp },
 
-	// 7. Диалоговые тире
+	// Диалоговые тире, кавычки
 	{ name: 'Диалоговые тире',        enabledKey: 'enableDialogueDashes',     transform: convertDialogueDashes },
-
-	// 8. Кавычки
 	{ name: 'Кавычки',                enabledKey: 'enableQuotes',             transform: convertQuotes },
 
-	// 9. Ёфикатор (A11)
+	// Ёфикатор
 	{ name: 'Ёфикатор',               enabledKey: 'enableYo',                 transform: applyYo },
 
-	// 10. Пробелы (финальная косметика)
+	// Пробелы
 	{ name: 'Лишние пробелы',         enabledKey: 'enableSpaceCleanup',       transform: cleanupSpaces },
 
-	// 11. Пользовательские замены
+	// Замены
 	{ name: 'Пользовательские замены', enabledKey: 'enableCustomReplacements', transform: applyCustomReplacements }
 ];
 
@@ -113,7 +111,7 @@ export function applyPipeline(
 	const stats: StatEntry[] = [];
 	let current = text;
 	for (const entry of PIPELINE) {
-		if (!ctx.settings[entry.enabledKey]) continue;
+		if (!entry.alwaysOn && entry.enabledKey && !ctx.settings[entry.enabledKey]) continue;
 		const result = entry.transform(current, ctx);
 		if (result.count > 0) stats.push({ name: entry.name, count: result.count });
 		current = result.text;
