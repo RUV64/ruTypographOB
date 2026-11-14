@@ -1,0 +1,51 @@
+import { describe, it, expect } from 'vitest';
+import { addSoftHyphens } from '../../src/transforms/hyphens';
+import { run, fakeHypher, SHY } from '../_helpers';
+import { settings } from '../_helpers';
+
+describe('addSoftHyphens', () => {
+	const hypher = fakeHypher({
+		'программирование': ['про', 'грам', 'ми', 'ро', 'ва', 'ние'],
+		'документирование': ['до', 'ку', 'мен', 'ти', 'ро', 'ва', 'ние'],
+		'какой': ['ка', 'кой'],
+		'то': ['то']
+	});
+
+	const runH = (text: string, minLen = 5) =>
+		addSoftHyphens(text, { settings: settings({ minWordLength: minLen }), hypher, yoDictionary: {} });
+
+	it('вставляет SHY между слогами', () => {
+		const r = runH('программирование');
+		expect(r.text).toBe(`про${SHY}грам${SHY}ми${SHY}ро${SHY}ва${SHY}ние`);
+		expect(r.count).toBe(1);
+	});
+
+	it('идемпотентность: уже с SHY — не трогает', () => {
+		const input = `про${SHY}грам${SHY}ми`;
+		expect(runH(input).count).toBe(0);
+	});
+
+	it('короткие слова (< minWordLength) — не трогает', () => {
+		expect(runH('дом').count).toBe(0);
+	});
+
+	it('minWordLength=7 — «какой» (5) не трогает', () => {
+		expect(runH('какой', 7).count).toBe(0);
+	});
+
+	it('составное с дефисом — каждая часть отдельно', () => {
+		const r = runH('какой-то');
+		expect(r.text).toBe(`ка${SHY}кой-то`);
+	});
+
+	it('Hypher вернул 1 слог — не трогает', () => {
+		const h = fakeHypher({ 'слово': ['слово'] });
+		const r = addSoftHyphens('слово', { settings: settings(), hypher: h, yoDictionary: {} });
+		expect(r.count).toBe(0);
+	});
+
+	it('несколько слов — count по числу изменённых', () => {
+		const r = runH('программирование и документирование');
+		expect(r.count).toBe(2);
+	});
+});

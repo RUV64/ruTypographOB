@@ -19,77 +19,69 @@ export interface RushyfenSettings {
 	enableArrows: boolean;
 	enableMathSymbols: boolean;
 	enableCopyright: boolean;
+	enableFractions: boolean;
+	enableApostrophe: boolean;
+	enableSymbolsMisc: boolean;
 	// Числа и валюта
 	enableNumberFormatting: boolean;
 	enableCurrency: boolean;
 	enableOrdinals: boolean;
 	enableIsoDates: boolean;
+	enableMillionsNbsp: boolean;
+	enablePhones: boolean;
 	// Кавычки и тире
 	enableQuotes: boolean;
 	enableDialogueDashes: boolean;
 	enableExtendedDashes: boolean;
-	// A9: расширенные NBSP
+	// A9
 	enableExtendedNbsp: boolean;
-	// A11: ёфикатор
+	// A11
 	enableYo: boolean;
+	// Волна 2
+	enableRomanNumerals: boolean;
+	enableWordRepeats: boolean;
+	enableForceSpaces: boolean;
+	enableNumberAnyWord: boolean;
+	enableSentenceEndNbsp: boolean;
+	enableCommaBeforeConj: boolean;
+	enableNormalizeNbsp: boolean;
 	// Дополнительно
 	enableCustomReplacements: boolean;
 	customReplacements: string;
 	useUnicodeEntities: boolean;
 	showPreview: boolean;
-	// Путь к папке с yo.json (относительно папки плагина; пусто = «data/»)
 	yoDictionaryPath: string;
+	// Live-режим
+	enableLiveMode: boolean;
+	liveTriggerChars: string;
+	// Paste
+	enablePasteTypograph: boolean;
+	// Welcome
+	welcomeShown: boolean;
+	enableShortWordsJoin: boolean;
 }
 
-export interface TransformResult {
-	text: string;
-	count: number;
-}
-
+export interface TransformResult { text: string; count: number; }
 export interface TransformContext {
 	settings: RushyfenSettings;
 	hypher: Hypher;
-	/** A11: словарь ёфикатора, загруженный из yo.json (может быть пустым). */
 	yoDictionary: Record<string, string>;
 }
-
 export type Transform = (text: string, ctx: TransformContext) => TransformResult;
-
-export interface StatEntry {
-	name: string;
-	count: number;
-}
-
-/** Состояние загрузки словаря ёфикатора (для UI). */
-export interface YoDictionaryStatus {
-	loaded: boolean;
-	count: number;
-	path: string;
-	error: string | null;
-}
+export interface StatEntry { name: string; count: number; }
+export interface YoDictionaryStatus { loaded: boolean; count: number; path: string; error: string | null; }
 
 export type TransformToggleKey =
-	| 'enableSoftHyphens'
-	| 'enableFunctionWords'
-	| 'enableParticles'
-	| 'enableAddressParts'
-	| 'enableReferences'
-	| 'enableUnits'
-	| 'enableNumberWords'
-	| 'enableParentheses'
-	| 'enableEllipsis'
-	| 'enableArrows'
-	| 'enableMathSymbols'
-	| 'enableCopyright'
-	| 'enableQuotes'
-	| 'enableDialogueDashes'
-	| 'enableCustomReplacements'
-	| 'enableNumberFormatting'
-	| 'enableCurrency'
-	| 'enableOrdinals'
-	| 'enableIsoDates'
-	| 'enablePunctuation'
-	| 'enableSpaceCleanup'
-	| 'enableExtendedDashes'
-	| 'enableExtendedNbsp'
-	| 'enableYo';
+	| 'enableSoftHyphens' | 'enableFunctionWords' | 'enableParticles'
+	| 'enableAddressParts' | 'enableReferences' | 'enableUnits'
+	| 'enableNumberWords' | 'enableParentheses' | 'enableEllipsis'
+	| 'enableArrows' | 'enableMathSymbols' | 'enableCopyright'
+	| 'enableQuotes' | 'enableDialogueDashes' | 'enableCustomReplacements'
+	| 'enableNumberFormatting' | 'enableCurrency' | 'enableOrdinals'
+	| 'enableIsoDates' | 'enablePunctuation' | 'enableSpaceCleanup'
+	| 'enableExtendedDashes' | 'enableExtendedNbsp' | 'enableYo'
+	| 'enableFractions' | 'enableApostrophe' | 'enableSymbolsMisc'
+	| 'enableMillionsNbsp' | 'enablePhones'
+	| 'enableRomanNumerals' | 'enableWordRepeats' | 'enableForceSpaces'
+	| 'enableNumberAnyWord' | 'enableSentenceEndNbsp' | 'enableCommaBeforeConj'
+	| 'enableNormalizeNbsp' | 'enableShortWordsJoin';

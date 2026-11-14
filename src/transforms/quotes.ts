@@ -1,29 +1,42 @@
 import type { Transform } from '../types';
 
+/** Сентинел курсора из live-режима. Не должен влиять на решение. */
+const SENTINEL = '\uE003';
+
+function prevReal(chars: string[], from: number): string {
+	for (let j = from; j >= 0; j--) {
+		if (chars[j] !== SENTINEL) return chars[j];
+	}
+	return '';
+}
+
+function nextReal(chars: string[], from: number): string {
+	for (let j = from; j < chars.length; j++) {
+		if (chars[j] !== SENTINEL) return chars[j];
+	}
+	return '';
+}
+
 /**
- * A1: Кавычки с поддержкой вложенности.
+ * Кавычки с поддержкой вложенности (произвольной глубины) и live-режима.
  *
- *   "привет"                   → «привет»
- *   "он сказал "привет""        → «он сказал „привет“»
- *   «уже готово»                → «уже готово»      (не трогаем)
- *   „вложенные“                 → „вложенные“       (не трогаем)
+ * Правила для ASCII `"`:
  *
- * Ключевые решения (по мотивам typograph-ob, но с исправлениями):
+ *   1. depth === 0                → открыть `«` (всегда — начало пары)
+ *   2. prev === '«' или '\uE001'  → открыть `„` (после outer-открытия или HTML-маски)
+ *   3. prev — пробел/скобка,      → открыть `„` (классика: «текст "цитата"»)
+ *      next — не закрывающий
+ *   4. depth === 1, prev content, → открыть `„` (пользователь начинает вложенные
+ *      next content                сразу после content внутри `«»`)
+ *   5. иначе                      → закрыть `“` / `»`
  *
- *   • Направление ASCII-кавычки (`"`) определяем ТОЛЬКО по контексту
- *     (prev/next), а не по самому символу. Так повторное применение
- *     идемпотентно: если кавычка уже «ёлочка», она не «перещёлкивается».
+ * Открытие: depth 0 → «, depth > 0 → „. Закрытие: depth 0 → », depth > 0 → “.
  *
- *   • Сброс вложенности на пустой строке (\n\n) — незакрытая кавычка
- *     в одном абзаце не ломает все последующие.
+ * Сброс на пустой строке (\n\n): незакрытая кавычка в одном абзаце
+ * не ломает все последующие.
  *
- *   • Уровни:
- *       depth 0 → «…»
- *       depth 1 → „…“  (стандарт русской типографики)
- *
- *   • Уже типографские «» „“ ” — только учитываются в depth,
- *     не заменяются. Это защищает готовый текст и позволяет
- *     вкладывать ASCII-кавычки внутрь уже типографских.
+ * Сентинел \uE003 (курсор live-режима) пропускается в prevReal/nextReal
+ * и копируется в вывод как обычный символ.
  */
 export const convertQuotes: Transform = (text) => {
 	let count = 0;
@@ -34,18 +47,37 @@ export const convertQuotes: Transform = (text) => {
 	for (let i = 0; i < chars.length; i++) {
 		const c = chars[i];
 
-		// Уже типографские — только учитываем вложенность
-		if (c === '«' || c === '„') { depth++; out.push(c); }
-		else if (c === '»' || c === '“' || c === '”') {
+		if (c === '«' || c === '„') {
+			depth++;
+			out.push(c);
+		} else if (c === '»' || c === '“' || c === '”') {
 			depth = Math.max(0, depth - 1);
 			out.push(c);
-		}
-		// ASCII-кавычка — определяем направление по контексту
-		else if (c === '"') {
-			const prev = i > 0 ? chars[i - 1] : '';
-			const next = i < chars.length - 1 ? chars[i + 1] : '';
-			const isOpening = (i === 0 || /[\s(\[—–-]/.test(prev)) &&
-			                  !/[\s.,;:!?…)\]»“”]/.test(next);
+		} else if (c === '"') {
+			const prev = prevReal(chars, i - 1);
+			const next = nextReal(chars, i + 1);
+
+			let isOpening: boolean;
+			if (depth === 0) {
+				isOpening = true;
+			} else if (prev === '«' || prev === '\uE001') {
+				isOpening = true;
+			} else if (
+				/[\s(\[{]/.test(prev) &&
+				next !== '' &&
+				!/[\s.,;:!?…)\]»“”"]/.test(next)
+			) {
+				isOpening = true;
+			} else if (
+				depth === 1 &&
+                /[а-яёa-z0-9]/i.test(prev) &&
+                (next === '»' || /[а-яёa-z0-9]/i.test(next))
+			) {
+				isOpening = true;
+			} else {
+				isOpening = false;
+			}
+
 			if (isOpening) {
 				out.push(depth === 0 ? '«' : '„');
 				depth++;
@@ -54,13 +86,13 @@ export const convertQuotes: Transform = (text) => {
 				out.push(depth === 0 ? '»' : '“');
 			}
 			count++;
-		}
-		else {
+		} else {
 			out.push(c);
 		}
 
-		// Сброс на пустой строке — незакрытая кавычка не ломает следующий абзац
-		if (c === '\n' && chars[i + 1] === '\n') depth = 0;
+		if (c === '\n' && chars[i + 1] === '\n') {
+			depth = 0;
+		}
 	}
 
 	return { text: out.join(''), count };

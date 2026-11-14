@@ -27,7 +27,7 @@
  *   10. inline-HTML (с балансировкой кавычек в атрибутах)
  *   11. wiki-links и embeds
  *   12. markdown-ссылки/изображения (со скобками в URL)
- *   13. reference-style ссылки: [text][ref], [text][], [text]
+ *   13. reference-style ссылки: [text][ref], [text][]
  *   14. reference-определения: [ref]: url
  *   15. блочная math $$…$$
  *   16. display MathJax \[…\] (опционально, см. protectMathJax)
@@ -42,19 +42,41 @@
  *   `$…$`, оно захватит фрагмент `\(…\)` неправильно. Наоборот —
  *   безопасно: `\(…\)` маскируется целиком, и внутренние `$` не видны.
  *
- * @param text              исходный текст
+ * Семантика A10:
+ *   `!фраза`            — защита; оригинал совпадения (регистр, форма)
+ *                          сохраняется как в тексте.
+ *   `!фраза -> замена`  — принудительная замена на указанный текст,
+ *                          независимо от других правил.
+ *
+ * @param text                исходный текст
  * @param customReplacements  содержимое «Правил замен» (для A10 `!`-фраз)
- * @param protectMathJax    защищать ли \(...\) и \[...\] (по умолчанию — да;
- *                          отключайте, только если уверены, что \( и \[ —
- *                          обычные экранированные скобки в ваших заметках)
+ * @param protectMathJax      защищать ли \(...\) и \[...\] (по умолчанию — да;
+ *                            отключайте, только если уверены, что \( и \[ —
+ *                            обычные экранированные скобки в ваших заметках)
  */
 export function protect(
 	text: string,
 	customReplacements: string = '',
 	protectMathJax: boolean = true
 ): { masked: string; restore: (s: string) => string } {
-	const store: string[] = [];
-	const put = (m: string) => `\uE000${store.push(m) - 1}\uE001`;
+    const store: string[] = [];
+
+    /**
+     * Сохраняет регион в store и возвращает плейсхолдер.
+     *
+     * ВАЖНО: если `m` уже содержит плейсхолдеры (вложенность — например,
+     * HTML-комментарий был замаскирован раньше, а теперь fenced code
+     * захватывает его вместе с собой), они **восстанавливаются** перед
+     * сохранением. Это гарантирует, что store[i] никогда не содержит
+     * вложенных плейсхолдеров, и `restore` справляется за один проход.
+     */
+    const put = (m: string): string => {
+	    const clean = m.replace(/\uE000(\d+)\uE001/g, (match, i) => {
+		    const idx = +i;
+		    return idx >= 0 && idx < store.length ? store[idx] : match;
+	    });
+	    return `\uE000${store.push(clean) - 1}\uE001`;
+    };;
 
 	let masked = text
 		// 1. YAML frontmatter — \r?\n для Windows-файлов
@@ -87,7 +109,7 @@ export function protect(
 		// 12. Markdown-ссылки/изображения, допускаем скобки в URL:
 		//     [text](url с (скобками)), ![alt](url)
 		.replace(/!?\[[^\]]*\]\((?:[^()\n]|\([^()\n]*\))*\)/g, put)
-		// 13. Reference-style ссылки: [text][ref], [text][], [text]
+		// 13. Reference-style ссылки: [text][ref], [text][]
 		.replace(/!?\[[^\]]*\]\[[^\]]*\]/g, put)
 		// 14. Reference-определения: [ref]: url
 		.replace(/^[ \t]*\[[^\]]+\]:[ \t]*\S+.*$/gm, put)
@@ -100,8 +122,6 @@ export function protect(
 	//        отключите protectMathJax. По умолчанию защищаем: в русских
 	//        заметках MathJax-формулы распространены, а «экранированные
 	//        скобки вне формул» — редкость.
-	//        \[…\] раньше \(…\): display обычно длиннее, не пересекаются,
-	//        но порядок «длинное → короткое» — общая идиома.
 	if (protectMathJax) {
 		masked = masked
 			.replace(/\\\[[\s\S]*?\\\]/g, put)   // display \[ … \]
@@ -111,17 +131,12 @@ export function protect(
 	// 18. Инлайн math $…$ — расширенный вариант.
 	//
 	//     (?<![а-яёa-z0-9\\]) — не после буквы/цифры/экранирующего \.
-	//                          Отсекает «a$x$» (это не math, а буква + $x$)
-	//                          и «\$5» (экранированный $).
-	//     (?!\$)             — не $$ (это блочная math, шаг 15 её уже съел;
-	//                          но на всякий случай).
-	//     ([^$\n]+?)         — лениво, любое содержимое без $ и перевода строки.
-	//                          ПРОБЕЛЫ РАЗРЕШЕНЫ — теперь $ x^2 $ защищается.
+	//     (?!\$)             — не $$ (блочная уже съедена шагом 15).
+	//     ([^$\n]+?)         — лениво, любое без $ и перевода строки.
+	//                          ПРОБЕЛЫ РАЗРЕШЕНЫ — $ x^2 $ защищается.
 	//     (?<!\\)            — перед закрывающим $ не \ (экранированный \$).
 	//     (?![а-яёa-z0-9])   — после закрывающего $ не буква/цифра.
-	//                          Критично: «$5 и $10» — после второго $ стоит 1,
-	//                          это цифра → провал, обе $5 и $10 не матчатся.
-	//                          Значит, случайные $ в ценах не маскируются.
+	//                          «$5 и $10»: после второго $ стоит 1 → провал.
 	masked = masked
 		.replace(/(?<![а-яёa-z0-9\\])\$(?!\$)([^$\n]+?)(?<!\\)\$(?![а-яёa-z0-9])/gi, put)
 		// 19. Теги #тег (Unicode-буквы, цифры, _, /, -)
@@ -130,25 +145,39 @@ export function protect(
 		.replace(/[ \t]+\^[a-zA-Z0-9-]+[ \t]*$/gm, put);
 
 	// 21. A10: «!»-фразы
+	//
+	//   `!фраза`            — защита; оригинал совпадения (m) сохраняется
+	//                          как в тексте (регистр, форма).
+	//   `!фраза -> замена`  — принудительная замена на указанный текст,
+	//                          независимо от других правил.
+	//
+	//   Если right === null (нет `->`) — сохраняем `m`, а не lowercase-ключ
+	//   из правила. Иначе `!все люди` превращало бы `Все люди` в `все люди`.
 	if (customReplacements) {
 		for (const line of customReplacements.split('\n')) {
 			const trimmed = line.trim();
 			if (!trimmed.startsWith('!')) continue;
 			const body = trimmed.slice(1).trim();
 			if (!body) continue;
-			const [wrong, right] = body.includes('->')
+
+			const hasArrow = body.includes('->');
+			const [wrong, right] = hasArrow
 				? body.split('->').map(s => s.trim())
-				: [body, body];
+				: [body, null];
 			if (!wrong) continue;
+
 			const escaped = wrong.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 			const pattern = /\s/.test(wrong) ? escaped.replace(/\s+/g, '\\s+') : escaped;
 			const re = new RegExp(`(?<![а-яёa-z])${pattern}(?![а-яёa-z])`, 'gi');
-			masked = masked.replace(re, () => put(right || wrong));
+			masked = masked.replace(re, (m) => put(right !== null ? right : m));
 		}
 	}
 
 	return {
 		masked,
-		restore: s => s.replace(/\uE000(\d+)\uE001/g, (_, i) => store[+i])
+        restore: s => s.replace(/\uE000(\d+)\uE001/g, (match, i) => {
+            const idx = +i;
+            return idx >= 0 && idx < store.length ? store[idx] : match;
+    })
 	};
 }

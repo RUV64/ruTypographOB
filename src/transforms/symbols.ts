@@ -1,24 +1,12 @@
 import type { Transform } from '../types';
 
-/** ... → … (три и более точки). «..» не трогаем — это не многоточие. */
 export const convertEllipsis: Transform = (text) => {
 	let count = 0;
 	const result = text.replace(/\.{3,}/g, () => { count++; return '…'; });
 	return { text: result, count };
 };
 
-/**
- * A6: Повторяющаяся пунктуация.
- *
- *   ???     → ?
- *   !!!     → !
- *   ,,,     → ,
- *   ...     — НЕ трогаем (это convertEllipsis, отдельный тумблер)
- *   !?      → ?!   (стандарт русской типографики — «?!», не «!?»)
- *
- * !? обрабатывается ПОСЛЕ схлопывания, чтобы «!!!?» сначала стало «!?»,
- * потом «?!».
- */
+/** fixPunctuation + #103 (?… → ?.., …,) */
 export const fixPunctuation: Transform = (text) => {
 	let count = 0;
 	const repl = (re: RegExp, to: string) => {
@@ -32,39 +20,32 @@ export const fixPunctuation: Transform = (text) => {
 	repl(/;{2,}/g, ';');
 	repl(/:{2,}/g, ':');
 	repl(/!\?/g, '?!');
+	// #103
+	repl(/\?…/g, '?..');
+	repl(/!…/g, '!..');
+	repl(/…,/g, '…');
 	return { text, count };
 };
 
-/**
- * Стрелки. Длинные раньше коротких — иначе «-->» матчнется как
- * «-» + «->» и даст «-→» вместо «⟶».
- */
 export const convertArrows: Transform = (text) => {
 	let count = 0;
-	const inc = (replacement: string): (() => string) => () => { count++; return replacement; };
+	const inc = (r: string): (() => string) => () => { count++; return r; };
 	const result = text
-		.replace(/<=>/g, inc('⇔'))
-		.replace(/<->/g, inc('↔'))
-		.replace(/-->/g, inc('⟶'))
-		.replace(/=>/g,  inc('⇒'))
-		.replace(/->/g,  inc('→'))
-		.replace(/<-/g,  inc('←'));
+		.replace(/<=>/g, inc('⇔')).replace(/<->/g, inc('↔'))
+		.replace(/-->/g, inc('⟶')).replace(/=>/g, inc('⇒'))
+		.replace(/->/g, inc('→')).replace(/<-/g, inc('←'));
 	return { text: result, count };
 };
 
-/** Математические символы. Длинные раньше коротких: «!=» до «!» и т.д. */
 export const convertMathSymbols: Transform = (text) => {
 	let count = 0;
-	const inc = (replacement: string): (() => string) => () => { count++; return replacement; };
+	const inc = (r: string): (() => string) => () => { count++; return r; };
 	const result = text
-		.replace(/!=/g,  inc('≠'))
-		.replace(/<=/g,  inc('≤'))
-		.replace(/>=/g,  inc('≥'))
-		.replace(/\+\-/g, inc('±'));
+		.replace(/!=/g, inc('≠')).replace(/<=/g, inc('≤'))
+		.replace(/>=/g, inc('≥')).replace(/\+\-/g, inc('±'));
 	return { text: result, count };
 };
 
-/** (c) → ©, (tm) → ™, (r) → ®. Регистронезависимо. */
 export const convertCopyright: Transform = (text) => {
 	let count = 0;
 	const map: Record<string, string> = { c: '©', tm: '™', r: '®' };
@@ -72,5 +53,95 @@ export const convertCopyright: Transform = (text) => {
 		count++;
 		return map[m.toLowerCase()];
 	});
+	return { text: result, count };
+};
+
+export const convertFractions: Transform = (text) => {
+	let count = 0;
+	const map: Record<string, string> = { '1/2': '½', '1/4': '¼', '3/4': '¾' };
+	const result = text.replace(
+		/(?<![\dа-яёa-z])(1\/2|1\/4|3\/4)(?![\dа-яёa-z])/gi,
+		(m) => { count++; return map[m] ?? m; }
+	);
+	return { text: result, count };
+};
+
+export const convertApostrophe: Transform = (text) => {
+	let count = 0;
+	const result = text.replace(
+		/([а-яёa-z])'([а-яёa-z])/gi,
+		(_, a, b) => { count++; return `${a}\u2019${b}`; }
+	);
+	return { text: result, count };
+};
+
+export const convertSymbolsMisc: Transform = (text) => {
+	let count = 0;
+	text = text.replace(/№\s*№/g, () => { count++; return '№'; });
+	text = text.replace(/…,/g, () => { count++; return '…'; });
+	text = text.replace(/…(?=[А-ЯЁа-яё])/g, () => { count++; return '… '; });
+	return { text, count };
+};
+
+export const removeBOM: Transform = (text) => {
+	const cleaned = text.replace(/^\uFEFF/, '');
+	return { text: cleaned, count: cleaned !== text ? 1 : 0 };
+};
+
+/**
+ * #4: Римские числительные (кириллица → латиница).
+ * Х (U+0425) → X, х → x, І (U+0406) → I, і → i.
+ * Только для последовательностей ≥2 символов из набора.
+ * Не трогает С (кириллическая) — слишком частая в тексте.
+ */
+export const convertRomanNumerals: Transform = (text) => {
+	let count = 0;
+	const map: Record<string, string> = {
+		'Х': 'X', 'х': 'x',
+		'І': 'I', 'і': 'i'
+	};
+	const result = text.replace(
+		/(?<![а-яёa-z])([IVXLCDMХхІі]{2,})(?![а-яёa-z])/g,
+		(word) => {
+			if (!/[ХхІі]/.test(word)) return word;
+			count++;
+			return word.split('').map(c => map[c] ?? c).join('');
+		}
+	);
+	return { text: result, count };
+};
+
+/** #24: Удаление повторов слова: «и и» → «и». */
+export const removeWordRepeats: Transform = (text) => {
+	let count = 0;
+	const result = text.replace(
+		/(?<![а-яёa-z])([а-яёa-z]+)[ \t]+\1(?![а-яёa-z])/gi,
+		(_, w) => { count++; return w; }
+	);
+	return { text: result, count };
+};
+
+/**
+ * #30–34: Принудительный пробел после знаков `: , ; ! ? …`,
+ * если за ними сразу буква (без пробела).
+ * Не трогает цифры (`1,5`), точки (`.`) — там сокращения и десятичные.
+ */
+export const forceSpacesAfterPunct: Transform = (text) => {
+	let count = 0;
+	const result = text.replace(
+		/([:,;!?…])(?=[а-яёa-zА-ЯЁ])/g,
+		(_, p) => { count++; return `${p} `; }
+	);
+	return { text: result, count };
+};
+
+/**
+ * #18: Нормализация NBSP → пробел в начале пайплайна.
+ * Полезно для строгой идемпотентности (все NBSP расставит заново).
+ * По умолчанию ВЫКЛЮЧЕНО — теряет пользовательские NBSP.
+ */
+export const normalizeNbsp: Transform = (text) => {
+	let count = 0;
+	const result = text.replace(/\u00A0/g, () => { count++; return ' '; });
 	return { text: result, count };
 };

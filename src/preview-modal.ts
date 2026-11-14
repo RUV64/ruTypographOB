@@ -1,10 +1,6 @@
 import { App, Modal } from 'obsidian';
 import type { StatEntry } from './types';
 
-/**
- * Модалка предпросмотра.
- * В заголовке — общее число замен (сумма по всем правилам).
- */
 export class PreviewModal extends Modal {
 	constructor(
 		app: App,
@@ -48,15 +44,46 @@ export class PreviewModal extends Modal {
 
 		if (changes.length > 0) {
 			contentEl.createEl('h3', { text: 'Изменённые строки' });
+
+			// Заголовки колонок
+			const header = contentEl.createEl('div');
+			header.style.display = 'grid';
+			header.style.gridTemplateColumns = '1fr 1fr';
+			header.style.gap = '8px';
+			header.style.marginBottom = '4px';
+			header.style.fontWeight = 'bold';
+			header.style.opacity = '0.7';
+			header.createEl('div', { text: 'Было' });
+			header.createEl('div', { text: 'Стало' });
+
 			const MAX_SHOW = 20;
 			for (const change of changes.slice(0, MAX_SHOW)) {
-				const row = contentEl.createEl('div', { cls: 'rushyfen-diff-row' });
-				row.createEl('div', { text: `Строка ${change.no}:`, cls: 'rushyfen-diff-line-no' });
-				const before = row.createEl('div', { text: `− ${this.escapeVisible(change.before)}` });
-				before.style.color = 'var(--text-error)';
-				const after = row.createEl('div', { text: `+ ${this.escapeVisible(change.after)}` });
-				after.style.color = 'var(--text-success)';
+				const row = contentEl.createEl('div');
+				row.style.display = 'grid';
+				row.style.gridTemplateColumns = '1fr 1fr';
+				row.style.gap = '8px';
+				row.style.marginBottom = '6px';
+				row.style.fontSize = '0.9em';
+
+				const left = row.createEl('div');
+				left.style.padding = '4px';
+				left.style.background = 'rgba(255, 80, 80, 0.08)';
+				left.style.borderLeft = '2px solid var(--text-error)';
+				left.style.whiteSpace = 'pre-wrap';
+				left.style.wordBreak = 'break-word';
+				left.style.color = 'var(--text-error)';
+				left.textContent = `− ${this.escapeVisible(change.before)}`;
+
+				const right = row.createEl('div');
+				right.style.padding = '4px';
+				right.style.background = 'rgba(80, 200, 80, 0.08)';
+				right.style.borderLeft = '2px solid var(--text-success)';
+				right.style.whiteSpace = 'pre-wrap';
+				right.style.wordBreak = 'break-word';
+				right.style.color = 'var(--text-success)';
+				right.textContent = `+ ${this.escapeVisible(change.after)}`;
 			}
+
 			if (changes.length > MAX_SHOW) {
 				contentEl.createEl('div', {
 					text: `…и ещё ${changes.length - MAX_SHOW} изменённых строк`,
@@ -69,7 +96,7 @@ export class PreviewModal extends Modal {
 			});
 		}
 
-		const btnRow = contentEl.createEl('div', { cls: 'rushyfen-buttons' });
+		const btnRow = contentEl.createEl('div');
 		btnRow.style.display = 'flex';
 		btnRow.style.gap = '8px';
 		btnRow.style.justifyContent = 'flex-end';
@@ -84,9 +111,9 @@ export class PreviewModal extends Modal {
 		const cancelBtn = btnRow.createEl('button', { text: 'Отмена' });
 		cancelBtn.addEventListener('click', () => this.close());
 
-		const disableRow = contentEl.createEl('div', { cls: 'rushyfen-disable-preview' });
+		const disableRow = contentEl.createEl('div');
 		disableRow.style.marginTop = '12px';
-		const checkboxId = `rushyfen-disable-preview-${Date.now()}`;
+		const checkboxId = `rutypograph-disable-preview-${Date.now()}`;
 		const checkbox = disableRow.createEl('input', { type: 'checkbox' });
 		checkbox.id = checkboxId;
 		checkbox.addEventListener('change', () => {
@@ -100,8 +127,6 @@ export class PreviewModal extends Modal {
 	}
 
 	private escapeVisible(text: string): string {
-		return text
-			.replace(/\u00A0/g, '␣')
-			.replace(/\u00AD/g, '¬');
+		return text.replace(/\u00A0/g, '␣').replace(/\u00AD/g, '¬');
 	}
 }
