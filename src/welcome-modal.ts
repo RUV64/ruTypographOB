@@ -1,4 +1,22 @@
+/**
+ * Welcome-модалка при первом запуске.
+ *
+ * Показывается один раз — до тех пор, пока settings.welcomeShown === false.
+ * После закрытия (любая кнопка) — welcomeShown = true, сохраняется
+ * в data.json.
+ *
+ * Содержит:
+ *   • приветствие + краткое описание;
+ *   • быстрый старт (3 горячие клавиши);
+ *   • важные предупреждения (что защищено, undo, количество правил);
+ *   • список пресетов;
+ *   • кнопки «Понятно» / «Открыть настройки».
+ *
+ * Текст — из locales/*.json. Многострочные списки хранятся как строки
+ * с \n между пунктами (чтобы не раздувать JSON массивами).
+ */
 import { App, Modal } from 'obsidian';
+import { t } from './i18n';
 
 export class WelcomeModal extends Modal {
 	constructor(
@@ -12,43 +30,36 @@ export class WelcomeModal extends Modal {
 		const { contentEl } = this;
 		contentEl.empty();
 
-		contentEl.createEl('h2', { text: '👋 Добро пожаловать в ruTypographOB' });
-		contentEl.createEl('p', {
-			text: 'Плагин автоматически расставляет типографику в русском тексте: «ёлочки», неразрывные пробелы, мягкие переносы, тире, числа, валюту и многое другое.'
-		});
+		contentEl.createEl('h2', { text: t('welcome.title') });
+		contentEl.createEl('p', { text: t('welcome.intro') });
 
-		contentEl.createEl('h3', { text: 'Быстрый старт' });
-		const ul = contentEl.createEl('ul');
-		ul.createEl('li', { text: 'Ctrl/Cmd+Shift+T — применить типографику к заметке или выделению' });
-		ul.createEl('li', { text: 'Ctrl/Cmd+Shift+Alt+T — мягкие переносы + типографика' });
-		ul.createEl('li', { text: 'Ctrl/Cmd+Alt+T — вкл/выкл live-режим (автоприменение при вводе)' });
+		// Универсальный хелпер для секции «заголовок + список пунктов».
+		// itemsKey — ключ локализации со строкой, в которой пункты
+		// разделены \n. Это проще, чем хранить массивы в JSON:
+		// JSON с массивами сложнее править руками в локализации.
+		const addList = (title: string, itemsKey: string) => {
+			contentEl.createEl('h3', { text: title });
+			const ul = contentEl.createEl('ul');
+			for (const item of t(itemsKey).split('\n')) {
+				ul.createEl('li', { text: item });
+			}
+		};
 
-		contentEl.createEl('h3', { text: 'Что важно знать' });
-		const ul2 = contentEl.createEl('ul');
-		ul2.createEl('li', { text: 'Код, формулы, ссылки, frontmatter, callouts, Templater — защищены' });
-		ul2.createEl('li', { text: 'Undo (Ctrl+Z) откатывает применение одним шагом' });
-		ul2.createEl('li', { text: '30+ правил в 7 группах, 4 пресета настроек' });
+		addList(t('welcome.quickStartTitle'), 'welcome.quickStartItems');
+		addList(t('welcome.importantTitle'), 'welcome.importantItems');
+		addList(t('welcome.presetsTitle'), 'welcome.presetsItems');
 
-		contentEl.createEl('h3', { text: 'Пресеты' });
-		const ul3 = contentEl.createEl('ul');
-		ul3.createEl('li', { text: 'Строгая — все правила' });
-		ul3.createEl('li', { text: 'Мягкая — только безопасные' });
-		ul3.createEl('li', { text: 'Издательская — для вёрстки (без переносов)' });
-		ul3.createEl('li', { text: 'Только переносы — без остальных правил' });
-
+		// ─── Кнопки ────────────────────────────────────────────────────
 		const btnRow = contentEl.createEl('div');
-		btnRow.style.display = 'flex';
-		btnRow.style.gap = '8px';
-		btnRow.style.justifyContent = 'flex-end';
-		btnRow.style.marginTop = '16px';
+		btnRow.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;margin-top:16px';
 
-		const okBtn = btnRow.createEl('button', { text: 'Понятно', cls: 'mod-cta' });
+		const okBtn = btnRow.createEl('button', { text: t('welcome.okButton'), cls: 'mod-cta' });
 		okBtn.addEventListener('click', () => {
 			this.onCloseAction({});
 			this.close();
 		});
 
-		const settingsBtn = btnRow.createEl('button', { text: 'Открыть настройки' });
+		const settingsBtn = btnRow.createEl('button', { text: t('welcome.settingsButton') });
 		settingsBtn.addEventListener('click', () => {
 			this.onCloseAction({ openSettings: true });
 			this.close();

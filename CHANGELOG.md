@@ -2,6 +2,132 @@
 
 Все заметные изменения проекта. Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — по [SemVer](https://semver.org/lang/ru/).
 
+
+## [2.2.0] — 2026-11-14
+
+**Zero runtime dependencies.** `hypher` и `hyphenation.ru` заменены на
+vendor-модули. Плагин стал полностью self-contained.
+
+### Changed
+- **Vendor `hypher@0.2.5`.** Заброшенный с 2017 пакет (MIT) скопирован
+  в `src/vendor/hypher/` и переписан на TypeScript. API 1:1 —
+  `hyphenate(word): string[]`, `hyphenateText(text, minLength)`.
+  Все тесты (`hyphenator`, `real-hypher`, snapshot на 15 заметках,
+  fuzz) работают без изменений.
+- **Паттерны русского языка** — теперь из стандартного
+  `tex-hyphen/hyph-ru.tex` (MIT-подобная лицензия), 7036 паттернов
+  всех длин (2–10+). Заброшенный `hyphenation.ru@0.2.0` содержал
+  только короткие паттерны (2/3/4) — этого было недостаточно для
+  корректных переносов длинных слов.
+- **`package.json`:** секция `dependencies` удалена. В
+  `devDependencies` остались только инструменты сборки и тестов
+  (TypeScript, esbuild, Vitest, fast-check, tsx, типы).
+- **`src/hyphenator.ts`:** `import from 'hypher'` → `import from
+  './vendor/hypher'`, паттерны из `./patterns`.
+
+### Added
+- `src/vendor/hypher/index.ts` — реализация алгоритма Ляна на TS
+  (MIT, ~250 строк) с универсальным `normalizeToPattern()`, принимающим
+  любые форматы (TeX-строки, уже parsed массивы, обёртки).
+- `src/vendor/hypher/LICENSE` — MIT (оригинал + port).
+- `src/patterns/ru.json` — паттерны (7036 шт., ~1 МБ).
+- `src/patterns/LICENSE` — MIT-подобная (Language Supplements).
+- `scripts/generate-patterns.mjs` — скрипт регенерации из TeX-файла.
+- `npm run patterns:generate` — одна команда для обновления паттернов
+  из `hyphenation/tex-hyphen` (стандартный репозиторий, живой).
+
+### Removed
+- `hypher` и `hyphenation.ru` из `dependencies`.
+- `hypher.d.ts` — больше не нужен, свои типы в vendor-модуле.
+- `tests/vendor-hypher.test.ts` — временный тест-сверка npm vs vendor
+  (после миграции не имеет смысла).
+
+### Fixed
+- Формат паттернов `hyphenation.ru@0.2.0` (нет разделителя между
+  паттернами) больше не проблема — vendor-Hypher работает со
+  стандартным TeX-форматом.
+
+### Known limitations
+- **Bundle size** ~1.5–2 МБ (с паттернами). Для Obsidian-плагина —
+  норма. Если критично — можно сжать паттерны (trie в бинарнике),
+  но это отдельная задача.
+- **Обновление паттернов** требует `curl` (Windows: `curl.exe` есть
+  в Windows 10+; либо скачать `.tex` вручную и передать путь).
+- **Тесты на переносы** требуют, чтобы `src/patterns/ru.json`
+  существовал. Он в git (один раз сгенерирован), при клоне — сразу
+  доступен без `npm run patterns:generate`.
+
+## [2.1.2] — 2026-11-14
+### Added — тестирование
+- **Snapshot-тесты на реальных заметках** (`tests/real-notes/`): 15 файлов
+  — научная статья с формулами, техническая документация, README, callouts,
+  поэзия, вложенные кавычки, письмо, задачи, таблицы, эмодзи, диалоги,
+  адреса, числа, ссылки, смешанный контент. Каждый прогоняется через полный
+  пайплайн и сравнивается со снапшотом. Ловит регрессии на реалистичных данных.
+- **Fuzz-тест `protect()`** (`scripts/fuzz-protect.ts`, `npm run fuzz`):
+  - 1000 случайных строк + 1000 структурных + 1 большой текст (100 КБ);
+  - инвариант `restore(protect(t)) === t` для любого входа;
+  - проверка отсутствия невосстановленных плейсхолдеров;
+  - проверка идемпотентности `protect(restore(masked)) === masked`;
+  - проверка double-restore;
+  - детерминированный seed для воспроизведения;
+  - `npm run fuzz:long` — 10000 итераций + 10 МБ;
+  - CI-воркфлоу `.github/workflows/fuzz.yml` — еженедельно + вручную.
+- **Performance benchmarks** (`tests/bench/pipeline.bench.ts`, `npm run bench`):
+  - applyFull на 1 КБ / 10 КБ / 100 КБ / 1 МБ;
+  - с переносами и без;
+  - protect отдельно;
+  - applyPipeline без protect;
+  - цель — отслеживать регрессии при добавлении правил.
+
+### Изменения в devDependencies
+- `tsx@^4.19.0` — для запуска `.ts` скриптов (fuzz).
+
+## [2.1.1] — 2026-11-14
+### Fixed
+- `protect.ts`: санитизация пользовательских `\uE000`/`\uE001`
+  в исходном тексте (сдвиг в `\uE010`/`\uE011`), чтобы они не путались
+  с внутренними плейсхолдерами. Гарантирует roundtrip
+  `restore(protect(t).masked) === t` для любого `t`, включая текст
+  с PUA-последовательностями. Обнаружено fuzz-тестом.
+
+## [2.1.0] — 2026-11-14
+
+**Локализация.** Все сообщения вынесены из TypeScript в JSON-файлы с загрузкой при инициализации. Поддержка ru / en / be. Пользователь может править переводы без пересборки плагина.
+
+### Added
+- **Локализация ru / en / be.**
+  - Все UI-строки — в `locales/{ru,en,be}.json` (плоские ключи: `"commands.applyHyphens"`, `"settings.groups.symbols"`).
+  - Плейсхолдеры с интерполяцией: `"notices.applied": "применено замен — {count}."`.
+  - Загрузка при `onload()`: сначала бандл-версия (всегда в `main.js`), затем файл `<plugin>/locales/<locale>.json` — если есть, перекрывает бандл.
+- **Выбор языка** в настройках: `Авто` / `Русский` / `English` / `Беларуская`.
+  - `Авто` — по `localStorage.getItem('language')` Obsidian, fallback на `navigator.language`, затем `en`.
+  - Переключение языка мгновенно перерисовывает вкладку настроек и статус-бар.
+- **`src/i18n/index.ts`** — загрузчик и функция `t(key, params?)`.
+  - `loadLocales(app, pluginDir)` — читает `<plugin>/locales/*.json` через `vault.adapter.read`.
+  - `t('settings.groups.symbols')` → строка на текущем языке.
+  - `t('notices.applied', { count: 5 })` → `"применено замен — 5."`.
+- **Редактирование переводов без пересборки** — пользователь может изменить `locales/ru.json` в папке плагина и нажать `Reload` в Obsidian. Настройка `Язык интерфейса` перерисует UI сразу.
+- **`esbuild.config.mjs`** — копирование `locales/` в `release/rutypograph-ob/locales/`.
+- **`tsconfig.json`** — `"resolveJsonModule": true` для импорта JSON.
+
+### Changed
+- **Все строки** из `src/settings-tab.ts`, `src/preview-modal.ts`, `src/welcome-modal.ts`, `src/confirm-modal.ts`, `src/typography.ts`, `src/transforms/custom.ts`, `main.ts` вынесены в `locales/*.json`.
+- **`ConfirmModal`** теперь принимает 6 параметров: `(app, title, message, confirmLabel, cancelLabel, onConfirm)` — добавлен `cancelLabel` для локализации кнопки «Отмена».
+- **`src/i18n/`** — вместо `.ts`-файлов со строками теперь один `index.ts` с загрузчиком.
+- **`settings-tab.ts`** — все `setName`/`setDesc`/`setButtonText` используют `t('ключ')`.
+- **`preview-modal.ts`**, **`welcome-modal.ts`** — заголовки, кнопки, легенда — через `t()`.
+- **`typography.ts`**, **`transforms/custom.ts`** — все `Notice` через `t()`.
+
+### Fixed
+- Тесты обновлены под локализацию: `setLocale('ru')` в `beforeEach`, проверки Notice через `t('ключ')` вместо `includes('русский текст')`. Мок `ConfirmModal` обновлён под 6 параметров.
+- `onConfirm is not a function` в тестах — устранено.
+
+### Known limitations
+- **Команды в `Ctrl+P` не переименовываются** при смене языка без перезагрузки плагина. Obsidian `addCommand` не поддерживает переименование — стандартное ограничение. После изменения языка: `Ctrl+P → Reload app without saving`.
+- **`manifest.json.description`** не локализуется — это поле Community Plugins, обычно на английском.
+- **Беларуская локализация** — стилистически близка к русской, но возможны погрешности. Правки принимаются в `locales/be.json` (PR или локально).
+
 ## [2.0.0] — 2026-11-14
 
 **Стабильный релиз.** 40+ правил типографики, live-режим, paste-обработка, ёфикатор, пресеты, welcome-модалка. Готов к публикации в Community Plugins.

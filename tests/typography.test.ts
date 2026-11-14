@@ -2,17 +2,29 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { applyTypography, removeAllTypography, TypographerHost } from '../src/typography';
 import { DEFAULT_SETTINGS } from '../src/defaults';
 import { Notice } from './_mocks/obsidian';
+import { setLocale } from '../src/i18n';
+import { t } from '../src/i18n';
 
-// Мокаем модалки — они открывают UI, в тестах не нужны
+// ─── Мокаем модалки ────────────────────────────────────────────────────
+//
+// PreviewModal: (app, original, result, stats, isSelection, onApply, onDisablePreview)
+//   → мок вызывает onApply сразу при open().
+// ConfirmModal: (app, title, message, confirmLabel, cancelLabel, onConfirm)
+//   → мок вызывает onConfirm сразу при open().
+//
 vi.mock('../src/preview-modal', () => ({
-	PreviewModal: vi.fn().mockImplementation((_app, _orig, _res, _stats, _isSel, onApply) => ({
-		open: () => onApply()  // сразу применяем
-	}))
+	PreviewModal: vi.fn().mockImplementation(
+		(_app, _orig, _res, _stats, _isSel, onApply) => ({
+			open: () => onApply()
+		})
+	)
 }));
 vi.mock('../src/confirm-modal', () => ({
-	ConfirmModal: vi.fn().mockImplementation((_app, _t, _m, _l, onConfirm) => ({
-		open: () => onConfirm()
-	}))
+	ConfirmModal: vi.fn().mockImplementation(
+		(_app, _title, _msg, _confirmLabel, _cancelLabel, onConfirm) => ({
+			open: () => onConfirm()
+		})
+	)
 }));
 
 function makeEditor(text: string, selection = '') {
@@ -36,7 +48,7 @@ function makeHost(overrides = {}): TypographerHost {
 		app: {} as any,
 		settings: { ...DEFAULT_SETTINGS, ...overrides },
 		hypher: {
-			hyphenate: (w: string) => w.length > 5 ? [w.slice(0, 2), w.slice(2)] : [w]
+			hyphenate: (w: string) => (w.length > 5 ? [w.slice(0, 2), w.slice(2)] : [w])
 		} as any,
 		yoDictionary: {},
 		yoStatus: { loaded: false, count: 0, path: '', error: null },
@@ -44,16 +56,19 @@ function makeHost(overrides = {}): TypographerHost {
 	};
 }
 
-beforeEach(() => Notice.clear());
+beforeEach(() => {
+	Notice.clear();
+	// Тесты проверяют русские Notice-строки — принудительно ставим ru.
+	setLocale('ru');
+});
 
 describe('applyTypography', () => {
-	it('весь файл — заменяет содержимое (кавычки + переносы)', () => {
+	it('весь файл — заменяет содержимое', () => {
 		const editor = makeEditor('Он сказал "привет".');
 		const host = makeHost({ showPreview: false });
 		applyTypography(host, editor, 'full');
 		expect(editor.replaceRange).toHaveBeenCalled();
 		const newText = editor.replaceRange.mock.calls[0][0];
-		// Убираем SHY, чтобы не зависеть от фейкового hypher
 		const stripped = newText.replace(/\u00AD/g, '');
 		expect(stripped).toContain('«привет»');
 	});
@@ -68,7 +83,6 @@ describe('applyTypography', () => {
 
 	it('ничего не изменилось — Notice «Изменений не найдено»', () => {
 		const editor = makeEditor('просто текст');
-		// Отключаем ВСЕ правила, чтобы текст не менялся
 		const off: Record<string, unknown> = { showPreview: false };
 		for (const k of Object.keys(DEFAULT_SETTINGS)) {
 			if (k.startsWith('enable') && typeof (DEFAULT_SETTINGS as any)[k] === 'boolean') {
@@ -77,7 +91,7 @@ describe('applyTypography', () => {
 		}
 		const host = makeHost(off);
 		applyTypography(host, editor, 'full');
-		expect(Notice.instances.some(n => n.message.includes('Изменений не найдено'))).toBe(true);
+		expect(Notice.instances.some(n => n.message === t('notices.changesNotFound'))).toBe(true);
 	});
 
 	it('режим hyphens-only — только переносы, кавычки не трогаются', () => {
@@ -85,9 +99,7 @@ describe('applyTypography', () => {
 		const host = makeHost({ showPreview: false });
 		applyTypography(host, editor, 'hyphens-only');
 		const newText = editor.replaceRange.mock.calls[0][0];
-		// 1. SHY есть
 		expect(newText).toContain('\u00AD');
-		// 2. Кавычки остались прямыми (не «ёлочки»)
 		expect(newText).toContain('"');
 		expect(newText).not.toContain('«');
 		expect(newText).not.toContain('»');
@@ -98,9 +110,7 @@ describe('applyTypography', () => {
 		const host = makeHost({ showPreview: false });
 		applyTypography(host, editor, 'typography-only');
 		const newText = editor.replaceRange.mock.calls[0][0];
-		// SHY нет (переносы отключены)
 		expect(newText).not.toContain('\u00AD');
-		// Кавычки заменены
 		expect(newText).toContain('«кавычки»');
 	});
 
@@ -115,30 +125,22 @@ describe('applyTypography', () => {
 		const editor = makeEditor('елка');
 		const host = makeHost({ enableYo: true, showPreview: false });
 		applyTypography(host, editor, 'full');
-		expect(Notice.instances.some(n => n.message.includes('словарь не загружен'))).toBe(true);
+		// Проверяем через t() — не завязываемся на конкретную строку
+		const expected = t('notices.yoNotLoaded', { error: 'dictionary empty' });
+		expect(Notice.instances.some(n => n.message === expected)).toBe(true);
 	});
-    it('ёфикатор + ё-слово в customReplacements — без Notice', () => {
-        const editor = makeEditor('елка');
-        const host = makeHost({
-            enableYo: true,
-            showPreview: false,
-            customReplacements: 'ёлка'
-        });
-        applyTypography(host, editor, 'full');
-        expect(Notice.instances.some(n => n.message.includes('словарь не загружен'))).toBe(false);
-    });
 
-    it('ёфикатор + ё-слово в customReplacements — Notice не показывается', () => {
-	    const editor = makeEditor('елка');
-	    const host = makeHost({
-		    enableYo: true,
-		    showPreview: false,
-		    customReplacements: 'ёлка'
-	    });
-	    applyTypography(host, editor, 'full');
-	    expect(Notice.instances.some(n => n.message.includes('словарь не загружен'))).toBe(false);
-    });
-
+	it('ёфикатор + ё-слово в customReplacements — без Notice', () => {
+		const editor = makeEditor('елка');
+		const host = makeHost({
+			enableYo: true,
+			showPreview: false,
+			customReplacements: 'ёлка'
+		});
+		applyTypography(host, editor, 'full');
+		const expected = t('notices.yoNotLoaded', { error: 'dictionary empty' });
+		expect(Notice.instances.some(n => n.message === expected)).toBe(false);
+	});
 });
 
 describe('removeAllTypography', () => {
@@ -154,7 +156,7 @@ describe('removeAllTypography', () => {
 		const editor = makeEditor('чистый текст');
 		const host = makeHost();
 		removeAllTypography(host, editor);
-		expect(Notice.instances.some(n => n.message.includes('не найдено'))).toBe(true);
+		expect(Notice.instances.some(n => n.message === t('notices.noSymbols'))).toBe(true);
 	});
 
 	it('HTML-сущности тоже удаляются', () => {

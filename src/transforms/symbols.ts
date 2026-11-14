@@ -1,12 +1,20 @@
+/**
+ * Замены символов: многоточие, пунктуация, стрелки, math, копирайт,
+ * апостроф, спецсимволы, римские цифры, повторы, пробелы после знаков.
+ *
+ * ВАЖНО: convertFractions вынесен в отдельный ./fractions (полный
+ * набор из 17 дробей вместо 3).
+ */
 import type { Transform } from '../types';
 
+/** ... → … (три и более точки). */
 export const convertEllipsis: Transform = (text) => {
 	let count = 0;
 	const result = text.replace(/\.{3,}/g, () => { count++; return '…'; });
 	return { text: result, count };
 };
 
-/** fixPunctuation + #103 (?… → ?.., …,) */
+/** Схлопывание повторяющейся пунктуации + #103 (?… → ?.., …,) */
 export const fixPunctuation: Transform = (text) => {
 	let count = 0;
 	const repl = (re: RegExp, to: string) => {
@@ -20,13 +28,13 @@ export const fixPunctuation: Transform = (text) => {
 	repl(/;{2,}/g, ';');
 	repl(/:{2,}/g, ':');
 	repl(/!\?/g, '?!');
-	// #103
 	repl(/\?…/g, '?..');
 	repl(/!…/g, '!..');
 	repl(/…,/g, '…');
 	return { text, count };
 };
 
+/** Стрелки. Порядок: длинные раньше коротких. */
 export const convertArrows: Transform = (text) => {
 	let count = 0;
 	const inc = (r: string): (() => string) => () => { count++; return r; };
@@ -37,6 +45,7 @@ export const convertArrows: Transform = (text) => {
 	return { text: result, count };
 };
 
+/** Математические символы. Порядок: `!=` до `!` и т.д. */
 export const convertMathSymbols: Transform = (text) => {
 	let count = 0;
 	const inc = (r: string): (() => string) => () => { count++; return r; };
@@ -46,6 +55,7 @@ export const convertMathSymbols: Transform = (text) => {
 	return { text: result, count };
 };
 
+/** (c) → ©, (tm) → ™, (r) → ®. Регистронезависимо. */
 export const convertCopyright: Transform = (text) => {
 	let count = 0;
 	const map: Record<string, string> = { c: '©', tm: '™', r: '®' };
@@ -56,16 +66,7 @@ export const convertCopyright: Transform = (text) => {
 	return { text: result, count };
 };
 
-export const convertFractions: Transform = (text) => {
-	let count = 0;
-	const map: Record<string, string> = { '1/2': '½', '1/4': '¼', '3/4': '¾' };
-	const result = text.replace(
-		/(?<![\dа-яёa-z])(1\/2|1\/4|3\/4)(?![\dа-яёa-z])/gi,
-		(m) => { count++; return map[m] ?? m; }
-	);
-	return { text: result, count };
-};
-
+/** Апостроф `'` → `’` (U+2019) между буквами. */
 export const convertApostrophe: Transform = (text) => {
 	let count = 0;
 	const result = text.replace(
@@ -75,6 +76,7 @@ export const convertApostrophe: Transform = (text) => {
 	return { text: result, count };
 };
 
+/** Спецсимволы: №№ → №, пробел после …, …,. */
 export const convertSymbolsMisc: Transform = (text) => {
 	let count = 0;
 	text = text.replace(/№\s*№/g, () => { count++; return '№'; });
@@ -83,13 +85,14 @@ export const convertSymbolsMisc: Transform = (text) => {
 	return { text, count };
 };
 
+/** Удаление BOM в начале текста. alwaysOn — тумблера нет. */
 export const removeBOM: Transform = (text) => {
 	const cleaned = text.replace(/^\uFEFF/, '');
 	return { text: cleaned, count: cleaned !== text ? 1 : 0 };
 };
 
 /**
- * #4: Римские числительные (кириллица → латиница).
+ * Римские числительные (кириллица → латиница).
  * Х (U+0425) → X, х → x, І (U+0406) → I, і → i.
  * Только для последовательностей ≥2 символов из набора.
  * Не трогает С (кириллическая) — слишком частая в тексте.
@@ -111,7 +114,7 @@ export const convertRomanNumerals: Transform = (text) => {
 	return { text: result, count };
 };
 
-/** #24: Удаление повторов слова: «и и» → «и». */
+/** Удаление повторов слова: «и и» → «и». */
 export const removeWordRepeats: Transform = (text) => {
 	let count = 0;
 	const result = text.replace(
@@ -122,7 +125,7 @@ export const removeWordRepeats: Transform = (text) => {
 };
 
 /**
- * #30–34: Принудительный пробел после знаков `: , ; ! ? …`,
+ * Принудительный пробел после знаков `: , ; ! ? …`,
  * если за ними сразу буква (без пробела).
  * Не трогает цифры (`1,5`), точки (`.`) — там сокращения и десятичные.
  */
@@ -136,7 +139,7 @@ export const forceSpacesAfterPunct: Transform = (text) => {
 };
 
 /**
- * #18: Нормализация NBSP → пробел в начале пайплайна.
+ * Нормализация NBSP → пробел перед обработкой.
  * Полезно для строгой идемпотентности (все NBSP расставит заново).
  * По умолчанию ВЫКЛЮЧЕНО — теряет пользовательские NBSP.
  */

@@ -1,15 +1,25 @@
 {
   "name": "rutypograph-ob",
-  "version": "1.5.0",
+  "version": "2.1.0",
   "description": "Типографика для русского текста в Obsidian",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "deploy": "node scripts/deploy.mjs",
+    "build:deploy": "npm run build && npm run deploy",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "bench": "vitest bench",
+    "fuzz": "tsx scripts/fuzz-protect.ts",
+    "fuzz:long": "tsx scripts/fuzz-protect.ts --iterations 10000 --big-size 10_000_000",
+    "patterns:generate": "curl -fsSL -o /tmp/hyph-ru.tex https://raw.githubusercontent.com/hyphenation/tex-hyphen/master/hyph-utf8/tex/generic/hyph-utf8/patterns/tex/hyph-ru.tex && node scripts/generate-patterns.mjs /tmp/hyph-ru.tex"
   },
   "keywords": [],
   "author": "Yuri Rodionov",
@@ -24,10 +34,7 @@
     "vitest": "^2.1.0",
     "@vitest/ui": "^2.1.0",
     "@vitest/coverage-v8": "^2.1.0",
-    "fast-check": "^3.23.0"
-  },
-  "dependencies": {
-    "hypher": "^0.2.5",
-    "hyphenation.ru": "^0.2.0"
+    "fast-check": "^3.23.0",
+    "tsx": "^4.19.0"
   }
 }

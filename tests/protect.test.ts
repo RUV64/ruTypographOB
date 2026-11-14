@@ -102,13 +102,27 @@ describe('protect — точность матчинга', () => {
 		expect(masked).toBe('просто "текст"');
 	});
 
-    it('PUA в исходнике сохраняется как есть (не путается с плейсхолдерами)', () => {
+    it('PUA в исходнике санитизируется, restore возвращает оригинал', () => {
 	    const text = 'Обычный \uE000999\uE001 текст';
 	    const { masked, restore } = protect(text, '');
-	    // PUA в исходнике не матчится protect'ом → остаётся в masked
-	    expect(masked).toBe(text);
-	    // restore не должен «съесть» PUA: idx 999 за границей store → остаётся как есть
+	    // protect сдвигает пользовательские PUA, чтобы не путать их
+	    // со своими плейсхолдерами → в masked \uE010/\uE011.
+	    expect(masked).toBe('Обычный \uE010999\uE011 текст');
+	    // restore возвращает оригинал: сначала раскрывает наши плейсхолдеры,
+	    // потом возвращает \uE010 → \uE000, \uE011 → \uE001.
 	    expect(restore(masked)).toBe(text);
+    });
+
+    it('PUA с несуществующим idx остаётся в restored', () => {
+	    // Тот же текст, но проверяем, что restore не «съест» данные.
+	    const text = 'Обычный \uE000999\uE001 текст';
+	    const { masked, restore } = protect(text, '');
+	    expect(restore(masked)).toBe(text);
+	    // Восстановленный текст содержит оригинальные \uE000/\uE001,
+	    // а не наши \uE010/\uE011.
+	    expect(restore(masked)).toContain('\uE000999\uE001');
+	    expect(restore(masked)).not.toContain('\uE010');
+	    expect(restore(masked)).not.toContain('\uE011');
     });
 });
 

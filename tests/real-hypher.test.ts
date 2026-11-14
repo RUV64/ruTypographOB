@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import type Hypher from 'hypher';
+import type { Hypher } from '../src/vendor/hypher';
 import { createHypher } from '../src/hyphenator';
 import { addSoftHyphens } from '../src/transforms/hyphens';
 import { settings } from './_helpers';

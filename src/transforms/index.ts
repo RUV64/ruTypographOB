@@ -1,21 +1,56 @@
+/**
+ * Декларативный пайплайн трансформаций.
+ *
+ * Идея: вместо 35 if-блоков в applyTypography — массив PIPELINE
+ * с записями { name, enabledKey, transform }. applyPipeline проходит
+ * по массиву, применяет включённые правила и собирает статистику.
+ *
+ * Преимущества:
+ *   • добавить правило = одна строка в PIPELINE + функция в transforms/;
+ *   • легко тестировать: applyPipeline(text, ctx) — чистая функция;
+ *   • статистика «какое правило сколько заменило» — бесплатно.
+ *
+ * Порядок в PIPELINE КРИТИЧЕН:
+ *   1. BOM и нормализация NBSP — первыми, до всего.
+ *   2. Символы (ellipsis, punctuation, arrows, ...) — меняют символы.
+ *   3. Числа и валюта — работают с цифрами до join*.
+ *   4. Расширенные тире — до переносов (иначе «80-90-е» станет
+ *      «80-90-е» с SHY внутри чисел).
+ *   5. Мягкие переносы — вставляют SHY внутрь слов; SHY не входит
+ *      в [а-яё], поэтому последующие join* слово «не видят».
+ *   6. join* — склейки через NBSP.
+ *   7. Расширенные NBSP — после join* (там уже стоят NBSP).
+ *   8. Диалоговые тире, кавычки — префиксы и обёртки.
+ *   9. Ёфикатор — после всех замен (готовый текст).
+ *  10. cleanupSpaces — финальная косметика.
+ *  11. Пользовательские замены — самый последний.
+ */
 import type {
 	StatEntry, Transform, TransformContext, TransformToggleKey
 } from '../types';
+
 import {
 	convertEllipsis, fixPunctuation, convertArrows, convertMathSymbols,
-	convertCopyright, convertFractions, convertApostrophe,
+	convertCopyright, convertApostrophe,
 	convertSymbolsMisc, removeBOM, convertRomanNumerals,
 	removeWordRepeats, forceSpacesAfterPunct, normalizeNbsp
 } from './symbols';
+
+// convertFractions — из ./fractions (полный набор 17 дробей).
+import { convertFractions } from './fractions';
+
 import {
 	formatNumbers, convertCurrency, fixOrdinals, convertIsoDates,
 	joinMillionsNbsp, convertPhones, joinNumberAnyWord, sentenceEndNbsp
 } from './numbers';
+
 import { addSoftHyphens } from './hyphens';
+
 import {
 	joinFunctionWords, joinParticles, joinAddressParts, joinReferences,
 	joinUnits, joinNumberWords, joinParentheses, joinShortWords
 } from './joins';
+
 import { convertDialogueDashes, extendDashes } from './dashes';
 import { convertQuotes } from './quotes';
 import { cleanupSpaces } from './spaces';
@@ -23,6 +58,7 @@ import { extendedNbsp } from './extended-nbsp';
 import { applyYo } from './yo';
 import { applyCustomReplacements } from './custom';
 
+// ─── Реэкспорт для тестов и внешнего использования ──────────────────
 export {
 	convertEllipsis, fixPunctuation, convertArrows, convertMathSymbols,
 	convertCopyright, convertFractions, convertApostrophe,
@@ -37,6 +73,13 @@ export {
 	extendedNbsp, applyYo, applyCustomReplacements
 };
 
+/**
+ * Запись пайплайна.
+ *   • name — человекочитаемое имя (для статистики в превью-модалке);
+ *   • enabledKey — ключ настройки (undefined = alwaysOn);
+ *   • alwaysOn — выполнять всегда, игнорируя настройки (BOM);
+ *   • transform — сама функция.
+ */
 export interface PipelineEntry {
 	name: string;
 	enabledKey?: TransformToggleKey;
@@ -44,11 +87,15 @@ export interface PipelineEntry {
 	transform: Transform;
 }
 
+/**
+ * Пайплайн. Порядок критичен — см. комментарий в шапке файла.
+ */
 export const PIPELINE: ReadonlyArray<PipelineEntry> = [
+	// ─── 1. Служебные alwaysOn ──────────────────────────────────────
 	{ name: 'BOM',                    alwaysOn: true,                          transform: removeBOM },
 	{ name: 'Нормализация NBSP',      enabledKey: 'enableNormalizeNbsp',      transform: normalizeNbsp },
 
-	// Символы
+	// ─── 2. Символы ────────────────────────────────────────────────
 	{ name: 'Многоточие',             enabledKey: 'enableEllipsis',           transform: convertEllipsis },
 	{ name: 'Пунктуация',             enabledKey: 'enablePunctuation',        transform: fixPunctuation },
 	{ name: 'Стрелки',                enabledKey: 'enableArrows',             transform: convertArrows },
@@ -61,7 +108,7 @@ export const PIPELINE: ReadonlyArray<PipelineEntry> = [
 	{ name: 'Повторы слов',           enabledKey: 'enableWordRepeats',        transform: removeWordRepeats },
 	{ name: 'Пробелы после знаков',   enabledKey: 'enableForceSpaces',        transform: forceSpacesAfterPunct },
 
-	// Числа и валюта
+	// ─── 3. Числа и валюта ────────────────────────────────────────
 	{ name: 'Формат чисел',           enabledKey: 'enableNumberFormatting',   transform: formatNumbers },
 	{ name: 'Валюта',                 enabledKey: 'enableCurrency',           transform: convertCurrency },
 	{ name: 'Порядковые',             enabledKey: 'enableOrdinals',           transform: fixOrdinals },
@@ -69,15 +116,15 @@ export const PIPELINE: ReadonlyArray<PipelineEntry> = [
 	{ name: 'Телефоны',               enabledKey: 'enablePhones',             transform: convertPhones },
 	{ name: 'Млн/млрд',               enabledKey: 'enableMillionsNbsp',       transform: joinMillionsNbsp },
 
-	// Тире
+	// ─── 4. Тире (расширенные) ───────────────────────────────────
 	{ name: 'Расширенные тире',       enabledKey: 'enableExtendedDashes',     transform: extendDashes },
 
-	// Переносы
+	// ─── 5. Переносы ─────────────────────────────────────────────
 	{ name: 'Мягкие переносы',        enabledKey: 'enableSoftHyphens',        transform: addSoftHyphens },
 
-	// Склейки
+	// ─── 6. Склейки ──────────────────────────────────────────────
 	{ name: 'Служебные слова',        enabledKey: 'enableFunctionWords',      transform: joinFunctionWords },
-    { name: 'Короткие слова',         enabledKey: 'enableShortWordsJoin',     transform: joinShortWords },
+	{ name: 'Короткие слова',         enabledKey: 'enableShortWordsJoin',     transform: joinShortWords },
 	{ name: 'Частицы',                enabledKey: 'enableParticles',          transform: joinParticles },
 	{ name: 'Адресные части',         enabledKey: 'enableAddressParts',       transform: joinAddressParts },
 	{ name: 'Ссылки',                 enabledKey: 'enableReferences',         transform: joinReferences },
@@ -86,24 +133,37 @@ export const PIPELINE: ReadonlyArray<PipelineEntry> = [
 	{ name: 'Скобки',                 enabledKey: 'enableParentheses',        transform: joinParentheses },
 	{ name: 'NBSP после числа',       enabledKey: 'enableNumberAnyWord',      transform: joinNumberAnyWord },
 
-	// NBSP
+	// ─── 7. Расширенные NBSP ─────────────────────────────────────
 	{ name: 'Инициалы, §, P.S.',      enabledKey: 'enableExtendedNbsp',       transform: extendedNbsp },
 	{ name: 'NBSP в конце фразы',     enabledKey: 'enableSentenceEndNbsp',    transform: sentenceEndNbsp },
 
-	// Диалоговые тире, кавычки
+	// ─── 8. Тире и кавычки ────────────────────────────────────────
 	{ name: 'Диалоговые тире',        enabledKey: 'enableDialogueDashes',     transform: convertDialogueDashes },
 	{ name: 'Кавычки',                enabledKey: 'enableQuotes',             transform: convertQuotes },
 
-	// Ёфикатор
+	// ─── 9. Ёфикатор ─────────────────────────────────────────────
 	{ name: 'Ёфикатор',               enabledKey: 'enableYo',                 transform: applyYo },
 
-	// Пробелы
+	// ─── 10. Пробелы ─────────────────────────────────────────────
 	{ name: 'Лишние пробелы',         enabledKey: 'enableSpaceCleanup',       transform: cleanupSpaces },
 
-	// Замены
+	// ─── 11. Пользовательские замены ─────────────────────────────
 	{ name: 'Пользовательские замены', enabledKey: 'enableCustomReplacements', transform: applyCustomReplacements }
 ];
 
+/**
+ * Прогоняет текст через все включённые трансформации.
+ *
+ * Логика:
+ *   1. Для каждой записи PIPELINE:
+ *      • alwaysOn → выполнить;
+ *      • enabledKey → проверить ctx.settings[enabledKey];
+ *      • иначе → выполнить (нет ключа — нечего проверять).
+ *   2. Применить transform(current, ctx).
+ *   3. Если count > 0 — добавить в статистику.
+ *
+ * Возвращает финальный текст и массив { name, count } для модалки.
+ */
 export function applyPipeline(
 	text: string,
 	ctx: TransformContext
@@ -111,6 +171,10 @@ export function applyPipeline(
 	const stats: StatEntry[] = [];
 	let current = text;
 	for (const entry of PIPELINE) {
+		// Пропускаем, если:
+		//   • не alwaysOn И
+		//   • есть enabledKey И
+		//   • соответствующая настройка выключена.
 		if (!entry.alwaysOn && entry.enabledKey && !ctx.settings[entry.enabledKey]) continue;
 		const result = entry.transform(current, ctx);
 		if (result.count > 0) stats.push({ name: entry.name, count: result.count });

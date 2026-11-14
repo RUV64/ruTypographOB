@@ -46,7 +46,7 @@ export class Setting {
 
 export class Modal {
 	app: App;
-	contentEl: HTMLElement = document.createElement('div') as any;
+	contentEl: MockElement = new MockElement();
 	constructor(app: App) { this.app = app; }
 	open() {}
 	close() {}
@@ -60,3 +60,58 @@ export function normalizePath(p: string): string { return p; }
 
 export class TFile { path = ''; }
 export class TAbstractFile { path = ''; }
+
+/**
+ * Мок HTMLElement с достаточной эмуляцией для модалок.
+ * Реальный Obsidian использует HTMLElement, но в Node.js его нет.
+ */
+class MockElement {
+	tagName: string;
+	textContent = '';
+	children: MockElement[] = [];
+	style: Record<string, string> = {};
+	classList: { add: (...c: string[]) => void; remove: (...c: string[]) => void };
+	private attrs: Record<string, string> = {};
+	private listeners: Record<string, Array<() => void>> = {};
+
+	constructor(tag = 'div') {
+		this.tagName = tag.toLowerCase();
+		this.classList = {
+			add: (...c: string[]) => { this.attrs['_class'] = c.join(' '); },
+			remove: () => { /* noop */ }
+		};
+	}
+
+	createEl(tag: string, opts?: { text?: string; cls?: string }): MockElement {
+		const el = new MockElement(tag);
+		if (opts?.text) el.textContent = opts.text;
+		if (opts?.cls) el.attrs['_class'] = opts.cls;
+		this.children.push(el);
+		return el;
+	}
+
+	createSpan(opts?: { text?: string }): MockElement {
+		return this.createEl('span', opts);
+	}
+
+	createDiv(opts?: { text?: string; cls?: string }): MockElement {
+		return this.createEl('div', opts);
+	}
+
+	empty(): void { this.children = []; this.textContent = ''; }
+
+	setAttribute(k: string, v: string): void { this.attrs[k] = v; }
+	addClass(c: string): void { this.attrs['_class'] = (this.attrs['_class'] ?? '') + ' ' + c; }
+
+	addEventListener(evt: string, cb: () => void): void {
+		(this.listeners[evt] ??= []).push(cb);
+	}
+
+	click(): void {
+		for (const cb of this.listeners['click'] ?? []) cb();
+	}
+
+	appendChild(child: MockElement): void { this.children.push(child); }
+}
+
+

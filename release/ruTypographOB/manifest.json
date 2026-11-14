@@ -1,9 +1,0 @@
-{
-  "id": "ruTypographOB",
-  "name": "ruTypographOB",
-  "version": "1.6.1",
-  "minAppVersion": "1.0.0",
-  "description": "Типографика для русского текста: мягкие переносы, неразрывные пробелы, кавычки, числа, валюта, ёфикатор и пользовательские замены.",
-  "author": "Yuri Rodionov",
-  "isDesktopOnly": false
-}

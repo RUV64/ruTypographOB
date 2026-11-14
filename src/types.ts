@@ -1,10 +1,35 @@
-import type Hypher from 'hypher';
+/**
+ * Типы, общие для плагина.
+ *
+ * Файл — только декларации, без исполняемого кода. TypeScript стирает
+ * его целиком при компиляции, поэтому в coverage он показывает 0%
+ * и исключён из порога в vitest.config.ts.
+ */
+import type { Hypher } from './vendor/hypher';
+import type { LanguageSetting } from './i18n';
 
+/**
+ * Настройки плагина. Плоская структура намеренно:
+ *   • удобно для Object.assign({}, DEFAULT, loaded) при загрузке;
+ *   • удобно для keyof в createToggle;
+ *   • вложенные объекты потребовали бы deep merge при апгрейде
+ *     (а иначе загруженное перезаписало бы дефолт целиком).
+ *
+ * Поля сгруппированы по логическим блокам через комментарии —
+ * реальной группировки на уровне типа нет.
+ */
 export interface RushyfenSettings {
-	// Переносы
+	// ─── Переносы ───────────────────────────────────────────────────────
 	enableSoftHyphens: boolean;
+	/**
+	 * Минимальная длина слова для расстановки мягких переносов.
+	 * Стандарт русского — 5 (2 символа слева + 3 справа или наоборот).
+	 * Слова короче не разбиваются (Hypher сам это делает, но плагин
+	 * дополнительно проверяет для экономии циклов).
+	 */
 	minWordLength: number;
-	// Пробелы и склейки
+
+	// ─── Пробелы и склейки ──────────────────────────────────────────────
 	enableFunctionWords: boolean;
 	enableParticles: boolean;
 	enableAddressParts: boolean;
@@ -12,8 +37,10 @@ export interface RushyfenSettings {
 	enableUnits: boolean;
 	enableNumberWords: boolean;
 	enableParentheses: boolean;
+	/** Удаление двойных пробелов, пробелов перед пунктуацией и т.п. */
 	enableSpaceCleanup: boolean;
-	// Символы
+
+	// ─── Символы ────────────────────────────────────────────────────────
 	enableEllipsis: boolean;
 	enablePunctuation: boolean;
 	enableArrows: boolean;
@@ -22,22 +49,27 @@ export interface RushyfenSettings {
 	enableFractions: boolean;
 	enableApostrophe: boolean;
 	enableSymbolsMisc: boolean;
-	// Числа и валюта
+
+	// ─── Числа и валюта ─────────────────────────────────────────────────
 	enableNumberFormatting: boolean;
 	enableCurrency: boolean;
 	enableOrdinals: boolean;
 	enableIsoDates: boolean;
 	enableMillionsNbsp: boolean;
 	enablePhones: boolean;
-	// Кавычки и тире
+
+	// ─── Кавычки и тире ─────────────────────────────────────────────────
 	enableQuotes: boolean;
 	enableDialogueDashes: boolean;
 	enableExtendedDashes: boolean;
-	// A9
+
+	// ─── Расширенные NBSP (A9) ──────────────────────────────────────────
 	enableExtendedNbsp: boolean;
-	// A11
+
+	// ─── Ёфикатор (A11) ─────────────────────────────────────────────────
 	enableYo: boolean;
-	// Волна 2
+
+	// ─── Волна 2 ────────────────────────────────────────────────────────
 	enableRomanNumerals: boolean;
 	enableWordRepeats: boolean;
 	enableForceSpaces: boolean;
@@ -45,32 +77,95 @@ export interface RushyfenSettings {
 	enableSentenceEndNbsp: boolean;
 	enableCommaBeforeConj: boolean;
 	enableNormalizeNbsp: boolean;
-	// Дополнительно
+
+	// ─── Дополнительно ──────────────────────────────────────────────────
 	enableCustomReplacements: boolean;
+	/** Пользовательские правила замен: regex/plain/!защита/ё-слово. */
 	customReplacements: string;
+	/** true = Unicode-символы (\u00A0), false = HTML-сущности (&nbsp;). */
 	useUnicodeEntities: boolean;
+	/** Показывать превью-модалку перед применением. */
 	showPreview: boolean;
+	/** Путь к папке с yo.json относительно папки плагина. */
 	yoDictionaryPath: string;
-	// Live-режим
+
+	// ─── Live-режим ─────────────────────────────────────────────────────
 	enableLiveMode: boolean;
+	/**
+	 * Символы, после ввода которых срабатывает live-обработка.
+	 * Строка, а не массив — удобнее хранить в data.json.
+	 * Каждый символ строки — триггер. Пробел в начале — самый частый.
+	 */
 	liveTriggerChars: string;
-	// Paste
+
+	// ─── Paste ──────────────────────────────────────────────────────────
 	enablePasteTypograph: boolean;
-	// Welcome
+
+	// ─── Welcome ────────────────────────────────────────────────────────
 	welcomeShown: boolean;
+
+	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: boolean;
+
+	// ─── Локализация ────────────────────────────────────────────────────
+	language: LanguageSetting;
 }
 
-export interface TransformResult { text: string; count: number; }
+/**
+ * Результат одной трансформации.
+ *
+ *   text  — новый текст (может совпадать со входным)
+ *   count — сколько замен сделано (0 — не трогал)
+ *
+ * Единый формат для всех transforms позволяет applyPipeline собирать
+ * статистику без дублирования логики подсчёта.
+ */
+export interface TransformResult {
+	text: string;
+	count: number;
+}
+
+/**
+ * Контекст, доступный каждой трансформации.
+ * Передаётся как второй аргумент в Transform.
+ */
 export interface TransformContext {
 	settings: RushyfenSettings;
 	hypher: Hypher;
 	yoDictionary: Record<string, string>;
 }
-export type Transform = (text: string, ctx: TransformContext) => TransformResult;
-export interface StatEntry { name: string; count: number; }
-export interface YoDictionaryStatus { loaded: boolean; count: number; path: string; error: string | null; }
 
+/**
+ * Сигнатура transform-функции.
+ * Простые трансформации могут игнорировать ctx — TS позволяет
+ * функции с меньшим числом параметров там, где ожидается большее.
+ */
+export type Transform = (text: string, ctx: TransformContext) => TransformResult;
+
+/** Запись статистики для превью-модалки. */
+export interface StatEntry {
+	name: string;
+	count: number;
+}
+
+/** Состояние загрузки словаря ёфикатора (для UI). */
+export interface YoDictionaryStatus {
+	loaded: boolean;
+	count: number;
+	path: string;
+	error: string | null;
+}
+
+/**
+ * Ключи настроек, которые управляют трансформациями.
+ *
+ * Явный union вместо mapped type: читаемее в IDE, не включает
+ * служебные поля (language, welcomeShown, showPreview, useUnicodeEntities
+ * — это UI-настройки, а не трансформации).
+ *
+ * Проверка при компиляции: если добавили новое поле в PIPELINE, но
+ * забыли добавить в этот union — TS ругнётся.
+ */
 export type TransformToggleKey =
 	| 'enableSoftHyphens' | 'enableFunctionWords' | 'enableParticles'
 	| 'enableAddressParts' | 'enableReferences' | 'enableUnits'
