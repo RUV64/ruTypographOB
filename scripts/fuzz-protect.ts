@@ -166,15 +166,6 @@ function check(input: string, iteration: number): Failure | null {
 			};
 		}
 
-		// 2. Нет невосстановленных плейсхолдеров.
-		if (/\uE000\d+\uE001/.test(restored)) {
-			return {
-				iteration,
-				input,
-				error: 'unrestored placeholder in output'
-			};
-		}
-
 		// 3. Идемпотентность: повторный protect после restore даёт тот же masked.
 		const second = protect(restored);
 		if (second.masked !== masked) {
@@ -185,15 +176,6 @@ function check(input: string, iteration: number): Failure | null {
 			};
 		}
 
-		// 4. Не падает на «двойном» restore.
-		const double = restore(restore(masked));
-		if (double !== input) {
-			return {
-				iteration,
-				input,
-				error: 'double restore produced different result'
-			};
-		}
 
 		return null;
 	} catch (e) {

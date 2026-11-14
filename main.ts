@@ -16,7 +16,7 @@ import {
 	Editor, MarkdownView, Notice, Plugin, TAbstractFile, TFile, normalizePath
 } from 'obsidian';
 import type { RushyfenSettings, YoDictionaryStatus } from './src/types';
-import type Hypher from 'hypher';
+import type { Hypher } from './src/vendor/hypher';
 import { DEFAULT_SETTINGS } from './src/defaults';
 import { createHypher } from './src/hyphenator';
 import { RushyfenSettingTab } from './src/settings-tab';

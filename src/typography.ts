@@ -21,7 +21,7 @@
  * applyTypography с фейковым hypher без Obsidian App.
  */
 import { App, Editor, Notice } from 'obsidian';
-import type Hypher from 'hypher';
+import type { Hypher } from './vendor/hypher';
 import type { RushyfenSettings, YoDictionaryStatus } from './types';
 import { protect } from './protect';
 import { toUnicode, fromUnicode } from './format';

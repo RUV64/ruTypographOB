@@ -1,21 +1,18 @@
 /**
- * Фабрика Hypher.
+ * Фабрика Hypher (vendor).
  *
- * Создаётся ОДИН раз в onload() — паттерны русского языка большие
- * (~500 КБ после парсинга в память), пересоздание на каждую команду
- * неоправданно.
+ * Раньше: import Hypher from 'hypher';
+ * Сейчас: свой модуль src/vendor/hypher (MIT, скопирован из заброшенного
+ * пакета hypher@0.2.5 и переписан на TypeScript).
  *
- * Конструктор Hypher принимает russianPatterns — объект-обёртку
- * { patterns, leftmin, rightmin } из hyphenation.ru. Hypher сам читает
- * эти поля и настраивает алгоритм Ляна.
- *
- * Если пакет hyphenation.ru обновится и поменяет формат — правится
- * только этот файл. Все остальные модули работают с типом Hypher,
- * не с конкретными паттернами.
+ * Что изменилось:
+ *   • hypher убран из package.json — supply-chain риск нулевой;
+ *   • паттерны русского языка — в src/patterns/ru.json (вшиты в бандл);
+ *   • API 1:1: hyphenate(word) → string[].
  */
-import Hypher from 'hypher';
-import russianPatterns from 'hyphenation.ru';
+import { Hypher } from './vendor/hypher';
+import { RUSSIAN_PATTERNS } from './patterns';
 
 export function createHypher(): Hypher {
-	return new Hypher(russianPatterns);
+	return new Hypher(RUSSIAN_PATTERNS);
 }

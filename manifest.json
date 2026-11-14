@@ -1,9 +1,9 @@
 {
   "id": "rutypograph-ob",
   "name": "ruTypographOB",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "minAppVersion": "1.0.0",
-  "description": "Типографика для русского текста в Obsidian: 40+ правил, мягкие переносы, live-режим, ёфикатор, paste-обработка, вложенные кавычки, пресеты и пользовательские замены.",
+  "description": "Типографика для русского текста в Obsidian: 40+ правил, live-режим, ёфикатор, paste-обработка, вложенные кавычки, пресеты, пользовательские замены. Локализация ru/en/be. Zero runtime dependencies.",
   "author": "Yuri Rodionov",
   "isDesktopOnly": false
 }

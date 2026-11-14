@@ -429,6 +429,16 @@ src/
 4. Добавьте тумблер в `settings-tab.ts`.
 5. Добавьте тест в `tests/transforms/*.test.ts`.
 
+### Обновление паттернов переносов
+
+Паттерны генерируются из стандартного TeX-репозитория
+[`hyphenation/tex-hyphen`](https://github.com/hyphenation/tex-hyphen)
+(обновляется сообществом TeX).
+
+```bash
+npm run patterns:generate
+npm test -- tests/hyphenator.test.ts tests/real-hypher.test.ts
+```
 ---
 
 ## Зависимости
@@ -445,14 +455,22 @@ src/
   "@vitest/ui": "^2.1.0",
   "@vitest/coverage-v8": "^2.1.0",
   "fast-check": "^3.23.0"
-},
-"dependencies": {
-  "hypher": "^0.2.5",
-  "hyphenation.ru": "^0.2.0"
 }
 ```
+**Runtime:** нет. Плагин — self-contained.
 
+**Vendor (в `src/`):**
+- `src/vendor/hypher/` — алгоритм Ляна для переносов (MIT, из
+  `bramstein/hypher`, переписан на TypeScript).
+- `src/patterns/ru.json` — 7036 паттернов русского языка (генерируются
+  из `tex-hyphen/hyph-ru.tex` через `npm run patterns:generate`).
+
+**Обновление паттернов** (раз в год или при выходе новой версии `hyph-ru.tex`):
+```bash
+npm run patterns:generate
+npm test -- tests/hyphenator.test.ts tests/real-hypher.test.ts
 ---
+```
 
 ## Сборка
 

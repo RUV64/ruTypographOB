@@ -5,7 +5,7 @@
  * его целиком при компиляции, поэтому в coverage он показывает 0%
  * и исключён из порога в vitest.config.ts.
  */
-import type Hypher from 'hypher';
+import type { Hypher } from './vendor/hypher';
 import type { LanguageSetting } from './i18n';
 
 /**

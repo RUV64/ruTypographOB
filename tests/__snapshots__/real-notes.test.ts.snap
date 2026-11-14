@@ -35,62 +35,45 @@ console.log(user.name); // "Иван"
 \`\`\`
 
 Параметры:
-- id (number) — идентификатор
- options (object?) — опции запроса
 
->[!warning] Deprecated
->В версии 2,0 метод getUser() будет удалён. Используйте users.get().
+- \`id\` (number) — идентификатор
+- \`options\` (object?) — опции запроса
+
+> [!warning] Deprecated
+> В версии 2,0 метод \`getUser()\` будет удалён. Используйте \`users.get()\`.
 
 Пример curl:
+
 \`\`\`bash
 curl -X GET https://api.example.com/users/42
 \`\`\`
+"
+`;
 
-\`\`\`text
-### \`tests/real-notes/03-readme.md\`
-\`\`\`
+exports[`Real notes — snapshot > 03-readme.md 1`] = `
+"# Проект
 
-\`\`\`markdown
-# Проект
 Простой README с **жирным**, *курсивом* и \`кодом\`.
+
 ## Установка
-\`\`\`
 
 \`\`\`bash
 npm install
 npm run build
 \`\`\`
+
 ## Возможности
-| Функция |	Статус |
-| --- | --- |
-| Типографика	| ✅ |
-| Ёфикатор	| ⚠️ |
+
+| Функция | Статус |
+|---------|--------|
+| Типографика | ✅ |
+| Ёфикатор | ⚠️ |
 
 ## Лицензия
-MIT. См. [LICENSE](https://license/).
+
+MIT. См. [LICENSE](LICENSE).
+
 Автор — © 2024 «Иван Петров».
-
-
-### \`tests/real-notes/04-notes-callouts.md\`
-\`\`\`text
-\`\`\`markdown
-# Рабочие заметки
-
-> [!note] Важное
-> Не забыть про "собеседование" в среду.
-
-> [!tip]- Секрет
-> Используйте \`Ctrl+Shift+T\` для быстрого применения.
-
-> [!warning] Осторожно
-> Не удаляйте файл \`data.json\` — потеряете настройки.
-
-> [!danger]
-> **Не коммитьте** API-ключи в репозиторий!
-\`\`\`
-
-
-
 "
 `;
 

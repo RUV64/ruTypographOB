@@ -165,10 +165,18 @@ describe('protect — property-based', () => {
 	    expect(restore(masked)).toBe(text);
     });
 
-    it('PUA в исходнике сохраняется как есть (не путается с плейсхолдерами)', () => {
+    it('PUA в исходнике санитизируется, restore возвращает оригинал', () => {
 	    const text = 'Обычный \uE000999\uE001 текст';
 	    const { masked, restore } = protect(text, '');
-	    expect(masked).toBe(text);
+	    // Санитизация: \uE000 → \uE010, \uE001 → \uE011.
+	    expect(masked).toBe('Обычный \uE010999\uE011 текст');
+	    // Roundtrip: restore возвращает оригинал.
+	    expect(restore(masked)).toBe(text);
+    });
+
+    it('PUA-последовательность из нескольких плейсхолдеров', () => {
+	    const text = '\uE0000\uE001 \uE0001\uE001';
+	    const { masked, restore } = protect(text, '');
 	    expect(restore(masked)).toBe(text);
     });
 
