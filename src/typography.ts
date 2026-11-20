@@ -8,11 +8,7 @@
  *
  * Общая схема для всех режимов:
  *   выделение или весь файл
- *      → protect (маскировка)
- *      → toUnicode (нормализация NBSP/SHY)
- *      → applyPipeline (трансформации)
- *      → fromUnicode (обратная нормализация)
- *      → restore (раскрытие плейсхолдеров)
+ *      → processTypographText (protect → normalize → pipeline → restore)
  *      → превью-модалка (опционально)
  *      → replaceEditorContent / replaceSelection
  *
@@ -23,14 +19,15 @@
 import { App, Editor, Notice } from 'obsidian';
 import type { Hypher } from './vendor/hypher';
 import type { RushyfenSettings, YoDictionaryStatus } from './types';
-import { protect } from './protect';
-import { toUnicode, fromUnicode } from './format';
 import { replaceEditorContent } from './editor';
-import { applyPipeline } from './transforms';
 import { PreviewModal } from './preview-modal';
 import { ConfirmModal } from './confirm-modal';
 import { addSoftHyphens } from './transforms/hyphens';
 import { t } from './i18n';
+import { processTypographText } from './core/processor';
+import type { TypographyMode } from './core/settings';
+
+export type { TypographyMode } from './core/settings';
 
 /**
  * Что функциям нужно от плагина. Структурная типизация —
@@ -50,61 +47,24 @@ export interface TypographerHost {
 	saveSettings(): Promise<void>;
 }
 
-export type TypographyMode = 'hyphens-only' | 'full' | 'typography-only';
-
 /**
  * Прогоняет текст через пайплайн без применения к редактору.
  * Возвращает новый текст + статистику (для превью).
- *
- * Режим регулируется через effectiveSettings — временную копию
- * настроек, где:
- *   • hyphens-only    → все boolean-правила кроме enableSoftHyphens = false;
- *   • typography-only → enableSoftHyphens = false;
- *   • full            → без изменений.
- *
- * Копия нужна, чтобы не менять this.settings (иначе следующий вызов
- * «Применить типографику» унаследовал бы ослабленные настройки).
  */
 function runPipeline(
 	host: TypographerHost,
 	targetText: string,
 	mode: TypographyMode
 ): { text: string; stats: import('./types').StatEntry[] } {
-	const { masked, restore } = protect(
+	return processTypographText(
 		targetText,
-		host.settings.customReplacements || ''
+		{
+			settings: host.settings,
+			hypher: host.hypher,
+			yoDictionary: host.yoDictionary
+		},
+		{ mode }
 	);
-	let text = toUnicode(masked);
-
-	// ─── Настройки «на один вызов» ──────────────────────────────────────
-	const effectiveSettings: RushyfenSettings = { ...host.settings };
-
-	if (mode === 'hyphens-only') {
-		// Выключаем ВСЕ boolean-правила, кроме enableSoftHyphens.
-		// `as unknown as Record<string, boolean>` — обход TS,
-		// потому что в RushyfenSettings есть не-boolean поля (minWordLength,
-		// customReplacements, language, yoDictionaryPath, liveTriggerChars).
-		// Проверка typeof === 'boolean' гарантирует, что мы трогаем
-		// только тумблеры, но TS не выводит это из keyof.
-		for (const k of Object.keys(effectiveSettings) as (keyof RushyfenSettings)[]) {
-			if (typeof effectiveSettings[k] === 'boolean' && k !== 'enableSoftHyphens') {
-				(effectiveSettings as unknown as Record<string, boolean>)[k] = false;
-			}
-		}
-		effectiveSettings.enableSoftHyphens = true;
-	} else if (mode === 'typography-only') {
-		effectiveSettings.enableSoftHyphens = false;
-	}
-
-	const { text: transformed, stats } = applyPipeline(text, {
-		settings: effectiveSettings,
-		hypher: host.hypher,
-		yoDictionary: host.yoDictionary
-	});
-
-	text = fromUnicode(transformed, host.settings.useUnicodeEntities);
-	text = restore(text);
-	return { text, stats };
 }
 
 /**

@@ -1081,6 +1081,180 @@ var RushyfenSettingTab = class extends import_obsidian.PluginSettingTab {
 // src/typography.ts
 var import_obsidian5 = require("obsidian");
 
+// src/editor.ts
+function replaceEditorContent(editor, newText) {
+  var _a;
+  const lastLine = editor.lineCount() - 1;
+  const lastCh = ((_a = editor.getLine(lastLine)) != null ? _a : "").length;
+  editor.replaceRange(
+    newText,
+    { line: 0, ch: 0 },
+    { line: lastLine, ch: lastCh }
+  );
+}
+
+// src/preview-modal.ts
+var import_obsidian2 = require("obsidian");
+var PreviewModal = class extends import_obsidian2.Modal {
+  constructor(app, original, result, stats, isSelection, onApply, onDisablePreview) {
+    super(app);
+    this.original = original;
+    this.result = result;
+    this.stats = stats;
+    this.isSelection = isSelection;
+    this.onApply = onApply;
+    this.onDisablePreview = onDisablePreview;
+  }
+  onOpen() {
+    var _a, _b;
+    const { contentEl } = this;
+    contentEl.empty();
+    const total = this.stats.reduce((sum, s) => sum + s.count, 0);
+    const context = this.isSelection ? t("preview.contextSelection") : t("preview.contextAll");
+    contentEl.createEl("h2", { text: t("preview.title", { context, total }) });
+    if (this.stats.length > 0) {
+      contentEl.createEl("h3", { text: t("preview.changesByRule") });
+      const ul = contentEl.createEl("ul");
+      for (const { name, count } of this.stats) {
+        ul.createEl("li", { text: `${name}: ${count}` });
+      }
+    }
+    const origLines = this.original.split("\n");
+    const newLines = this.result.split("\n");
+    const maxLines = Math.max(origLines.length, newLines.length);
+    const changes = [];
+    for (let i = 0; i < maxLines; i++) {
+      const b = (_a = origLines[i]) != null ? _a : "";
+      const a = (_b = newLines[i]) != null ? _b : "";
+      if (b !== a)
+        changes.push({ no: i + 1, before: b, after: a });
+    }
+    if (changes.length > 0) {
+      contentEl.createEl("h3", { text: t("preview.changedLines") });
+      const header = contentEl.createEl("div");
+      header.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;font-weight:bold;opacity:0.7";
+      header.createEl("div", { text: t("preview.columnBefore") });
+      header.createEl("div", { text: t("preview.columnAfter") });
+      const MAX_SHOW = 20;
+      for (const change of changes.slice(0, MAX_SHOW)) {
+        const row = contentEl.createEl("div");
+        row.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;font-size:0.9em";
+        const left = row.createEl("div");
+        left.style.cssText = "padding:4px;background:rgba(255,80,80,0.08);border-left:2px solid var(--text-error);white-space:pre-wrap;word-break:break-word;color:var(--text-error)";
+        left.textContent = `\u2212 ${this.escapeVisible(change.before)}`;
+        const right = row.createEl("div");
+        right.style.cssText = "padding:4px;background:rgba(80,200,80,0.08);border-left:2px solid var(--text-success);white-space:pre-wrap;word-break:break-word;color:var(--text-success)";
+        right.textContent = `+ ${this.escapeVisible(change.after)}`;
+      }
+      if (changes.length > MAX_SHOW) {
+        contentEl.createEl("div", {
+          text: t("preview.moreLines", { n: changes.length - MAX_SHOW })
+        });
+      }
+      contentEl.createEl("p", { text: t("preview.legend") });
+    }
+    const btnRow = contentEl.createEl("div");
+    btnRow.style.cssText = "display:flex;gap:8px;justify-content:flex-end;margin-top:16px";
+    const applyBtn = btnRow.createEl("button", { text: t("preview.apply"), cls: "mod-cta" });
+    applyBtn.addEventListener("click", () => {
+      this.onApply();
+      this.close();
+    });
+    const cancelBtn = btnRow.createEl("button", { text: t("preview.cancel") });
+    cancelBtn.addEventListener("click", () => this.close());
+    const disableRow = contentEl.createEl("div");
+    disableRow.style.marginTop = "12px";
+    const checkboxId = `rutypograph-disable-preview-${Date.now()}`;
+    const checkbox = disableRow.createEl("input", { type: "checkbox" });
+    checkbox.id = checkboxId;
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked)
+        this.onDisablePreview();
+    });
+    disableRow.createEl("label", {
+      text: t("preview.dontShowAgain"),
+      attr: { for: checkboxId }
+    });
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+  /**
+   * Визуализация невидимых символов.
+   *   \u00A0 → ␣ (символ «открытый прямоугольник» U+2423)
+   *   \u00AD → ¬ (символ «not sign» U+00AC)
+   *
+   * Замены только для отображения — оригинальный текст не меняется.
+   */
+  escapeVisible(text) {
+    return text.replace(/\u00A0/g, "\u2423").replace(/\u00AD/g, "\xAC");
+  }
+};
+
+// src/confirm-modal.ts
+var import_obsidian3 = require("obsidian");
+var ConfirmModal = class extends import_obsidian3.Modal {
+  constructor(app, title, message, confirmLabel, cancelLabel, onConfirm) {
+    super(app);
+    this.title = title;
+    this.message = message;
+    this.confirmLabel = confirmLabel;
+    this.cancelLabel = cancelLabel;
+    this.onConfirm = onConfirm;
+  }
+  onOpen() {
+    const { contentEl } = this;
+    contentEl.createEl("h2", { text: this.title });
+    contentEl.createEl("p", { text: this.message });
+    const btnRow = contentEl.createEl("div");
+    btnRow.style.cssText = "display:flex;gap:8px;justify-content:flex-end;margin-top:16px";
+    const okBtn = btnRow.createEl("button", { text: this.confirmLabel, cls: "mod-warning" });
+    okBtn.addEventListener("click", () => {
+      this.onConfirm();
+      this.close();
+    });
+    const cancelBtn = btnRow.createEl("button", { text: this.cancelLabel });
+    cancelBtn.addEventListener("click", () => this.close());
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+};
+
+// src/constants.ts
+var NBSP = "\xA0";
+var SHY = "\xAD";
+
+// src/transforms/hyphens.ts
+var addSoftHyphens = (text, ctx) => {
+  const minLen = ctx.settings.minWordLength;
+  let count = 0;
+  const result = text.replace(/([а-яё\u00AD]+(?:-[а-яё\u00AD]+)*)/gi, (word) => {
+    if (word.includes(SHY))
+      return word;
+    const processed = word.split("-").map((part) => {
+      if (part.length < minLen)
+        return part;
+      const hyphenated = ctx.hypher.hyphenate(part);
+      if (hyphenated.length === 1)
+        return part;
+      return hyphenated.join(SHY);
+    }).join("-");
+    if (processed !== word)
+      count++;
+    return processed;
+  });
+  return { text: result, count };
+};
+
+// src/utils/regex.ts
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function patternWithFlexibleSpaces(escaped) {
+  return /\s/.test(escaped) ? escaped.replace(/\s+/g, "\\s+") : escaped;
+}
+
 // src/protect.ts
 function protect(text, customReplacements = "", protectMathJax = true) {
   const store = [];
@@ -1109,8 +1283,8 @@ function protect(text, customReplacements = "", protectMathJax = true) {
       const [wrong, right] = hasArrow ? body.split("->").map((s) => s.trim()) : [body, null];
       if (!wrong)
         continue;
-      const escaped = wrong.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const pattern = /\s/.test(wrong) ? escaped.replace(/\s+/g, "\\s+") : escaped;
+      const escaped = escapeRegex(wrong);
+      const pattern = patternWithFlexibleSpaces(escaped);
       const re = new RegExp(`(?<![\u0430-\u044F\u0451a-z])${pattern}(?![\u0430-\u044F\u0451a-z])`, "gi");
       masked = masked.replace(re, (m) => put(right !== null ? right : m));
     }
@@ -1143,10 +1317,6 @@ function protect(text, customReplacements = "", protectMathJax = true) {
   };
 }
 
-// src/constants.ts
-var NBSP = "\xA0";
-var SHY = "\xAD";
-
 // src/format.ts
 function toUnicode(text) {
   return text.replace(/&nbsp;/gi, NBSP).replace(/&shy;/gi, SHY);
@@ -1155,18 +1325,6 @@ function fromUnicode(text, useUnicodeEntities) {
   if (useUnicodeEntities)
     return text;
   return text.replace(/\u00A0/g, "&nbsp;").replace(/\u00AD/g, "&shy;");
-}
-
-// src/editor.ts
-function replaceEditorContent(editor, newText) {
-  var _a;
-  const lastLine = editor.lineCount() - 1;
-  const lastCh = ((_a = editor.getLine(lastLine)) != null ? _a : "").length;
-  editor.replaceRange(
-    newText,
-    { line: 0, ch: 0 },
-    { line: lastLine, ch: lastCh }
-  );
 }
 
 // src/transforms/symbols.ts
@@ -1523,28 +1681,6 @@ var sentenceEndNbsp = (text) => {
     }
   );
   return { text, count };
-};
-
-// src/transforms/hyphens.ts
-var addSoftHyphens = (text, ctx) => {
-  const minLen = ctx.settings.minWordLength;
-  let count = 0;
-  const result = text.replace(/([а-яё\u00AD]+(?:-[а-яё\u00AD]+)*)/gi, (word) => {
-    if (word.includes(SHY))
-      return word;
-    const processed = word.split("-").map((part) => {
-      if (part.length < minLen)
-        return part;
-      const hyphenated = ctx.hypher.hyphenate(part);
-      if (hyphenated.length === 1)
-        return part;
-      return hyphenated.join(SHY);
-    }).join("-");
-    if (processed !== word)
-      count++;
-    return processed;
-  });
-  return { text: result, count };
 };
 
 // src/transforms/joins.ts
@@ -1951,7 +2087,7 @@ var applyYo = (text, ctx) => {
   for (const [eWord, yoWord] of Object.entries(dict)) {
     if (!eWord || !yoWord)
       continue;
-    const escaped = eWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escaped = escapeRegex(eWord);
     const regex = new RegExp(`(?<![\u0430-\u044F\u0451a-z])${escaped}(?![\u0430-\u044F\u0451a-z])`, "gi");
     text = text.replace(regex, (match) => {
       count++;
@@ -1965,7 +2101,7 @@ var applyYo = (text, ctx) => {
 };
 
 // src/transforms/custom.ts
-var import_obsidian2 = require("obsidian");
+var import_obsidian4 = require("obsidian");
 var applyCustomReplacements = (text, ctx) => {
   const original = text;
   const lines = ctx.settings.customReplacements.split("\n");
@@ -1994,12 +2130,12 @@ var applyCustomReplacements = (text, ctx) => {
           const regex = new RegExp(match[1], match[2] || "g");
           text = text.replace(regex, right);
         } catch (e) {
-          new import_obsidian2.Notice(t("errors.regexError", { regex: left }));
+          new import_obsidian4.Notice(t("errors.regexError", { regex: left }));
           console.error("Rushyfen:", e);
         }
       }
     } else {
-      const regex = new RegExp(left.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+      const regex = new RegExp(escapeRegex(left), "g");
       text = text.replace(regex, right);
     }
   }
@@ -2071,160 +2207,55 @@ function applyPipeline(text, ctx) {
   return { text: current, stats };
 }
 
-// src/preview-modal.ts
-var import_obsidian3 = require("obsidian");
-var PreviewModal = class extends import_obsidian3.Modal {
-  constructor(app, original, result, stats, isSelection, onApply, onDisablePreview) {
-    super(app);
-    this.original = original;
-    this.result = result;
-    this.stats = stats;
-    this.isSelection = isSelection;
-    this.onApply = onApply;
-    this.onDisablePreview = onDisablePreview;
-  }
-  onOpen() {
-    var _a, _b;
-    const { contentEl } = this;
-    contentEl.empty();
-    const total = this.stats.reduce((sum, s) => sum + s.count, 0);
-    const context = this.isSelection ? t("preview.contextSelection") : t("preview.contextAll");
-    contentEl.createEl("h2", { text: t("preview.title", { context, total }) });
-    if (this.stats.length > 0) {
-      contentEl.createEl("h3", { text: t("preview.changesByRule") });
-      const ul = contentEl.createEl("ul");
-      for (const { name, count } of this.stats) {
-        ul.createEl("li", { text: `${name}: ${count}` });
-      }
+// src/core/settings.ts
+var PIPELINE_TOGGLE_KEYS = new Set(
+  PIPELINE.map((entry) => entry.enabledKey).filter((key) => Boolean(key))
+);
+function getEffectiveSettingsForMode(settings, mode) {
+  if (mode === "full")
+    return { ...settings };
+  const effective = { ...settings };
+  if (mode === "hyphens-only") {
+    for (const key of PIPELINE_TOGGLE_KEYS) {
+      effective[key] = false;
     }
-    const origLines = this.original.split("\n");
-    const newLines = this.result.split("\n");
-    const maxLines = Math.max(origLines.length, newLines.length);
-    const changes = [];
-    for (let i = 0; i < maxLines; i++) {
-      const b = (_a = origLines[i]) != null ? _a : "";
-      const a = (_b = newLines[i]) != null ? _b : "";
-      if (b !== a)
-        changes.push({ no: i + 1, before: b, after: a });
-    }
-    if (changes.length > 0) {
-      contentEl.createEl("h3", { text: t("preview.changedLines") });
-      const header = contentEl.createEl("div");
-      header.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;font-weight:bold;opacity:0.7";
-      header.createEl("div", { text: t("preview.columnBefore") });
-      header.createEl("div", { text: t("preview.columnAfter") });
-      const MAX_SHOW = 20;
-      for (const change of changes.slice(0, MAX_SHOW)) {
-        const row = contentEl.createEl("div");
-        row.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;font-size:0.9em";
-        const left = row.createEl("div");
-        left.style.cssText = "padding:4px;background:rgba(255,80,80,0.08);border-left:2px solid var(--text-error);white-space:pre-wrap;word-break:break-word;color:var(--text-error)";
-        left.textContent = `\u2212 ${this.escapeVisible(change.before)}`;
-        const right = row.createEl("div");
-        right.style.cssText = "padding:4px;background:rgba(80,200,80,0.08);border-left:2px solid var(--text-success);white-space:pre-wrap;word-break:break-word;color:var(--text-success)";
-        right.textContent = `+ ${this.escapeVisible(change.after)}`;
-      }
-      if (changes.length > MAX_SHOW) {
-        contentEl.createEl("div", {
-          text: t("preview.moreLines", { n: changes.length - MAX_SHOW })
-        });
-      }
-      contentEl.createEl("p", { text: t("preview.legend") });
-    }
-    const btnRow = contentEl.createEl("div");
-    btnRow.style.cssText = "display:flex;gap:8px;justify-content:flex-end;margin-top:16px";
-    const applyBtn = btnRow.createEl("button", { text: t("preview.apply"), cls: "mod-cta" });
-    applyBtn.addEventListener("click", () => {
-      this.onApply();
-      this.close();
-    });
-    const cancelBtn = btnRow.createEl("button", { text: t("preview.cancel") });
-    cancelBtn.addEventListener("click", () => this.close());
-    const disableRow = contentEl.createEl("div");
-    disableRow.style.marginTop = "12px";
-    const checkboxId = `rutypograph-disable-preview-${Date.now()}`;
-    const checkbox = disableRow.createEl("input", { type: "checkbox" });
-    checkbox.id = checkboxId;
-    checkbox.addEventListener("change", () => {
-      if (checkbox.checked)
-        this.onDisablePreview();
-    });
-    disableRow.createEl("label", {
-      text: t("preview.dontShowAgain"),
-      attr: { for: checkboxId }
-    });
+    effective.enableSoftHyphens = true;
+    return effective;
   }
-  onClose() {
-    this.contentEl.empty();
-  }
-  /**
-   * Визуализация невидимых символов.
-   *   \u00A0 → ␣ (символ «открытый прямоугольник» U+2423)
-   *   \u00AD → ¬ (символ «not sign» U+00AC)
-   *
-   * Замены только для отображения — оригинальный текст не меняется.
-   */
-  escapeVisible(text) {
-    return text.replace(/\u00A0/g, "\u2423").replace(/\u00AD/g, "\xAC");
-  }
-};
+  effective.enableSoftHyphens = false;
+  return effective;
+}
 
-// src/confirm-modal.ts
-var import_obsidian4 = require("obsidian");
-var ConfirmModal = class extends import_obsidian4.Modal {
-  constructor(app, title, message, confirmLabel, cancelLabel, onConfirm) {
-    super(app);
-    this.title = title;
-    this.message = message;
-    this.confirmLabel = confirmLabel;
-    this.cancelLabel = cancelLabel;
-    this.onConfirm = onConfirm;
+// src/core/processor.ts
+function processTypographText(text, ctx, options = {}) {
+  const { masked, restore } = protect(text, ctx.settings.customReplacements || "");
+  let normalized = toUnicode(masked);
+  let effectiveSettings = ctx.settings;
+  if (options.mode) {
+    effectiveSettings = getEffectiveSettingsForMode(ctx.settings, options.mode);
+  } else if (options.skipHyphens) {
+    effectiveSettings = { ...ctx.settings, enableSoftHyphens: false };
   }
-  onOpen() {
-    const { contentEl } = this;
-    contentEl.createEl("h2", { text: this.title });
-    contentEl.createEl("p", { text: this.message });
-    const btnRow = contentEl.createEl("div");
-    btnRow.style.cssText = "display:flex;gap:8px;justify-content:flex-end;margin-top:16px";
-    const okBtn = btnRow.createEl("button", { text: this.confirmLabel, cls: "mod-warning" });
-    okBtn.addEventListener("click", () => {
-      this.onConfirm();
-      this.close();
-    });
-    const cancelBtn = btnRow.createEl("button", { text: this.cancelLabel });
-    cancelBtn.addEventListener("click", () => this.close());
-  }
-  onClose() {
-    this.contentEl.empty();
-  }
-};
+  const { text: transformed, stats } = applyPipeline(normalized, {
+    settings: effectiveSettings,
+    hypher: ctx.hypher,
+    yoDictionary: ctx.yoDictionary
+  });
+  normalized = fromUnicode(transformed, ctx.settings.useUnicodeEntities);
+  return { text: restore(normalized), stats };
+}
 
 // src/typography.ts
 function runPipeline(host, targetText, mode) {
-  const { masked, restore } = protect(
+  return processTypographText(
     targetText,
-    host.settings.customReplacements || ""
+    {
+      settings: host.settings,
+      hypher: host.hypher,
+      yoDictionary: host.yoDictionary
+    },
+    { mode }
   );
-  let text = toUnicode(masked);
-  const effectiveSettings = { ...host.settings };
-  if (mode === "hyphens-only") {
-    for (const k of Object.keys(effectiveSettings)) {
-      if (typeof effectiveSettings[k] === "boolean" && k !== "enableSoftHyphens") {
-        effectiveSettings[k] = false;
-      }
-    }
-    effectiveSettings.enableSoftHyphens = true;
-  } else if (mode === "typography-only") {
-    effectiveSettings.enableSoftHyphens = false;
-  }
-  const { text: transformed, stats } = applyPipeline(text, {
-    settings: effectiveSettings,
-    hypher: host.hypher,
-    yoDictionary: host.yoDictionary
-  });
-  text = fromUnicode(transformed, host.settings.useUnicodeEntities);
-  text = restore(text);
-  return { text, stats };
 }
 function applyTypography(host, editor, mode) {
   const selection = editor.getSelection();
@@ -2799,18 +2830,16 @@ var RuTypographOBPlugin = class extends import_obsidian8.Plugin {
    *   Для paste — берётся из настроек (по умолчанию ставит).
    */
   processText(text, opts = {}) {
-    const { masked, restore } = protect(text, this.settings.customReplacements || "");
-    let t2 = toUnicode(masked);
-    const effective = { ...this.settings };
-    if (opts.skipHyphens)
-      effective.enableSoftHyphens = false;
-    const { text: transformed } = applyPipeline(t2, {
-      settings: effective,
-      hypher: this.hypher,
-      yoDictionary: this.yoDictionary
-    });
-    t2 = fromUnicode(transformed, this.settings.useUnicodeEntities);
-    return restore(t2);
+    const { text: processed } = processTypographText(
+      text,
+      {
+        settings: this.settings,
+        hypher: this.hypher,
+        yoDictionary: this.yoDictionary
+      },
+      { skipHyphens: opts.skipHyphens }
+    );
+    return processed;
   }
   // ─── Словари и настройки ────────────────────────────────────────────
   /** Папка плагина (для загрузки yo.json и locales). */

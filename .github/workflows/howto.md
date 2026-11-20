@@ -1,11 +1,36 @@
-# 1. Обновите версию в manifest.json (например, на 1.3.0)
-# 2. Добавьте запись в versions.json
-# 3. Закоммитьте
-git add manifest.json versions.json
-git commit -m "chore: release 1.3.0"
-git push
-# 4. Создайте тег
-git tag v1.3.0
-git push origin v1.3.0
+# Релиз плагина ruTypographOB
 
-# GitHub Actions автоматически соберёт main.js и прикрепит main.js + manifest.json к релизу.
+1. Обновите версию во всех файлах:
+   - `package.json` → `"version": "X.Y.Z"`
+   - `manifest.json` → `"version": "X.Y.Z"`
+   - `versions.json` → добавьте `"X.Y.Z": "1.0.0"` (или актуальный `minAppVersion`)
+2. Обновите `CHANGELOG.md` (перенесите изменения из `Unreleased` в секцию версии).
+3. Проверьте сборку и тесты локально:
+   ```bash
+   npm ci
+   npm test
+   npm run build
+   ```
+4. Закоммитьте и отправьте изменения:
+   ```bash
+   git add package.json manifest.json versions.json CHANGELOG.md
+   git commit -m "chore: release X.Y.Z"
+   git push
+   ```
+5. Создайте и отправьте тег:
+   ```bash
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
+   ```
+
+## Артефакты релиза
+
+После `npm run build` (production) формируются:
+- `release/rutypograph-ob-v.X.Y.Z/rutypograph-ob/` — папка плагина (`main.js`, `manifest.json`, `data/`, `locales/`, `styles.css` при наличии)
+- `release/rutypograph-ob-v.X.Y.Z.zip` — архив, внутри которого находится папка `rutypograph-ob`
+
+GitHub Actions workflow `Release` автоматически собирает проект по тегу `v*` и прикрепляет к GitHub Release:
+- `release/rutypograph-ob-v.X.Y.Z.zip`
+- `release/rutypograph-ob-v.X.Y.Z/rutypograph-ob/main.js`
+- `release/rutypograph-ob-v.X.Y.Z/rutypograph-ob/manifest.json`
+- `release/rutypograph-ob-v.X.Y.Z/rutypograph-ob/styles.css` (если файл существует)

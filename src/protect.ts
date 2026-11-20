@@ -67,6 +67,8 @@
  *                            отключайте, только если уверены, что \( и \[ —
  *                            обычные экранированные скобки в ваших заметках)
  */
+import { escapeRegex, patternWithFlexibleSpaces } from './utils/regex';
+
 export function protect(
 	text: string,
 	customReplacements: string = '',
@@ -243,9 +245,9 @@ export function protect(
 			if (!wrong) continue;
 
 			// Экранирование regex-спецсимволов в фразе.
-			const escaped = wrong.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+			const escaped = escapeRegex(wrong);
 			// Фразы с пробелами: `все люди` → `все\s+люди`.
-			const pattern = /\s/.test(wrong) ? escaped.replace(/\s+/g, '\\s+') : escaped;
+			const pattern = patternWithFlexibleSpaces(escaped);
 			// Границы слова.
 			const re = new RegExp(`(?<![а-яёa-z])${pattern}(?![а-яёa-z])`, 'gi');
 

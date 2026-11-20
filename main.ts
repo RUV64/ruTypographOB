@@ -22,9 +22,7 @@ import { createHypher } from './src/hyphenator';
 import { RushyfenSettingTab } from './src/settings-tab';
 import { applyTypography, removeAllTypography, TypographerHost } from './src/typography';
 import { loadYoDictionary } from './src/dictionaries';
-import { protect } from './src/protect';
-import { toUnicode, fromUnicode } from './src/format';
-import { applyPipeline } from './src/transforms';
+import { processTypographText } from './src/core/processor';
 import { computeProtectedLines } from './src/live-protect';
 import { WelcomeModal } from './src/welcome-modal';
 import { loadLocales, resolveLocale, setLocale, t } from './src/i18n';
@@ -435,19 +433,16 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	 *   Для paste — берётся из настроек (по умолчанию ставит).
 	 */
 	private processText(text: string, opts: { skipHyphens?: boolean } = {}): string {
-		const { masked, restore } = protect(text, this.settings.customReplacements || '');
-		let t = toUnicode(masked);
-		const effective: RushyfenSettings = { ...this.settings };
-		if (opts.skipHyphens) effective.enableSoftHyphens = false;
-
-		const { text: transformed } = applyPipeline(t, {
-			settings: effective,
-			hypher: this.hypher,
-			yoDictionary: this.yoDictionary
-		});
-
-		t = fromUnicode(transformed, this.settings.useUnicodeEntities);
-		return restore(t);
+		const { text: processed } = processTypographText(
+			text,
+			{
+				settings: this.settings,
+				hypher: this.hypher,
+				yoDictionary: this.yoDictionary
+			},
+			{ skipHyphens: opts.skipHyphens }
+		);
+		return processed;
 	}
 
 	// ─── Словари и настройки ────────────────────────────────────────────
