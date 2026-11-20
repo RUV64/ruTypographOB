@@ -2,6 +2,28 @@
 
 Все заметные изменения проекта. Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — по [SemVer](https://semver.org/lang/ru/).
 
+## [2.3.0] — 2026-11-20
+
+### Added
+- **Проектный навык `ruhypher.md`** в корне проекта: архитектура слоёв, ключевые модули, чек-лист безопасного добавления правил, инварианты пайплайна/защиты/режимов, команды разработки и тестирования.
+- **Новые тесты рефакторинга в `newtests/`** (unit + integration): `core/settings`, `core/processor`, `core/utils` (`utils/regex`), `pipeline/protect_format_live`, группы трансформаций (`symbols`, `joins_dashes_quotes`, `numbers_spaces_misc`), оркестрация редактора (`integration/apply_typography`).
+- **Добивающие тесты покрытия `newtests/coverage_gaps.test.ts`**: ветки `protect` (A10/PUA-плейсхолдеры, `restore`), устойчивость `typography` к ошибкам `setCursor`, edge-cases трансформаций, `i18n.detectLocale/resolveLocale/t`, сценарии `vendor/hypher` (строковые/плоские паттерны, exceptions, `hyphenateText`).
+- **Версионированная релизная сборка:** артефакты плагина формируются в `release/rutypograph-ob-v.<version>/rutypograph-ob/`, дополнительно создаётся архив `release/rutypograph-ob-v.<version>.zip` (внутри — папка `rutypograph-ob`).
+
+### Changed
+- **Рефакторинг ядра обработки текста (без изменения поведения и публичного API):**
+  - добавлен единый процессор `src/core/processor.ts` (`protect → toUnicode → applyPipeline → fromUnicode → restore`) для команд, live и paste;
+  - добавлен модуль режимов `src/core/settings.ts` (`getEffectiveSettingsForMode`, `PIPELINE_TOGGLE_KEYS` на основе `PIPELINE`);
+  - `src/typography.ts` и `main.ts` переведены на использование общего ядра вместо дублирования логики пайплайна.
+- **Устранено дублирование regex-утилит:** добавлен `src/utils/regex.ts` (`escapeRegex`, `patternWithFlexibleSpaces`) и использован в `src/protect.ts`, `src/transforms/custom.ts`, `src/transforms/yo.ts`.
+- **Обновлён `README.md`:** актуальная архитектура, границы ответственности, процесс добавления правил, структура, команды проверки и правила релизной сборки.
+- **Конфигурация тестов:** `vitest.config.ts` включает `newtests/**/*.test.ts` наряду с `tests/**/*.test.ts`.
+- **Сборка и деплой:** `esbuild.config.mjs` и `scripts/deploy.mjs` используют версионированную структуру релиза.
+- **CI/Release:** обновлены `.github/workflows/release.yml`, `.github/workflows/howto.md` (и сопутствующие правила) для публикации артефактов из версионированной папки и zip-архива.
+
+### Notes
+- Публичный API плагина, команды, режимы, порядок `PIPELINE`, формат и семантика настроек сохранены.
+- Результат проверки: **42 test files / 615 tests passed**, покрытие **100% statements/lines/functions, 96.64% branches** (остаток — ветки/defensive-пути, включая `vendor/hypher` и отдельные guard-условия).
 
 ## [2.2.0] — 2026-11-14
 

@@ -19,6 +19,7 @@
  */
 import { NBSP } from '../constants';
 import type { Transform } from '../types';
+import { escapeRegex } from '../utils/regex';
 
 export const applyYo: Transform = (text, ctx) => {
 	let count = 0;
@@ -41,7 +42,7 @@ export const applyYo: Transform = (text, ctx) => {
 	for (const [eWord, yoWord] of Object.entries(dict)) {
 		if (!eWord || !yoWord) continue;
 
-		const escaped = eWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		const escaped = escapeRegex(eWord);
 		const regex = new RegExp(`(?<![а-яёa-z])${escaped}(?![а-яёa-z])`, 'gi');
 
 		text = text.replace(regex, (match) => {

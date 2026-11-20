@@ -23,6 +23,7 @@
 import { Notice } from 'obsidian';
 import type { Transform } from '../types';
 import { t } from '../i18n';
+import { escapeRegex } from '../utils/regex';
 
 export const applyCustomReplacements: Transform = (text, ctx) => {
 	const original = text;
@@ -71,10 +72,8 @@ export const applyCustomReplacements: Transform = (text, ctx) => {
 			}
 		} else {
 			// ─── Plain-режим ────────────────────────────────────────
-			// Экранируем все regex-спецсимволы, чтобы строка сматчилась
-			// буквально. Набор: . * + ? ^ $ { } ( ) | [ ] \ — полный,
-			// без пропусков (частая ошибка — забыть `]`).
-			const regex = new RegExp(left.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+			// Экранируем все regex-спецсимволы, чтобы строка сматчилась буквально.
+			const regex = new RegExp(escapeRegex(left), 'g');
 			text = text.replace(regex, right);
 		}
 	}

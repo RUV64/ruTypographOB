@@ -13,22 +13,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
+
       - name: Install dependencies
         run: npm ci
+
       - name: Build
         run: npm run build
+
+      - name: Resolve version
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          # Файлы, которые Obsidian скачивает при установке плагина.
-          # Если добавите styles.css — допишите сюда.
           files: |
-            main.js
-            manifest.json
+            release/rutypograph-ob-v.${{ steps.version.outputs.version }}.zip
+            release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/main.js
+            release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/manifest.json
+            release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/styles.css
+          fail_on_unmatched_files: false
           generate_release_notes: true
           draft: false
           prerelease: false

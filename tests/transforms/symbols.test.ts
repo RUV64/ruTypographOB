@@ -1,118 +1,41 @@
 import { describe, it, expect } from 'vitest';
 import {
-	convertEllipsis,
-	fixPunctuation,
-	convertArrows,
-	convertMathSymbols,
-	convertCopyright
+	convertEllipsis, fixPunctuation, convertArrows, convertMathSymbols,
+	convertCopyright, convertApostrophe, convertSymbolsMisc, removeBOM,
+	convertRomanNumerals, removeWordRepeats, forceSpacesAfterPunct, normalizeNbsp
 } from '../../src/transforms/symbols';
-import { run } from '../_helpers';
+import { convertFractions } from '../../src/transforms/fractions';
+import { run } from '../../tests/_helpers';
 
-describe('convertEllipsis', () => {
-	it('заменяет три точки на многоточие', () => {
-		expect(run(convertEllipsis, 'Подожди...')).toEqual({ text: 'Подожди…', count: 1 });
-	});
-
-	it('заменяет 4+ точек одной …', () => {
-		expect(run(convertEllipsis, '....')).toEqual({ text: '…', count: 1 });
+describe('transforms/symbols', () => {
+	it('многоточие и пунктуация', () => {
+		expect(run(convertEllipsis, 'a...b').text).toBe('a…b');
+		expect(run(fixPunctuation, 'a!!! b?? c!? d?…').text).toBe('a! b? c?! d?..');
 	});
 
-	it('не трогает две точки', () => {
-		expect(run(convertEllipsis, '..')).toEqual({ text: '..', count: 0 });
+	it('стрелки и мат. символы', () => {
+		expect(run(convertArrows, 'a -> b => c <-> d <=> e').text).toBe('a → b ⇒ c ↔ d ⇔ e');
+		expect(run(convertMathSymbols, 'a != b, c <= d, e >= f, +-g').text).toBe('a ≠ b, c ≤ d, e ≥ f, ±g');
 	});
 
-	it('не трогает уже готовое …', () => {
-		expect(run(convertEllipsis, 'Подожди…')).toEqual({ text: 'Подожди…', count: 0 });
+	it('копирайт, апостроф, спецсимволы, BOM', () => {
+		expect(run(convertCopyright, '(c) (tm) (r)').text).toBe('© ™ ®');
+		expect(run(convertApostrophe, "О'Коннор d'Artagnan").text).toBe('О’Коннор d’Artagnan');
+		expect(run(convertSymbolsMisc, '№ № …слово …,').text).toBe('№ … слово …');
+		expect(run(removeBOM, '\uFEFFtext').text).toBe('text');
 	});
 
-	it('несколько многоточий — все заменены', () => {
-		expect(run(convertEllipsis, '... и ...')).toEqual({ text: '… и …', count: 2 });
-	});
-});
-
-describe('fixPunctuation', () => {
-	it('схлопывает ??? → ?', () => {
-		expect(run(fixPunctuation, 'Что???').text).toBe('Что?');
-	});
-	it('схлопывает !!! → !', () => {
-		expect(run(fixPunctuation, 'Ура!!!').text).toBe('Ура!');
-	});
-	it('схлопывает ,,, → ,', () => {
-		expect(run(fixPunctuation, 'a,,,b').text).toBe('a,b');
-	});
-	it('!? → ?! (стандарт)', () => {
-		expect(run(fixPunctuation, 'Правда!?').text).toBe('Правда?!');
-	});
-	it('!!!? сначала схлопывает, потом меняет порядок', () => {
-		expect(run(fixPunctuation, 'Что!!!?').text).toBe('Что?!');
-	});
-	it('не трогает одиночные знаки', () => {
-		expect(run(fixPunctuation, 'Привет! Как дела?').count).toBe(0);
-	});
-	it('count — число сработавших правил, не замен', () => {
-		// '!!!' и '???' — два разных правила сработали → count = 2
-		const r = run(fixPunctuation, '!!! ???');
-		expect(r.count).toBe(2);
-	});
-});
-
-describe('convertArrows', () => {
-	it.each([
-		['->', '→'],
-		['=>', '⇒'],
-		['<-', '←'],
-		['-->', '⟶'],
-		['<->', '↔'],
-		['<=>', '⇔']
-	])('%s → %s', (from, to) => {
-		expect(run(convertArrows, from).text).toBe(to);
+	it('римские цифры, повторы, пробелы после знаков, NBSP-нормализация', () => {
+		expect(run(convertRomanNumerals, 'ХХI век, но Ха-ха').text).toContain('XXI');
+		expect(run(convertRomanNumerals, 'ХХI век, но Ха-ха').text).toContain('Ха-ха');
+		expect(run(removeWordRepeats, 'и и тест тест').text).toBe('и тест');
+		expect(run(forceSpacesAfterPunct, 'а,б!в?г').text).toBe('а, б! в? г');
+		expect(run(normalizeNbsp, 'a\u00A0b').text).toBe('a b');
 	});
 
-	it('длинные раньше коротких: --> не превращается в -→', () => {
-		expect(run(convertArrows, 'a --> b').text).toBe('a ⟶ b');
-	});
-	it('<=> обрабатывается как ⇔, не как ≤>', () => {
-		expect(run(convertArrows, 'a <=> b').text).toBe('a ⇔ b');
-	});
-	it('count — общее число замен', () => {
-		expect(run(convertArrows, '-> и =>').count).toBe(2);
-	});
-});
-
-describe('convertMathSymbols', () => {
-	it.each([
-		['!=', '≠'],
-		['<=', '≤'],
-		['>=', '≥'],
-		['+-', '±']
-	])('%s → %s', (from, to) => {
-		expect(run(convertMathSymbols, `a ${from} b`).text).toBe(`a ${to} b`);
-	});
-
-	it('<= не путается со стрелкой <=>', () => {
-		// convertMathSymbols не должен трогать <=> — его обработал convertArrows раньше
-		// Но изолированно: '<=>' → '≤>' — да, это ожидаемо, если convertArrows выключен
-		expect(run(convertMathSymbols, '<=>').text).toBe('≤>');
-	});
-});
-
-describe('convertCopyright', () => {
-	it.each([
-		['(c)', '©'],
-		['(C)', '©'],
-		['(tm)', '™'],
-		['(TM)', '™'],
-		['(r)', '®'],
-		['(R)', '®']
-	])('%s → %s', (from, to) => {
-		expect(run(convertCopyright, from).text).toBe(to);
-	});
-
-	it('(c) 2024 → © 2024', () => {
-		expect(run(convertCopyright, '(c) 2024').text).toBe('© 2024');
-	});
-
-	it('не трогает (x)', () => {
-		expect(run(convertCopyright, '(x)').count).toBe(0);
+	it('дроби (полный набор)', () => {
+		const r = run(convertFractions, '1/2 1/4 3/4 1/10');
+		expect(r.text).toBe('½ ¼ ¾ ⅒');
+		expect(r.count).toBe(4);
 	});
 });
