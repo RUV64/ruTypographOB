@@ -20,6 +20,35 @@ const releaseDir = join(releaseRoot, `rutypograph-ob-v.${version}`);
 const pluginDir = join(releaseDir, "rutypograph-ob");
 const zipName = `rutypograph-ob-v.${version}.zip`;
 
+function createReleaseZip() {
+	const zipPath = join(releaseRoot, zipName);
+	rmSync(zipPath, { force: true });
+
+	const attempts = [
+		{ cmd: "zip", args: ["-r", `../${zipName}`, "rutypograph-ob"] },
+		{ cmd: "python3", args: ["-m", "zipfile", "-c", `../${zipName}`, "rutypograph-ob"] },
+		{ cmd: "python", args: ["-m", "zipfile", "-c", `../${zipName}`, "rutypograph-ob"] },
+	];
+
+	let lastErr;
+	for (const attempt of attempts) {
+		try {
+			execFileSync(attempt.cmd, attempt.args, { cwd: releaseDir, stdio: "inherit" });
+			console.log(`[release] zip → ${zipPath}`);
+			return;
+		} catch (err) {
+			lastErr = err;
+			if (err && err.code === "ENOENT") continue;
+			throw err;
+		}
+	}
+
+	throw new Error(
+		`Cannot create ${zipPath}: zip utility not found. Tried: ${attempts.map(a => a.cmd).join(", ")}. ` +
+		`Install 'zip' (or python3) in the environment. ${lastErr?.message || ""}`
+	);
+}
+
 const context = await esbuild.context({
 	banner: { js: banner },
 	entryPoints: ["main.ts"],
@@ -72,14 +101,7 @@ const context = await esbuild.context({
 				console.log(`[copy-static-assets] → ${pluginDir}`);
 
 				if (prod) {
-					const zipPath = join(releaseRoot, zipName);
-					rmSync(zipPath, { force: true });
-					// Архив создаётся так, чтобы внутри была папка rutypograph-ob/...
-					execFileSync("zip", ["-r", `../${zipName}`, "rutypograph-ob"], {
-						cwd: releaseDir,
-						stdio: "inherit"
-					});
-					console.log(`[release] zip → ${zipPath}`);
+					createReleaseZip();
 				}
 			});
 		}
