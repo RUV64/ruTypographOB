@@ -8,28 +8,144 @@
  *
  * Поведение:
  *   • Ключ — слово с «е», значение — слово с «ё»: «елка» → «ёлка».
- *   • Регистр сохраняется: «Елка» → «Ёлка», «ЕЛКА» → «ЁЛКА» (если
- *     значение в нижнем регистре — наращиваем только первую букву).
+ *   • Регистр сохраняется только для первой буквы: «Елка» → «Ёлка».
  *   • Идемпотентность: ключи = замена ё→е, поэтому слово, уже
  *     содержащее «ё», не входит в ключи и не будет тронуто.
+ *   • Невидимые символы (SHY, ZWSP, комбинирующие знаки, …) не разрывают
+ *     слово и сохраняются в результате: «бе\u00ADре\u00ADза» → «бе\u00ADрё\u00ADза».
+ *   • Пробел в ключе фразы совпадает и с NBSP: «все же» → «всё\u00A0же».
  *
  * Производительность:
- *   Для словаря 10 000 слов — 10 000 новых RegExp на каждый вызов.
- *   Для ~1 000 слов — приемлемо (≈10 ms). Для больших — стоит кэшировать.
+ *   Индекс словаря кэшируется по объекту словаря и строке customReplacements,
+ *   текст сканируется одним проходом. Это дешевле, чем компилировать RegExp
+ *   на каждое из 58 000 слов при каждом вызове.
  */
-import { NBSP } from '../constants';
-import type { Transform } from '../types';
+import { PHRASE_SPACE_CHARS, TRANSPARENT_CHARS } from '../constants';
+import type { Transform, TransformContext } from '../types';
 import { escapeRegex } from '../utils/regex';
 
-export const applyYo: Transform = (text, ctx) => {
-	let count = 0;
+const transparentTail = String.raw`[${TRANSPARENT_CHARS}]*`;
+const wordChar = String.raw`[\p{L}\p{M}\p{N}]`;
+const transparentRe = new RegExp(String.raw`^[${TRANSPARENT_CHARS}]$`, 'u');
+const spaceRe = new RegExp(String.raw`^[${PHRASE_SPACE_CHARS}]$`, 'u');
+const wordOnlyRe = new RegExp(String.raw`^${wordChar}+$`, 'u');
+const phraseRe = new RegExp(String.raw`^${wordChar}+( ${wordChar}+)+$`, 'u');
 
-	// ─── Собираем эффективный словарь ────────────────────────────
-	// yo.json + customReplacements (строки с «ё» без |).
+interface DictEntry {
+	yoWord: string;
+	/** Позиция ключа в словаре — сохраняет порядок обработки при совпадении нескольких ключей. */
+	order: number;
+}
+
+interface Candidate extends DictEntry {
+	endToken: number;
+}
+
+interface DictIndex {
+	words: Map<string, DictEntry>;
+	phrases: Map<string, DictEntry>;
+	/** Ключи с произвольными символами (дефис, скобки и т. п.) — обрабатываются RegExp. */
+	other: Array<{ regex: RegExp; yoWord: string }>;
+	maxPhraseWords: number;
+}
+
+/** Канонический вид ключа: невидимые символы убраны, все пробелы → одиночный пробел. */
+function canonicalKey(eWord: string): string {
+	let result = '';
+	for (const ch of eWord) {
+		if (transparentRe.test(ch)) continue;
+		result += spaceRe.test(ch) ? ' ' : ch;
+	}
+	return result;
+}
+
+/** Шаблон для ключа с произвольными символами — используется редко. */
+function buildPattern(key: string): RegExp {
+	const body = Array.from(key, ch =>
+		`${spaceRe.test(ch) ? `[${PHRASE_SPACE_CHARS}]` : escapeRegex(ch)}${transparentTail}`
+	).join('');
+
+	return new RegExp(
+		`(?<!${wordChar}${transparentTail})${body}(?!${transparentTail}${wordChar})`,
+		'giu'
+	);
+}
+
+function indexDictionary(dict: Record<string, string>): DictIndex {
+	const words = new Map<string, DictEntry>();
+	const phrases = new Map<string, DictEntry>();
+	const other: DictIndex['other'] = [];
+	let maxPhraseWords = 1;
+	let order = 0;
+
+	for (const [eWord, yoWord] of Object.entries(dict)) {
+		if (!eWord || !yoWord) continue;
+		const key = canonicalKey(eWord);
+		const lower = key.toLowerCase();
+
+		if (wordOnlyRe.test(key)) {
+			// Первый ключ в словаре имеет приоритет, как и при последовательной замене.
+			if (!words.has(lower)) words.set(lower, { yoWord, order });
+		} else if (phraseRe.test(key)) {
+			if (!phrases.has(lower)) phrases.set(lower, { yoWord, order });
+			maxPhraseWords = Math.max(maxPhraseWords, key.split(' ').length);
+		} else {
+			other.push({ regex: buildPattern(key), yoWord });
+		}
+		order++;
+	}
+
+	return { words, phrases, other, maxPhraseWords };
+}
+
+/**
+ * Собирает замену, сохраняя невидимые символы и исходный вид пробелов.
+ * Буквы берутся из значения словаря по порядку, а пробелы не учитываются
+ * и восстанавливаются из совпадения («все же» → «всё\u00A0же»).
+ */
+function buildReplacement(match: string, yoWord: string, capitalize: boolean): string {
+	const letters = Array.from(yoWord).filter(ch => !spaceRe.test(ch) && !transparentRe.test(ch));
+	if (capitalize && letters.length > 0) {
+		letters[0] = letters[0].toUpperCase();
+	}
+
+	let index = 0;
+	let result = '';
+	for (const ch of match) {
+		if (transparentRe.test(ch) || spaceRe.test(ch)) {
+			result += ch;
+		} else {
+			result += letters[index++] ?? '';
+		}
+	}
+	return result + letters.slice(index).join('');
+}
+
+/**
+ * Канонический текст: невидимые символы удалены, NBSP приведён к пробелу.
+ * positions[i] — индекс символа canonical[i] в исходном тексте.
+ */
+function canonicalize(text: string): { canonical: string; positions: number[] } {
+	const chars: string[] = [];
+	const positions: number[] = [];
+
+	for (let i = 0; i < text.length; i++) {
+		const ch = text[i];
+		if (transparentRe.test(ch)) continue;
+		chars.push(spaceRe.test(ch) ? ' ' : ch);
+		positions.push(i);
+	}
+
+	return { canonical: chars.join(''), positions };
+}
+
+/** Индекс словаря переиспользуется между вызовами: словарь меняется только при перезагрузке. */
+const indexCache = new WeakMap<Record<string, string>, Map<string, DictIndex>>();
+
+/** yo.json + customReplacements (строки с «ё» без |). */
+function buildEffectiveDict(ctx: TransformContext): Record<string, string> {
 	const dict: Record<string, string> = { ...ctx.yoDictionary };
-
-	const custom = ctx.settings.customReplacements || '';
-	for (const line of custom.split('\n')) {
+	for (const line of (ctx.settings.customReplacements || '').split('\n')) {
 		const trimmed = line.trim();
 		if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('!')) continue;
 		if (trimmed.includes('|')) continue;   // это правило замены, не ё-слово
@@ -37,23 +153,95 @@ export const applyYo: Transform = (text, ctx) => {
 		const eWord = trimmed.replace(/[ёЁ]/g, 'е').toLowerCase();
 		dict[eWord] = trimmed;
 	}
+	return dict;
+}
 
-	// ─── Проходим по словарю ─────────────────────────────────────
-	for (const [eWord, yoWord] of Object.entries(dict)) {
-		if (!eWord || !yoWord) continue;
+function getDictIndex(ctx: TransformContext): DictIndex {
+	const custom = ctx.settings.customReplacements || '';
+	let byCustom = indexCache.get(ctx.yoDictionary);
+	if (!byCustom) {
+		byCustom = new Map();
+		indexCache.set(ctx.yoDictionary, byCustom);
+	}
 
-		const escaped = escapeRegex(eWord);
-		const regex = new RegExp(`(?<![а-яёa-z])${escaped}(?![а-яёa-z])`, 'gi');
+	let index = byCustom.get(custom);
+	if (!index) {
+		index = indexDictionary(buildEffectiveDict(ctx));
+		byCustom.set(custom, index);
+	}
+	return index;
+}
 
+export const applyYo: Transform = (text, ctx) => {
+	let count = 0;
+
+	const index = getDictIndex(ctx);
+	const { canonical, positions } = canonicalize(text);
+
+	// ─── Сканируем слова канонического текста ────────────────────
+	const tokens: Array<{ start: number; end: number; text: string }> = [];
+	const wordScanRe = new RegExp(`${wordChar}+`, 'gu');
+	let match: RegExpExecArray | null;
+	while ((match = wordScanRe.exec(canonical)) !== null) {
+		tokens.push({ start: match.index, end: match.index + match[0].length, text: match[0] });
+	}
+
+	const replacements: Array<{ start: number; end: number; yoWord: string; capitalize: boolean }> = [];
+	for (let i = 0; i < tokens.length;) {
+		let best: Candidate | null = null;
+
+		// Фраза: между соседними словами ровно один пробел.
+		for (let len = index.maxPhraseWords; len >= 2; len--) {
+			if (i + len > tokens.length) continue;
+			const entry = index.phrases.get(tokens.slice(i, i + len).map(t => t.text).join(' ').toLowerCase());
+			if (!entry || (best && entry.order >= best.order)) continue;
+
+			let contiguous = true;
+			for (let j = i; j + 1 < i + len; j++) {
+				if (canonical.slice(tokens[j].end, tokens[j + 1].start) !== ' ') {
+					contiguous = false;
+					break;
+				}
+			}
+			if (contiguous) best = { ...entry, endToken: i + len };
+		}
+
+		const single = index.words.get(tokens[i].text.toLowerCase());
+		if (single && (!best || single.order < best.order)) {
+			best = { ...single, endToken: i + 1 };
+		}
+
+		if (best) {
+			const first = canonical[tokens[i].start];
+			replacements.push({
+				start: tokens[i].start,
+				end: tokens[best.endToken - 1].end,
+				yoWord: best.yoWord,
+				capitalize: first === first.toUpperCase() && first !== first.toLowerCase()
+			});
+			i = best.endToken;
+		} else {
+			i++;
+		}
+	}
+
+	// ─── Применяем замены справа налево, чтобы индексы не сдвигались ──
+	for (let i = replacements.length - 1; i >= 0; i--) {
+		const { start, end, yoWord, capitalize } = replacements[i];
+		const from = positions[start];
+		const to = positions[end - 1] + 1;
+		const replacement = buildReplacement(text.slice(from, to), yoWord, capitalize);
+		text = text.slice(0, from) + replacement + text.slice(to);
+		count++;
+	}
+
+	// ─── Редкие ключи с произвольными символами ──────────────────
+	for (const { regex, yoWord } of index.other) {
 		text = text.replace(regex, (match) => {
 			count++;
-			// Регистр: если в исходнике заглавная — наращиваем.
-			// match[0] !== match[0].toLowerCase() — защита от случая, когда
-			// match[0] — цифра/символ (toUpperCase === toLowerCase).
-			if (match[0] === match[0].toUpperCase() && match[0] !== match[0].toLowerCase()) {
-				return yoWord.charAt(0).toUpperCase() + yoWord.slice(1);
-			}
-			return yoWord;
+			const capitalize = match[0] === match[0].toUpperCase()
+				&& match[0] !== match[0].toLowerCase();
+			return buildReplacement(match, yoWord, capitalize);
 		});
 	}
 
