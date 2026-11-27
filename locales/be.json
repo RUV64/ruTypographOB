@@ -50,6 +50,8 @@
 
 	"settings.hyphens.softHyphens.name": "Мяккія пераносы",
 	"settings.hyphens.softHyphens.desc": "Дадаваць мяккія пераносы (U+00AD) унутры доўгіх слоў.",
+	"settings.hyphens.noHeadings.name": "Не пераносіць словы ў загалоўках",
+	"settings.hyphens.noHeadings.desc": "Не ставіць мяккія пераносы ў загалоўках h1–h6 (ATX і Setext) і выдаляць існуючыя ў іх пераносы.",
 	"settings.hyphens.minWordLength.name": "Мінімальная даўжыня слова",
 	"settings.hyphens.minWordLength.desc": "Карацейшыя словы не разбіваюцца. Стандарт — 5.",
 

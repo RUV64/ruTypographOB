@@ -64,7 +64,7 @@ export const formatNumbers: Transform = (text) => {
 			if (/^\s*(г\.|год|года|году|гг\.|лет)/i.test(after)) return match;
 
 			// Часть даты: перед/после `-`, `.`, `/`.
-			if (/[-.\/]$/.test(before) || /^[-.\/]/.test(after)) return match;
+			if (/[-./]$/.test(before) || /^[-./]/.test(after)) return match;
 
 			// Валюта — не год (2000 рублей ≠ 2000-й год).
 			const currency = /^\s*(₽|\$|€|£|руб|USD|EUR)/i.test(after);

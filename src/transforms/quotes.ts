@@ -76,7 +76,7 @@ export const convertQuotes: Transform = (text) => {
 			} else if (prev === '«' || prev === '\uE001') {
 				isOpening = true;
 			} else if (
-				/[\s(\[{]/.test(prev) &&
+				/[\s([{]/.test(prev) &&
 				next !== '' &&
 				!/[\s.,;:!?…)\]»“”"]/.test(next)
 			) {

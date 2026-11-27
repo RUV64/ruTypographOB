@@ -1,9 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { DEFAULT_SETTINGS } from '../src/defaults';
 import { protect } from '../src/protect';
 import { toUnicode, fromUnicode } from '../src/format';
 import { applyPipeline } from '../src/transforms';
-import { settings } from './_helpers';
 
 // Импортируем только логику — processLiveLine приватный,
 // но мы можем воспроизвести её через те же функции.

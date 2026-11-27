@@ -77,7 +77,7 @@ const context = await esbuild.context({
 	outfile: join(pluginDir, "main.js"),
 	// Копирование статических файлов после успешной сборки.
 	// Версионированная структура релиза:
-	//   release/rutypograph-ob-v.<version>/rutypograph-ob/{main.js,manifest.json,data/,locales/,styles.css?}
+	//   release/rutypograph-ob-v.<version>/rutypograph-ob/{main.js,manifest.json,LICENSE,data/,locales/,styles.css?}
 	//   release/rutypograph-ob-v.<version>.zip  (внутри папка rutypograph-ob)
 	plugins: [{
 		name: "copy-static-assets",
@@ -94,6 +94,7 @@ const context = await esbuild.context({
 				};
 
 				copyFile("manifest.json");
+				copyFile("LICENSE");
 				copyFile("styles.css");
 				copyDir("data");
 				copyDir("locales");

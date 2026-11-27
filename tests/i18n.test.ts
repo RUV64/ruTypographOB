@@ -3,6 +3,9 @@ import {
 	loadLocales, detectLocale, resolveLocale, setLocale, getLocale,
 	nativeName, t
 } from '../src/i18n';
+import ruBundle from '../locales/ru.json';
+import enBundle from '../locales/en.json';
+import beBundle from '../locales/be.json';
 
 /**
  * Мок App для loadLocales: vault.adapter.read читает из переданной Map.
@@ -188,5 +191,20 @@ describe('t', () => {
 
 	it('незаполненный плейсхолдер остаётся видимым', () => {
 		expect(t('notices.applied', {})).toContain('{count}');
+	});
+});
+
+describe('полнота локализации', () => {
+	it('наборы ключей ru/en/be совпадают', () => {
+		const ruKeys = Object.keys(ruBundle).sort();
+		expect(Object.keys(enBundle).sort()).toEqual(ruKeys);
+		expect(Object.keys(beBundle).sort()).toEqual(ruKeys);
+	});
+
+	it('ключи опции «без переносов в заголовках» переведены везде', () => {
+		for (const dict of [ruBundle, enBundle, beBundle]) {
+			expect(dict['settings.hyphens.noHeadings.name']).toMatch(/\S/);
+			expect(dict['settings.hyphens.noHeadings.desc']).toMatch(/\S/);
+		}
 	});
 });

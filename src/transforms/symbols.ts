@@ -51,7 +51,7 @@ export const convertMathSymbols: Transform = (text) => {
 	const inc = (r: string): (() => string) => () => { count++; return r; };
 	const result = text
 		.replace(/!=/g, inc('≠')).replace(/<=/g, inc('≤'))
-		.replace(/>=/g, inc('≥')).replace(/\+\-/g, inc('±'));
+		.replace(/>=/g, inc('≥')).replace(/\+-/g, inc('±'));
 	return { text: result, count };
 };
 

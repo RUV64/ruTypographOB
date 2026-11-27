@@ -4,13 +4,6 @@ import { addSoftHyphens } from '../../src/transforms/hyphens';
 import { createHypher } from '../../src/hyphenator';
 import { settings, SHY, NBSP } from '../_helpers';
 
-const base = (customDict = '', yoDict: Record<string, string> = { 'елка': 'ёлка', 'все': 'всё' }) =>
-	applyYo('', {
-		settings: settings({ customReplacements: customDict }),
-		hypher: null as any,
-		yoDictionary: yoDict
-	});
-
 describe('applyYo', () => {
 	it('елка → ёлка', () => {
 		const r = applyYo('елка растёт', { settings: settings(), hypher: null as any, yoDictionary: { 'елка': 'ёлка' } });

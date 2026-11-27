@@ -14,7 +14,7 @@ import { App, Notice, PluginSettingTab, Setting, TextAreaComponent } from 'obsid
 import type RuTypographOBPlugin from '../main';
 import type { RushyfenSettings } from './types';
 import { DEFAULT_SETTINGS } from './defaults';
-import { t, detectLocale, nativeName, resolveLocale, type LanguageSetting } from './i18n';
+import { t, detectLocale, nativeName, type LanguageSetting } from './i18n';
 
 /**
  * Состояние раскрытия групп. Живёт на уровне модуля (не экземпляра),
@@ -159,6 +159,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		{
 			const g = createCollapsibleGroup(containerEl, t('settings.groups.hyphens'));
 			toggle(g, 'enableSoftHyphens', 'settings.hyphens.softHyphens.name', 'settings.hyphens.softHyphens.desc');
+			toggle(g, 'enableNoHyphensInHeadings', 'settings.hyphens.noHeadings.name', 'settings.hyphens.noHeadings.desc');
 
 			// Слайдер — не тумблер, поэтому вручную.
 			new Setting(g)
