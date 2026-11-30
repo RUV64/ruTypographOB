@@ -20,6 +20,9 @@ import type { RushyfenSettings } from './types';
 export const DEFAULT_SETTINGS: RushyfenSettings = {
 	// ─── Переносы ───────────────────────────────────────────────────────
 	enableSoftHyphens: true,
+	// Удаляет уже стоящие в заголовке SHY — это меняет текст вручную,
+	// поэтому правило opt-in (как и другие правила с риском потери).
+	enableNoHyphensInHeadings: false,
 	minWordLength: 5,
 
 	// ─── Пробелы и склейки ──────────────────────────────────────────────

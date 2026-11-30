@@ -1,7 +1,7 @@
 /**
  * Performance benchmarks для пайплайна.
  *
- * Запуск: `npm run bench`
+ * Запуск: `npm run bench` (vitest 5: `test` + фикстура `bench` из контекста).
  *
  * Что измеряется:
  *   • applyFull — полный пайплайн (protect → pipeline → restore)
@@ -10,16 +10,12 @@
  *   • applyPipeline без protect — чистая стоимость трансформаций.
  *
  * Назначение:
- *   • отслеживать регрессии при добавлении правил (в CI можно
- *     зафиксировать порог, например, «не медленнее базовой версии
- *     больше чем в 1.5 раза»);
+ *   • отслеживать регрессии при добавлении правил;
  *   • понимать, где узкое место (protect / transforms / restore).
  *
- * Не входит в `npm test` — это отдельная команда, чтобы не тормозить
- * основной прогон. Vitest bench работает параллельно с unit-тестами,
- * но требует явного `npm run bench`.
+ * Не входит в `npm test` — это отдельная команда.
  */
-import { bench, describe } from 'vitest';
+import { test } from 'vitest';
 import { protect } from '../../src/protect';
 import { toUnicode, fromUnicode } from '../../src/format';
 import { applyPipeline } from '../../src/transforms';
@@ -75,33 +71,46 @@ const MEDIUM = makeText(10_000);
 const LARGE = makeText(100_000);
 const HUGE = makeText(1_000_000);
 
-describe('Pipeline: applyFull (без переносов)', () => {
-	bench('1 KB', () => { applyFull(SMALL); });
-	bench('10 KB', () => { applyFull(MEDIUM); });
-	bench('100 KB', () => { applyFull(LARGE); });
-	bench('1 MB', () => { applyFull(HUGE); });
+// Сохраняем ссылки локально, чтобы избежать накладных расходов геттеров Vite.
+const _applyFull = applyFull;
+const _protect = protect;
+const _applyPipeline = applyPipeline;
+
+test('Pipeline: applyFull (без переносов)', async ({ bench }) => {
+	await bench.compare(
+		bench('1 KB', () => { _applyFull(SMALL); }),
+		bench('10 KB', () => { _applyFull(MEDIUM); }),
+		bench('100 KB', () => { _applyFull(LARGE); }),
+		bench('1 MB', () => { _applyFull(HUGE); }),
+	);
 });
 
-describe('Pipeline: applyFull (с переносами)', () => {
+test('Pipeline: applyFull (с переносами)', async ({ bench }) => {
 	// Только 1 KB и 10 KB — Hypher на 1 MB это уже не unit, а stress-test.
-	bench('1 KB + hyphens', () => { applyFull(SMALL, true); });
-	bench('10 KB + hyphens', () => { applyFull(MEDIUM, true); });
+	await bench.compare(
+		bench('1 KB + hyphens', () => { _applyFull(SMALL, true); }),
+		bench('10 KB + hyphens', () => { _applyFull(MEDIUM, true); }),
+	);
 });
 
-describe('protect — отдельно', () => {
-	bench('1 KB', () => { protect(SMALL); });
-	bench('10 KB', () => { protect(MEDIUM); });
-	bench('100 KB', () => { protect(LARGE); });
-	bench('1 MB', () => { protect(HUGE); });
+test('protect — отдельно', async ({ bench }) => {
+	await bench.compare(
+		bench('1 KB', () => { _protect(SMALL); }),
+		bench('10 KB', () => { _protect(MEDIUM); }),
+		bench('100 KB', () => { _protect(LARGE); }),
+		bench('1 MB', () => { _protect(HUGE); }),
+	);
 });
 
-describe('applyPipeline — без protect', () => {
+test('applyPipeline — без protect', async ({ bench }) => {
 	const ctx = {
 		settings: settings(),
 		hypher: { hyphenate: (w: string) => [w] } as any,
 		yoDictionary: {}
 	};
-	bench('1 KB', () => { applyPipeline(SMALL, ctx); });
-	bench('10 KB', () => { applyPipeline(MEDIUM, ctx); });
-	bench('100 KB', () => { applyPipeline(LARGE, ctx); });
+	await bench.compare(
+		bench('1 KB', () => { _applyPipeline(SMALL, ctx); }),
+		bench('10 KB', () => { _applyPipeline(MEDIUM, ctx); }),
+		bench('100 KB', () => { _applyPipeline(LARGE, ctx); }),
+	);
 });

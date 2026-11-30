@@ -23,7 +23,9 @@
  *   8. Диалоговые тире, кавычки — префиксы и обёртки.
  *   9. Ёфикатор — после всех замен (готовый текст).
  *  10. cleanupSpaces — финальная косметика.
- *  11. Пользовательские замены — самый последний.
+ *  11. Пользовательские замены — последнее пользовательское правило.
+ *  12. Заголовки без переносов — служебный alwaysOn-проход после всех
+ *      замен: убирает SHY из заголовков, в том числе из пользовательских.
  */
 import type {
 	StatEntry, Transform, TransformContext, TransformToggleKey
@@ -45,6 +47,7 @@ import {
 } from './numbers';
 
 import { addSoftHyphens } from './hyphens';
+import { stripHeadingSoftHyphens } from './headings';
 
 import {
 	joinFunctionWords, joinParticles, joinAddressParts, joinReferences,
@@ -66,7 +69,7 @@ export {
 	removeWordRepeats, forceSpacesAfterPunct, normalizeNbsp,
 	formatNumbers, convertCurrency, fixOrdinals, convertIsoDates,
 	joinMillionsNbsp, convertPhones, joinNumberAnyWord, sentenceEndNbsp,
-	addSoftHyphens,
+	addSoftHyphens, stripHeadingSoftHyphens,
 	joinFunctionWords, joinParticles, joinAddressParts, joinReferences,
 	joinUnits, joinNumberWords, joinParentheses, joinShortWords,
 	convertDialogueDashes, extendDashes, convertQuotes, cleanupSpaces,
@@ -148,7 +151,10 @@ export const PIPELINE: ReadonlyArray<PipelineEntry> = [
 	{ name: 'Лишние пробелы',         enabledKey: 'enableSpaceCleanup',       transform: cleanupSpaces },
 
 	// ─── 11. Пользовательские замены ─────────────────────────────
-	{ name: 'Пользовательские замены', enabledKey: 'enableCustomReplacements', transform: applyCustomReplacements }
+	{ name: 'Пользовательские замены', enabledKey: 'enableCustomReplacements', transform: applyCustomReplacements },
+
+	// ─── 12. Заголовки без переносов (alwaysOn + проверка в transform) ──
+	{ name: 'Заголовки без переносов', alwaysOn: true, transform: stripHeadingSoftHyphens }
 ];
 
 /**

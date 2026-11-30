@@ -27,7 +27,7 @@ function applyFull(
 	const { text: transformed } = applyPipeline(toUnicode(masked), {
 		settings: settings({
 			customReplacements: opts.customReplacements || '',
-			...(opts.settingsOverrides || {})
+			...opts.settingsOverrides
 		}),
 		hypher,
 		yoDictionary: {}

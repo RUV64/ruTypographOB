@@ -11,6 +11,14 @@
  *   prevReal / nextReal пропускают сентинел при проверке контекста,
  *   но копируют в вывод как обычный символ (см. else-ветку).
  *
+ * Защищённые регионы (protect → \uE000N\uE001):
+ *   \uE001 — конец ЛЮБОГО плейсхолдера (ссылка, код, HTML, формула),
+ *   а не признак вложенной кавычки. prevReal заменяет весь плейсхолдер
+ *   на PROTECTED, после чего решение принимается по правому контексту:
+ *   кавычка перед концом строки/знаком закрывает цитату, иначе открывает
+ *   вложенную. Так `«[ссылка](url)" → «[ссылка](url)»`, а
+ *   `«<span>"текст"</span>» → «<span>„текст“</span>»`.
+ *
  * Сброс `depth` на пустой строке (\n\n):
  *   незакрытая кавычка в одном абзаце не ломает все последующие.
  */
@@ -19,10 +27,29 @@ import type { Transform } from '../types';
 /** Сентинел курсора из live-режима. Не должен влиять на решение. */
 const SENTINEL = '\uE003';
 
+/**
+ * Маркер «слева был защищённый фрагмент» (\uE000N\uE001).
+ * Два символа — обычный prevReal возвращает только один code point,
+ * поэтому коллизия с пользовательским текстом невозможна.
+ */
+const PROTECTED = '\uE002\uE002';
+
+/** Проверяет, что \uE001 на позиции `at` закрывает плейсхолдер \uE000N. */
+function isPlaceholderEnd(chars: string[], at: number): boolean {
+	if (chars[at] !== '\uE001') return false;
+	let k = at - 1;
+	if (!/[0-9]/.test(chars[k] ?? '')) return false;
+	while (k >= 0 && /[0-9]/.test(chars[k])) k--;
+	return chars[k] === '\uE000';
+}
+
 /** Ближайший «реальный» символ слева (пропуская сентинелы). */
 function prevReal(chars: string[], from: number): string {
 	for (let j = from; j >= 0; j--) {
-		if (chars[j] !== SENTINEL) return chars[j];
+		const c = chars[j];
+		if (c === SENTINEL) continue;
+		if (isPlaceholderEnd(chars, j)) return PROTECTED;
+		return c;
 	}
 	return '';
 }
@@ -62,10 +89,12 @@ export const convertQuotes: Transform = (text) => {
 			//
 			// Правила (в порядке приоритета):
 			//   1. depth 0 — всегда открывающая (начало пары).
-			//   2. prev = « или \uE001 (HTML-маска) — открывающая
-			//      (после внешней открывающей начинается вложенная).
-			//   3. prev = пробел/скобка, next = не закрывающий —
-			//      классика «текст "цитата"».
+			//   2. prev = « — открывающая (сразу после внешней
+			//      начинается вложенная).
+			//   3. prev = пробел/скобка/защищённый фрагмент,
+			//      next = не закрывающий — классика «текст "цитата"».
+			//      Для защищённого фрагмента next обязателен: кавычка
+			//      сразу после ссылки/кода в конце строки закрывает пару.
 			//   4. depth = 1, prev = content, next = content —
 			//      пользователь начинает вложенные сразу после content
 			//      внутри «».
@@ -73,10 +102,10 @@ export const convertQuotes: Transform = (text) => {
 			let isOpening: boolean;
 			if (depth === 0) {
 				isOpening = true;
-			} else if (prev === '«' || prev === '\uE001') {
+			} else if (prev === '«') {
 				isOpening = true;
 			} else if (
-				/[\s(\[{]/.test(prev) &&
+				(prev === PROTECTED || /[\s([{]/.test(prev)) &&
 				next !== '' &&
 				!/[\s.,;:!?…)\]»“”"]/.test(next)
 			) {

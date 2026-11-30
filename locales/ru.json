@@ -50,6 +50,8 @@
 
 	"settings.hyphens.softHyphens.name": "Мягкие переносы",
 	"settings.hyphens.softHyphens.desc": "Добавлять мягкие переносы (U+00AD) внутри длинных слов.",
+	"settings.hyphens.noHeadings.name": "Не переносить слова в заголовках",
+	"settings.hyphens.noHeadings.desc": "Не ставить мягкие переносы в заголовках h1–h6 (ATX и Setext) и удалять уже имеющиеся в них переносы.",
 	"settings.hyphens.minWordLength.name": "Минимальная длина слова для переноса",
 	"settings.hyphens.minWordLength.desc": "Слова короче не разбиваются. Стандарт — 5.",
 

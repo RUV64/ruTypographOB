@@ -1,6 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import { convertQuotes } from '../../src/transforms/quotes';
+import { processTypographText } from '../../src/core/processor';
+import { DEFAULT_SETTINGS } from '../../src/defaults';
 import { run } from '../_helpers';
+
+/** Полный пайплайн: protect → transforms → restore, без мягких переносов. */
+function full(text: string): string {
+	return processTypographText(text, {
+		settings: { ...DEFAULT_SETTINGS, enableSoftHyphens: false },
+		hypher: null as any,
+		yoDictionary: {}
+	}).text;
+}
 
 describe('convertQuotes', () => {
 	it('одинарные "a" → «a»', () => {
@@ -65,5 +76,44 @@ describe('convertQuotes — live/nested', () => {
 		const once = run(convertQuotes, '«он сказал "привет"»');
 		const twice = run(convertQuotes, once.text);
 		expect(twice.text).toBe(once.text);
+	});
+});
+
+describe('convertQuotes — кавычка после защищённого фрагмента', () => {
+	it('кавычка после плейсхолдера \uE000N\uE001 закрывает пару', () => {
+		expect(run(convertQuotes, '«\uE0000\uE001"').text).toBe('«\uE0000\uE001»');
+	});
+
+	it('двузначный индекс плейсхолдера тоже распознаётся', () => {
+		expect(run(convertQuotes, '«\uE00012\uE001"').text).toBe('«\uE00012\uE001»');
+	});
+
+	it('одиночный \uE001 не считается плейсхолдером', () => {
+		expect(run(convertQuotes, '«\uE001"').text).toBe('«\uE001»');
+	});
+
+	it('цифры перед \uE001 без \uE000 не считаются плейсхолдером', () => {
+		expect(run(convertQuotes, '«12\uE001"').text).toBe('«12\uE001»');
+	});
+
+	it('ссылка из баг-репорта: „ → » в конце строки', () => {
+		const link = '[1. ПАК Универсал (вер.1.0). Формуляр](misc/Документация/md/1.%20ПАК%20Универсал%20(вер.1.0).%20Формуляр.md)';
+		expect(full(`«${link}"`)).toBe(`«${link}»`);
+	});
+
+	it('ссылка + знак после кавычки: » сохраняется', () => {
+		expect(full('«[ссылка](url)".')).toBe('«[ссылка](url)».');
+	});
+
+	it('кавычка вокруг ссылки целиком', () => {
+		expect(full('"[ссылка](url)"')).toBe('«[ссылка](url)»');
+	});
+
+	it('inline code после открывающей кавычки', () => {
+		expect(full('«`code`"')).toBe('«`code`»');
+	});
+
+	it('HTML-тег: вложенная кавычка после тега всё ещё открывается', () => {
+		expect(full('«<span>"текст"</span>»')).toBe('«<span>„текст“</span>»');
 	});
 });

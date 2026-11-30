@@ -354,7 +354,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	 */
 	private getProtectedLines(editor: Editor): ReadonlySet<number> {
 		const text = editor.getValue();
-		if (!text.includes('```') && !text.includes('~~~') && !text.includes('$$') && !/^---/.test(text)) {
+		if (!text.includes('```') && !text.includes('~~~') && !text.includes('$$') && !text.startsWith('---')) {
 			return EMPTY_SET;
 		}
 		return computeProtectedLines(text.split('\n'));

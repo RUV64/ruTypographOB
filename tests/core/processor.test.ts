@@ -5,7 +5,6 @@ import { createHypher } from '../../src/hyphenator';
 import type { RushyfenSettings } from '../../src/types';
 
 const hypher = createHypher();
-const NBSP = '\u00A0';
 
 function ctx(overrides: Partial<RushyfenSettings> = {}, yo: Record<string, string> = {}) {
 	return {

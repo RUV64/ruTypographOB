@@ -13,14 +13,14 @@ import { settings } from '../tests/_helpers';
 
 // Мокаем UI-модалки для typography
 vi.mock('../src/preview-modal', () => ({
-	PreviewModal: vi.fn().mockImplementation((_a,_o,_r,_s,_sel,onApply,_onDisable) => ({
-		open: () => onApply()
-	}))
+	PreviewModal: vi.fn().mockImplementation(function (_a,_o,_r,_s,_sel,onApply,_onDisable) {
+		return { open: () => onApply() };
+	})
 }));
 vi.mock('../src/confirm-modal', () => ({
-	ConfirmModal: vi.fn().mockImplementation((_a,_t,_m,_ok,_cancel,onConfirm) => ({
-		open: () => onConfirm()
-	}))
+	ConfirmModal: vi.fn().mockImplementation(function (_a,_t,_m,_ok,_cancel,onConfirm) {
+		return { open: () => onConfirm() };
+	})
 }));
 
 const NBSP = '\u00A0';

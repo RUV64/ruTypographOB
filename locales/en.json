@@ -50,6 +50,8 @@
 
 	"settings.hyphens.softHyphens.name": "Soft hyphens",
 	"settings.hyphens.softHyphens.desc": "Insert U+00AD inside long words.",
+	"settings.hyphens.noHeadings.name": "No hyphens in headings",
+	"settings.hyphens.noHeadings.desc": "Skip soft hyphens in h1–h6 headings (ATX and Setext) and remove the ones already there.",
 	"settings.hyphens.minWordLength.name": "Minimum word length",
 	"settings.hyphens.minWordLength.desc": "Shorter words are not split. Standard is 5.",
 

@@ -7,14 +7,14 @@ import { createHypher } from '../../src/hyphenator';
 
 // Мокаем UI-модалки: сразу подтверждаем действие.
 vi.mock('../../src/preview-modal', () => ({
-	PreviewModal: vi.fn().mockImplementation((_a,_o,_r,_s,_sel,onApply,onDisable) => ({
-		open: () => { onDisable?.(); onApply(); }
-	}))
+	PreviewModal: vi.fn().mockImplementation(function (_a,_o,_r,_s,_sel,onApply,onDisable) {
+		return { open: () => { onDisable?.(); onApply(); } };
+	})
 }));
 vi.mock('../../src/confirm-modal', () => ({
-	ConfirmModal: vi.fn().mockImplementation((_a,_t,_m,_ok,_cancel,onConfirm) => ({
-		open: () => onConfirm()
-	}))
+	ConfirmModal: vi.fn().mockImplementation(function (_a,_t,_m,_ok,_cancel,onConfirm) {
+		return { open: () => onConfirm() };
+	})
 }));
 
 const hypher = createHypher();

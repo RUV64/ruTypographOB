@@ -173,7 +173,7 @@ export class Hypher {
 		}
 
 		const padded = '.' + lower + '.';
-		const points: number[] = new Array(padded.length).fill(0);
+		const points: number[] = Array.from({ length: padded.length }, () => 0);
 
 		for (let i = 0; i < padded.length; i++) {
 			let node: TrieNode | undefined = this.trie;

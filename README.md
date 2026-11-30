@@ -7,7 +7,7 @@
 
 ## Возможности
 
-- **Переносы:** мягкие переносы (`\u00AD`) на основе Hypher + русских паттернов.
+- **Переносы:** мягкие переносы (`\u00AD`) на основе Hypher + русских паттернов; опция «Не переносить слова в заголовках» (h1–h6, ATX и Setext) с удалением уже имеющихся переносов.
 - **Пробелы и склейки:** служебные слова, частицы, адреса, ссылки, единицы, числа, инициалы и др. через NBSP.
 - **Символы:** многоточие, пунктуация, стрелки, мат. символы, ©/™/®, дроби, апостроф, римские цифры, повторы, пробелы после знаков.
 - **Числа и валюта:** разряды, десятичная запятая, валюты, порядковые, ISO-даты, телефоны, `млн/млрд`.
@@ -70,6 +70,13 @@
 - Node.js >= 18
 - npm >= 9
 
+### Установка через BRAT (до публикации в Community Plugins)
+1. Установите плагин [BRAT](https://github.com/TfTHacker/obsidian42-brat).
+2. В настройках BRAT: **Add Beta plugin** → `https://github.com/RUV64/ruTypographOB.git`.
+3. Включите `ruTypographOB` в списке плагинов Obsidian.
+
+После одобрения PR в `obsidianmd/obsidian-releases` плагин можно будет ставить из Community Plugins.
+
 ### Установка и сборка
 ```bash
 npm install
@@ -103,6 +110,7 @@ npm run test:coverage
 - `main.ts` — точка входа плагина
 - `src/core/` — единый процессор и режимы настроек
 - `src/transforms/` — правила типографики и пайплайн
+- `src/utils/headings.ts` — распознавание заголовков ATX и Setext
 - `src/protect.ts`, `src/format.ts`, `src/live-protect.ts` — защита и нормализация текста
 - `src/typography.ts`, `src/editor.ts` — применение к редактору
 - `src/settings-tab.ts`, `src/*-modal.ts` — UI
@@ -119,4 +127,4 @@ npm run test:coverage
 
 ## Лицензия
 
-MIT (см. `src/patterns/LICENSE`, `src/vendor/hypher/LICENSE` и лицензию репозитория при наличии).
+MIT (см. `LICENSE` в корне репозитория; также `src/patterns/LICENSE` и `src/vendor/hypher/LICENSE` для встроенных паттернов).

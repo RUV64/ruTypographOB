@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { addSoftHyphens } from '../../src/transforms/hyphens';
-import { run, fakeHypher, SHY } from '../_helpers';
+import { fakeHypher, SHY } from '../_helpers';
 import { settings } from '../_helpers';
 
 describe('addSoftHyphens', () => {
@@ -47,5 +47,25 @@ describe('addSoftHyphens', () => {
 	it('несколько слов — count по числу изменённых', () => {
 		const r = runH('программирование и документирование');
 		expect(r.count).toBe(2);
+	});
+
+	it('с опцией «без переносов в заголовках» h1 не трогается', () => {
+		const r = addSoftHyphens('# программирование', {
+			settings: settings({ enableNoHyphensInHeadings: true }), hypher, yoDictionary: {}
+		});
+		expect(r.text).toBe('# программирование');
+		expect(r.count).toBe(0);
+	});
+
+	it('без опции заголовок переносится как обычный текст', () => {
+		expect(runH('## программирование').text).toContain(SHY);
+	});
+
+	it('опция не влияет на обычный абзац', () => {
+		const r = addSoftHyphens('программирование', {
+			settings: settings({ enableNoHyphensInHeadings: true }), hypher, yoDictionary: {}
+		});
+		expect(r.text).toContain(SHY);
+		expect(r.count).toBe(1);
 	});
 });

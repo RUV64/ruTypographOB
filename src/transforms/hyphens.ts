@@ -23,34 +23,50 @@
  * hyphenated.length === 1:
  *   Hypher не нашёл ни одного места переноса (например, слово из
  *   одного слога или нет в паттернах) — возвращаем как было.
+ *
+ * Заголовки:
+ *   при enableNoHyphensInHeadings не обрабатываются строки заголовков
+ *   обоих диалектов — ATX (h1..h6) и Setext (`===` / `---`). Удаление
+ *   уже стоящих там SHY делает отдельная трансформация
+ *   stripHeadingSoftHyphens — она стоит после пользовательских замен
+ *   и чистит переносы из любого источника.
  */
 import { SHY } from '../constants';
+import { headingLineFlags } from '../utils/headings';
 import type { Transform } from '../types';
 
 export const addSoftHyphens: Transform = (text, ctx) => {
 	const minLen = ctx.settings.minWordLength;
+	const headingFlags = ctx.settings.enableNoHyphensInHeadings
+		? headingLineFlags(text)
+		: null;
 	let count = 0;
 
-	const result = text.replace(/([а-яё\u00AD]+(?:-[а-яё\u00AD]+)*)/gi, (word) => {
-		// Идемпотентность: слово уже с мягким переносом — не трогаем.
-		if (word.includes(SHY)) return word;
+	// Построчно: заголовок — отдельная строка, переводы строк сохраняем.
+	const result = text.split('\n').map((line, i) => {
+		if (headingFlags?.[i]) return line;
 
-		// Обрабатываем каждую часть составного слова отдельно.
-		const processed = word.split('-').map(part => {
-			if (part.length < minLen) return part;
+		return line.replace(/([а-яё\u00AD]+(?:-[а-яё\u00AD]+)*)/gi, (word) => {
+			// Идемпотентность: слово уже с мягким переносом — не трогаем.
+			if (word.includes(SHY)) return word;
 
-			const hyphenated = ctx.hypher.hyphenate(part);
+			// Обрабатываем каждую часть составного слова отдельно.
+			const processed = word.split('-').map(part => {
+				if (part.length < minLen) return part;
 
-			// Hypher вернул 1 слог — не нашёл места переноса.
-			if (hyphenated.length === 1) return part;
+				const hyphenated = ctx.hypher.hyphenate(part);
 
-			// Склеиваем слоги через SHY.
-			return hyphenated.join(SHY);
-		}).join('-');
+				// Hypher вернул 1 слог — не нашёл места переноса.
+				if (hyphenated.length === 1) return part;
 
-		if (processed !== word) count++;
-		return processed;
-	});
+				// Склеиваем слоги через SHY.
+				return hyphenated.join(SHY);
+			}).join('-');
+
+			if (processed !== word) count++;
+			return processed;
+		});
+	}).join('\n');
 
 	return { text: result, count };
 };

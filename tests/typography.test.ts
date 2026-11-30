@@ -14,16 +14,16 @@ import { t } from '../src/i18n';
 //
 vi.mock('../src/preview-modal', () => ({
 	PreviewModal: vi.fn().mockImplementation(
-		(_app, _orig, _res, _stats, _isSel, onApply) => ({
-			open: () => onApply()
-		})
+		function (_app, _orig, _res, _stats, _isSel, onApply) {
+			return { open: () => onApply() };
+		}
 	)
 }));
 vi.mock('../src/confirm-modal', () => ({
 	ConfirmModal: vi.fn().mockImplementation(
-		(_app, _title, _msg, _confirmLabel, _cancelLabel, onConfirm) => ({
-			open: () => onConfirm()
-		})
+		function (_app, _title, _msg, _confirmLabel, _cancelLabel, onConfirm) {
+			return { open: () => onConfirm() };
+		}
 	)
 }));
 

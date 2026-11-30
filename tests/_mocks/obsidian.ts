@@ -21,7 +21,7 @@ export class Plugin extends Component {
 	manifest = { id: 'test-plugin', dir: 'test-plugin' };
 	constructor(app: App) { super(); this.app = app; }
 	async loadData() { return null; }
-	async saveData(_: unknown) {}
+	async saveData() {}
 	addCommand = vi.fn();
 	addSettingTab = vi.fn();
 }

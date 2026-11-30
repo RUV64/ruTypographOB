@@ -10,16 +10,6 @@ function unchangedAfterProtect(text: string, protectMathJax = true) {
 	return masked;
 }
 
-/** Возвращает, был ли фрагмент защищён (есть ли \uE000 в masked). */
-function isProtected(fragment: string, protectMathJax = true) {
-	const text = `до ${fragment} после`;
-	const { masked } = protect(text, '', protectMathJax);
-	const before = masked.indexOf('до ');
-	const after = masked.indexOf(' после');
-	const region = masked.slice(before + 3, after);
-	return region.includes('\uE000');
-}
-
 describe('protect — восстановление', () => {
 	it.each([
 		['frontmatter LF', '---\ntitle: t\n---'],
