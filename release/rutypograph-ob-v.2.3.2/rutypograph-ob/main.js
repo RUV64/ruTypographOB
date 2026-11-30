@@ -1947,9 +1947,21 @@ var extendDashes = (text) => {
 
 // src/transforms/quotes.ts
 var SENTINEL = "\uE003";
+var PROTECTED = "\uE002\uE002";
+function isPlaceholderEnd(chars, at) {
+  var _a;
+  if (chars[at] !== "\uE001") return false;
+  let k = at - 1;
+  if (!/[0-9]/.test((_a = chars[k]) != null ? _a : "")) return false;
+  while (k >= 0 && /[0-9]/.test(chars[k])) k--;
+  return chars[k] === "\uE000";
+}
 function prevReal(chars, from) {
   for (let j = from; j >= 0; j--) {
-    if (chars[j] !== SENTINEL) return chars[j];
+    const c = chars[j];
+    if (c === SENTINEL) continue;
+    if (isPlaceholderEnd(chars, j)) return PROTECTED;
+    return c;
   }
   return "";
 }
@@ -1978,9 +1990,9 @@ var convertQuotes = (text) => {
       let isOpening;
       if (depth === 0) {
         isOpening = true;
-      } else if (prev === "\xAB" || prev === "\uE001") {
+      } else if (prev === "\xAB") {
         isOpening = true;
-      } else if (/[\s([{]/.test(prev) && next !== "" && !/[\s.,;:!?…)\]»“”"]/.test(next)) {
+      } else if ((prev === PROTECTED || /[\s([{]/.test(prev)) && next !== "" && !/[\s.,;:!?…)\]»“”"]/.test(next)) {
         isOpening = true;
       } else if (depth === 1 && /[а-яёa-z0-9]/i.test(prev) && (next === "\xBB" || /[а-яёa-z0-9]/i.test(next))) {
         isOpening = true;

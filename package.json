@@ -1,6 +1,6 @@
 {
   "name": "rutypograph-ob",
-  "version": "2.3.2",
+  "version": "2.3.3",
   "description": "Типографика для русского текста в Obsidian",
   "engines": {
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0",
