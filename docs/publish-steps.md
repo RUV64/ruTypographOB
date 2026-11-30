@@ -6,8 +6,8 @@
 |---|---|
 | Текущая ветка | `dev-lint`, коммит `08e3938 lint-fixes-hyph-rule`, рабочее дерево чистое |
 | Ветка `main` | `ca167ce ver2.3.1-yo-fixes` — **позади**, но является предком `dev-lint`, поэтому fast-forward возможен |
-| Версия в `manifest.json` / `package.json` / `versions.json` | `2.3.2` |
-| Локальные теги | только `v1.6.1`; тега `v2.3.2` ещё нет |
+| Версия в `manifest.json` / `package.json` / `versions.json` | `2.3.3` |
+| Локальные теги | только `v1.6.1`; тег `v2.3.3` создаётся в шаге 6 |
 | `origin` | GitLab `git@gitlab.sovtehsnab.ru:rodionov/rutypographob.git` |
 | GitHub remote | отсутствует |
 | `gh` CLI | не установлен; можно работать через веб or поставить |
@@ -46,7 +46,7 @@ npm run test:coverage
 npx oxlint@latest .
 npm run fuzz
 npm run build
-unzip -l release/rutypograph-ob-v.2.3.2.zip
+unzip -l release/rutypograph-ob-v.2.3.3.zip
 ```
 
 Ожидаемые цифры: **45 файлов / 694 теста**, покрытие **99,5 / 98,17 / 99,46 / 99,88 %**, линтер без ошибок, в архиве — `main.js`, `manifest.json`, `LICENSE`, `data/`, `locales/`.
@@ -126,7 +126,7 @@ git push -u github main
 
 - `origin` оставлен GitLab — это нормально, вы **не** переписываете историю и не трогаете внутренний репозиторий.
 - Не пушьте `dev-lint` и `develop` в GitHub — достаточно `main`.
-- Старый тег `v1.6.1` пока **не пушьте**: он указывает на старый код и может сбить с толку. Ограничьтесь тегом `v2.3.2`.
+- Старый тег `v1.6.1` пока **не пушьте**: он указывает на старый код и может сбить с толку. Ограничьтесь тегом `v2.3.3`.
 
 После пуша зайдите в **Actions**: workflow `CI` должен пройти зелёным на Node 24.
 
@@ -151,8 +151,8 @@ GitHub → репозиторий → **Settings → Branches → Add branch rul
 cd /home/yuri/Документы/rutypographob
 git checkout main
 
-git tag -a v2.3.2 -m "ruTypographOB 2.3.2"
-git push github v2.3.2
+git tag -a v2.3.3 -m "ruTypographOB 2.3.3"
+git push github v2.3.3
 ```
 
 Пуш тега запускает `.github/workflows/release.yml`:
@@ -160,7 +160,7 @@ git push github v2.3.2
 1. `npm ci` на Node 24.
 2. `npm run build`.
 3. `softprops/action-gh-release` прикрепляет к Release:
-   - `rutypograph-ob-v.2.3.2.zip`
+   - `rutypograph-ob-v.2.3.3.zip`
    - `main.js`
    - `manifest.json`
    - `styles.css` — файла нет, но `fail_on_unmatched_files: false`, поэтому это не ошибка.
@@ -168,13 +168,13 @@ git push github v2.3.2
 Проверьте результат:
 
 ```bash
-curl -s https://api.github.com/repos/RUV64/ruTypographOB/releases/tags/v2.3.2 \
+curl -s https://api.github.com/repos/RUV64/ruTypographOB/releases/tags/v2.3.3 \
   | grep -o '"browser_download_url": *"[^"]*"'
 ```
 
-В ответе должны быть ссылки на `main.js`, `manifest.json` и `rutypograph-ob-v.2.3.2.zip`.
+В ответе должны быть ссылки на `main.js`, `manifest.json` и `rutypograph-ob-v.2.3.3.zip`.
 
-Контрольное правило Obsidian: **тег Release должен точно совпадать с `version` в `manifest.json`** — здесь это `2.3.2`, совпадает.
+Контрольное правило Obsidian: **тег Release должен точно совпадать с `version` в `manifest.json`** — здесь это `2.3.3`, совпадает.
 
 ---
 
@@ -184,7 +184,7 @@ curl -s https://api.github.com/repos/RUV64/ruTypographOB/releases/tags/v2.3.2 \
 
 1. Создайте **новый пустой vault** в Obsidian (не используйте рабочий).
 2. Установите community-плагин **BRAT** (`obsidian42-brat`).
-3. BRAT → **Add Beta plugin** → `https://github.com/RUV64/ruTypographOB.git` → выбрать `v2.3.2`.
+3. BRAT → **Add Beta plugin** → `https://github.com/RUV64/ruTypographOB.git` → выбрать `v2.3.3`.
 4. Включите плагин в списке плагинов.
 
 ### Что проверить
@@ -207,7 +207,7 @@ curl -s https://api.github.com/repos/RUV64/ruTypographOB/releases/tags/v2.3.2 \
 - [ ] Настройки сохраняются после перезапуска Obsidian.
 - [ ] В консоли разработчика нет ошибок.
 
-Если что-то не так — исправляете в `dev-lint`, повторяете Шаг 1 и Шаг 4, делаете **новый тег** (например `v2.3.3`) и уже его submitting-тегом. Перезаписывать `v2.3.2` нельзя.
+Если что-то не так — исправляете в `dev-lint`, повторяете Шаг 1 и Шаг 4, делаете **новый тег** (например `v2.3.4`) и уже его submitting-тегом. Перезаписывать `v2.3.3` нельзя.
 
 ---
 
@@ -268,9 +268,9 @@ git push -u origin add-rutypograph-ob
 ### Plugin submission: ruTypographOB
 
 - **Repo:** https://github.com/RUV64/ruTypographOB
-- **Release:** https://github.com/RUV64/ruTypographOB/releases/tag/v2.3.2
+- **Release:** https://github.com/RUV64/ruTypographOB/releases/tag/v2.3.3
 - **License:** MIT (LICENSE in repo root and in release archive)
-- **Version:** 2.3.2 (matches manifest.json and release tag)
+- **Version:** 2.3.3 (matches manifest.json and release tag)
 
 Russian typography plugin: smart quotes, dashes, hyphens, non-breaking spaces, ёification, presets, custom replacements and live mode. Locales: ru/en/be. Zero runtime dependencies.
 
@@ -308,6 +308,6 @@ Russian typography plugin: smart quotes, dashes, hyphens, non-breaking spaces, �
 - **Пушить из `dev-lint` напрямую как `main` без обновления локальной `main`** — лучше сделать `git checkout main && git merge --ff-only dev-lint`, как в Шаге 1.
 - **Коммитить от `CI Sync Bot`** — переопределите `user.name` / `user.email`.
 - **Запускать `npm ci` под системным Node 18** — `engines.node` требует `^22.12 || ^24 || >=26`, используйте `nvm use 24`.
-- **Пушить старый тег `v1.6.1`** — он не имеет отношения к релизу 2.3.2.
+- **Пушить старый тег `v1.6.1`** — он не имеет отношения к релизу 2.3.3.
 - **Питать `repo` как URL** — формат только `RUV64/ruTypographOB`.
 - **Менять `manifest.json` после тега** — Obsidian возьмёт версию из манифеста, а файлы из Release; рассинхрон приведёт к «не найдено обновление». README можно менять без нового тега, манифест — нельзя.
