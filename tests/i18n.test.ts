@@ -6,6 +6,12 @@ import {
 import ruBundle from '../locales/ru.json';
 import enBundle from '../locales/en.json';
 import beBundle from '../locales/be.json';
+import ukBundle from '../locales/uk.json';
+import deBundle from '../locales/de.json';
+import zhCNBundle from '../locales/zh-CN.json';
+import frBundle from '../locales/fr.json';
+
+const ALL_BUNDLES = [ruBundle, enBundle, beBundle, ukBundle, deBundle, zhCNBundle, frBundle];
 
 /**
  * Мок App для loadLocales: vault.adapter.read читает из переданной Map.

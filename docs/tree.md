@@ -9,9 +9,6 @@
 ├── docs
 │   ├── rutypo-skill.md
 │   ├── yo-small.json
-│   ├── дальнейшее развитие.md
-│   ├── Пути развития ruTypograph 2.md
-│   └── рефактор.md
 ├── esbuild.config.mjs
 ├── locales
 │   ├── be.json

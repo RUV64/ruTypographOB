@@ -2,7 +2,7 @@
  * Локализация плагина.
  *
  * Архитектура:
- *   • строки вынесены в locales/{ru,en,be}.json (плоские ключи через точку);
+ *   • строки вынесены в locales/{ru,en,be,uk,de,zh-CN,fr}.json (плоские ключи через точку);
  *   • JSON импортируются в бандл (fallback при отсутствии файлов);
  *   • при onload() пробуем прочитать <plugin>/locales/*.json — если файл
  *     есть, он ПЕРЕКРЫВАЕТ бандл (можно править переводы без пересборки);
@@ -22,13 +22,20 @@ import type { App } from 'obsidian';
 import ruBundled from '../../locales/ru.json';
 import enBundled from '../../locales/en.json';
 import beBundled from '../../locales/be.json';
+import ukBundled from '../../locales/uk.json';
+import deBundled from '../../locales/de.json';
+import zhCNBundled from '../../locales/zh-CN.json';
+import frBundled from '../../locales/fr.json';
 
 /**
  * Поддерживаемые локали.
  * Чтобы добавить новую — расширить union, добавить импорт JSON
- * и добавить в LOCALES + bundled.
+ * и добавить в LOCALES + bundled + detectLocale + nativeName.
+ *
+ * `zh-CN` — упрощённый китайский. Obsidian хранит для него код `zh`,
+ * традиционный (`zh-TW`) не подхватывается автоматически.
  */
-export type Locale = 'ru' | 'en' | 'be';
+export type Locale = 'ru' | 'en' | 'be' | 'uk' | 'de' | 'zh-CN' | 'fr';
 
 /**
  * Настройка «Язык интерфейса». `auto` — по системе.
@@ -50,7 +57,7 @@ export type MessageKey = keyof typeof ruBundled;
 /** Плоский словарь: ключ (с точками) → строка (с плейсхолдерами {name}). */
 type Dictionary = Record<string, string>;
 
-const LOCALES: Locale[] = ['ru', 'en', 'be'];
+const LOCALES: Locale[] = ['ru', 'en', 'be', 'uk', 'de', 'zh-CN', 'fr'];
 
 /**
  * Бандл-версии — всегда в main.js (импортированы из JSON).
@@ -60,7 +67,11 @@ const LOCALES: Locale[] = ['ru', 'en', 'be'];
 const bundled: Record<Locale, Dictionary> = {
 	ru: ruBundled,
 	en: enBundled,
-	be: beBundled
+	be: beBundled,
+	uk: ukBundled,
+	de: deBundled,
+	'zh-CN': zhCNBundled,
+	fr: frBundled
 };
 
 /**
@@ -80,7 +91,7 @@ const messages: Record<Locale, Dictionary> = { ...bundled };
 let currentLocale: Locale = 'en';
 
 /**
- * Загружает <pluginDir>/locales/{ru,en,be}.json.
+ * Загружает <pluginDir>/locales/{ru,en,be,uk,de,zh-CN,fr}.json.
  *
  * Вызывать в onload() ДО setLocale(). Если файла нет — catch, остаётся
  * бандл-версия. Ошибка JSON тоже тихо игнорируется: лучше показать
@@ -108,13 +119,48 @@ export async function loadLocales(app: App, pluginDir: string): Promise<void> {
 }
 
 /**
+ * Код языка Obsidian → наша локаль.
+ * Obsidian использует `zh` для упрощённого китайского и `zh-TW` для
+ * традиционного; второй в список не входит — он уйдёт на fallback 'en'.
+ */
+const STORED_LOCALE_MAP: Record<string, Locale> = {
+	ru: 'ru',
+	en: 'en',
+	be: 'be',
+	uk: 'uk',
+	de: 'de',
+	fr: 'fr',
+	zh: 'zh-CN',
+	'zh-cn': 'zh-CN',
+	'zh-hans': 'zh-CN'
+};
+
+/** Префиксы navigator.language, которые однозначно определяют локаль. */
+const NAV_LOCALE_PREFIXES: ReadonlyArray<readonly [string, Locale]> = [
+	['be', 'be'],
+	['ru', 'ru'],
+	['uk', 'uk'],
+	['de', 'de'],
+	['fr', 'fr'],
+	['en', 'en']
+];
+
+/** Традиционный китайский: не должен автоматически включать zh-CN. */
+const TRADITIONAL_ZH_PREFIXES: readonly string[] = ['zh-tw', 'zh-hant', 'zh-hk', 'zh-mo'];
+
+/**
  * Определяет текущий язык системы.
  *
  * Приоритет:
  *   1. localStorage.getItem('language') — Obsidian хранит выбранный
- *      язык интерфейса именно там (значения 'ru', 'en', 'be', ...).
- *   2. navigator.language — язык браузера/ОС (например, 'ru-RU').
+ *      язык интерфейса именно там (значения 'ru', 'uk', 'de', 'zh', ...).
+ *   2. navigator.language — язык браузера/ОС (например, 'uk-UA').
  *   3. Fallback — 'en'.
+ *
+ * Язык из localStorage проверяется по точному коду: 'zh-TW' не должен
+ * превращаться в упрощённый китайский. В navigator.language допускаются
+ * региональные суффиксы ('fr-CA', 'zh-Hans-CN') и подчёркивание вместо
+ * дефиса ('zh_CN').
  *
  * try/catch — navigator/localStorage могут быть недоступны в некоторых
  * sandbox-сценариях (тесты, SSR). Безопасно возвращаем 'en'.
@@ -124,17 +170,28 @@ export function detectLocale(): Locale {
 	try {
 		const stored = (globalThis as { localStorage?: Storage }).localStorage
 			?.getItem('language')
-			?.toLowerCase();
-		if (stored === 'ru' || stored === 'en' || stored === 'be') return stored;
+			?.toLowerCase()
+			.replace(/_/g, '-');
+		if (stored) {
+			const exact = STORED_LOCALE_MAP[stored];
+			if (exact) return exact;
+		}
 	} catch { /* localStorage throws — идём к navigator */ }
 
 	// 2. Browser/OS language (navigator может отсутствовать в Node).
 	try {
 		const nav = ((globalThis as { navigator?: Navigator }).navigator?.language || 'en')
-			.toLowerCase();
-		if (nav.startsWith('be')) return 'be';
-		if (nav.startsWith('ru')) return 'ru';
-		if (nav.startsWith('en')) return 'en';
+			.toLowerCase()
+			.replace(/_/g, '-');
+		if (nav.startsWith('zh')) {
+			if (!TRADITIONAL_ZH_PREFIXES.some(prefix => nav.startsWith(prefix))) {
+				return 'zh-CN';
+			}
+		} else {
+			for (const [prefix, locale] of NAV_LOCALE_PREFIXES) {
+				if (nav.startsWith(prefix)) return locale;
+			}
+		}
 	} catch { /* ignore */ }
 
 	return 'en';
@@ -168,7 +225,15 @@ export function getLocale(): Locale {
  * даже если случайно переключился на непонятный.
  */
 export function nativeName(locale: Locale): string {
-	return { ru: 'Русский', en: 'English', be: 'Беларуская' }[locale];
+	return {
+		ru: 'Русский',
+		en: 'English',
+		be: 'Беларуская',
+		uk: 'Українська',
+		de: 'Deutsch',
+		'zh-CN': '简体中文',
+		fr: 'Français'
+	}[locale];
 }
 
 /**

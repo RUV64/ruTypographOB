@@ -91,6 +91,10 @@ export class RushyfenSettingTab extends PluginSettingTab {
 				.addOption('ru', t('settings.language.ru'))
 				.addOption('en', t('settings.language.en'))
 				.addOption('be', t('settings.language.be'))
+				.addOption('uk', t('settings.language.uk'))
+				.addOption('de', t('settings.language.de'))
+				.addOption('zh-CN', t('settings.language.zhCN'))
+				.addOption('fr', t('settings.language.fr'))
 				.setValue(this.plugin.settings.language)
 				.onChange(async (v) => {
 					// При смене языка: сохранить настройку → refreshLocale
