@@ -14,7 +14,7 @@
 - **Кавычки и тире:** вложенные `«… „…“ …»`, диалоговые тире, диапазоны/дефисные конструкции.
 - **Защита разметки:** frontmatter, fenced/inline code, ссылки, wiki/embeds, HTML, теги, math/KaTeX/MathJax, callout-маркеры, таблицы, block-id, Templater.
 - **Режимы применения:** весь документ/выделение, только переносы, типографика без переносов, live-режим, обработка вставки.
-- **Дополнительно:** пользовательские замены/защиты, пресеты настроек, словарь ёфикатора, локализация.
+- **Дополнительно:** пользовательские замены/защиты, пресеты настроек, словарь ёфикатора, локализация (ru, en, be, uk, de, zh-CN, fr).
 
 ## Архитектура после рефакторинга
 
@@ -43,7 +43,7 @@
 - **Инфраструктура и ресурсы**
   - `src/dictionaries.ts` — загрузка `yo.json` через `vault.adapter`.
   - `src/hyphenator.ts`, `src/vendor/hypher/*`, `src/patterns/*` — переносы.
-  - `src/i18n/*`, `locales/*` — локализация.
+  - `src/i18n/*`, `locales/*` — локализация (ru, en, be, uk, de, zh-CN, fr).
 
 - **Общие типы/конфигурация/утилиты**
   - `src/types.ts`, `src/defaults.ts`.
@@ -114,7 +114,7 @@ npm run test:coverage
 - `src/protect.ts`, `src/format.ts`, `src/live-protect.ts` — защита и нормализация текста
 - `src/typography.ts`, `src/editor.ts` — применение к редактору
 - `src/settings-tab.ts`, `src/*-modal.ts` — UI
-- `src/i18n/`, `locales/` — локализация
+- `src/i18n/`, `locales/` — локализация (ru, en, be, uk, de, zh-CN, fr)
 - `tests/` — существующие тесты
 - `newtests/` — новые тесты рефакторинга
 

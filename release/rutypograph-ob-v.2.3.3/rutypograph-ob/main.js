@@ -1475,6 +1475,9 @@ var fr_default = {
 };
 
 // src/i18n/index.ts
+function hasOwn(object, key) {
+  return Object.prototype.hasOwnProperty.call(object, key);
+}
 var LOCALES = ["ru", "en", "be", "uk", "de", "zh-CN", "fr"];
 var bundled = {
   ru: ru_default2,
@@ -1524,9 +1527,8 @@ function detectLocale() {
   var _a, _b, _c;
   try {
     const stored = (_b = (_a = globalThis.localStorage) == null ? void 0 : _a.getItem("language")) == null ? void 0 : _b.toLowerCase().replace(/_/g, "-");
-    if (stored) {
-      const exact = STORED_LOCALE_MAP[stored];
-      if (exact) return exact;
+    if (stored && hasOwn(STORED_LOCALE_MAP, stored)) {
+      return STORED_LOCALE_MAP[stored];
     }
   } catch (e) {
   }
@@ -1549,7 +1551,7 @@ function resolveLocale(setting) {
   return setting === "auto" ? detectLocale() : setting;
 }
 function setLocale(locale) {
-  currentLocale = messages[locale] ? locale : "en";
+  currentLocale = hasOwn(messages, locale) ? locale : "en";
 }
 function nativeName(locale) {
   return {
@@ -1563,9 +1565,9 @@ function nativeName(locale) {
   }[locale];
 }
 function t(key, params) {
-  var _a, _b, _c;
+  var _a;
   const dict = (_a = messages[currentLocale]) != null ? _a : messages.en;
-  const template = (_c = (_b = dict[key]) != null ? _b : messages.en[key]) != null ? _c : key;
+  const template = hasOwn(dict, key) ? dict[key] : hasOwn(messages.en, key) ? messages.en[key] : key;
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (_, k) => {
     const v = params[k];
