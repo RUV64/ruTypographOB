@@ -266,7 +266,6 @@ A production build creates:
 - `.github/workflows/ci.yml` — lint, type check, tests, build, `submission:check`, and a short fuzz run on push/PR.
 - `.github/workflows/fuzz.yml` — extended fuzz on a schedule.
 - `.github/workflows/release.yml` — build and publish a GitHub Release on a `v*` tag.
-- `.gitlab-ci.yml` — mirror configuration for GitLab CI.
 
 ### Adding a rule
 

@@ -7,12 +7,12 @@
 ### Added
 - **Локализация на 7 языков:** к `ru`, `en`, `be` добавлены `uk`, `de`, `zh-CN` и `fr`. Новые языки доступны в настройках, автоматически определяются по языку Obsidian/системы и включаются в релизную сборку.
 - **Расширенные тесты i18n:** проверка полноты всех словарей, совпадения ключей и плейсхолдеров, определения локали (включая `zh-CN` и традиционный китайский), выбора языка, fallback на `en`, интерполяции и нативных названий.
-- **Линтер:** `oxlint` добавлен в devDependencies, скрипты `lint`/`lint:fix` и шаг линтера в GitHub/GitLab CI.
+- **Линтер:** `oxlint` добавлен в devDependencies, скрипты `lint`/`lint:fix` и шаг линтера в GitHub Actions.
 - **Документация:** RFC о едином реестре правил и чек-лист заявки в Obsidian Community Plugins.
 - **Проверка заявки:** скрипт `submission:check` (`scripts/validate-submission.mjs`) валидирует `manifest.json`, `versions.json`, обязательные файлы и релизные артефакты; запускается в CI и в релизном workflow.
 
 ### Changed
-- **Единая версия Node.js:** 24 закреплена в `.nvmrc`, `package.json`, GitHub Actions, GitLab CI и `requirements.txt`.
+- **Единая версия Node.js:** 24 закреплена в `.nvmrc`, `package.json`, GitHub Actions и `requirements.txt`.
 - **Релизные артефакты больше не коммитятся:** каталог `release/` добавлен в `.gitignore`, сборка создаёт его локально и в CI.
 
 ### Removed

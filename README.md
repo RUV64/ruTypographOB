@@ -266,7 +266,6 @@ Production-сборка создаёт:
 - `.github/workflows/ci.yml` — lint, type check, тесты, сборка, `submission:check`, короткий fuzz на push/PR.
 - `.github/workflows/fuzz.yml` — расширенный fuzz по расписанию.
 - `.github/workflows/release.yml` — сборка и публикация GitHub Release по тегу `v*`.
-- `.gitlab-ci.yml` — зеркальная конфигурация для GitLab CI.
 
 ### Как добавить правило
 

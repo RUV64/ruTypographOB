@@ -191,7 +191,6 @@
 - `.github/workflows/fuzz.yml` — fuzz-прогоны protect.
 - `.github/workflows/release.yml` — сборка и публикация релиза.
 - `.github/workflows/howto.md` — заметки по работе с workflows.
-- `.gitlab-ci.yml` — зеркало CI для GitLab (test → fuzz → release).
 - `.gitignore` — исключения git (node_modules, кеши, артефакты).
 - `.nvmrc` — версия Node для nvm.
 - `.oxlintrc.json` — конфигурация oxlint.

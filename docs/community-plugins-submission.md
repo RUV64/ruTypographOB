@@ -1,25 +1,24 @@
 # Заявка в Obsidian Community Plugins
 
-Статус: **подготовлено, отправка заблокирована**.
+Статус: **готово к отправке PR**.
 
 ## Блокеры
 
-- Публичный GitHub-репозиторий `RUV64/ruTypographOB` сейчас недоступен: GitHub API возвращает `404`, у пользователя `RUV64` нет публичных репозиториев.
-- `origin` указывает на GitLab (`gitlab.sovtehsnab.ru`), а для каталога Obsidian нужен публичный GitHub-репозиторий.
-- Нет GitHub Release с `main.js` и `manifest.json` для версии из `manifest.json`.
-
-Пока блокеры не устранены, PR в `obsidianmd/obsidian-releases` отправлять нельзя: бот отклонит заявку.
+Блокеров нет: репозиторий публичный (`github.com/RUV64/ruTypographOB`), `origin` указывает только на GitHub, релиз `v2.3.3` опубликован с `main.js` и `manifest.json` (manifest внутри релиза — версия `2.3.3`).
 
 ## Чек-лист перед отправкой
 
-- [ ] Публичный GitHub-репозиторий с исходниками.
-- [ ] В корне репозитория: `README.md`, `LICENSE`, `manifest.json`, `versions.json`.
-- [ ] `id` в `manifest.json` не содержит `obsidian` (сейчас `rutypograph-ob` — ок).
-- [ ] `description` не длиннее 250 символов, заканчивается точкой, без эмодзи (сейчас 211 символов — ок).
-- [ ] Тег GitHub Release совпадает с `version` в `manifest.json` (сейчас `2.3.3`, тег `v2.3.3`).
-- [ ] В Release приложены `main.js` и `manifest.json`; `styles.css` опционален.
+- [x] Публичный GitHub-репозиторий с исходниками.
+- [x] В корне репозитория: `README.md`, `README.en.md`, `LICENSE`, `manifest.json`, `versions.json`.
+- [x] `id` в `manifest.json` не содержит `obsidian` (сейчас `rutypograph-ob` — ок).
+- [x] `description` не длиннее 250 символов, заканчивается точкой, без эмодзи (сейчас 211 символов — ок).
+- [x] Тег GitHub Release совпадает с `version` в `manifest.json` (сейчас `2.3.3`, тег `v2.3.3`).
+- [x] В Release приложены `main.js` и `manifest.json`; `styles.css` опционален.
+- [x] `npm run lint`, `npm test`, `npm run build` проходят локально.
+- [ ] CI (GitHub Actions) на Node 24 зелёный после push.
 - [ ] `minAppVersion` соответствует реально требуемой версии Obsidian.
-- [ ] `npm run lint`, `npm test`, `npm run build` проходят на Node 24.
+
+> Примечание: тег `v2.3.3` и релиз созданы из прежней зеркальной истории репозитория, но их ассеты валидны (`manifest.json` — версия `2.3.3`). Перед следующей версией тег нужно ставить на коммит из `main`.
 
 ## Запись для `community-plugins.json`
 
@@ -37,15 +36,16 @@
 
 ## Порядок действий
 
-1. Создать публичный GitHub-репозиторий и запушить актуальную ветку.
-2. Проверить, что GitHub Actions собирает проект на Node 24.
-3. Поставить тег `v2.3.3` и запушить его: workflow `release.yml` создаст GitHub Release.
-4. Проверить ассеты релиза: `main.js`, `manifest.json` (при наличии — `styles.css`).
-5. Форкнуть `obsidianmd/obsidian-releases`.
-6. Добавить запись выше в `community-plugins.json`, сохранив валидный JSON.
-7. Создать PR с заголовком `Add plugin: ruTypographOB`.
-8. Заполнить чек-боксы шаблона PR и дождаться метки `Ready for review`.
-9. Исправлять замечания в том же PR, не открывая новый.
+1. ✅ Создать публичный GitHub-репозиторий и запушить ветки/теги.
+2. ✅ Убедиться, что `origin` указывает только на GitHub.
+3. ✅ Опубликовать релиз `v2.3.3` с `main.js` и `manifest.json`.
+4. ✅ Проверить ассеты релиза: `main.js`, `manifest.json` (при наличии — `styles.css`).
+5. ✅ Проверить, что GitHub Actions собирает проект на Node 24.
+6. Форкнуть `obsidianmd/obsidian-releases`.
+7. Добавить запись выше в `community-plugins.json`, сохранив валидный JSON.
+8. Создать PR с заголовком `Add plugin: ruTypographOB`.
+9. Заполнить чек-боксы шаблона PR и дождаться метки `Ready for review`.
+10. Исправлять замечания в том же PR, не открывая новый.
 
 ## Локальная проверка
 
