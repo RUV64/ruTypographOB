@@ -1,51 +1,57 @@
-# Заявка в Obsidian Community Plugins
+# Заявка в Obsidian Community
 
-Статус: **готово к отправке PR**.
+Статус: **подготовлено к отправке через developer dashboard**.
 
-## Блокеры
+## Что изменилось
 
-Блокеров нет: репозиторий публичный (`github.com/RUV64/ruTypographOB`), `origin` указывает только на GitHub, релиз `v2.3.3` опубликован с `main.js` и `manifest.json` (manifest внутри релиза — версия `2.3.3`).
+С мая 2026 Obsidian принимает плагины не через PR в `obsidianmd/obsidian-releases`, а через
+портал [community.obsidian.md](https://community.obsidian.md). Открытие pull request в
+`obsidian-releases` отключено, запись в `community-plugins.json` больше не подаётся.
+Каждая версия плагина проходит автоматическую проверку на соответствие
+[Developer policies](https://docs.obsidian.md/Developer+policies) и
+[требованиям к плагинам](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins).
 
 ## Чек-лист перед отправкой
 
 - [x] Публичный GitHub-репозиторий с исходниками.
-- [x] В корне репозитория: `README.md`, `README.en.md`, `LICENSE`, `manifest.json`, `versions.json`.
-- [x] `id` в `manifest.json` не содержит `obsidian` (сейчас `rutypograph-ob` — ок).
-- [x] `description` не длиннее 250 символов, заканчивается точкой, без эмодзи (сейчас 211 символов — ок).
-- [x] Тег GitHub Release совпадает с `version` в `manifest.json` (сейчас `2.3.3`, тег `v2.3.3`).
-- [x] В Release приложены `main.js` и `manifest.json`; `styles.css` опционален.
-- [x] `npm run lint`, `npm test`, `npm run build` проходят локально.
-- [ ] CI (GitHub Actions) на Node 24 зелёный после push.
+- [x] В корне репозитория (на `HEAD` ветки `main`): `README.md`, `LICENSE`, `manifest.json`, `versions.json`.
+- [x] `id` в `manifest.json` не содержит `obsidian` (сейчас `rutypograph-ob`).
+- [x] `description` короче 250 символов и заканчивается точкой (сейчас 211).
+- [x] Версия в `manifest.json` совпадает с тегом GitHub Release (`2.3.3` / `v2.3.3`).
+- [x] В Release приложены `main.js` и `manifest.json` (`styles.css` опционален).
+- [x] `npm run lint`, `npm test`, `npm run build`, `npm run submission:check` проходят.
+- [x] CI (GitHub Actions) на Node 24 зелёный.
+- [ ] Аккаунт Obsidian и подключённый GitHub-аккаунт на community.obsidian.md.
 - [ ] `minAppVersion` соответствует реально требуемой версии Obsidian.
 
-> Примечание: тег `v2.3.3` и релиз созданы из прежней зеркальной истории репозитория, но их ассеты валидны (`manifest.json` — версия `2.3.3`). Перед следующей версией тег нужно ставить на коммит из `main`.
+## Порядок отправки
 
-## Запись для `community-plugins.json`
+1. Войти на [community.obsidian.md](https://community.obsidian.md) под аккаунтом Obsidian.
+2. В профиле подключить GitHub (OAuth). Передаются только имя пользователя и список
+   публичных репозиториев — это проверка владения репозиторием.
+3. Открыть developer dashboard → **Add plugin or theme** → выбрать репозиторий
+   `RUV64/ruTypographOB`.
+4. Заполнить карточку: название, описание, категории, модель оплаты (**Free**),
+   при необходимости ссылки на спонсорство.
+5. Нажать **Submit**. Автопроверка запускается сразу, результаты обычно появляются
+   в течение нескольких минут.
+6. Если ошибок нет — плагин появляется в поиске и в приложении в течение 24 часов.
 
-Добавлять в конец массива. Поля должны совпадать с `manifest.json`.
+## Если автопроверка нашла ошибки
 
-```json
-{
-  "id": "rutypograph-ob",
-  "name": "ruTypographOB",
-  "author": "Yuri Rodionov",
-  "description": "Типографика для русского текста в Obsidian: 40+ правил, live-режим, ёфикатор, paste-обработка, вложенные кавычки, пресеты, пользовательские замены. Локализация ru/en/be/uk/de/zh-CN/fr. Zero runtime dependencies.",
-  "repo": "RUV64/ruTypographOB"
-}
-```
+Dashboard показывает конкретные замечания с файлами и строками. Порядок исправления:
 
-## Порядок действий
+1. Внести правки в код и обновить `version` в `manifest.json` (и `versions.json`).
+2. Опубликовать новый GitHub Release по тегу `v<version>` с `main.js` и `manifest.json`.
+3. Повторить проверку в dashboard. Версию без изменений повторно не отправляют.
 
-1. ✅ Создать публичный GitHub-репозиторий и запушить ветки/теги.
-2. ✅ Убедиться, что `origin` указывает только на GitHub.
-3. ✅ Опубликовать релиз `v2.3.3` с `main.js` и `manifest.json`.
-4. ✅ Проверить ассеты релиза: `main.js`, `manifest.json` (при наличии — `styles.css`).
-5. ✅ Проверить, что GitHub Actions собирает проект на Node 24.
-6. Форкнуть `obsidianmd/obsidian-releases`.
-7. Добавить запись выше в `community-plugins.json`, сохранив валидный JSON.
-8. Создать PR с заголовком `Add plugin: ruTypographOB`.
-9. Заполнить чек-боксы шаблона PR и дождаться метки `Ready for review`.
-10. Исправлять замечания в том же PR, не открывая новый.
+## Что читает каталог
+
+- `manifest.json` на `HEAD` ветки по умолчанию (`main`);
+- файлы `main.js`, `manifest.json`, `styles.css` из GitHub Release, тег которого
+  совпадает с `version` в манифесте.
+
+Поэтому `release` нужен даже при корректном манифесте в репозитории.
 
 ## Локальная проверка
 
@@ -53,6 +59,7 @@
 npm run lint
 npm test
 npm run build
+npm run submission:check
 
 node -e "
 const m = require('./manifest.json');
@@ -66,4 +73,16 @@ console.log('manifest OK:', m.id, m.version);
 "
 ```
 
-После публикации новые версии распространяются через GitHub Releases, повторная заявка в каталог не нужна.
+Дополнительно можно прогнать официальный
+[eslint-plugin](https://github.com/obsidianmd/eslint-plugin) Obsidian — он проверяет код
+по тем же правилам, что и автопроверка каталога.
+
+## Полезные ссылки
+
+- [Submit your plugin](https://docs.obsidian.md/Plugins/Releasing/Submit+your+plugin)
+- [Set up and claim](https://docs.obsidian.md/community-directory/set-up-and-claim)
+- [Submission requirements for plugins](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins)
+- [Developer policies](https://docs.obsidian.md/Developer+policies)
+
+После публикации новые версии выходят через GitHub Releases: каталог проверяет каждую
+версию автоматически, повторно подавать заявку не нужно.
