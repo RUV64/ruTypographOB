@@ -1,6 +1,5 @@
 node_modules/
 node_modules
-package-lock.json
 .trash/
 .DS_Store
 Thumbs.db
@@ -30,6 +29,9 @@ venv/
 venv-common/
 env/
 .envrc
+
+# Release build output (создаётся npm run build, публикуется в GitHub Release)
+/release/
 
 # IDE
 .idea/

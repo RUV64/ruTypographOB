@@ -11,7 +11,9 @@
 │   └── yo.json — полный словарь ёфикатора (е → ё)
 ├── data.json — данные Obsidian: сохранённые настройки плагина (runtime)
 ├── docs — проектная документация и вспомогательные данные
+│   ├── community-plugins-submission.md — чек-лист и заявка в каталог Obsidian
 │   ├── omographs.txt — список омографов для проверки ёфикации
+│   ├── rfc-rule-registry.md — RFC 0001: единый реестр правил типографики
 │   ├── rutypo-skill.md — проектный навык: архитектура, правила, тесты
 │   ├── tree.md — это дерево файлов с назначением
 │   └── yo-small.json — компактный пример словаря ёфикатора
@@ -29,8 +31,9 @@
 ├── manifest.json — манифест Obsidian: id, версия, minAppVersion, описание
 ├── package.json — npm-метаданные, скрипты сборки/тестов/fuzz/bench
 ├── package-lock.json — зафиксированные версии зависимостей
+├── README.en.md — англоязычная версия документации
 ├── README.md — пользовательская и разработческая документация
-├── release — готовые артефакты релиза
+├── release — генерируемые артефакты релиза (не коммитятся)
 │   ├── rutypograph-ob-v.2.3.3 — распакованная сборка версии 2.3.3
 │   │   └── rutypograph-ob — содержимое для папки плагина в vault
 │   │       ├── data — копия data/ для поставки
@@ -53,7 +56,8 @@
 ├── scripts — вспомогательные скрипты
 │   ├── deploy.mjs — деплой сборки в vault Obsidian
 │   ├── fuzz-protect.ts — fuzz-тесты roundtrip protect()
-│   └── generate-patterns.mjs — генерация patterns/ru.json из TeX
+│   ├── generate-patterns.mjs — генерация patterns/ru.json из TeX
+│   └── validate-submission.mjs — проверка готовности заявки в Community Plugins
 ├── src — исходный код плагина
 │   ├── confirm-modal.ts — модалка подтверждения деструктивных действий
 │   ├── constants.ts — NBSP, SHY и другие общие символы пайплайна
@@ -167,7 +171,6 @@
 │   │   ├── numbers.test.ts — числа, валюты, порядковые и ISO-даты
 │   │   ├── quotes.test.ts — вложенные кавычки и полный пайплайн
 │   │   ├── spaces.test.ts — cleanupSpaces с сохранением Markdown-отступов
-│   │   ├── symbols.test.old.ts — устаревший набор тестов; не запускается (не *.test.ts)
 │   │   ├── symbols.test.ts — символы, дроби, римские, BOM и повторы
 │   │   └── yo.test.ts — ёфикатор: регистр, невидимые символы, NBSP
 │   ├── typography.test.ts — applyTypography/removeAllTypography, превью и undo
@@ -179,7 +182,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-27 directories, 148 files
+27 directories, 151 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

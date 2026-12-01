@@ -6,7 +6,7 @@ stages:
   - release
 
 default:
-  image: node:20
+  image: node:24
   cache:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
@@ -25,12 +25,16 @@ ci:
   stage: test
   extends: .node_setup
   script:
+    - 'echo "--- Lint ---"'
+    - 'npm run lint'
     - 'echo "--- Type check ---"'
     - 'npx tsc --noEmit'
     - 'echo "--- Unit tests + snapshots ---"'
     - 'npm test'
     - 'echo "--- Build ---"'
     - 'npm run build'
+    - 'echo "--- Validate submission prerequisites ---"'
+    - 'npm run submission:check'
     - 'echo "--- Fuzz (small, sanity) ---"'
     - 'npx tsx scripts/fuzz-protect.ts --iterations 200 --big-size 10000 --seed 42'
   rules:
@@ -67,6 +71,7 @@ release_build:
   extends: .node_setup
   script:
     - 'npm run build'
+    - 'npm run submission:check'
     - 'VERSION="${CI_COMMIT_TAG#v}"'
     - 'echo "VERSION=${VERSION}" > release.env'
     - 'echo "Release version: ${VERSION}"'

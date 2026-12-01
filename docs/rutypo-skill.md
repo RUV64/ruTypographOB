@@ -19,7 +19,7 @@ description: Навык для разработки, рефакторинга и
 - **Входная точка:** `main.ts` (`RuTypographOBPlugin`).
 - **Ключевые возможности:** мягкие переносы (Hypher + русские паттерны), NBSP-склейки, кавычки/тире/символы/числа/даты/валюта/дроби, ёфикатор, пользовательские замены, live-режим, обработка вставки, пресеты, локализация (ru, en, be, uk, de, zh-CN, fr).
 - **Зависимости рантайма:** отсутствуют (vendor `src/vendor/hypher`, паттерны в `src/patterns`).
-- **Тесты:** Vitest (`tests/**/*.test.ts`, `newtests/**/*.test.ts`), есть property/snapshot/real-notes/bench/fuzz-сценарии.
+- **Тесты:** Vitest (`tests/**/*.test.ts`), есть property/snapshot/real-notes/bench/fuzz-сценарии.
 
 ## Архитектура и границы ответственности
 
@@ -103,9 +103,10 @@ description: Навык для разработки, рефакторинга и
 ## Команды разработки и проверки
 ```bash
 npm install
+npm run lint         # oxlint
 npm run dev          # watch build
 npm run build        # tsc + production bundle
-npm test             # vitest run (tests + newtests)
+npm test             # vitest run (tests)
 npm run test:watch
 npm run test:coverage
 npm run bench        # benchmarks
@@ -125,7 +126,7 @@ npm run fuzz         # fuzz protect/invariants
 - `src/settings-tab.ts`, `src/*-modal.ts`
 - `src/utils/`, `src/types.ts`, `src/defaults.ts`, `src/constants.ts`
 - `src/i18n/`, `locales/`, `data/`, `src/vendor/`, `src/patterns/`
-- `tests/`, `newtests/`, `scripts/`
+- `tests/`, `scripts/`
 
 ## Практические советы по рефакторингу
 - Сначала фиксируй поведение тестами/контрактами, затем меняй структуру.
