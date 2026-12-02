@@ -70,6 +70,7 @@ release_build:
     - 'VERSION="${CI_COMMIT_TAG#v}"'
     - 'echo "VERSION=${VERSION}" > release.env'
     - 'echo "Release version: ${VERSION}"'
+    - 'sha256sum "release/rutypograph-ob-v.${VERSION}/rutypograph-ob/data/yo.json" | awk "{print \$1}" > "release/rutypograph-ob-v.${VERSION}/rutypograph-ob/data/yo.json.sha256"'
     - 'ls -la "release/rutypograph-ob-v.${VERSION}" || true'
     - 'ls -la "release/rutypograph-ob-v.${VERSION}.zip" || true'
   artifacts:
@@ -77,6 +78,8 @@ release_build:
       - 'release/rutypograph-ob-v.*.zip'
       - 'release/rutypograph-ob-v.*/rutypograph-ob/main.js'
       - 'release/rutypograph-ob-v.*/rutypograph-ob/manifest.json'
+      - 'release/rutypograph-ob-v.*/rutypograph-ob/data/yo.json'
+      - 'release/rutypograph-ob-v.*/rutypograph-ob/data/yo.json.sha256'
     reports:
       dotenv: release.env
     expire_in: 30 days
@@ -105,6 +108,12 @@ create_release:
           link_type: other
         - name: 'manifest.json'
           url: '${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/release/rutypograph-ob-v.${VERSION}/rutypograph-ob/manifest.json?job=release_build'
+          link_type: other
+        - name: 'yo.json'
+          url: '${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/release/rutypograph-ob-v.${VERSION}/rutypograph-ob/data/yo.json?job=release_build'
+          link_type: other
+        - name: 'yo.json.sha256'
+          url: '${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/release/rutypograph-ob-v.${VERSION}/rutypograph-ob/data/yo.json.sha256?job=release_build'
           link_type: other
   rules:
     - if: "$CI_COMMIT_TAG =~ /^v.*/"

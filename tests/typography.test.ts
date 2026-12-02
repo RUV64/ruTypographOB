@@ -51,7 +51,7 @@ function makeHost(overrides = {}): TypographerHost {
 			hyphenate: (w: string) => (w.length > 5 ? [w.slice(0, 2), w.slice(2)] : [w])
 		} as any,
 		yoDictionary: {},
-		yoStatus: { loaded: false, count: 0, path: '', error: null },
+		yoStatus: { loaded: false, count: 0, path: '', error: null, source: 'none' },
 		saveSettings: vi.fn()
 	};
 }

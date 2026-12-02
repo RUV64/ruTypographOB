@@ -81,5 +81,4 @@ benchmark.md
 
 
 # Сжатые варианты словаря ёфикатора (генерируются локально, публикуются как asset)
-data/yo.json.7z
-data/yo.json.bz2
+data/yo.json.*

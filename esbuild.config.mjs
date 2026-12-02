@@ -71,6 +71,10 @@ const context = await esbuild.context({
 	],
 	format: "cjs",
 	target: "es2018",
+	// charset utf8: компактный словарь ёфикатора и локали содержат кириллицу.
+	// Без этого esbuild экранирует каждый не-ASCII символ в \uXXXX и бандл
+	// раздувается в разы.
+	charset: "utf8",
 	logLevel: "info",
 	sourcemap: prod ? false : "inline",
 	treeShaking: true,
@@ -97,14 +101,17 @@ const context = await esbuild.context({
 				const copyFile = (name) => {
 					if (existsSync(name)) cpSync(name, join(pluginDir, name));
 				};
-				const copyDir = (name) => {
-					if (existsSync(name)) cpSync(name, join(pluginDir, name), { recursive: true });
-				};
 
 				copyFile("manifest.json");
 				copyFile("LICENSE");
 				copyFile("styles.css");
-				copyDir("data");
+
+				// data/: копируем только файлы, которые реально нужны плагину.
+				// Явный список (а не копирование каталога целиком) защищает
+				// релиз от случайного мусора и секретов в data/.
+				mkdirSync(join(pluginDir, "data"), { recursive: true });
+				copyFile("data/yo.json");
+				copyFile("data/LICENSE");
 
 				console.log(`[copy-static-assets] → ${pluginDir}`);
 

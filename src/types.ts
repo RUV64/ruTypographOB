@@ -97,6 +97,13 @@ export interface RushyfenSettings {
 	showPreview: boolean;
 	/** Путь к папке с yo.json относительно папки плагина. */
 	yoDictionaryPath: string;
+	/**
+	 * URL для загрузки словаря по кнопке в настройках.
+	 * Пустая строка → адрес релиза текущей версии (см. constants.ts).
+	 */
+	yoDictionaryUrl: string;
+	/** ISO-дата последней успешной загрузки словаря (для UI). */
+	yoDictionaryDownloadedAt: string;
 
 	// ─── Live-режим ─────────────────────────────────────────────────────
 	enableLiveMode: boolean;
@@ -163,6 +170,8 @@ export interface YoDictionaryStatus {
 	count: number;
 	path: string;
 	error: string | null;
+	/** Откуда взят словарь: файл в папке плагина, встроенный бандл или ничего. */
+	source: 'file' | 'builtin' | 'none';
 }
 
 /**

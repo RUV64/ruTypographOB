@@ -54,3 +54,17 @@ export const TRANSPARENT_CHARS = String.raw`\u00AD\u200B-\u200D\u2060\uFEFF\u030
  * Это готовый фрагмент RegExp-класса, не массив символов.
  */
 export const PHRASE_SPACE_CHARS = String.raw` \u00A0\u202F\u2009`;
+
+/**
+ * Репозиторий, откуда плагин скачивает обновления словаря ёфикатора.
+ * Словарь публикуется как asset GitHub Release (см. .github/workflows/release.yml).
+ */
+export const YO_DICTIONARY_REPO = 'RUV64/ruTypographOB';
+
+/**
+ * URL словаря ёфикатора для указанной версии плагина.
+ * Формат тега в этом репозитории — без префикса `v` (например, `2.3.5`).
+ */
+export function yoDictionaryUrl(version: string): string {
+	return `https://github.com/${YO_DICTIONARY_REPO}/releases/download/${version}/yo.json`;
+}

@@ -89,6 +89,8 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	useUnicodeEntities: true,
 	showPreview: true,
 	yoDictionaryPath: '',
+	yoDictionaryUrl: '',
+	yoDictionaryDownloadedAt: '',
 
 	// ─── Live-режим ─────────────────────────────────────────────────────
 	enableLiveMode: false,

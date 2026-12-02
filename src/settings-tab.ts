@@ -14,6 +14,7 @@ import { App, Notice, PluginSettingTab, Setting, TextAreaComponent } from 'obsid
 import type RuTypographOBPlugin from '../main';
 import type { RushyfenSettings } from './types';
 import { DEFAULT_SETTINGS } from './defaults';
+import { yoDictionaryUrl } from './constants';
 import { t, detectLocale, nativeName, type LanguageSetting } from './i18n';
 
 /**
@@ -115,17 +116,26 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		let yoStatusContainer: HTMLElement | null = null;
 
 		// Функция отрисовки статуса ёфикатора (вызывается из нескольких мест:
-		// после reload, после toggle enableYo). Стрелочная — захватывает this.
+		// после reload, после toggle enableYo, после скачивания словаря).
+		// Стрелочная — захватывает this.
 		const renderYoStatus = (): void => {
 			if (!yoStatusContainer) return;
 			yoStatusContainer.empty();
 			const s = this.plugin.yoStatus;
-			yoStatusContainer.createEl('div', {
-				text: s.error
-					? t('settings.yo.statusError', { error: s.error, path: s.path })
-					: t('settings.yo.statusLoaded', { count: s.count, path: s.path }),
-				cls: 'setting-item-description'
-			});
+			const text = s.source === 'file'
+				? t('settings.yo.statusFile', { count: s.count, path: s.path })
+				: s.source === 'builtin'
+					? t('settings.yo.statusBuiltin', { count: s.count })
+					: t('settings.yo.statusError', { error: s.error ?? '', path: s.path });
+			yoStatusContainer.createEl('div', { text, cls: 'setting-item-description' });
+
+			const downloadedAt = this.plugin.settings.yoDictionaryDownloadedAt;
+			if (downloadedAt) {
+				yoStatusContainer.createEl('div', {
+					text: t('settings.yo.downloadedAt', { date: downloadedAt.slice(0, 10) }),
+					cls: 'setting-item-description'
+				});
+			}
 		};
 
 		/**
@@ -239,7 +249,35 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		// ─── Ёфикатор ───────────────────────────────────────────────────
 		{
 			const g = createCollapsibleGroup(containerEl, t('settings.groups.yo'));
-			toggle(g, 'enableYo', 'settings.yo.enable.name', 'settings.yo.enable.desc', () => renderYoStatus());
+			toggle(g, 'enableYo', 'settings.yo.enable.name', 'settings.yo.enable.desc',
+				() => { void this.plugin.reloadYoDictionary(false).then(renderYoStatus); });
+
+			// Скачать словарь из релиза (обновление без переустановки плагина).
+			new Setting(g)
+				.setName(t('settings.yo.download.name'))
+				.setDesc(t('settings.yo.download.desc'))
+				.addButton(btn => btn
+					.setButtonText(t('settings.yo.download.button'))
+					.setCta()
+					.onClick(async () => {
+						btn.setDisabled(true);
+						btn.setButtonText(t('settings.yo.download.inProgress'));
+						await this.plugin.downloadYoDictionary();
+						btn.setDisabled(false);
+						btn.setButtonText(t('settings.yo.download.button'));
+						renderYoStatus();
+					}));
+
+			new Setting(g)
+				.setName(t('settings.yo.url.name'))
+				.setDesc(t('settings.yo.url.desc'))
+				.addText(tx => tx
+					.setPlaceholder(yoDictionaryUrl(this.plugin.manifest.version))
+					.setValue(this.plugin.settings.yoDictionaryUrl)
+					.onChange(async (v) => {
+						this.plugin.settings.yoDictionaryUrl = v.trim();
+						await this.plugin.saveSettings();
+					}));
 
 			new Setting(g)
 				.setName(t('settings.yo.path.name'))
@@ -257,10 +295,16 @@ export class RushyfenSettingTab extends PluginSettingTab {
 				.setDesc(t('settings.yo.reload.desc'))
 				.addButton(btn => btn
 					.setButtonText(t('settings.yo.reload.button'))
-					.setCta()
 					.onClick(async () => {
 						await this.plugin.reloadYoDictionary(true);
 						renderYoStatus();  // обновить статус после загрузки
+					}))
+				.addButton(btn => btn
+					.setButtonText(t('settings.yo.remove.button'))
+					.setWarning()
+					.onClick(async () => {
+						await this.plugin.removeYoDictionary();
+						renderYoStatus();
 					}));
 
 			yoStatusContainer = g.createEl('div');

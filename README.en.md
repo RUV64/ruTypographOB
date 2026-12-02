@@ -76,7 +76,7 @@ Once the submission is approved, the plugin can be installed from the Community 
 2. Unpack the archive and copy the `rutypograph-ob` folder into `<vault>/.obsidian/plugins/`.
 3. In Obsidian, open **Settings → Community plugins**, refresh the list, and enable **ruTypographOB**.
 
-The plugin folder must contain `main.js`, `manifest.json`, and `data/` (the yoficator dictionary). UI translations are compiled into `main.js` — no separate locale files are needed.
+The plugin folder only needs `main.js` and `manifest.json`: translations and the built-in yoficator dictionary are compiled into `main.js`. A `data/yo.json` file appears if you update the dictionary from settings; the full dictionary is also included in the release archive.
 
 ### From source
 
@@ -167,9 +167,11 @@ The **Advanced → Format of hyphen and non-breaking-space characters** switch:
 ### Yoficator
 
 - Enabled in settings (**Yoficator → Yoficator (е → ё)**), off by default.
-- Uses the `yo.json` dictionary; the path is relative to the plugin folder (default `data/`).
-- After editing the dictionary, click **Reload** — no Obsidian restart required.
-- Settings show the status: how many words are loaded and from which path.
+- **Works right after installation:** a compact dictionary (~58,000 words) is compiled into `main.js`, so no separate file is needed. This matters for the Obsidian directory, which only installs `main.js`, `manifest.json`, and `styles.css`.
+- **Updating the dictionary:** in the Yoficator settings group click **Download** — the plugin fetches `yo.json` from the GitHub release and saves it to `<plugin>/data/yo.json`, which overrides the built-in dictionary. You can set the URL manually (the “Dictionary URL” field; `https` only).
+- **Remove dictionary** resets to the built-in one.
+- A custom dictionary path is relative to the plugin folder (default `data/`); after editing the file click **Reload** — no Obsidian restart required.
+- Settings show the source and word count: built-in dictionary or downloaded file.
 
 ## Settings reference
 
@@ -248,6 +250,7 @@ npm test                 # unit, integration, and snapshot tests
 npm run test:watch       # tests in watch mode
 npm run test:coverage    # coverage
 npm run bench            # benchmarks
+npm run generate:yo      # regenerate the built-in compact yoficator dictionary
 npm run fuzz             # fuzz check of protect()
 npm run submission:check # Community Plugins readiness check
 ```
@@ -256,7 +259,7 @@ npm run submission:check # Community Plugins readiness check
 
 A production build creates:
 
-- `release/rutypograph-ob-v.<version>/rutypograph-ob/` — the plugin folder (`main.js`, `manifest.json`, `data/`);
+- `release/rutypograph-ob-v.<version>/rutypograph-ob/` — the plugin folder (`main.js`, `manifest.json`, `data/yo.json`, `data/LICENSE`);
 - `release/rutypograph-ob-v.<version>.zip` — an archive containing the `rutypograph-ob` folder.
 
 `<version>` comes from `manifest.json`. The `release/` directory is not committed: artifacts are built and attached to the GitHub Release.
@@ -291,9 +294,10 @@ The intended direction is a single rule registry as the source of truth for `PIP
 │   ├── typography.ts      # command scenarios
 │   ├── settings-tab.ts    # settings UI
 │   ├── i18n/              # localization
+│   ├── generated/         # generated compact yoficator dictionary
 │   └── vendor/, patterns/ # hyphenation (Hypher + patterns)
 ├── locales/               # translation sources (compiled into main.js)
-├── data/                  # yoficator dictionary yo.json
+├── data/                  # yo.json — full yoficator dictionary (asset source)
 ├── tests/                 # tests
 ├── scripts/               # build, deploy, fuzz, submission check
 └── docs/                  # project documentation
@@ -307,7 +311,7 @@ For the full tree with a description of every file, see [`docs/tree.md`](docs/tr
 Make sure the folder is named `rutypograph-ob` (matching `id` in `manifest.json`) and is located in `<vault>/.obsidian/plugins/`. Enable Community plugins and restart Obsidian.
 
 **The yoficator does not work.**
-Enable the option in settings and check that `data/yo.json` is available (or set a correct path). Settings show the dictionary load status.
+Enable the option in settings; the built-in dictionary loads immediately (the status shows "Built-in dictionary"). If you use a custom file, check that `data/yo.json` is available or set a correct path.
 
 **Live mode does not trigger.**
 Check that the mode is enabled and that input ends with one of the trigger characters. Processing intentionally does not run inside protected blocks.

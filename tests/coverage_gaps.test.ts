@@ -71,7 +71,7 @@ describe('coverage gaps: typography', () => {
 			settings: { ...DEFAULT_SETTINGS, showPreview: false, enableSoftHyphens: false, ...overrides },
 			hypher: { hyphenate: (w: string) => [w] } as any,
 			yoDictionary: {},
-			yoStatus: { loaded: false, count: 0, path: '', error: null },
+			yoStatus: { loaded: false, count: 0, path: '', error: null, source: 'none' },
 			saveSettings: vi.fn()
 		};
 	}

@@ -47,6 +47,7 @@
 │   ├── deploy.mjs — деплой сборки в vault Obsidian
 │   ├── fuzz-protect.ts — fuzz-тесты roundtrip protect()
 │   ├── generate-patterns.mjs — генерация patterns/ru.json из TeX
+│   ├── generate-yo-bundle.mjs — генерация src/generated/yo-compact.ts из data/yo.json
 │   └── validate-submission.mjs — проверка готовности заявки в Community Plugins
 ├── src — исходный код плагина
 │   ├── confirm-modal.ts — модалка подтверждения деструктивных действий
@@ -58,6 +59,8 @@
 │   ├── dictionaries.ts — загрузка yo.json через vault.adapter
 │   ├── editor.ts — replaceEditorContent: замена с сохранением undo
 │   ├── format.ts — toUnicode/fromUnicode: NBSP/SHY ↔ HTML-сущности
+│   ├── generated — сгенерированный компактный словарь ёфикатора
+│   │   └── yo-compact.ts — компактная форма data/yo.json (коммитится)
 │   ├── hyphenator.ts — создание Hypher с русскими паттернами
 │   ├── i18n — локализация
 │   │   └── index.ts — бандлы локалей (компилируются в main.js), detect/resolve/setLocale, t()
@@ -92,7 +95,9 @@
 │   │   └── hypher — Hypher 0.2.5 (MIT), переносы по Ляну
 │   │       ├── index.ts — реализация алгоритма Hypher
 │   │       └── LICENSE — MIT
-│   └── welcome-modal.ts — приветственная модалка первого запуска
+│   ├── welcome-modal.ts — приветственная модалка первого запуска
+│   ├── yo-builtin.ts — разбор и ленивое кэширование встроенного словаря ёфикатора
+│   └── yo-download.ts — загрузка словаря из сети по кнопке в настройках
 ├── tests — unit, интеграционные, property-based и snapshot-тесты
 │   ├── bench — бенчмарки
 │   │   └── pipeline.bench.ts — замеры полного пайплайна, protect и applyPipeline (1 КБ–1 МБ)
@@ -107,7 +112,7 @@
 │   ├── format.test.ts — toUnicode/fromUnicode (NBSP/SHY ↔ HTML)
 │   ├── _helpers.ts — общие фикстуры и fast-check генераторы
 │   ├── hyphenator.test.ts — createHypher на русских паттернах
-│   ├── i18n.test.ts — 7 локалей: загрузка, detect/resolve/setLocale, nativeName, t, полнота
+│   ├── i18n.test.ts — 7 локалей: detect/resolve/setLocale, nativeName, t, полнота
 │   ├── integration — интеграционные сценарии
 │   │   ├── apply_typography.test.ts — applyTypography/removeAllTypography с моками UI
 │   │   └── headings.test.ts — заголовки во всех режимах применения
@@ -167,12 +172,14 @@
 │   ├── wave1-extra.test.ts — остаточные тесты Wave 1
 │   ├── wave1.test.ts — правила Wave 1 (дроби и др.)
 │   ├── wave2.test.ts — правила Wave 2 (римские цифры и др.)
-│   └── welcome-modal.test.ts — welcome-модалка и флаг welcomeShown
+│   ├── welcome-modal.test.ts — welcome-модалка и флаг welcomeShown
+│   ├── yo-builtin.test.ts — встроенный компактный словарь совпадает с data/yo.json
+│   └── yo-download.test.ts — загрузка словаря из сети: успех, ошибки, валидация
 ├── tsconfig.json — конфигурация TypeScript
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-27 directories, 151 files
+23 directories, 150 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

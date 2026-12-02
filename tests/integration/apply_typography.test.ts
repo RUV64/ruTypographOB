@@ -40,7 +40,7 @@ function host(overrides = {}): TypographerHost {
 		settings: { ...DEFAULT_SETTINGS, showPreview: true, ...overrides },
 		hypher,
 		yoDictionary: {},
-		yoStatus: { loaded: false, count: 0, path: '', error: null },
+		yoStatus: { loaded: false, count: 0, path: '', error: null, source: 'none' },
 		saveSettings: vi.fn().mockResolvedValue(undefined)
 	};
 }

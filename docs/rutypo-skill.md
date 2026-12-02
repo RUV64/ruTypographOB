@@ -61,7 +61,9 @@ description: Навык для разработки, рефакторинга и
 - `src/utils/regex.ts` — `escapeRegex`, `patternWithFlexibleSpaces` (единая семантика экранирования/фраз).
 - `src/types.ts` — `RushyfenSettings`, `Transform*`, `StatEntry`, `YoDictionaryStatus`, ключи тумблеров.
 - `src/defaults.ts` — `DEFAULT_SETTINGS` (контракт дефолтов и opt-in/opt-out поведения).
-- `src/dictionaries.ts` — загрузка `yo.json` через `vault.adapter`.
+- `src/dictionaries.ts` — разбор и загрузка `yo.json` через `vault.adapter` (`parseYoDictionary`).
+- `src/yo-builtin.ts`, `src/generated/yo-compact.ts` — встроенный компактный словарь ёфикатора (работает без файла).
+- `src/yo-download.ts` — загрузка словаря из сети по кнопке в настройках.
 - `src/hyphenator.ts`, `src/vendor/hypher/*`, `src/patterns/*` — движок переносов и паттерны.
 - `src/i18n/index.ts`, `locales/{ru,en,be,uk,de,zh-CN,fr}.json` — локализация (`t`); JSON компилируются в `main.js`, отдельные файлы на диске не нужны.
 

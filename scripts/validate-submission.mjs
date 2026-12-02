@@ -77,10 +77,32 @@ if (!existsSync(join(root, 'release', `rutypograph-ob-v.${manifest.version}.zip`
 	warn(`нет zip-архива: release/rutypograph-ob-v.${manifest.version}.zip`);
 }
 
+// ─── Словарь ёфикатора ──────────────────────────────────────────────
+// Полный словарь публикуется как asset релиза, встроенный (компактный)
+// компилируется в main.js. Здесь проверяем источник — data/yo.json.
+const MIN_YO_ENTRIES = 1000;
+let yoCount = 0;
+const yoPath = join(root, 'data', 'yo.json');
+if (!existsSync(yoPath)) {
+	fail('нет data/yo.json — словарь ёфикатора');
+} else {
+	try {
+		const dict = JSON.parse(readFileSync(yoPath, 'utf8'));
+		yoCount = Object.keys(dict).length;
+		if (yoCount < MIN_YO_ENTRIES) fail(`data/yo.json слишком мал: ${yoCount} слов`);
+	} catch (e) {
+		fail(`data/yo.json не парсится: ${e.message}`);
+	}
+}
+if (!existsSync(join(root, 'src', 'generated', 'yo-compact.ts'))) {
+	fail('нет src/generated/yo-compact.ts — запустите npm run generate:yo');
+}
+
 console.log('Проверка заявки в Community Plugins');
 console.log(`  id:      ${manifest.id}`);
 console.log(`  name:    ${manifest.name}`);
 console.log(`  version: ${manifest.version}`);
+console.log(`  yo.json: ${yoCount} слов`);
 console.log(`  repo:    ${process.env.GITHUB_REPOSITORY || 'укажите GitHub-репозиторий'}`);
 
 for (const message of warnings) console.warn(`  warning: ${message}`);

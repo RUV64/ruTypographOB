@@ -37,6 +37,11 @@ jobs:
           cd release/rutypograph-ob-v.${{ steps.version.outputs.version }}
           zip -r rutypograph-ob-v${{ steps.version.outputs.version }}.zip rutypograph-ob
 
+      - name: Create dictionary checksum
+        run: |
+          DICT="release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/data/yo.json"
+          sha256sum "$DICT" | awk '{print $1}' > "$DICT.sha256"
+
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
@@ -47,3 +52,5 @@ jobs:
             release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/main.js
             release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/manifest.json
             release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/LICENSE
+            release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/data/yo.json
+            release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/data/yo.json.sha256

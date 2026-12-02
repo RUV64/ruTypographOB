@@ -22,6 +22,9 @@ import { createHypher } from './src/hyphenator';
 import { RushyfenSettingTab } from './src/settings-tab';
 import { applyTypography, removeAllTypography, TypographerHost } from './src/typography';
 import { loadYoDictionary } from './src/dictionaries';
+import { getBuiltinYoDictionary, BUILTIN_YO_COUNT } from './src/yo-builtin';
+import { downloadYoDictionary as fetchYoDictionary } from './src/yo-download';
+import { yoDictionaryUrl } from './src/constants';
 import { processTypographText } from './src/core/processor';
 import { computeProtectedLines } from './src/live-protect';
 import { WelcomeModal } from './src/welcome-modal';
@@ -58,8 +61,14 @@ function getConfigDir(app: import('obsidian').App): string {
 export default class RuTypographOBPlugin extends Plugin implements TypographerHost {
 	settings: RushyfenSettings;
 	hypher: Hypher;
+	/**
+	 * Рабочий словарь ёфикатора. Заполняется при onload():
+	 *   • файл <plugin>/data/yo.json, если он есть (перекрывает всё);
+	 *   • иначе — встроенный компактный словарь (и только когда ёфикатор включён,
+	 *     чтобы не тратить время на разбор 58k слов при выключенной опции).
+	 */
 	yoDictionary: Record<string, string> = {};
-	yoStatus: YoDictionaryStatus = { loaded: false, count: 0, path: '', error: null };
+	yoStatus: YoDictionaryStatus = { loaded: false, count: 0, path: '', error: null, source: 'none' };
 
 	// ─── Таймеры и флаги ────────────────────────────────────────────────
 	/** Debounce для watcher'а yo.json (300 мс). */
@@ -453,21 +462,74 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 
 	/**
 	 * Перезагружает словарь ёфикатора.
+	 *
+	 * Приоритет источников:
+	 *   1. файл <plugin>/data/yo.json (или пользовательский путь) — он есть,
+	 *      если пользователь скачал словарь кнопкой или положил вручную;
+	 *   2. встроенный компактный словарь из main.js.
+	 *
 	 * @param showNotice — показывать ли Notice (при авто-перезагрузке
 	 *                     через watcher — false, чтобы не спамить).
 	 */
 	async reloadYoDictionary(showNotice: boolean): Promise<void> {
 		const result = await loadYoDictionary(this.app, this.pluginDir(), this.settings.yoDictionaryPath || '');
-		this.yoDictionary = result.dict;
-		this.yoStatus = result.status;
+
+		if (result.status.loaded) {
+			this.yoDictionary = result.dict;
+			this.yoStatus = { ...result.status, source: 'file' };
+		} else {
+			// Файла нет — используем встроенный словарь. Разбираем его
+			// лениво (только когда ёфикатор реально включён).
+			this.yoDictionary = this.settings.enableYo ? getBuiltinYoDictionary() : {};
+			this.yoStatus = {
+				loaded: true,
+				count: BUILTIN_YO_COUNT,
+				path: result.status.path,
+				error: null,
+				source: 'builtin'
+			};
+		}
 
 		if (showNotice) {
-			// Notice на выбранном языке.
-			new Notice(result.status.error
-				? t('notices.yoNotLoaded', { error: result.status.error })
-				: t('notices.yoLoaded', { count: result.status.count }),
-				6000);
+			const notice = this.yoStatus.source === 'file'
+				? t('notices.yoLoaded', { count: this.yoStatus.count })
+				: t('notices.yoLoadedBuiltin', { count: this.yoStatus.count });
+			new Notice(notice, 6000);
 		}
+	}
+
+	/**
+	 * Скачивает словарь по URL из настроек (или по адресу релиза текущей
+	 * версии) и перезагружает его. Используется кнопкой в настройках.
+	 */
+	async downloadYoDictionary(): Promise<void> {
+		const url = this.settings.yoDictionaryUrl.trim() || yoDictionaryUrl(this.manifest.version);
+		const result = await fetchYoDictionary(this.app, this.pluginDir(), url);
+
+		if (!result.ok) {
+			new Notice(t('notices.yoDownloadFailed', { error: result.error ?? '' }), 8000);
+			return;
+		}
+
+		this.settings.yoDictionaryDownloadedAt = new Date().toISOString();
+		await this.saveSettings();
+		await this.reloadYoDictionary(false);
+		new Notice(t('notices.yoDownloaded', { count: result.count }), 6000);
+	}
+
+	/**
+	 * Удаляет скачанный словарь и возвращается к встроенному.
+	 */
+	async removeYoDictionary(): Promise<void> {
+		const path = normalizePath(
+			`${this.pluginDir()}/${(this.settings.yoDictionaryPath || 'data').trim()}/yo.json`
+		);
+		try {
+			await this.app.vault.adapter.remove(path);
+		} catch { /* файла нет — уже используем встроенный */ }
+		this.settings.yoDictionaryDownloadedAt = '';
+		await this.saveSettings();
+		await this.reloadYoDictionary(false);
 	}
 
 	async loadSettings() {

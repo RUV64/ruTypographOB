@@ -58,6 +58,9 @@ export interface App {
 
 export function normalizePath(p: string): string { return p; }
 
+/** Мок сетевого запроса Obsidian: тесты подменяют реализацию. */
+export const requestUrl = vi.fn();
+
 export class TFile { path = ''; }
 export class TAbstractFile { path = ''; }
 
