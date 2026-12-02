@@ -20,7 +20,7 @@ const ctx = (overrides: any = {}) => {
 	return {
 		settings: settings(settingsOverrides),
 		hypher: null as any,
-		yoDictionary: yoDictionary ?? {}
+		yoDictionary: yoDictionary ?? new Map()
 	};
 };
 
@@ -52,50 +52,50 @@ describe('редкие ветви: пользовательские замены
 
 describe('редкие ветви: ёфикатор', () => {
 	it('невидимый символ в ключе удаляется при канонизации', () => {
-		const r = applyYo('елка', ctx({ yoDictionary: { [`е${SHY}лка`]: 'ёлка' } }));
+		const r = applyYo('елка', ctx({ yoDictionary: new Map([[`е${SHY}лка`, 'ёлка']]) }));
 		expect(r.text).toBe('ёлка');
 	});
 
 	it('дублирующийся ключ слова не перезаписывает первый', () => {
-		const r = applyYo('елка', ctx({ yoDictionary: { 'елка': 'ёлка', [`е${SHY}лка`]: 'ELKA' } }));
+		const r = applyYo('елка', ctx({ yoDictionary: new Map([['елка', 'ёлка'], [`е${SHY}лка`, 'ELKA']]) }));
 		expect(r.text).toBe('ёлка');
 	});
 
 	it('ключ не слово и не фраза → regex-ветвь', () => {
-		const r = applyYo('елка-', ctx({ yoDictionary: { 'елка-': 'ёлка-' } }));
+		const r = applyYo('елка-', ctx({ yoDictionary: new Map([['елка-', 'ёлка-']]) }));
 		expect(r.text).toBe('ёлка-');
 	});
 
 	it('дублирующийся ключ фразы не перезаписывает первый', () => {
 		const r = applyYo('все же', ctx({
-			yoDictionary: { 'все же': 'всё же', [`все${SHY} же`]: 'ВСЁ ЖЕ' }
+			yoDictionary: new Map([['все же', 'всё же'], [`все${SHY} же`, 'ВСЁ ЖЕ']])
 		}));
 		expect(r.text).toBe('всё же');
 	});
 
 	it('в ключе фразы есть пробел → шаблон учитывает пробельные символы', () => {
-		const r = applyYo('ел\u00A0ка-', ctx({ yoDictionary: { 'ел\u00A0ка-': 'ёлка-' } }));
+		const r = applyYo('ел\u00A0ка-', ctx({ yoDictionary: new Map([['ел\u00A0ка-', 'ёлка-']]) }));
 		expect(r.text).toBe('ёл\u00A0ка-');
 	});
 
 	it('замена короче совпадения → недостающие буквы не добавляются', () => {
-		const r = applyYo('елка', ctx({ yoDictionary: { 'елка': 'ё' } }));
+		const r = applyYo('елка', ctx({ yoDictionary: new Map([['елка', 'ё']]) }));
 		expect(r.text).toBe('ё');
 	});
 
 	it('фраза не найдена → continue', () => {
-		const r = applyYo('все потом', ctx({ yoDictionary: { 'все же': 'всё же' } }));
+		const r = applyYo('все потом', ctx({ yoDictionary: new Map([['все же', 'всё же']]) }));
 		expect(r.text).toBe('все потом');
 	});
 
 	it('между словами фразы не пробел → фраза не применяется', () => {
-		const r = applyYo('все, же', ctx({ yoDictionary: { 'все же': 'всё же' } }));
+		const r = applyYo('все, же', ctx({ yoDictionary: new Map([['все же', 'всё же']]) }));
 		expect(r.text).toBe('все, же');
 	});
 
 	it('regex-замена с заглавными и строчными → сохраняется регистр', () => {
-		const upper = applyYo('ЕЛКА-', ctx({ yoDictionary: { 'елка-': 'ёлка-' } }));
-		const lower = applyYo('елка-', ctx({ yoDictionary: { 'елка-': 'ёлка-' } }));
+		const upper = applyYo('ЕЛКА-', ctx({ yoDictionary: new Map([['елка-', 'ёлка-']]) }));
+		const lower = applyYo('елка-', ctx({ yoDictionary: new Map([['елка-', 'ёлка-']]) }));
 		expect(upper.text).toBe('Ёлка-');
 		expect(lower.text).toBe('ёлка-');
 	});

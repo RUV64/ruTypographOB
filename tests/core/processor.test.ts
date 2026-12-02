@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { processTypographText } from '../../src/core/processor';
 import { DEFAULT_SETTINGS } from '../../src/defaults';
 import { createHypher } from '../../src/hyphenator';
-import type { RushyfenSettings } from '../../src/types';
+import type { RushyfenSettings, YoDictionary } from '../../src/types';
 
 const hypher = createHypher();
 
-function ctx(overrides: Partial<RushyfenSettings> = {}, yo: Record<string, string> = {}) {
+function ctx(overrides: Partial<RushyfenSettings> = {}, yo: YoDictionary = new Map()) {
 	return {
 		settings: { ...DEFAULT_SETTINGS, showPreview: false, ...overrides },
 		hypher,

@@ -63,7 +63,7 @@ export const YO_DICTIONARY_REPO = 'RUV64/ruTypographOB';
 
 /**
  * URL словаря ёфикатора для указанной версии плагина.
- * Формат тега в этом репозитории — без префикса `v` (например, `2.3.5`).
+ * Формат тега в этом репозитории — без префикса `v` (например, `2.3.4`).
  */
 export function yoDictionaryUrl(version: string): string {
 	return `https://github.com/${YO_DICTIONARY_REPO}/releases/download/${version}/yo.json`;

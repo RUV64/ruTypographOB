@@ -3,10 +3,11 @@ import { DEFAULT_SETTINGS } from '../src/defaults';
 import { protect } from '../src/protect';
 import { toUnicode, fromUnicode } from '../src/format';
 import { applyPipeline } from '../src/transforms';
+import type { YoDictionary } from '../src/types';
 
 // Импортируем только логику — processLiveLine приватный,
 // но мы можем воспроизвести её через те же функции.
-function processLiveLine(line: string, overrides: Partial<typeof DEFAULT_SETTINGS> = {}, yoDict: Record<string, string> = {}) {
+function processLiveLine(line: string, overrides: Partial<typeof DEFAULT_SETTINGS> = {}, yoDict: YoDictionary = new Map()) {
 	const { masked, restore } = protect(line, '');
 	let text = toUnicode(masked);
 	const effective = { ...DEFAULT_SETTINGS, ...overrides, enableSoftHyphens: false };
@@ -24,7 +25,7 @@ function processLive(text: string): string {
 	const { text: transformed } = applyPipeline(t, {
 		settings: { ...DEFAULT_SETTINGS, enableSoftHyphens: false },
 		hypher: { hyphenate: (w: string) => [w] } as any,
-		yoDictionary: {}
+		yoDictionary: new Map()
 	});
 	return restore(fromUnicode(transformed, true));
 }

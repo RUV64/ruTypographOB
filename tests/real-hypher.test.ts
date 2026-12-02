@@ -14,7 +14,7 @@ beforeAll(() => {
 const ctx = (minWordLength = 5) => ({
 	settings: settings({ enableSoftHyphens: true, minWordLength }),
 	hypher,
-	yoDictionary: {}
+	yoDictionary: new Map()
 });
 
 describe('real Hypher — createHypher', () => {

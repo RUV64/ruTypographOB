@@ -3,9 +3,10 @@ name: Release
 on:
   push:
     tags:
-      # Теги без префикса (основной формат этого репозитория) и с ним.
+      # Только числовой формат (например, 2.3.4), без префикса 'v':
+      # тег обязан совпадать с version в manifest.json, иначе Obsidian
+      # не сопоставит релиз с плагином.
       - '[0-9]+.[0-9]+.[0-9]+'
-      - 'v[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
   contents: write
@@ -26,8 +27,7 @@ jobs:
 
       - name: Resolve version
         id: version
-        # Тег может быть '2.3.5' или 'v2.3.5' — версия в манифесте без 'v'.
-        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+        run: echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Verify manifest version matches the tag
         run: |

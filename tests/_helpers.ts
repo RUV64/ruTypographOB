@@ -1,4 +1,4 @@
-import type { RushyfenSettings, Transform } from '../src/types';
+import type { RushyfenSettings, Transform, YoDictionary } from '../src/types';
 import { DEFAULT_SETTINGS } from '../src/defaults';
 import fc from 'fast-check';
 
@@ -12,7 +12,7 @@ export function run(
 	transform: Transform,
 	text: string,
 	overrides: Partial<RushyfenSettings> = {},
-	yoDict: Record<string, string> = {}
+	yoDict: YoDictionary = new Map()
 ) {
 	return transform(text, {
 		settings: settings(overrides),

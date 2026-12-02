@@ -16,17 +16,17 @@
  * (src/yo-builtin.ts). Разбор текста общий — parseYoDictionary.
  */
 import { App, normalizePath } from 'obsidian';
-import type { YoDictionaryStatus } from './types';
+import type { YoDictionary, YoDictionaryStatus } from './types';
 
 /** Результат загрузки словаря: сам словарь + статус для UI. */
 export interface YoLoadResult {
-	dict: Record<string, string>;
+	dict: YoDictionary;
 	status: YoDictionaryStatus;
 }
 
 /** Результат разбора текста словаря. */
 export interface ParsedDictionary {
-	dict: Record<string, string>;
+	dict: YoDictionary;
 	error: string | null;
 }
 
@@ -38,7 +38,7 @@ export interface ParsedDictionary {
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 /**
- * Разбирает текст словаря (JSON-объект слово→слово) в нормализованный словарь.
+ * Разбирает текст словаря (JSON-объект слово→слово) в Map.
  *
  * Правила нормализации: ключи — trim + нижний регистр; значения — trim;
  * пустые и нестроковые записи пропускаются. Ошибка возвращается строкой,
@@ -51,22 +51,22 @@ export function parseYoDictionary(raw: string): ParsedDictionary {
 		// при сохранении UTF-8. JSON.parse на нём падает.
 		data = JSON.parse(raw.replace(/^\uFEFF/, '').trim());
 	} catch (e) {
-		return { dict: {}, error: `некорректный JSON — ${(e as Error).message}` };
+		return { dict: new Map(), error: `некорректный JSON — ${(e as Error).message}` };
 	}
 
 	// Проверка: должен быть объект (не массив, не примитив).
 	// Массив [ ... ] — частая ошибка новичков, лучше явное сообщение.
 	if (!data || typeof data !== 'object' || Array.isArray(data)) {
-		return { dict: {}, error: 'ожидается объект вида {"елка": "ёлка"}' };
+		return { dict: new Map(), error: 'ожидается объект вида {"елка": "ёлка"}' };
 	}
 
-	const dict: Record<string, string> = {};
+	const dict: YoDictionary = new Map();
 	for (const [k, v] of Object.entries(data as Record<string, unknown>)) {
 		if (typeof v !== 'string') continue;
 		const key = k.trim().toLowerCase();
 		const val = v.trim();
 		if (!key || !val || UNSAFE_KEYS.has(key)) continue;
-		dict[key] = val;
+		dict.set(key, val);
 	}
 
 	return { dict, error: null };
@@ -96,7 +96,7 @@ export async function loadYoDictionary(
 	const dir = normalizePath(`${baseDir}/${(customPath || 'data').trim()}/yo.json`);
 
 	const fail = (error: string): YoLoadResult => ({
-		dict: {},
+		dict: new Map(),
 		status: { loaded: false, count: 0, path: dir, error, source: 'none' }
 	});
 
@@ -114,6 +114,6 @@ export async function loadYoDictionary(
 
 	return {
 		dict,
-		status: { loaded: true, count: Object.keys(dict).length, path: dir, error: null, source: 'file' }
+		status: { loaded: true, count: dict.size, path: dir, error: null, source: 'file' }
 	};
 }

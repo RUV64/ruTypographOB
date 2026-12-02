@@ -9,7 +9,7 @@ function full(text: string): string {
 	return processTypographText(text, {
 		settings: { ...DEFAULT_SETTINGS, enableSoftHyphens: false },
 		hypher: null as any,
-		yoDictionary: {}
+		yoDictionary: new Map()
 	}).text;
 }
 

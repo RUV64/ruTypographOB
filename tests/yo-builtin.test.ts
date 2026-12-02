@@ -1,44 +1,64 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { getBuiltinYoDictionary, parseYoCompact, BUILTIN_YO_COUNT } from '../src/yo-builtin';
+import { gzipSync } from 'node:zlib';
+import { getBuiltinYoDictionary, parseYoCompact, inflateGzip, BUILTIN_YO_COUNT } from '../src/yo-builtin';
 import { parseYoDictionary } from '../src/dictionaries';
 
 /**
- * Встроенный словарь — это компактная форма data/yo.json. Здесь проверяем,
- * что разбор даёт ровно тот же словарь, что и загрузка полного JSON:
- * расхождение означало бы потерю слов в генераторе (scripts/generate-yo-bundle.mjs).
+ * Встроенный словарь — это сжатая (gzip) компактная форма data/yo.json.
+ * Здесь проверяем, что распаковка и разбор дают ровно тот же словарь,
+ * что и загрузка полного JSON: расхождение означало бы потерю слов.
  */
 describe('встроенный словарь ёфикатора', () => {
 	const full = parseYoDictionary(readFileSync('data/yo.json', 'utf8'));
 
 	it('data/yo.json читается без ошибок', () => {
 		expect(full.error).toBeNull();
-		expect(Object.keys(full.dict).length).toBe(BUILTIN_YO_COUNT);
+		expect(full.dict.size).toBe(BUILTIN_YO_COUNT);
 	});
 
-	it('совпадает с полным словарём по составу и значениям', () => {
-		const builtin = getBuiltinYoDictionary();
+	it('совпадает с полным словарём по составу и значениям', async () => {
+		const builtin = await getBuiltinYoDictionary();
+		expect(builtin.size).toBe(full.dict.size);
 		expect(builtin).toEqual(full.dict);
 	});
 
-	it('кэширует разбор (одна и та же ссылка)', () => {
-		expect(getBuiltinYoDictionary()).toBe(getBuiltinYoDictionary());
+	it('кэширует результат (одна и та же ссылка)', async () => {
+		const a = await getBuiltinYoDictionary();
+		const b = await getBuiltinYoDictionary();
+		expect(a).toBe(b);
 	});
 
 	it('разбирает все три секции компактного формата', () => {
 		// A: одна «е»; B: индекс; C: исключение.
-		const sample = ['елка\nвсе\n\nанкетер\t5\n\nвереш\tвёрёш'];
-		const dict = parseYoCompact(sample[0]);
-		expect(dict['елка']).toBe('ёлка');
-		expect(dict['все']).toBe('всё');
-		expect(dict['анкетер']).toBe('анкетёр');
-		expect(dict['вереш']).toBe('вёрёш');
+		const dict = parseYoCompact('елка\nвсе\n\nанкетер\t5\n\nвереш\tвёрёш');
+		expect(dict.get('елка')).toBe('ёлка');
+		expect(dict.get('все')).toBe('всё');
+		expect(dict.get('анкетер')).toBe('анкетёр');
+		expect(dict.get('вереш')).toBe('вёрёш');
 	});
 
-	it('не содержит опасных ключей прототипа', () => {
-		const builtin = getBuiltinYoDictionary();
-		expect(Object.prototype.hasOwnProperty.call(builtin, '__proto__')).toBe(false);
-		expect(Object.prototype.hasOwnProperty.call(builtin, 'constructor')).toBe(false);
-		expect(Object.prototype.hasOwnProperty.call(builtin, 'prototype')).toBe(false);
+	it('не содержит опасных ключей прототипа', async () => {
+		const builtin = await getBuiltinYoDictionary();
+		expect(builtin.has('__proto__')).toBe(false);
+		expect(builtin.has('constructor')).toBe(false);
+		expect(builtin.has('prototype')).toBe(false);
+	});
+
+	describe('распаковка gzip', () => {
+		const bytes = new Uint8Array(gzipSync(Buffer.from('привет, ёж', 'utf8')));
+
+		afterEach(() => vi.unstubAllGlobals());
+
+		it('нативная DecompressionStream (если доступна)', async () => {
+			// В Node/Electron DecompressionStream есть — проверяем именно нативный путь.
+			if (typeof (globalThis as any).DecompressionStream !== 'function') return;
+			expect(await inflateGzip(bytes)).toBe('привет, ёж');
+		});
+
+		it('фолбэк fflate без DecompressionStream', async () => {
+			vi.stubGlobal('DecompressionStream', undefined);
+			expect(await inflateGzip(bytes)).toBe('привет, ёж');
+		});
 	});
 });

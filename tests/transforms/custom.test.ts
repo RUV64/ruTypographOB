@@ -8,7 +8,7 @@ describe('applyCustomReplacements', () => {
 		applyCustomReplacements(text, {
 			settings: settings({ customReplacements: rules }),
 			hypher: null as any,
-			yoDictionary: {}
+			yoDictionary: new Map()
 		});
 
 	it('plain: слово1|слово2', () => {

@@ -12,7 +12,7 @@ describe('addSoftHyphens', () => {
 	});
 
 	const runH = (text: string, minLen = 5) =>
-		addSoftHyphens(text, { settings: settings({ minWordLength: minLen }), hypher, yoDictionary: {} });
+		addSoftHyphens(text, { settings: settings({ minWordLength: minLen }), hypher, yoDictionary: new Map() });
 
 	it('вставляет SHY между слогами', () => {
 		const r = runH('программирование');
@@ -40,7 +40,7 @@ describe('addSoftHyphens', () => {
 
 	it('Hypher вернул 1 слог — не трогает', () => {
 		const h = fakeHypher({ 'слово': ['слово'] });
-		const r = addSoftHyphens('слово', { settings: settings(), hypher: h, yoDictionary: {} });
+		const r = addSoftHyphens('слово', { settings: settings(), hypher: h, yoDictionary: new Map() });
 		expect(r.count).toBe(0);
 	});
 
@@ -51,7 +51,7 @@ describe('addSoftHyphens', () => {
 
 	it('с опцией «без переносов в заголовках» h1 не трогается', () => {
 		const r = addSoftHyphens('# программирование', {
-			settings: settings({ enableNoHyphensInHeadings: true }), hypher, yoDictionary: {}
+			settings: settings({ enableNoHyphensInHeadings: true }), hypher, yoDictionary: new Map()
 		});
 		expect(r.text).toBe('# программирование');
 		expect(r.count).toBe(0);
@@ -63,7 +63,7 @@ describe('addSoftHyphens', () => {
 
 	it('опция не влияет на обычный абзац', () => {
 		const r = addSoftHyphens('программирование', {
-			settings: settings({ enableNoHyphensInHeadings: true }), hypher, yoDictionary: {}
+			settings: settings({ enableNoHyphensInHeadings: true }), hypher, yoDictionary: new Map()
 		});
 		expect(r.text).toContain(SHY);
 		expect(r.count).toBe(1);

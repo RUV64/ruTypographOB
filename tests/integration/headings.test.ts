@@ -39,7 +39,7 @@ function host(overrides: Record<string, unknown> = {}): TypographerHost {
 		app: {} as any,
 		settings: { ...DEFAULT_SETTINGS, showPreview: false, ...overrides } as any,
 		hypher,
-		yoDictionary: {},
+		yoDictionary: new Map(),
 		yoStatus: { loaded: false, count: 0, path: '', error: null },
 		saveSettings: vi.fn().mockResolvedValue(undefined)
 	} as any;
@@ -48,7 +48,7 @@ function host(overrides: Record<string, unknown> = {}): TypographerHost {
 function process(text: string, overrides: Record<string, unknown> = {}, options = {}) {
 	return processTypographText(
 		text,
-		{ settings: { ...DEFAULT_SETTINGS, ...overrides } as any, hypher, yoDictionary: {} },
+		{ settings: { ...DEFAULT_SETTINGS, ...overrides } as any, hypher, yoDictionary: new Map() },
 		options
 	);
 }

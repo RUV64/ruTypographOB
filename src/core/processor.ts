@@ -1,5 +1,5 @@
 import type { Hypher } from '../vendor/hypher';
-import type { RushyfenSettings, StatEntry } from '../types';
+import type { RushyfenSettings, StatEntry, YoDictionary } from '../types';
 import { protect } from '../protect';
 import { toUnicode, fromUnicode } from '../format';
 import { applyPipeline } from '../transforms';
@@ -8,7 +8,7 @@ import { getEffectiveSettingsForMode, type TypographyMode } from './settings';
 export interface ProcessingContext {
 	settings: RushyfenSettings;
 	hypher: Hypher;
-	yoDictionary: Record<string, string>;
+	yoDictionary: YoDictionary;
 }
 
 export interface ProcessingOptions {

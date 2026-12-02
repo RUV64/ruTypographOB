@@ -167,7 +167,7 @@ The **Advanced → Format of hyphen and non-breaking-space characters** switch:
 ### Yoficator
 
 - Enabled in settings (**Yoficator → Yoficator (е → ё)**), off by default.
-- **Works right after installation:** a compact dictionary (~58,000 words) is compiled into `main.js`, so no separate file is needed. This matters for the Obsidian directory, which only installs `main.js`, `manifest.json`, and `styles.css`.
+- **Works right after installation:** a compact dictionary (~58,000 words) is gzip-compressed and compiled into `main.js`, so no separate file is needed. This matters for the Obsidian directory, which only installs `main.js`, `manifest.json`, and `styles.css`.
 - **Updating the dictionary:** in the Yoficator settings group click **Download** — the plugin fetches `yo.json` from the GitHub release and saves it to `<plugin>/data/yo.json`, which overrides the built-in dictionary. You can set the URL manually (the “Dictionary URL” field; `https` only).
 - **Remove dictionary** resets to the built-in one.
 - A custom dictionary path is relative to the plugin folder (default `data/`); after editing the file click **Reload** — no Obsidian restart required.

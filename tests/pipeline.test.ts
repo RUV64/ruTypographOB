@@ -11,7 +11,7 @@ function runPipeline(text: string, overrides = {}) {
 	return applyPipeline(text, {
 		settings: settings(overrides),
 		hypher,
-		yoDictionary: {}
+		yoDictionary: new Map()
 	});
 }
 

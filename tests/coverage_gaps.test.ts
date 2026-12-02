@@ -70,7 +70,7 @@ describe('coverage gaps: typography', () => {
 			app: {} as any,
 			settings: { ...DEFAULT_SETTINGS, showPreview: false, enableSoftHyphens: false, ...overrides },
 			hypher: { hyphenate: (w: string) => [w] } as any,
-			yoDictionary: {},
+			yoDictionary: new Map(),
 			yoStatus: { loaded: false, count: 0, path: '', error: null, source: 'none' },
 			saveSettings: vi.fn()
 		};
@@ -117,7 +117,7 @@ describe('coverage gaps: transforms', () => {
 		const r = applyYo('елка', {
 			settings: settings({ customReplacements: 'foo|bar\nслово' }),
 			hypher: null as any,
-			yoDictionary: { 'елка': 'ёлка' }
+			yoDictionary: new Map([['елка', 'ёлка']])
 		} as any);
 		expect(r.text).toBe('ёлка');
 	});

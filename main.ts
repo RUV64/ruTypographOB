@@ -1,6 +1,6 @@
 /**
  * Точка входа плагина.
- * релиз 2.3.5
+ * релиз 2.3.4
  * Отвечает за:
  *   • загрузку настроек, локалей, словаря ёфикатора;
  *   • регистрацию команд и обработчиков событий;
@@ -15,7 +15,7 @@
 import {
 	Editor, MarkdownView, Notice, Plugin, TAbstractFile, TFile, normalizePath
 } from 'obsidian';
-import type { RushyfenSettings, YoDictionaryStatus } from './src/types';
+import type { RushyfenSettings, YoDictionary, YoDictionaryStatus } from './src/types';
 import type { Hypher } from './src/vendor/hypher';
 import { DEFAULT_SETTINGS } from './src/defaults';
 import { createHypher } from './src/hyphenator';
@@ -67,7 +67,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	 *   • иначе — встроенный компактный словарь (и только когда ёфикатор включён,
 	 *     чтобы не тратить время на разбор 58k слов при выключенной опции).
 	 */
-	yoDictionary: Record<string, string> = {};
+	yoDictionary: YoDictionary = new Map();
 	yoStatus: YoDictionaryStatus = { loaded: false, count: 0, path: '', error: null, source: 'none' };
 
 	// ─── Таймеры и флаги ────────────────────────────────────────────────
@@ -480,7 +480,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		} else {
 			// Файла нет — используем встроенный словарь. Разбираем его
 			// лениво (только когда ёфикатор реально включён).
-			this.yoDictionary = this.settings.enableYo ? getBuiltinYoDictionary() : {};
+			this.yoDictionary = this.settings.enableYo ? await getBuiltinYoDictionary() : new Map();
 			this.yoStatus = {
 				loaded: true,
 				count: BUILTIN_YO_COUNT,

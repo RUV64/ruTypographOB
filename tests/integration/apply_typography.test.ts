@@ -39,7 +39,7 @@ function host(overrides = {}): TypographerHost {
 		app: {} as any,
 		settings: { ...DEFAULT_SETTINGS, showPreview: true, ...overrides },
 		hypher,
-		yoDictionary: {},
+		yoDictionary: new Map(),
 		yoStatus: { loaded: false, count: 0, path: '', error: null, source: 'none' },
 		saveSettings: vi.fn().mockResolvedValue(undefined)
 	};

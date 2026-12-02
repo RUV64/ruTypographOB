@@ -25,7 +25,7 @@ describe('loadYoDictionary', () => {
 			'plugin/data/yo.json': '{"елка":"ёлка","все":"всё"}'
 		});
 		const r = await loadYoDictionary(app, 'plugin', '');
-		expect(r.dict).toEqual({ 'елка': 'ёлка', 'все': 'всё' });
+		expect(r.dict).toEqual(new Map([['елка', 'ёлка'], ['все', 'всё']]));
 		expect(r.status.loaded).toBe(true);
 		expect(r.status.count).toBe(2);
 	});
@@ -33,7 +33,7 @@ describe('loadYoDictionary', () => {
 	it('файл не найден — пустой словарь, status.error', async () => {
 		const app = makeApp({});
 		const r = await loadYoDictionary(app, 'plugin', '');
-		expect(r.dict).toEqual({});
+		expect(r.dict.size).toBe(0);
 		expect(r.status.loaded).toBe(false);
 		expect(r.status.error).toMatch(/не найден/);
 	});
@@ -41,7 +41,7 @@ describe('loadYoDictionary', () => {
 	it('некорректный JSON — пустой словарь, status.error', async () => {
 		const app = makeApp({ 'plugin/data/yo.json': '{broken' });
 		const r = await loadYoDictionary(app, 'plugin', '');
-		expect(r.dict).toEqual({});
+		expect(r.dict.size).toBe(0);
 		expect(r.status.error).toMatch(/некорректный JSON/);
 	});
 
@@ -54,31 +54,31 @@ describe('loadYoDictionary', () => {
 	it('BOM в начале файла — убирается', async () => {
 		const app = makeApp({ 'plugin/data/yo.json': '\uFEFF{"елка":"ёлка"}' });
 		const r = await loadYoDictionary(app, 'plugin', '');
-		expect(r.dict).toEqual({ 'елка': 'ёлка' });
+		expect(r.dict).toEqual(new Map([['елка', 'ёлка']]));
 	});
 
 	it('ключи приводятся к нижнему регистру', async () => {
 		const app = makeApp({ 'plugin/data/yo.json': '{"Елка":"ёлка"}' });
 		const r = await loadYoDictionary(app, 'plugin', '');
-		expect(r.dict).toEqual({ 'елка': 'ёлка' });
+		expect(r.dict).toEqual(new Map([['елка', 'ёлка']]));
 	});
 
 	it('не-string значения пропускаются', async () => {
 		const app = makeApp({ 'plugin/data/yo.json': '{"a":"x","b":42,"c":null}' });
 		const r = await loadYoDictionary(app, 'plugin', '');
-		expect(r.dict).toEqual({ 'a': 'x' });
+		expect(r.dict).toEqual(new Map([['a', 'x']]));
 	});
 
 	it('пустые ключи/значения пропускаются', async () => {
 		const app = makeApp({ 'plugin/data/yo.json': '{"":"x","a":"","b":"y"}' });
 		const r = await loadYoDictionary(app, 'plugin', '');
-		expect(r.dict).toEqual({ 'b': 'y' });
+		expect(r.dict).toEqual(new Map([['b', 'y']]));
 	});
 
 	it('customPath используется в пути', async () => {
 		const app = makeApp({ 'plugin/custom/yo.json': '{"елка":"ёлка"}' });
 		const r = await loadYoDictionary(app, 'plugin', 'custom');
-		expect(r.dict).toEqual({ 'елка': 'ёлка' });
+		expect(r.dict).toEqual(new Map([['елка', 'ёлка']]));
 		expect(r.status.path).toBe('plugin/custom/yo.json');
 	});
 });

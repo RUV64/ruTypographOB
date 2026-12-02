@@ -69,7 +69,7 @@ export async function downloadYoDictionary(
 	const { dict, error } = parseYoDictionary(raw);
 	if (error) return fail(error);
 
-	const count = Object.keys(dict).length;
+	const count = dict.size;
 	if (count < MIN_ENTRIES) {
 		return fail(`слишком мало слов (${count}) — похоже, это не словарь`);
 	}

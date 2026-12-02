@@ -21,7 +21,7 @@
  *   на каждое из 58 000 слов при каждом вызове.
  */
 import { PHRASE_SPACE_CHARS, TRANSPARENT_CHARS } from '../constants';
-import type { Transform, TransformContext } from '../types';
+import type { Transform, TransformContext, YoDictionary } from '../types';
 import { escapeRegex } from '../utils/regex';
 
 const transparentTail = String.raw`[${TRANSPARENT_CHARS}]*`;
@@ -71,14 +71,14 @@ function buildPattern(key: string): RegExp {
 	);
 }
 
-function indexDictionary(dict: Record<string, string>): DictIndex {
+function indexDictionary(dict: YoDictionary): DictIndex {
 	const words = new Map<string, DictEntry>();
 	const phrases = new Map<string, DictEntry>();
 	const other: DictIndex['other'] = [];
 	let maxPhraseWords = 1;
 	let order = 0;
 
-	for (const [eWord, yoWord] of Object.entries(dict)) {
+	for (const [eWord, yoWord] of dict) {
 		if (!eWord || !yoWord) continue;
 		const key = canonicalKey(eWord);
 		const lower = key.toLowerCase();
@@ -140,18 +140,20 @@ function canonicalize(text: string): { canonical: string; positions: number[] } 
 }
 
 /** Индекс словаря переиспользуется между вызовами: словарь меняется только при перезагрузке. */
-const indexCache = new WeakMap<Record<string, string>, Map<string, DictIndex>>();
+const indexCache = new WeakMap<YoDictionary, Map<string, DictIndex>>();
 
 /** yo.json + customReplacements (строки с «ё» без |). */
-function buildEffectiveDict(ctx: TransformContext): Record<string, string> {
-	const dict: Record<string, string> = { ...ctx.yoDictionary };
+function buildEffectiveDict(ctx: TransformContext): YoDictionary {
+	// Копия нужна, чтобы добавление customReplacements не мутировало
+	// словарь плагина: по нему кэшируется индекс в indexCache.
+	const dict: YoDictionary = new Map(ctx.yoDictionary);
 	for (const line of (ctx.settings.customReplacements || '').split('\n')) {
 		const trimmed = line.trim();
 		if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('!')) continue;
 		if (trimmed.includes('|')) continue;   // это правило замены, не ё-слово
 		if (!/[ёЁ]/.test(trimmed)) continue;   // нет «ё» — не ё-слово
 		const eWord = trimmed.replace(/[ёЁ]/g, 'е').toLowerCase();
-		dict[eWord] = trimmed;
+		dict.set(eWord, trimmed);
 	}
 	return dict;
 }

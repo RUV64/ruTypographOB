@@ -48,9 +48,9 @@ describe('transforms/spaces, extended-nbsp, hyphens, yo', () => {
 
 	it('мягкие переносы и идемпотентность', () => {
 		const hypher = fakeHypher({ 'программирование': ['про', 'грам', 'ми', 'ро', 'ва', 'ние'] });
-		const r1 = addSoftHyphens('программирование', { settings: settings(), hypher, yoDictionary: {} } as any);
+		const r1 = addSoftHyphens('программирование', { settings: settings(), hypher, yoDictionary: new Map() } as any);
 		expect(r1.text).toContain('\u00AD');
-		const r2 = addSoftHyphens(r1.text, { settings: settings(), hypher, yoDictionary: {} } as any);
+		const r2 = addSoftHyphens(r1.text, { settings: settings(), hypher, yoDictionary: new Map() } as any);
 		expect(r2.text).toBe(r1.text);
 	});
 
@@ -58,7 +58,7 @@ describe('transforms/spaces, extended-nbsp, hyphens, yo', () => {
 		const r = applyYo('елка Елка', {
 			settings: settings({ customReplacements: 'ёлка' }),
 			hypher: null as any,
-			yoDictionary: { 'елка': 'ёлка' }
+			yoDictionary: new Map([['елка', 'ёлка']])
 		} as any);
 		expect(r.text).toBe('ёлка Ёлка');
 	});

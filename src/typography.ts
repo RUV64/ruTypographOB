@@ -18,7 +18,7 @@
  */
 import { App, Editor, Notice } from 'obsidian';
 import type { Hypher } from './vendor/hypher';
-import type { RushyfenSettings, YoDictionaryStatus } from './types';
+import type { RushyfenSettings, YoDictionary, YoDictionaryStatus } from './types';
 import { replaceEditorContent } from './editor';
 import { PreviewModal } from './preview-modal';
 import { ConfirmModal } from './confirm-modal';
@@ -42,7 +42,7 @@ export interface TypographerHost {
 	app: App;
 	settings: RushyfenSettings;
 	hypher: Hypher;
-	yoDictionary: Record<string, string>;
+	yoDictionary: YoDictionary;
 	yoStatus: YoDictionaryStatus;
 	saveSettings(): Promise<void>;
 }
@@ -93,7 +93,7 @@ export function applyTypography(host: TypographerHost, editor: Editor, mode: Typ
 	if (
 		mode !== 'hyphens-only' &&
 		host.settings.enableYo &&
-		Object.keys(host.yoDictionary).length === 0 &&
+		host.yoDictionary.size === 0 &&
 		!/(^|\n)\s*[^#!\n|]*[ёЁ]/.test(host.settings.customReplacements || '')
 	) {
 		new Notice(t('notices.yoNotLoaded', { error: 'dictionary empty' }), 6000);

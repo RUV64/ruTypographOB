@@ -145,10 +145,22 @@ export interface TransformResult {
  * Контекст, доступный каждой трансформации.
  * Передаётся как второй аргумент в Transform.
  */
+/**
+ * Словарь ёфикатора: слово с «е» → слово с «ё».
+ *
+ * Именно Map (а не обычный объект) — это структура для O(1)-поиска,
+ * которую использует трансформация ёфикатора. Встроенный словарь
+ * разбирается сразу в Map, без промежуточного объекта.
+ */
+export type YoDictionary = Map<string, string>;
+
+/**
+ * Контекст одной трансформации.
+ */
 export interface TransformContext {
 	settings: RushyfenSettings;
 	hypher: Hypher;
-	yoDictionary: Record<string, string>;
+	yoDictionary: YoDictionary;
 }
 
 /**

@@ -30,7 +30,7 @@ function applyFull(
 			...opts.settingsOverrides
 		}),
 		hypher,
-		yoDictionary: {}
+		yoDictionary: new Map()
 	});
 	return restore(fromUnicode(transformed, opts.useUnicode ?? true));
 }

@@ -13,7 +13,7 @@ function fullPipeline(text: string): string {
 	const { text: t } = applyPipeline(toUnicode(masked), {
 		settings: settings(),
 		hypher,
-		yoDictionary: {}
+		yoDictionary: new Map()
 	});
 	return restore(fromUnicode(t, true));
 }

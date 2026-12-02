@@ -9,7 +9,7 @@ const ctx = (overrides = {}) => ({
 	hypher: {
 		hyphenate: (w: string): string[] => (w.length > 4 ? [w.slice(0, 2), w.slice(2)] : [w])
 	} as any,
-	yoDictionary: {}
+	yoDictionary: new Map()
 });
 
 /** Список идемпотентных правил (без custom). */

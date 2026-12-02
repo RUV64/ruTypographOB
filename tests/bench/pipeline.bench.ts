@@ -60,7 +60,7 @@ function applyFull(text: string, useHypher = false): string {
 		hypher: useHypher
 			? { hyphenate: (w: string) => (w.length > 5 ? [w.slice(0, 2), w.slice(2)] : [w]) } as any
 			: { hyphenate: (w: string) => [w] } as any,
-		yoDictionary: {}
+		yoDictionary: new Map()
 	});
 	return restore(fromUnicode(transformed, true));
 }
@@ -106,7 +106,7 @@ test('applyPipeline — без protect', async ({ bench }) => {
 	const ctx = {
 		settings: settings(),
 		hypher: { hyphenate: (w: string) => [w] } as any,
-		yoDictionary: {}
+		yoDictionary: new Map()
 	};
 	await bench.compare(
 		bench('1 KB', () => { _applyPipeline(SMALL, ctx); }),

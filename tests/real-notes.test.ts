@@ -37,7 +37,7 @@ function applyFull(text: string): string {
 	const { text: transformed } = applyPipeline(toUnicode(masked), {
 		settings: settings({ enableSoftHyphens: false }),  // не искажаем переносами
 		hypher: { hyphenate: (w: string) => [w] } as any,
-		yoDictionary: {}
+		yoDictionary: new Map()
 	});
 
 	return restore(fromUnicode(transformed, true));
