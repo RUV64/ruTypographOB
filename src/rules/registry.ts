@@ -62,6 +62,7 @@ export const RULES: readonly RuleDefinition[] = [
 		transform: normalizeNbsp,
 		group: 'symbols',
 		risk: 'aggressive',
+		uiOrder: 100,
 		enabledKey: 'enableNormalizeNbsp',
 		defaultEnabled: false,
 		titleKey: `${SY}.normalizeNbsp.name`,
@@ -127,39 +128,45 @@ export const RULES: readonly RuleDefinition[] = [
 
 	// ─── Числа и валюта ────────────────────────────────────────────
 	{
-		id: 'numberFormatting', name: 'Формат чисел', transform: formatNumbers,
+		id: 'numberFormatting',
+		uiOrder: 1, name: 'Формат чисел', transform: formatNumbers,
 		group: 'numbers', risk: 'safe', enabledKey: 'enableNumberFormatting', defaultEnabled: true,
 		titleKey: `${NM}.numberFormatting.name`, descriptionKey: `${NM}.numberFormatting.desc`
 	},
 	{
-		id: 'currency', name: 'Валюта', transform: convertCurrency,
+		id: 'currency',
+		uiOrder: 2, name: 'Валюта', transform: convertCurrency,
 		group: 'numbers', risk: 'safe', enabledKey: 'enableCurrency', defaultEnabled: true,
 		titleKey: `${NM}.currency.name`, descriptionKey: `${NM}.currency.desc`
 	},
 	{
-		id: 'ordinals', name: 'Порядковые', transform: fixOrdinals,
+		id: 'ordinals',
+		uiOrder: 3, name: 'Порядковые', transform: fixOrdinals,
 		group: 'numbers', risk: 'safe', enabledKey: 'enableOrdinals', defaultEnabled: true,
 		titleKey: `${NM}.ordinals.name`, descriptionKey: `${NM}.ordinals.desc`
 	},
 	{
-		id: 'isoDates', name: 'ISO-даты', transform: convertIsoDates,
+		id: 'isoDates',
+		uiOrder: 4, name: 'ISO-даты', transform: convertIsoDates,
 		group: 'numbers', risk: 'safe', enabledKey: 'enableIsoDates', defaultEnabled: true,
 		titleKey: `${NM}.isoDates.name`, descriptionKey: `${NM}.isoDates.desc`
 	},
 	{
-		id: 'phones', name: 'Телефоны', transform: convertPhones,
+		id: 'phones',
+		uiOrder: 6, name: 'Телефоны', transform: convertPhones,
 		group: 'numbers', risk: 'moderate', enabledKey: 'enablePhones', defaultEnabled: true,
 		titleKey: `${NM}.phones.name`, descriptionKey: `${NM}.phones.desc`
 	},
 	{
-		id: 'millionsNbsp', name: 'Млн/млрд', transform: joinMillionsNbsp,
+		id: 'millionsNbsp',
+		uiOrder: 5, name: 'Млн/млрд', transform: joinMillionsNbsp,
 		group: 'numbers', risk: 'safe', enabledKey: 'enableMillionsNbsp', defaultEnabled: true,
 		titleKey: `${NM}.millionsNbsp.name`, descriptionKey: `${NM}.millionsNbsp.desc`
 	},
 
 	// ─── Тире (расширенные) ────────────────────────────────────────
 	{
-		id: 'extendedDashes', name: 'Расширенные тире', transform: extendDashes,
+		id: 'extendedDashes', uiOrder: 3, name: 'Расширенные тире', transform: extendDashes,
 		group: 'quotesAndDashes', risk: 'safe', enabledKey: 'enableExtendedDashes', defaultEnabled: true,
 		titleKey: `${QD}.extendedDashes.name`, descriptionKey: `${QD}.extendedDashes.desc`
 	},
@@ -169,7 +176,12 @@ export const RULES: readonly RuleDefinition[] = [
 		id: 'softHyphens', name: 'Мягкие переносы', transform: addSoftHyphens,
 		group: 'hyphens', risk: 'safe', enabledKey: 'enableSoftHyphens', defaultEnabled: true,
 		titleKey: 'settings.hyphens.softHyphens.name', descriptionKey: 'settings.hyphens.softHyphens.desc',
-		options: [{ key: 'minWordLength', control: { type: 'slider', min: 3, max: 8, step: 1 } }]
+		options: [{
+			key: 'minWordLength',
+			nameKey: 'settings.hyphens.minWordLength.name',
+			descriptionKey: 'settings.hyphens.minWordLength.desc',
+			control: { type: 'slider', min: 3, max: 8, step: 1 }
+		}]
 	},
 
 	// ─── Склейки ───────────────────────────────────────────────────
@@ -233,12 +245,12 @@ export const RULES: readonly RuleDefinition[] = [
 
 	// ─── Тире и кавычки ────────────────────────────────────────────
 	{
-		id: 'dialogueDashes', name: 'Диалоговые тире', transform: convertDialogueDashes,
+		id: 'dialogueDashes', uiOrder: 2, name: 'Диалоговые тире', transform: convertDialogueDashes,
 		group: 'quotesAndDashes', risk: 'aggressive', enabledKey: 'enableDialogueDashes', defaultEnabled: false,
 		titleKey: `${QD}.dialogueDashes.name`, descriptionKey: `${QD}.dialogueDashes.desc`
 	},
 	{
-		id: 'quotes', name: 'Кавычки', transform: convertQuotes,
+		id: 'quotes', uiOrder: 1, name: 'Кавычки', transform: convertQuotes,
 		group: 'quotesAndDashes', risk: 'safe', enabledKey: 'enableQuotes', defaultEnabled: true,
 		titleKey: `${QD}.quotes.name`, descriptionKey: `${QD}.quotes.desc`
 	},

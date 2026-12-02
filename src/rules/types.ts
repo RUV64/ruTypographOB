@@ -29,6 +29,8 @@ export type PresetId = 'strict' | 'soft' | 'publishing' | 'hyphens-only';
  */
 export interface RuleOption {
 	key: keyof RushyfenSettings;
+	nameKey: string;
+	descriptionKey: string;
 	control:
 		| { type: 'slider'; min: number; max: number; step: number }
 		| { type: 'dropdown'; options: Record<string, string> }
@@ -67,4 +69,6 @@ export interface RuleDefinition {
 	options?: RuleOption[];
 	/** Принадлежность пресетам (Фаза 4). */
 	presets?: Partial<Record<PresetId, boolean>>;
+	/** Порядок в UI внутри группы (по умолчанию — порядок в реестре). */
+	uiOrder?: number;
 }

@@ -1,0 +1,52 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`rules ui (Фаза 2) > структура групп из реестра 1`] = `
+{
+  "hyphens": [
+    "Мягкие переносы :: enableSoftHyphens",
+    "Не переносить слова в заголовках :: enableNoHyphensInHeadings",
+    "Минимальная длина слова для переноса :: minWordLength",
+  ],
+  "numbers": [
+    "Формат чисел :: enableNumberFormatting",
+    "Валюта :: enableCurrency",
+    "Порядковые :: enableOrdinals",
+    "ISO-даты и месяцы :: enableIsoDates",
+    "Млн/млрд NBSP :: enableMillionsNbsp",
+    "Телефоны :: enablePhones",
+  ],
+  "quotesAndDashes": [
+    "Конвертация кавычек :: enableQuotes",
+    "Диалоговые тире :: enableDialogueDashes",
+    "Расширенные тире :: enableExtendedDashes",
+  ],
+  "spacesAndJoins": [
+    "Служебные слова :: enableFunctionWords",
+    "Короткие слова (1–2 буквы) :: enableShortWordsJoin",
+    "Частицы :: enableParticles",
+    "Адресные части :: enableAddressParts",
+    "Ссылки (№, §, стр.) :: enableReferences",
+    "Единицы измерения :: enableUnits",
+    "Числа и слова :: enableNumberWords",
+    "Слово с аббревиатурой :: enableParentheses",
+    "NBSP после числа :: enableNumberAnyWord",
+    "Расширенные NBSP :: enableExtendedNbsp",
+    "NBSP в конце фразы :: enableSentenceEndNbsp",
+    "Лишние пробелы :: enableSpaceCleanup",
+  ],
+  "symbols": [
+    "Многоточие :: enableEllipsis",
+    "Повторяющаяся пунктуация :: enablePunctuation",
+    "Стрелки :: enableArrows",
+    "Математические символы :: enableMathSymbols",
+    "Копирайт :: enableCopyright",
+    "Дроби :: enableFractions",
+    "Апостроф :: enableApostrophe",
+    "Спецсимволы :: enableSymbolsMisc",
+    "Римские цифры :: enableRomanNumerals",
+    "Повторы слов :: enableWordRepeats",
+    "Пробел после знаков :: enableForceSpaces",
+    "Нормализация NBSP :: enableNormalizeNbsp",
+  ],
+}
+`;

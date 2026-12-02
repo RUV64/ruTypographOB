@@ -18,6 +18,7 @@ import type { RushyfenSettings } from './types';
 import { DEFAULT_SETTINGS } from './defaults';
 import { yoDictionaryUrl } from './constants';
 import { t, detectLocale, nativeName, type LanguageSetting } from './i18n';
+import { ruleItemsForGroup, RULE_GROUP_ORDER, RULE_GROUP_HEADING_KEY } from './rules/ui';
 
 
 /** Пресеты настроек (id + ключи локализации). Общие для display() и декларативных настроек. */
@@ -63,10 +64,6 @@ export class RushyfenSettingTab extends PluginSettingTab {
 			return t('settings.yo.statusError', { error: s.error ?? '', path: s.path });
 		};
 
-		const sp = 'settings.spacesAndJoins';
-		const sy = 'settings.symbols';
-		const nm = 'settings.numbers';
-		const qd = 'settings.quotesAndDashes';
 		const ad = 'settings.advanced';
 
 		return [
@@ -106,61 +103,10 @@ export class RushyfenSettingTab extends PluginSettingTab {
 					}
 				}
 			},
-			// ─── Переносы ───────────────────────────────────────────────
-			group('settings.groups.hyphens', [
-				toggle('enableSoftHyphens', 'settings.hyphens.softHyphens.name', 'settings.hyphens.softHyphens.desc'),
-				toggle('enableNoHyphensInHeadings', 'settings.hyphens.noHeadings.name', 'settings.hyphens.noHeadings.desc'),
-				{
-					name: t('settings.hyphens.minWordLength.name'),
-					desc: t('settings.hyphens.minWordLength.desc'),
-					control: { type: 'slider', key: 'minWordLength', min: 3, max: 8, step: 1 }
-				}
-			]),
-			// ─── Пробелы и склейки ──────────────────────────────────────
-			group('settings.groups.spacesAndJoins', [
-				toggle('enableFunctionWords', `${sp}.functionWords.name`, `${sp}.functionWords.desc`),
-				toggle('enableShortWordsJoin', `${sp}.shortWords.name`, `${sp}.shortWords.desc`),
-				toggle('enableParticles', `${sp}.particles.name`, `${sp}.particles.desc`),
-				toggle('enableAddressParts', `${sp}.addressParts.name`, `${sp}.addressParts.desc`),
-				toggle('enableReferences', `${sp}.references.name`, `${sp}.references.desc`),
-				toggle('enableUnits', `${sp}.units.name`, `${sp}.units.desc`),
-				toggle('enableNumberWords', `${sp}.numberWords.name`, `${sp}.numberWords.desc`),
-				toggle('enableParentheses', `${sp}.parentheses.name`, `${sp}.parentheses.desc`),
-				toggle('enableNumberAnyWord', `${sp}.numberAnyWord.name`, `${sp}.numberAnyWord.desc`),
-				toggle('enableExtendedNbsp', `${sp}.extendedNbsp.name`, `${sp}.extendedNbsp.desc`),
-				toggle('enableSentenceEndNbsp', `${sp}.sentenceEndNbsp.name`, `${sp}.sentenceEndNbsp.desc`),
-				toggle('enableSpaceCleanup', `${sp}.spaceCleanup.name`, `${sp}.spaceCleanup.desc`)
-			]),
-			// ─── Символы ────────────────────────────────────────────────
-			group('settings.groups.symbols', [
-				toggle('enableEllipsis', `${sy}.ellipsis.name`, `${sy}.ellipsis.desc`),
-				toggle('enablePunctuation', `${sy}.punctuation.name`, `${sy}.punctuation.desc`),
-				toggle('enableArrows', `${sy}.arrows.name`, `${sy}.arrows.desc`),
-				toggle('enableMathSymbols', `${sy}.mathSymbols.name`, `${sy}.mathSymbols.desc`),
-				toggle('enableCopyright', `${sy}.copyright.name`, `${sy}.copyright.desc`),
-				toggle('enableFractions', `${sy}.fractions.name`, `${sy}.fractions.desc`),
-				toggle('enableApostrophe', `${sy}.apostrophe.name`, `${sy}.apostrophe.desc`),
-				toggle('enableSymbolsMisc', `${sy}.symbolsMisc.name`, `${sy}.symbolsMisc.desc`),
-				toggle('enableRomanNumerals', `${sy}.romanNumerals.name`, `${sy}.romanNumerals.desc`),
-				toggle('enableWordRepeats', `${sy}.wordRepeats.name`, `${sy}.wordRepeats.desc`),
-				toggle('enableForceSpaces', `${sy}.forceSpaces.name`, `${sy}.forceSpaces.desc`),
-				toggle('enableNormalizeNbsp', `${sy}.normalizeNbsp.name`, `${sy}.normalizeNbsp.desc`)
-			]),
-			// ─── Числа и валюта ─────────────────────────────────────────
-			group('settings.groups.numbers', [
-				toggle('enableNumberFormatting', `${nm}.numberFormatting.name`, `${nm}.numberFormatting.desc`),
-				toggle('enableCurrency', `${nm}.currency.name`, `${nm}.currency.desc`),
-				toggle('enableOrdinals', `${nm}.ordinals.name`, `${nm}.ordinals.desc`),
-				toggle('enableIsoDates', `${nm}.isoDates.name`, `${nm}.isoDates.desc`),
-				toggle('enableMillionsNbsp', `${nm}.millionsNbsp.name`, `${nm}.millionsNbsp.desc`),
-				toggle('enablePhones', `${nm}.phones.name`, `${nm}.phones.desc`)
-			]),
-			// ─── Кавычки и тире ─────────────────────────────────────────
-			group('settings.groups.quotesAndDashes', [
-				toggle('enableQuotes', `${qd}.quotes.name`, `${qd}.quotes.desc`),
-				toggle('enableDialogueDashes', `${qd}.dialogueDashes.name`, `${qd}.dialogueDashes.desc`),
-				toggle('enableExtendedDashes', `${qd}.extendedDashes.name`, `${qd}.extendedDashes.desc`)
-			]),
+			// ─── Группы правил (генерируются из реестра) ────────────────
+			...RULE_GROUP_ORDER.map((g) =>
+				group(RULE_GROUP_HEADING_KEY[g], ruleItemsForGroup(g, this.plugin.settings))
+			),
 			// ─── Ёфикатор ───────────────────────────────────────────────
 			group('settings.groups.yo', [
 				{
@@ -267,7 +213,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 			]),
 			// ─── Дополнительно ──────────────────────────────────────────
 			group('settings.groups.advanced', [
-				toggle('enableCustomReplacements', `${ad}.customReplacements.name`, `${ad}.customReplacements.desc`),
+				...ruleItemsForGroup('advanced', this.plugin.settings),
 				{
 					name: t(`${ad}.rules.name`),
 					desc: t(`${ad}.rules.desc`),
