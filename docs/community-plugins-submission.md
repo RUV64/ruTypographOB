@@ -45,6 +45,22 @@ Dashboard показывает конкретные замечания с фай
 2. Опубликовать новый GitHub Release по тегу `v<version>` с `main.js` и `manifest.json`.
 3. Повторить проверку в dashboard. Версию без изменений повторно не отправляют.
 
+## Зеркало на GitHub
+
+Каталог Obsidian читает исходники с публичного GitHub-репозитория
+`RUV64/ruTypographOB`, поэтому GitLab остаётся основной площадкой разработки,
+а GitHub — витриной с полным исходником.
+
+- Первичная выгрузка: `git remote add github git@github.com:RUV64/ruTypographOB.git`
+  и `git push --force github main:main dev-mix:dev-mix`.
+- Автоматически зеркалит job `mirror_github` в `.gitlab-ci.yml` (stages: `... → mirror`).
+  Он пушит ветки `main`/`dev-mix` и теги из GitLab в GitHub.
+- Job требует **masked** CI-переменной `GITHUB_MIRROR_TOKEN` — fine-grained PAT
+  с правами **Contents: Read and write** на `RUV64/ruTypographOB`.
+  Без переменной job пропускается, пайплайн не падает.
+- Важно: GitHub читает `manifest.json` на `HEAD` ветки `main`, поэтому после
+  merge request `dev-mix → main` зеркало обновит `main` автоматически.
+
 ## Что читает каталог
 
 - `manifest.json` на `HEAD` ветки по умолчанию (`main`);
