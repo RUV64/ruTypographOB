@@ -1,0 +1,56 @@
+/**
+ * Генерация каталога правил для документации (RFC 0001, Фаза 5).
+ *
+ * Данные берутся из реестра правил, поэтому таблица всегда соответствует
+ * реальному составу пайплайна. Актуальность проверяется тестом
+ * tests/rules-doc.test.ts (обновление: npm run rules:doc).
+ */
+import { RULES } from './registry';
+import type { RuleGroup } from './types';
+
+const GROUP_LABELS: Record<RuleGroup, string> = {
+	service: 'Служебные',
+	hyphens: 'Переносы',
+	spacesAndJoins: 'Пробелы и склейки',
+	symbols: 'Символы',
+	numbers: 'Числа и валюта',
+	quotesAndDashes: 'Кавычки и тире',
+	yo: 'Ёфикатор',
+	advanced: 'Дополнительно'
+};
+
+const RISK_LABELS = {
+	safe: 'безопасно',
+	moderate: 'умеренно',
+	aggressive: 'агрессивно'
+} as const;
+
+export function buildRulesDoc(): string {
+	const lines: string[] = [
+		'# Правила типографики',
+		'',
+		'Каталог правил плагина. Файл генерируется из `src/rules/registry.ts`',
+		'(реестр — единый источник истины). Обновить: `npm run rules:doc`.',
+		'',
+		'Порядок в таблице совпадает с порядком применения (пайплайн).',
+		'',
+		'| # | Правило | Группа | Риск | По умолчанию | Флаг | Опции |',
+		'| --- | --- | --- | --- | --- | --- | --- |'
+	];
+
+	RULES.forEach((rule, index) => {
+		const flag = rule.alwaysOn
+			? (rule.toggleKey ? `alwaysOn + \`${String(rule.toggleKey)}\`` : 'alwaysOn')
+			: `\`${String(rule.enabledKey)}\``;
+		const options = (rule.options ?? [])
+			.map((o) => `\`${String(o.key)}\``)
+			.join(', ') || '—';
+		lines.push(
+			`| ${index + 1} | ${rule.name} | ${GROUP_LABELS[rule.group]} | ${RISK_LABELS[rule.risk]} | ` +
+			`${rule.defaultEnabled ? 'вкл' : 'выкл'} | ${flag} | ${options} |`
+		);
+	});
+
+	lines.push('');
+	return lines.join('\n');
+}

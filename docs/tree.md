@@ -13,6 +13,7 @@
 │   ├── community-plugins-submission.md — чек-лист и заявка в каталог Obsidian
 │   ├── omographs.txt — список омографов для проверки ёфикации
 │   ├── rfc-rule-registry.md — RFC 0001: реестр правил и план релиза 2.5.0
+│   ├── rules.md — каталог правил (генерируется из реестра)
 │   ├── rutypo-skill.md — проектный навык: архитектура, правила, тесты
 │   ├── tree.md — это дерево файлов с назначением
 │   └── yo-small.json — компактный пример словаря ёфикатора
@@ -70,6 +71,7 @@
 │   │   └── ru.json — TeX-паттерны русского переноса
 │   ├── preview-modal.ts — превью: diff, статистика, «больше не показывать»
 │   ├── protect.ts — маскирование защищённых Markdown/HTML/Obsidian/math-регионов
+│   ├── rules — реестр правил: types, registry, ui, presets, doc
 │   ├── settings-tab.ts — вкладка настроек: группы, пресеты, выбор языка
 │   ├── transforms — правила типографики (чистые функции)
 │   │   ├── custom.ts — пользовательские замены (regex/plain, `->` и `|`)
@@ -178,7 +180,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-23 directories, 149 files
+24 directories, 164 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

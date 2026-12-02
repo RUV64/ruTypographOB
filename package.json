@@ -23,7 +23,8 @@
     "bench": "vitest bench",
     "fuzz": "tsx scripts/fuzz-protect.ts",
     "fuzz:long": "tsx scripts/fuzz-protect.ts --iterations 10000 --big-size 10_000_000",
-    "patterns:generate": "curl -fsSL -o /tmp/hyph-ru.tex https://raw.githubusercontent.com/hyphenation/tex-hyphen/master/hyph-utf8/tex/generic/hyph-utf8/patterns/tex/hyph-ru.tex && node scripts/generate-patterns.mjs /tmp/hyph-ru.tex"
+    "patterns:generate": "curl -fsSL -o /tmp/hyph-ru.tex https://raw.githubusercontent.com/hyphenation/tex-hyphen/master/hyph-utf8/tex/generic/hyph-utf8/patterns/tex/hyph-ru.tex && node scripts/generate-patterns.mjs /tmp/hyph-ru.tex",
+    "rules:doc": "UPDATE_RULES_DOC=1 vitest run tests/rules-doc.test.ts"
   },
   "keywords": [],
   "author": "Yuri Rodionov",
