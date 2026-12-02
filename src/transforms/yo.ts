@@ -103,9 +103,18 @@ function indexDictionary(dict: YoDictionary): DictIndex {
  * Буквы берутся из значения словаря по порядку, а пробелы не учитываются
  * и восстанавливаются из совпадения («все же» → «всё\u00A0же»).
  */
-function buildReplacement(match: string, yoWord: string, capitalize: boolean): string {
+/** Слово целиком в верхнем регистре («ВСЕ»), а не только первая буква («Все»). */
+function isAllCaps(word: string): boolean {
+	const letters = word.replace(/[^\p{L}]/gu, '');
+	return letters.length > 0 && letters === letters.toUpperCase() && letters !== letters.toLowerCase();
+}
+
+function buildReplacement(match: string, yoWord: string, capitalize: boolean, upper = false): string {
 	const letters = Array.from(yoWord).filter(ch => !spaceRe.test(ch) && !transparentRe.test(ch));
-	if (capitalize && letters.length > 0) {
+	if (upper) {
+		// «ВСЕ» → «ВСЁ»: сохраняем верхний регистр целиком.
+		for (let i = 0; i < letters.length; i++) letters[i] = letters[i].toUpperCase();
+	} else if (capitalize && letters.length > 0) {
 		letters[0] = letters[0].toUpperCase();
 	}
 
@@ -188,7 +197,7 @@ export const applyYo: Transform = (text, ctx) => {
 		tokens.push({ start: match.index, end: match.index + match[0].length, text: match[0] });
 	}
 
-	const replacements: Array<{ start: number; end: number; yoWord: string; capitalize: boolean }> = [];
+	const replacements: Array<{ start: number; end: number; yoWord: string; capitalize: boolean; upper: boolean }> = [];
 	for (let i = 0; i < tokens.length;) {
 		let best: Candidate | null = null;
 
@@ -219,7 +228,8 @@ export const applyYo: Transform = (text, ctx) => {
 				start: tokens[i].start,
 				end: tokens[best.endToken - 1].end,
 				yoWord: best.yoWord,
-				capitalize: first === first.toUpperCase() && first !== first.toLowerCase()
+				capitalize: first === first.toUpperCase() && first !== first.toLowerCase(),
+				upper: isAllCaps(tokens[i].text)
 			});
 			i = best.endToken;
 		} else {
@@ -229,10 +239,10 @@ export const applyYo: Transform = (text, ctx) => {
 
 	// ─── Применяем замены справа налево, чтобы индексы не сдвигались ──
 	for (let i = replacements.length - 1; i >= 0; i--) {
-		const { start, end, yoWord, capitalize } = replacements[i];
+		const { start, end, yoWord, capitalize, upper } = replacements[i];
 		const from = positions[start];
 		const to = positions[end - 1] + 1;
-		const replacement = buildReplacement(text.slice(from, to), yoWord, capitalize);
+		const replacement = buildReplacement(text.slice(from, to), yoWord, capitalize, upper);
 		text = text.slice(0, from) + replacement + text.slice(to);
 		count++;
 	}
@@ -243,7 +253,7 @@ export const applyYo: Transform = (text, ctx) => {
 			count++;
 			const capitalize = match[0] === match[0].toUpperCase()
 				&& match[0] !== match[0].toLowerCase();
-			return buildReplacement(match, yoWord, capitalize);
+			return buildReplacement(match, yoWord, capitalize, isAllCaps(match));
 		});
 	}
 

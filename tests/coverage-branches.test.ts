@@ -95,11 +95,13 @@ describe('редкие ветви: ёфикатор', () => {
 		expect(r.text).toBe('все, же');
 	});
 
-	it('regex-замена с заглавными и строчными → сохраняется регистр', () => {
+	it('regex-замена: верхний регистр сохраняется, строчный — как есть', () => {
 		const upper = applyYo('ЕЛКА-', ctx({ yoDictionary: new Map([['елка-', 'ёлка-']]) }));
 		const lower = applyYo('елка-', ctx({ yoDictionary: new Map([['елка-', 'ёлка-']]) }));
-		expect(upper.text).toBe('Ёлка-');
+		const title = applyYo('Елка-', ctx({ yoDictionary: new Map([['елка-', 'ёлка-']]) }));
+		expect(upper.text).toBe('ЁЛКА-');
 		expect(lower.text).toBe('ёлка-');
+		expect(title.text).toBe('Ёлка-');
 	});
 });
 
