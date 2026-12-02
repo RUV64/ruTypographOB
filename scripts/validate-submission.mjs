@@ -57,6 +57,9 @@ if (!manifest.description.endsWith('.')) {
 if (/\p{Extended_Pictographic}/u.test(manifest.description)) {
 	fail('manifest.description не должен содержать эмодзи');
 }
+if (/obsidian/i.test(manifest.description)) {
+	fail('manifest.description не должен содержать слово "Obsidian" — оно подразумевается каталогом');
+}
 if (versions[manifest.version] !== manifest.minAppVersion) {
 	fail(
 		`versions.json[${manifest.version}] должен совпадать с minAppVersion ` +
