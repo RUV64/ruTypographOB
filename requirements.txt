@@ -43,7 +43,7 @@ git >= 2.30
 #   typescript 4.7.4            — компилятор (tsc -noEmit для проверки)
 #   esbuild ^0.28.2             — сборщик main.js и релизного zip
 #   obsidian latest             — типы Obsidian API
-#   tslib 2.4.2                 — runtime для esbuild с importHelpers
+#   tslib 2.4.3                 — runtime для esbuild с importHelpers
 #   builtin-modules 3.3.0       — список встроенных модулей Node (external в esbuild)
 #   @types/node ^22.12.0        — типы Node.js для TypeScript
 #   vitest ^5.1.2               — test runner
@@ -60,7 +60,7 @@ git >= 2.30
 # Проверка окружения после установки:
 #   npm run lint        # oxlint
 #   npm run build       # tsc --noEmit && esbuild production
-#   npm test            # unit + snapshot тесты (на 2.4.2 — 791 тест)
+#   npm test            # unit + snapshot тесты (на 2.4.3 — 791 тест)
 #   npm run test:coverage
 #   npm run fuzz        # 1000 fuzz-проверок, большой текст 100 КБ
 #   npm run bench       # performance benchmarks
