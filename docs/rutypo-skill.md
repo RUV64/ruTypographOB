@@ -63,7 +63,7 @@ description: Навык для разработки, рефакторинга и
 - `src/defaults.ts` — `DEFAULT_SETTINGS` (контракт дефолтов и opt-in/opt-out поведения).
 - `src/dictionaries.ts` — загрузка `yo.json` через `vault.adapter`.
 - `src/hyphenator.ts`, `src/vendor/hypher/*`, `src/patterns/*` — движок переносов и паттерны.
-- `src/i18n/index.ts`, `locales/{ru,en,be,uk,de,zh-CN,fr}.json` — локализация (`t`, загрузка/override из папки плагина).
+- `src/i18n/index.ts`, `locales/{ru,en,be,uk,de,zh-CN,fr}.json` — локализация (`t`); JSON компилируются в `main.js`, отдельные файлы на диске не нужны.
 
 ## Потоки выполнения
 - **Команды редактора:** `applyTypography(host, editor, mode)` → `processTypographText(..., { mode })` → preview (кроме `hyphens-only`/отключённого) → замена в редакторе.

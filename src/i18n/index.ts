@@ -3,13 +3,12 @@
  *
  * Архитектура:
  *   • строки вынесены в locales/{ru,en,be,uk,de,zh-CN,fr}.json (плоские ключи через точку);
- *   • JSON импортируются в бандл (fallback при отсутствии файлов);
- *   • при onload() пробуем прочитать <plugin>/locales/*.json — если файл
- *     есть, он ПЕРЕКРЫВАЕТ бандл (можно править переводы без пересборки);
+ *   • JSON импортируются и компилируются прямо в main.js: во время работы
+ *     плагин не читает файлы локалей с диска (важно для каталога Obsidian,
+ *     куда попадают только main.js, manifest.json и styles.css);
  *   • t() — единая точка доступа: t('notices.applied', { count: 5 }).
  *
  * Почему JSON, а не .ts:
- *   • можно править в папке плагина без npm run build;
  *   • переводчику не нужен TypeScript;
  *   • diff в git читаемее (только строки, а не объект с функциями).
  *
@@ -18,7 +17,6 @@
  *   • имена команд в Ctrl+P после смены языка — Obsidian не поддерживает
  *     переименование addCommand без перезагрузки плагина.
  */
-import type { App } from 'obsidian';
 import ruBundled from '../../locales/ru.json';
 import enBundled from '../../locales/en.json';
 import beBundled from '../../locales/be.json';
@@ -62,8 +60,6 @@ function hasOwn(object: object, key: PropertyKey): boolean {
 	return Object.prototype.hasOwnProperty.call(object, key);
 }
 
-const LOCALES: Locale[] = ['ru', 'en', 'be', 'uk', 'de', 'zh-CN', 'fr'];
-
 /**
  * Бандл-версии — всегда в main.js (импортированы из JSON).
  * Используются как fallback, если файл в <plugin>/locales/ отсутствует
@@ -80,12 +76,8 @@ const bundled: Record<Locale, Dictionary> = {
 };
 
 /**
- * Рабочие словари. Изначально = бандл-версии. После loadLocales()
- * могут быть перезаписаны содержимым файлов.
- *
- * Слияние: { ...bundled[locale], ...file } — файл перекрывает отдельные
- * ключи, остальные остаются из бандла. Это позволяет добавить один
- * исправленный перевод, не копируя весь JSON.
+ * Рабочие словари. Это независимая копия бандл-версий: строки уже
+ * скомпилированы в main.js и приходят из импортов locales/*.json.
  */
 const messages: Record<Locale, Dictionary> = { ...bundled };
 
@@ -94,34 +86,6 @@ const messages: Record<Locale, Dictionary> = { ...bundled };
  * не вызвали. После onload() перезаписывается на resolved язык.
  */
 let currentLocale: Locale = 'en';
-
-/**
- * Загружает <pluginDir>/locales/{ru,en,be,uk,de,zh-CN,fr}.json.
- *
- * Вызывать в onload() ДО setLocale(). Если файла нет — catch, остаётся
- * бандл-версия. Ошибка JSON тоже тихо игнорируется: лучше показать
- * бандл-перевод, чем сломать весь плагин из-за опечатки в JSON.
- *
- * BOM (\uFEFF) вырезается — некоторые редакторы добавляют его
- * при сохранении UTF-8, и JSON.parse на нём падает.
- *
- * Проверка «объект, не массив»: если пользователь случайно записал
- * массив — игнорируем, работаем с бандлом.
- */
-export async function loadLocales(app: App, pluginDir: string): Promise<void> {
-	for (const locale of LOCALES) {
-		const path = `${pluginDir}/locales/${locale}.json`;
-		try {
-			const raw = await app.vault.adapter.read(path);
-			const data: unknown = JSON.parse(raw.replace(/^\uFEFF/, ''));
-			if (data && typeof data === 'object' && !Array.isArray(data)) {
-				messages[locale] = { ...bundled[locale], ...(data as Dictionary) };
-			}
-		} catch {
-			/* файла нет или JSON битый — используем бандл */
-		}
-	}
-}
 
 /**
  * Код языка Obsidian → наша локаль.

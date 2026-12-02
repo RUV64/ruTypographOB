@@ -31,7 +31,7 @@ env/
 .envrc
 
 # Release build output (создаётся npm run build, публикуется в GitHub Release)
-#/release/
+/release/
 
 # IDE
 .idea/
@@ -79,3 +79,7 @@ benchmark.md
 # Mermaid validator render artifacts
 *.rendered-*.svg
 
+
+# Сжатые варианты словаря ёфикатора (генерируются локально, публикуются как asset)
+data/yo.json.7z
+data/yo.json.bz2

@@ -77,14 +77,22 @@ const context = await esbuild.context({
 	outfile: join(pluginDir, "main.js"),
 	// Копирование статических файлов после успешной сборки.
 	// Версионированная структура релиза:
-	//   release/rutypograph-ob-v.<version>/rutypograph-ob/{main.js,manifest.json,LICENSE,data/,locales/,styles.css?}
+	//   release/rutypograph-ob-v.<version>/rutypograph-ob/{main.js,manifest.json,LICENSE,data/,styles.css?}
 	//   release/rutypograph-ob-v.<version>.zip  (внутри папка rutypograph-ob)
+	// Локали НЕ копируются: они скомпилированы в main.js (см. src/i18n).
 	plugins: [{
 		name: "copy-static-assets",
 		setup(build) {
+			// Чистим папку плагина ДО сборки, чтобы в релиз не попадали
+			// файлы прошлых сборок (например, удалённые locales/).
+			// Важно: именно onStart, а не onEnd — иначе удалим и свежий main.js.
+			build.onStart(() => {
+				rmSync(pluginDir, { recursive: true, force: true });
+				mkdirSync(pluginDir, { recursive: true });
+			});
+
 			build.onEnd((result) => {
 				if (result.errors.length > 0) return;
-				mkdirSync(pluginDir, { recursive: true });
 
 				const copyFile = (name) => {
 					if (existsSync(name)) cpSync(name, join(pluginDir, name));
@@ -97,7 +105,6 @@ const context = await esbuild.context({
 				copyFile("LICENSE");
 				copyFile("styles.css");
 				copyDir("data");
-				copyDir("locales");
 
 				console.log(`[copy-static-assets] → ${pluginDir}`);
 

@@ -25,7 +25,7 @@ import { loadYoDictionary } from './src/dictionaries';
 import { processTypographText } from './src/core/processor';
 import { computeProtectedLines } from './src/live-protect';
 import { WelcomeModal } from './src/welcome-modal';
-import { loadLocales, resolveLocale, setLocale, t } from './src/i18n';
+import { resolveLocale, setLocale, t } from './src/i18n';
 
 /**
  * Пустой Set — константа, чтобы не создавать каждый раз при fast-path
@@ -74,10 +74,8 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	async onload() {
 		// ─── 1. Настройки и локали ──────────────────────────────────────
 		await this.loadSettings();
-		// Локали загружаются ДО setLocale: сначала читаем locales/*.json
-		// из папки плагина (могут быть правки пользователя), потом
-		// применяем язык.
-		await loadLocales(this.app, this.pluginDir());
+		// Локали скомпилированы в main.js (см. src/i18n) — остаётся
+		// только выбрать язык по настройке.
 		setLocale(resolveLocale(this.settings.language));
 
 		// ─── 2. Hypher и ёфикатор (ОДИН раз) ────────────────────────────

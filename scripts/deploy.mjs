@@ -3,10 +3,11 @@
  * Деплой собранного плагина в vault Obsidian.
  *
  * Что делает:
- *   • берёт release/rutypograph-ob-v.<version>/rutypograph-ob/{main.js, manifest.json, locales/, data/, styles.css?}
+ *   • берёт release/rutypograph-ob-v.<version>/rutypograph-ob/{main.js, manifest.json, data/, styles.css?}
  *   • копирует в <vault>/.obsidian/plugins/rutypograph-ob/
  *   • сохраняет data/ (пользовательский yo.json) — не удаляет;
- *   • main.js/manifest.json/locales/styles.css — перезаписывает целиком.
+ *   • main.js/manifest.json/styles.css — перезаписывает целиком.
+ * Локали не копируются: они скомпилированы в main.js.
  *
  * Путь к vault:
  *   1. Переменная окружения OBSIDIAN_VAULT (если задана).
@@ -59,7 +60,7 @@ if (!existsSync(VAULT_PATH)) {
 mkdirSync(DEST, { recursive: true });
 
 // Файлы, которые перезаписываются целиком (удаляются и копируются заново).
-const REPLACE = ['main.js', 'manifest.json', 'locales', 'styles.css'];
+const REPLACE = ['main.js', 'manifest.json', 'styles.css'];
 
 // data/ — специальный случай: если у пользователя уже есть data/yo.json,
 // не удаляем — иначе потеряет свой словарь ёфикатора. Копируем поверх.

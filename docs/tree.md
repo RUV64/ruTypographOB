@@ -19,7 +19,7 @@
 │   └── yo-small.json — компактный пример словаря ёфикатора
 ├── esbuild.config.mjs — сборка бандла, копирование статики и zip-релиза
 ├── LICENSE — MIT-лицензия проекта
-├── locales — переводы интерфейса (плоские JSON-ключи через точку)
+├── locales — исходники переводов интерфейса (плоские JSON-ключи; компилируются в main.js)
 │   ├── be.json — белорусский
 │   ├── de.json — немецкий
 │   ├── en.json — английский
@@ -34,24 +34,16 @@
 ├── README.en.md — англоязычная версия документации
 ├── README.md — пользовательская и разработческая документация
 ├── release — генерируемые артефакты релиза (не коммитятся)
-│   ├── rutypograph-ob-v.2.3.4 — распакованная сборка версии 2.3.4
+│   ├── rutypograph-ob-v.2.3.5 — распакованная сборка версии 2.3.5
 │   │   └── rutypograph-ob — содержимое для папки плагина в vault
 │   │       ├── data — копия data/ для поставки
 │   │       │   ├── LICENSE — GPL-3.0 на словари
 │   │       │   ├── misc.json — словарь брендов
 │   │       │   └── yo.json — словарь ёфикатора
 │   │       ├── LICENSE — MIT-лицензия проекта
-│   │       ├── locales — копия локалей для правки без пересборки
-│   │       │   ├── be.json — белорусский
-│   │       │   ├── de.json — немецкий
-│   │       │   ├── en.json — английский
-│   │       │   ├── fr.json — французский
-│   │       │   ├── ru.json — русский
-│   │       │   ├── uk.json — украинский
-│   │       │   └── zh-CN.json — упрощённый китайский
-│   │       ├── main.js — собранный бандл плагина
+│   │       ├── main.js — собранный бандл плагина (включая локали)
 │   │       └── manifest.json — манифест сборки
-│   └── rutypograph-ob-v.2.3.4.zip — архив релиза
+│   └── rutypograph-ob-v.2.3.5.zip — архив релиза
 ├── requirements.txt — требования к окружению (Node/npm/утилиты), не pip
 ├── scripts — вспомогательные скрипты
 │   ├── deploy.mjs — деплой сборки в vault Obsidian
@@ -70,7 +62,7 @@
 │   ├── format.ts — toUnicode/fromUnicode: NBSP/SHY ↔ HTML-сущности
 │   ├── hyphenator.ts — создание Hypher с русскими паттернами
 │   ├── i18n — локализация
-│   │   └── index.ts — бандлы, загрузка locales/*.json, detect/resolve/setLocale, t()
+│   │   └── index.ts — бандлы локалей (компилируются в main.js), detect/resolve/setLocale, t()
 │   ├── live-protect.ts — computeProtectedLines для live-режима
 │   ├── patterns — паттерны переносов
 │   │   ├── index.ts — экспорт RUSSIAN_PATTERNS

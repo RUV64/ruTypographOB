@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
-	loadLocales, detectLocale, resolveLocale, setLocale, getLocale,
+	detectLocale, resolveLocale, setLocale, getLocale,
 	nativeName, t, type Locale
 } from '../src/i18n';
 import ruBundle from '../locales/ru.json';
@@ -45,109 +45,6 @@ function placeholders(template: string): string[] {
 	while ((match = re.exec(template)) !== null) result.push(match[1]);
 	return result.sort();
 }
-
-/**
- * Мок App для loadLocales: vault.adapter.read читает из переданной Map.
- */
-function makeApp(files: Record<string, string | Error>): any {
-	return {
-		vault: {
-			adapter: {
-				read: vi.fn(async (path: string) => {
-					const content = files[path];
-					if (content === undefined) throw new Error('ENOENT');
-					if (content instanceof Error) throw content;
-					return content;
-				})
-			}
-		}
-	};
-}
-
-describe('loadLocales', () => {
-	it('валидный JSON — словарь перезаписывается', async () => {
-		const app = makeApp({
-			'plugin/locales/ru.json': JSON.stringify({ 'test.override': 'Тест' })
-		});
-		await loadLocales(app, 'plugin');
-		setLocale('ru');
-		expect(t('test.override')).toBe('Тест');
-	});
-
-	it('читает и применяет все поддерживаемые локали', async () => {
-		const files: Record<string, string> = {};
-		for (const locale of LOCALES) {
-			files[`plugin/locales/${locale}.json`] = JSON.stringify({
-				'test.locale': `value:${locale}`
-			});
-		}
-
-		const app = makeApp(files);
-		await loadLocales(app, 'plugin');
-
-		expect(app.vault.adapter.read).toHaveBeenCalledTimes(LOCALES.length);
-		const readPaths = app.vault.adapter.read.mock.calls
-			.map(([path]: [string]) => path)
-			.sort();
-		expect(readPaths).toEqual(
-			LOCALES.map(locale => `plugin/locales/${locale}.json`).sort()
-		);
-
-		for (const locale of LOCALES) {
-			setLocale(locale);
-			expect(t('test.locale')).toBe(`value:${locale}`);
-		}
-	});
-
-	it('файла нет — остаётся бандл', async () => {
-		const app = makeApp({});
-		await loadLocales(app, 'plugin');
-		setLocale('ru');
-		expect(t('commands.applyHyphens')).toBe(BUNDLES.ru['commands.applyHyphens']);
-	});
-
-	it('невалидный JSON — тихо игнорируется', async () => {
-		const app = makeApp({ 'plugin/locales/ru.json': '{broken' });
-		await loadLocales(app, 'plugin');
-		setLocale('ru');
-		expect(t('commands.applyHyphens')).toBe(BUNDLES.ru['commands.applyHyphens']);
-	});
-
-	it('JSON-массив — игнорируется (ожидается объект)', async () => {
-		const app = makeApp({ 'plugin/locales/ru.json': '[1,2,3]' });
-		await loadLocales(app, 'plugin');
-		setLocale('ru');
-		expect(t('commands.applyHyphens')).toBe(BUNDLES.ru['commands.applyHyphens']);
-	});
-
-	it('BOM в начале — вырезается (новая локаль uk)', async () => {
-		const app = makeApp({
-			'plugin/locales/uk.json': '\uFEFF' + JSON.stringify({ 'test.bom': 'BOM' })
-		});
-		await loadLocales(app, 'plugin');
-		setLocale('uk');
-		expect(t('test.bom')).toBe('BOM');
-	});
-
-	it('частичное перекрытие — остальные ключи из бандла', async () => {
-		const app = makeApp({
-			'plugin/locales/ru.json': JSON.stringify({ 'test.partial': 'Мой' })
-		});
-		await loadLocales(app, 'plugin');
-		setLocale('ru');
-		expect(t('test.partial')).toBe('Мой');
-		expect(t('commands.applyTypography')).toBe(BUNDLES.ru['commands.applyTypography']);
-	});
-
-	it('ключа нет в текущей локали — fallback на en', async () => {
-		const app = makeApp({
-			'plugin/locales/en.json': JSON.stringify({ 'test.enOnly': 'EN ONLY' })
-		});
-		await loadLocales(app, 'plugin');
-		setLocale('ru');
-		expect(t('test.enOnly')).toBe('EN ONLY');
-	});
-});
 
 describe('detectLocale', () => {
 	function mockEnv(stored: string | null, nav: string) {

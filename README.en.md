@@ -76,7 +76,7 @@ Once the submission is approved, the plugin can be installed from the Community 
 2. Unpack the archive and copy the `rutypograph-ob` folder into `<vault>/.obsidian/plugins/`.
 3. In Obsidian, open **Settings → Community plugins**, refresh the list, and enable **ruTypographOB**.
 
-The plugin folder must contain `main.js`, `manifest.json`, `data/` (the yoficator dictionary), and `locales/` (UI translations).
+The plugin folder must contain `main.js`, `manifest.json`, and `data/` (the yoficator dictionary). UI translations are compiled into `main.js` — no separate locale files are needed.
 
 ### From source
 
@@ -256,7 +256,7 @@ npm run submission:check # Community Plugins readiness check
 
 A production build creates:
 
-- `release/rutypograph-ob-v.<version>/rutypograph-ob/` — the plugin folder (`main.js`, `manifest.json`, `data/`, `locales/`);
+- `release/rutypograph-ob-v.<version>/rutypograph-ob/` — the plugin folder (`main.js`, `manifest.json`, `data/`);
 - `release/rutypograph-ob-v.<version>.zip` — an archive containing the `rutypograph-ob` folder.
 
 `<version>` comes from `manifest.json`. The `release/` directory is not committed: artifacts are built and attached to the GitHub Release.
@@ -292,7 +292,7 @@ The intended direction is a single rule registry as the source of truth for `PIP
 │   ├── settings-tab.ts    # settings UI
 │   ├── i18n/              # localization
 │   └── vendor/, patterns/ # hyphenation (Hypher + patterns)
-├── locales/               # UI translations (7 languages)
+├── locales/               # translation sources (compiled into main.js)
 ├── data/                  # yoficator dictionary yo.json
 ├── tests/                 # tests
 ├── scripts/               # build, deploy, fuzz, submission check

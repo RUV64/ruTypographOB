@@ -76,7 +76,7 @@
 2. Распакуйте архив и скопируйте папку `rutypograph-ob` в `<vault>/.obsidian/plugins/`.
 3. В Obsidian откройте **Settings → Community plugins**, обновите список и включите **ruTypographOB**.
 
-В папке плагина должны оказаться `main.js`, `manifest.json`, `data/` (словарь ёфикатора) и `locales/` (переводы интерфейса).
+В папке плагина должны оказаться `main.js`, `manifest.json` и `data/` (словарь ёфикатора). Переводы интерфейса скомпилированы в `main.js` — отдельные файлы локалей не нужны.
 
 ### Из исходников
 
@@ -256,7 +256,7 @@ npm run submission:check # проверка готовности к заявке
 
 Production-сборка создаёт:
 
-- `release/rutypograph-ob-v.<version>/rutypograph-ob/` — папка плагина (`main.js`, `manifest.json`, `data/`, `locales/`);
+- `release/rutypograph-ob-v.<version>/rutypograph-ob/` — папка плагина (`main.js`, `manifest.json`, `data/`);
 - `release/rutypograph-ob-v.<version>.zip` — архив с папкой `rutypograph-ob` внутри.
 
 `<version>` берётся из `manifest.json`. Каталог `release/` не коммитится: артефакты собираются и прикрепляются к GitHub Release.
@@ -292,7 +292,7 @@ Production-сборка создаёт:
 │   ├── settings-tab.ts    # UI настроек
 │   ├── i18n/              # локализация
 │   └── vendor/, patterns/ # переносы (Hypher + паттерны)
-├── locales/               # переводы интерфейса (7 языков)
+├── locales/               # исходники переводов (компилируются в main.js)
 ├── data/                  # словарь ёфикатора yo.json
 ├── tests/                 # тесты
 ├── scripts/               # сборка, деплой, fuzz, проверка заявки
