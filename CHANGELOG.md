@@ -2,6 +2,15 @@
 
 Все заметные изменения проекта. Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — по [SemVer](https://semver.org/lang/ru/).
 
+## [2.4.0] — 2026-12-02
+
+### Added
+- **Декларативные настройки (Path B):** реализован `getSettingDefinitions()` — на Obsidian 1.13+ настройки попадают в глобальный поиск настроек; `display()` сохранён для более старых версий. Списки в обоих методах синхронизированы.
+
+### Changed
+- **`minAppVersion` → 1.8.7**: `detectLocale()` использует Obsidian API `getLanguage()` вместо `localStorage` (рекомендация каталога, убирает `no-restricted-globals`).
+- **`activeDocument`** вместо `document` в обработчике вставки (совместимость с popout-окнами).
+
 ## [2.3.10] — 2026-12-02
 
 ### Changed

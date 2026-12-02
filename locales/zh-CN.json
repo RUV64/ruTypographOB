@@ -35,6 +35,7 @@
 	"settings.language.zhCN": "简体中文",
 	"settings.language.fr": "Français",
 
+	"settings.presets.heading": "预设",
 	"settings.presets.strict": "严格",
 	"settings.presets.strict.tooltip": "所有规则（风险规则除外）",
 	"settings.presets.soft": "柔和",
@@ -131,6 +132,7 @@
 	"settings.quotesAndDashes.extendedDashes.name": "扩展破折号",
 	"settings.quotesAndDashes.extendedDashes.desc": "80-90-е、XVII-XVIII、10-15 мая、пн-вт、кое-кто、из-за。",
 
+	"settings.yo.status.name": "词典状态",
 	"settings.yo.enable.name": "ё 转换（е → ё）",
 	"settings.yo.enable.desc": "根据 yo.json 将「е」替换为「ё」。",
 	"settings.yo.path.name": "词典路径",

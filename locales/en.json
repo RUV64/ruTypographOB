@@ -35,6 +35,7 @@
 	"settings.language.zhCN": "简体中文",
 	"settings.language.fr": "Français",
 
+	"settings.presets.heading": "Presets",
 	"settings.presets.strict": "Strict",
 	"settings.presets.strict.tooltip": "All rules (except risky ones)",
 	"settings.presets.soft": "Soft",
@@ -131,6 +132,7 @@
 	"settings.quotesAndDashes.extendedDashes.name": "Extended dashes",
 	"settings.quotesAndDashes.extendedDashes.desc": "80-90s, XVII-XVIII, 10-15 May, Mon-Tue, some-one.",
 
+	"settings.yo.status.name": "Dictionary status",
 	"settings.yo.enable.name": "Yo-ifier (е → ё)",
 	"settings.yo.enable.desc": "Replace е with ё according to yo.json.",
 	"settings.yo.path.name": "Dictionary path",

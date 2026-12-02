@@ -8,7 +8,7 @@ import { applyYo } from '../src/transforms/yo';
 import { detectLocale, resolveLocale, setLocale, t } from '../src/i18n';
 import { Hypher } from '../src/vendor/hypher';
 import { DEFAULT_SETTINGS } from '../src/defaults';
-import { Notice } from '../tests/_mocks/obsidian';
+import { Notice, getLanguage } from '../tests/_mocks/obsidian';
 import { settings } from '../tests/_helpers';
 
 // Мокаем UI-модалки для typography
@@ -125,17 +125,16 @@ describe('coverage gaps: transforms', () => {
 
 describe('coverage gaps: i18n', () => {
 	const originalNavigatorDesc = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
-	const originalLocalStorage = (globalThis as any).localStorage;
 
 	afterEach(() => {
 		if (originalNavigatorDesc) Object.defineProperty(globalThis, 'navigator', originalNavigatorDesc);
 		else delete (globalThis as any).navigator;
-		(globalThis as any).localStorage = originalLocalStorage;
+		(getLanguage as any).mockReturnValue('en');
 		setLocale('ru');
 	});
 
-	it('detectLocale: при недоступном localStorage использует navigator.language', () => {
-		(globalThis as any).localStorage = { getItem: () => { throw new Error('blocked'); } };
+	it('detectLocale: при недоступном getLanguage использует navigator.language', () => {
+		(getLanguage as any).mockImplementation(() => { throw new Error('blocked'); });
 		Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { language: 'ru-RU' } });
 		expect(detectLocale()).toBe('ru');
 		Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { language: 'be-BY' } });
@@ -145,7 +144,7 @@ describe('coverage gaps: i18n', () => {
 	});
 
 	it('detectLocale: при ошибке доступа к navigator возвращает en', () => {
-		(globalThis as any).localStorage = { getItem: () => null };
+		(getLanguage as any).mockReturnValue('xx');
 		Object.defineProperty(globalThis, 'navigator', {
 			configurable: true,
 			get() { throw new Error('nav boom'); }
@@ -154,7 +153,7 @@ describe('coverage gaps: i18n', () => {
 	});
 
 	it('resolveLocale/t: auto-режим и неизвестный placeholder', () => {
-		(globalThis as any).localStorage = { getItem: () => 'en' };
+		(getLanguage as any).mockReturnValue('en');
 		Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { language: 'en' } });
 		expect(resolveLocale('auto')).toBe('en');
 		const s = (t as any)('notices.applied', {});

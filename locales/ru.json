@@ -35,6 +35,7 @@
 	"settings.language.zhCN": "简体中文",
 	"settings.language.fr": "Français",
 
+	"settings.presets.heading": "Пресеты",
 	"settings.presets.strict": "Строгая",
 	"settings.presets.strict.tooltip": "Все правила (кроме рискованных)",
 	"settings.presets.soft": "Мягкая",
@@ -131,6 +132,7 @@
 	"settings.quotesAndDashes.extendedDashes.name": "Расширенные тире",
 	"settings.quotesAndDashes.extendedDashes.desc": "80-90-е, XVII-XVIII, 10-15 мая, пн-вт, кое-кто, из-за.",
 
+	"settings.yo.status.name": "Статус словаря",
 	"settings.yo.enable.name": "Ёфикатор (е → ё)",
 	"settings.yo.enable.desc": "Заменять «е» на «ё» по словарю yo.json.",
 	"settings.yo.path.name": "Путь к словарю",

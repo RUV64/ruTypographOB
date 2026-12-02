@@ -58,6 +58,9 @@ export interface App {
 
 export function normalizePath(p: string): string { return p; }
 
+/** Мок Obsidian getLanguage(): тесты задают возвращаемое значение. */
+export const getLanguage = vi.fn(() => 'en');
+
 /** Мок сетевого запроса Obsidian: тесты подменяют реализацию. */
 export const requestUrl = vi.fn();
 

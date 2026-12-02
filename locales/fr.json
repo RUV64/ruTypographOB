@@ -35,6 +35,7 @@
 	"settings.language.zhCN": "简体中文",
 	"settings.language.fr": "Français",
 
+	"settings.presets.heading": "Préréglages",
 	"settings.presets.strict": "Stricte",
 	"settings.presets.strict.tooltip": "Toutes les règles (sauf celles à risque)",
 	"settings.presets.soft": "Douce",
@@ -131,6 +132,7 @@
 	"settings.quotesAndDashes.extendedDashes.name": "Tirets étendus",
 	"settings.quotesAndDashes.extendedDashes.desc": "80-90, XVII-XVIII, 10-15 mai, lun-mar, quelque-chose.",
 
+	"settings.yo.status.name": "État du dictionnaire",
 	"settings.yo.enable.name": "Conversion ё (е → ё)",
 	"settings.yo.enable.desc": "Remplacer « е » par « ё » selon yo.json.",
 	"settings.yo.path.name": "Chemin du dictionnaire",

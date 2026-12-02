@@ -8,6 +8,7 @@
  * сценарию (невалидная пользовательская замена, ключ с невидимыми
  * символами, альтернативный формат паттернов Hypher и т. д.).
  */
+import { getLanguage } from './_mocks/obsidian';
 import { describe, it, expect, vi } from 'vitest';
 import { detectLocale } from '../src/i18n';
 import { applyCustomReplacements } from '../src/transforms/custom';
@@ -26,10 +27,11 @@ const ctx = (overrides: any = {}) => {
 
 describe('редкие ветви: i18n', () => {
 	it('detectLocale: пустой navigator.language → en', () => {
-		vi.stubGlobal('localStorage', undefined);
+		(getLanguage as any).mockReturnValue('xx');
 		vi.stubGlobal('navigator', { language: '' });
 		expect(detectLocale()).toBe('en');
 		vi.unstubAllGlobals();
+		(getLanguage as any).mockReturnValue('en');
 	});
 });
 

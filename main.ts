@@ -1,6 +1,6 @@
 /**
  * Точка входа плагина.
- * релиз 2.3.10
+ * релиз 2.4.0
  * Отвечает за:
  *   • загрузку настроек, локалей, словаря ёфикатора;
  *   • регистрацию команд и обработчиков событий;
@@ -140,7 +140,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		// ─── 6. Paste-обработка ─────────────────────────────────────────
 		// capture=true — перехватываем до Obsidian. registerDomEvent
 		// автоматически снимет слушатель при onunload.
-		this.registerDomEvent(document, 'paste', (evt: ClipboardEvent) => {
+		this.registerDomEvent(activeDocument, 'paste', (evt: ClipboardEvent) => {
 			this.onPaste(evt);
 		}, true);
 

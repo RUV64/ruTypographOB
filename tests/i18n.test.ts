@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { getLanguage } from 'obsidian';
 import {
 	detectLocale, resolveLocale, setLocale, getLocale,
 	nativeName, t, type Locale
@@ -47,15 +48,14 @@ function placeholders(template: string): string[] {
 }
 
 describe('detectLocale', () => {
-	function mockEnv(stored: string | null, nav: string) {
-		vi.stubGlobal('localStorage', {
-			getItem: (k: string) => (k === 'language' ? stored : null)
-		});
+	function mockEnv(lang: string | null, nav: string) {
+		(getLanguage as unknown as { mockReturnValue: (v: string) => void }).mockReturnValue(lang ?? 'xx');
 		vi.stubGlobal('navigator', { language: nav });
 	}
 
 	afterEach(() => {
 		vi.unstubAllGlobals();
+		(getLanguage as unknown as { mockReturnValue: (v: string) => void }).mockReturnValue('en');
 	});
 
 	it.each([
@@ -69,20 +69,20 @@ describe('detectLocale', () => {
 		['zh-CN', 'zh-CN'],
 		['zh_CN', 'zh-CN'],
 		['zh-Hans', 'zh-CN']
-	] as const)('localStorage = "%s" → %s', (stored, expected) => {
+	] as const)('getLanguage = "%s" → %s', (stored, expected) => {
 		mockEnv(stored, 'en-US');
 		expect(detectLocale()).toBe(expected);
 	});
 
 	it.each(['zh-TW', 'zh-Hant', 'zh-HK', 'zh-MO'] as const)(
-		'localStorage = "%s" не включает упрощённый китайский → en',
+		'getLanguage = "%s" не включает упрощённый китайский → en',
 		(stored) => {
 			mockEnv(stored, 'en-US');
 			expect(detectLocale()).toBe('en');
 		}
 	);
 
-	it('неизвестный localStorage — fallback на navigator', () => {
+	it('неизвестный getLanguage — fallback на navigator', () => {
 		mockEnv('xx', 'de-DE');
 		expect(detectLocale()).toBe('de');
 	});
@@ -98,7 +98,7 @@ describe('detectLocale', () => {
 		['zh_CN', 'zh-CN'],
 		['zh-Hans-CN', 'zh-CN'],
 		['xx-XX', 'en']
-	] as const)('localStorage пусто, navigator %s → %s', (nav, expected) => {
+	] as const)('getLanguage неизвестен, navigator %s → %s', (nav, expected) => {
 		mockEnv(null, nav);
 		expect(detectLocale()).toBe(expected);
 	});
@@ -111,16 +111,16 @@ describe('detectLocale', () => {
 		}
 	);
 
-	it('localStorage бросает — fallback на navigator', () => {
-		vi.stubGlobal('localStorage', {
-			getItem: () => { throw new Error('blocked'); }
-		});
+	it('getLanguage бросает — fallback на navigator', () => {
+		(getLanguage as unknown as { mockImplementation: (f: () => never) => void })
+			.mockImplementation(() => { throw new Error('blocked'); });
 		vi.stubGlobal('navigator', { language: 'ru-RU' });
 		expect(detectLocale()).toBe('ru');
 	});
 
-	it('localStorage и navigator недоступны — en', () => {
-		vi.stubGlobal('localStorage', undefined);
+	it('getLanguage бросает и navigator недоступен — en', () => {
+		(getLanguage as unknown as { mockImplementation: (f: () => never) => void })
+			.mockImplementation(() => { throw new Error('blocked'); });
 		vi.stubGlobal('navigator', undefined);
 		expect(detectLocale()).toBe('en');
 	});
@@ -132,7 +132,7 @@ describe('resolveLocale', () => {
 	});
 
 	it('auto → detectLocale', () => {
-		vi.stubGlobal('localStorage', { getItem: () => 'ru' });
+		(getLanguage as unknown as { mockReturnValue: (v: string) => void }).mockReturnValue('ru');
 		vi.stubGlobal('navigator', { language: 'en-US' });
 		expect(resolveLocale('auto')).toBe('ru');
 	});

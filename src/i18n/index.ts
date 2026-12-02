@@ -17,6 +17,7 @@
  *   • имена команд в Ctrl+P после смены языка — Obsidian не поддерживает
  *     переименование addCommand без перезагрузки плагина.
  */
+import { getLanguage } from 'obsidian';
 import ruBundled from '../../locales/ru.json';
 import enBundled from '../../locales/en.json';
 import beBundled from '../../locales/be.json';
@@ -135,16 +136,13 @@ const TRADITIONAL_ZH_PREFIXES: readonly string[] = ['zh-tw', 'zh-hant', 'zh-hk',
  * sandbox-сценариях (тесты, SSR). Безопасно возвращаем 'en'.
  */
 export function detectLocale(): Locale {
-	// 1. Obsidian language (localStorage может быть заблокирован в sandbox).
+	// 1. Язык приложения: Obsidian API getLanguage() (1.8.7+).
 	try {
-		const stored = (typeof localStorage === 'undefined' ? undefined : localStorage)
-			?.getItem('language')
-			?.toLowerCase()
-			.replace(/_/g, '-');
+		const stored = getLanguage().toLowerCase().replace(/_/g, '-');
 		if (stored && hasOwn(STORED_LOCALE_MAP, stored)) {
 			return STORED_LOCALE_MAP[stored];
 		}
-	} catch { /* localStorage throws — идём к navigator */ }
+	} catch { /* вне приложения — идём к navigator */ }
 
 	// 2. Browser/OS language (navigator может отсутствовать в Node).
 	try {

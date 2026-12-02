@@ -60,7 +60,7 @@ git >= 2.30
 # Проверка окружения после установки:
 #   npm run lint        # oxlint
 #   npm run build       # tsc --noEmit && esbuild production
-#   npm test            # unit + snapshot тесты (на 2.3.10 — 791 тест)
+#   npm test            # unit + snapshot тесты (на 2.4.0 — 791 тест)
 #   npm run test:coverage
 #   npm run fuzz        # 1000 fuzz-проверок, большой текст 100 КБ
 #   npm run bench       # performance benchmarks

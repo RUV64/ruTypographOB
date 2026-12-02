@@ -35,6 +35,7 @@
 	"settings.language.zhCN": "简体中文",
 	"settings.language.fr": "Français",
 
+	"settings.presets.heading": "Vorlagen",
 	"settings.presets.strict": "Streng",
 	"settings.presets.strict.tooltip": "Alle Regeln (außer riskanten)",
 	"settings.presets.soft": "Sanft",
@@ -131,6 +132,7 @@
 	"settings.quotesAndDashes.extendedDashes.name": "Erweiterte Gedankenstriche",
 	"settings.quotesAndDashes.extendedDashes.desc": "80-90er, XVII-XVIII, 10-15 Mai, Mo-Di, some-one.",
 
+	"settings.yo.status.name": "Wörterbuch-Status",
 	"settings.yo.enable.name": "Ё-Konverter (е → ё)",
 	"settings.yo.enable.desc": "„е“ gemäß yo.json durch „ё“ ersetzen.",
 	"settings.yo.path.name": "Wörterbuchpfad",
