@@ -111,10 +111,12 @@ function createTrie(patterns: Pattern): TrieNode {
 		let node: TrieNode = trie;
 		for (let i = 0; i < pattern.length; i++) {
 			const c = pattern[i];
-			if (!node[c] || Array.isArray(node[c]) || typeof node[c] === 'number') {
-				node[c] = {} as TrieNode;
+			let next = node[c];
+			if (!next || Array.isArray(next)) {
+				next = {};
+				node[c] = next;
 			}
-			node = node[c] as TrieNode;
+			node = next;
 		}
 		node.$ = points;
 	}
@@ -134,7 +136,7 @@ export class Hypher {
 
 		if ('patterns' in (patterns as PatternBundle) && (patterns as PatternBundle).patterns) {
 			const bundle = patterns as PatternBundle;
-			pats = normalizeToPattern(bundle.patterns as any);
+			pats = normalizeToPattern(bundle.patterns);
 			opts = {
 				...options,
 				leftmin: bundle.leftmin ?? options?.leftmin,
@@ -142,7 +144,7 @@ export class Hypher {
 				exceptions: bundle.exceptions ?? options?.exceptions
 			};
 		} else {
-			pats = normalizeToPattern(patterns as any);
+			pats = normalizeToPattern(patterns as Pattern);
 			opts = options ?? {};
 		}
 
@@ -176,12 +178,12 @@ export class Hypher {
 		const points: number[] = Array.from({ length: padded.length }, () => 0);
 
 		for (let i = 0; i < padded.length; i++) {
-			let node: TrieNode | undefined = this.trie;
+			let node: TrieNode = this.trie;
 			for (let j = i; j < padded.length; j++) {
 				const c = padded[j];
-				const next = node[c];
-				if (!next || Array.isArray(next) || typeof next === 'number') break;
-				node = next as TrieNode;
+				const next: TrieNode | number[] | undefined = node[c];
+				if (!next || Array.isArray(next)) break;
+				node = next;
 				if (node.$) {
 					const offset = i;
 					const arr = node.$;

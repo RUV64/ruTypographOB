@@ -409,13 +409,18 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		for (const p of presets) {
 			const btn = row.createEl('button', { text: t(p.nameKey) });
 			btn.setAttribute('title', t(p.tooltipKey));
-			btn.addEventListener('click', async () => {
-				Object.assign(this.plugin.settings, this.getPresetValues(p.id));
-				await this.plugin.saveSettings();
-				new Notice(t('notices.presetApplied', { name: t(p.nameKey) }));
-				this.display();
+			btn.addEventListener('click', () => {
+				void this.applyPreset(p.id, p.nameKey);
 			});
 		}
+	}
+
+	/** Применяет пресет и перерисовывает вкладку (async запускается через void). */
+	private async applyPreset(id: string, nameKey: string): Promise<void> {
+		Object.assign(this.plugin.settings, this.getPresetValues(id));
+		await this.plugin.saveSettings();
+		new Notice(t('notices.presetApplied', { name: t(nameKey) }));
+		this.display();
 	}
 
 	/**
@@ -435,7 +440,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 			.filter(k => k !== 'enableLiveMode' && k !== 'enableCustomReplacements' && k !== 'enablePasteTypograph');
 
 		const setAll = (v: boolean): Partial<RushyfenSettings> =>
-			Object.fromEntries(allKeys.map(k => [k, v])) as Partial<RushyfenSettings>;
+			Object.fromEntries(allKeys.map(k => [k, v]));
 
 		switch (name) {
 			case 'hyphens-only':

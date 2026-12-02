@@ -67,7 +67,7 @@ export const YO_DICTIONARY_REPO = 'RUV64/ruTypographOB';
  * Берём файл прямо из репозитория на теге версии: релизные ассеты Obsidian
  * считает «лишними файлами», а raw.githubusercontent отдаёт CORS `*`,
  * поэтому requestUrl() работает и на десктопе, и на мобильных.
- * Формат тега — без префикса `v` (например, `2.3.9`).
+ * Формат тега — без префикса `v` (например, `2.3.10`).
  */
 export function yoDictionaryUrl(version: string): string {
 	return `https://raw.githubusercontent.com/${YO_DICTIONARY_REPO}/${version}/data/yo.json`;

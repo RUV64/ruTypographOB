@@ -30,8 +30,9 @@ const MIN_ENTRIES = 1000;
 
 /** sha256 текста в hex; null, если SubtleCrypto недоступен (не блокируем загрузку). */
 async function sha256Hex(text: string): Promise<string | null> {
-	const subtle = (globalThis as { crypto?: { subtle?: SubtleCrypto } }).crypto?.subtle;
-	if (!subtle) return null;
+	// crypto — глобал платформы (в Obsidian через window), без globalThis.
+	if (typeof crypto === 'undefined' || !crypto.subtle) return null;
+	const subtle = crypto.subtle;
 	try {
 		const digest = await subtle.digest('SHA-256', new TextEncoder().encode(text));
 		return Array.from(new Uint8Array(digest))

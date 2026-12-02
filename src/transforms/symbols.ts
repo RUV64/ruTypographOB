@@ -119,7 +119,7 @@ export const removeWordRepeats: Transform = (text) => {
 	let count = 0;
 	const result = text.replace(
 		/(?<![а-яёa-z])([а-яёa-z]+)[ \t]+\1(?![а-яёa-z])/gi,
-		(_, w) => { count++; return w; }
+		(_: string, w: string) => { count++; return w; }
 	);
 	return { text: result, count };
 };

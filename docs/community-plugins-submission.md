@@ -17,7 +17,7 @@
 - [x] В корне репозитория (на `HEAD` ветки `main`): `README.md`, `LICENSE`, `manifest.json`, `versions.json`.
 - [x] `id` в `manifest.json` не содержит `obsidian` (сейчас `rutypograph-ob`).
 - [x] `description` короче 250 символов, заканчивается точкой и не содержит слово «Obsidian» (сейчас 200).
-- [x] Версия в `manifest.json` совпадает с тегом GitHub Release (`2.3.9`).
+- [x] Версия в `manifest.json` совпадает с тегом GitHub Release (`2.3.10`).
 - [x] В Release приложены `main.js` и `manifest.json` (`styles.css` опционален).
 - [x] `npm run lint`, `npm test`, `npm run build`, `npm run submission:check` проходят.
 - [x] CI (GitHub Actions) на Node 24 зелёный.

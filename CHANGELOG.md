@@ -2,6 +2,13 @@
 
 Все заметные изменения проекта. Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — по [SemVer](https://semver.org/lang/ru/).
 
+## [2.3.10] — 2026-12-02
+
+### Changed
+- **Типизация:** убраны `any` и лишние утверждения в `src/vendor/hypher`, `src/transforms/numbers.ts`, `src/transforms/symbols.ts`, `src/i18n`, `src/live-protect` — меньше предупреждений `no-unsafe-*`.
+- **`no-misused-promises`:** async-обработчики пресетов вынесены в метод `applyPreset`, колбэк превью стал синхронным (`void`).
+- **`globalThis` убран:** доступ к `DecompressionStream`, `crypto`, `localStorage`, `navigator` — через глобалы платформы.
+
 ## [2.3.9] — 2026-12-02
 
 ### Changed

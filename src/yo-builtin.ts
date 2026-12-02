@@ -88,13 +88,18 @@ interface GzipStreamCtor {
 }
 
 /**
+ * Нативный DecompressionStream (глобал платформы). Его нет в lib.dom
+ * TypeScript 4.7, поэтому объявляем сами; `typeof`-проверка безопасна,
+ * если движок его не предоставляет.
+ */
+declare const DecompressionStream: GzipStreamCtor | undefined;
+
+/**
  * gzip → строка. Приоритет у нативной DecompressionStream, фолбэк — fflate.
  */
 export async function inflateGzip(bytes: Uint8Array): Promise<string> {
-	const scope = globalThis as unknown as { DecompressionStream?: GzipStreamCtor };
-	const Ctor = scope.DecompressionStream;
-	if (typeof Ctor === 'function') {
-		const stream = new Blob([bytes]).stream().pipeThrough(new Ctor('gzip'));
+	if (typeof DecompressionStream !== 'undefined') {
+		const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
 		return await new Response(stream).text();
 	}
 	return new TextDecoder().decode(gunzipSync(bytes));

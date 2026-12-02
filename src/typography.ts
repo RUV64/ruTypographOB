@@ -142,10 +142,10 @@ export function applyTypography(host: TypographerHost, editor: Editor, mode: Typ
 		stats,
 		isSelection,
 		apply,
-		async () => {
+		() => {
 			// Чекбокс «Больше не показывать» в модалке.
 			host.settings.showPreview = false;
-			await host.saveSettings();
+			void host.saveSettings();
 		}
 	).open();
 }

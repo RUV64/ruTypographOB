@@ -137,7 +137,7 @@ const TRADITIONAL_ZH_PREFIXES: readonly string[] = ['zh-tw', 'zh-hant', 'zh-hk',
 export function detectLocale(): Locale {
 	// 1. Obsidian language (localStorage может быть заблокирован в sandbox).
 	try {
-		const stored = (globalThis as { localStorage?: Storage }).localStorage
+		const stored = (typeof localStorage === 'undefined' ? undefined : localStorage)
 			?.getItem('language')
 			?.toLowerCase()
 			.replace(/_/g, '-');
@@ -148,7 +148,7 @@ export function detectLocale(): Locale {
 
 	// 2. Browser/OS language (navigator может отсутствовать в Node).
 	try {
-		const nav = ((globalThis as { navigator?: Navigator }).navigator?.language || 'en')
+		const nav = ((typeof navigator === 'undefined' ? '' : navigator.language) || 'en')
 			.toLowerCase()
 			.replace(/_/g, '-');
 		if (nav.startsWith('zh')) {

@@ -36,7 +36,7 @@ export const formatNumbers: Transform = (text) => {
 	// `(?<![\d.])` / `(?!\.\d)` — не часть IP (192.168.1.1).
 	text = text.replace(
 		/(?<![\d.])(\d)\.(\d{1,2})\b(?!\.\d)/g,
-		(_, a, b) => { count++; return `${a},${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a},${b}`; }
 	);
 
 	// ─── 2. Разряды для 5+ значных ──────────────────────────────────
@@ -45,7 +45,7 @@ export const formatNumbers: Transform = (text) => {
 	// (справа). Классическая идиома: 2345123 → 2 345 123.
 	text = text.replace(
 		/(?<![\d.,])(\d{5,})(?:,(\d+))?(?![\d])/g,
-		(_, int, dec) => {
+		(_: string, int: string, dec: string | undefined) => {
 			count++;
 			return int.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP) + (dec ? ',' + dec : '');
 		}
@@ -55,7 +55,7 @@ export const formatNumbers: Transform = (text) => {
 	// Callback нужен для проверки контекста (offset + str).
 	text = text.replace(
 		/(?<![\d.,])(\d{4})(?![\d.,])/g,
-		(match, int, offset, str) => {
+		(match: string, int: string, offset: number, str: string) => {
 			const num = parseInt(int, 10);
 			const after = str.slice(offset + 4, offset + 14);   // 10 символов после
 			const before = str.slice(Math.max(0, offset - 3), offset);  // 3 до
@@ -154,7 +154,7 @@ export const fixOrdinals: Transform = (text) => {
 	};
 	text = text.replace(
 		/(\d+)-(ый|ой|ий|ая|яя|ое|ее|ые|ие|ом|ем|ым|им|ых|их|ого|его|ому|ему|ую|юю)(?![а-яёa-z])/gi,
-		(match, num, end) => {
+		(match: string, num: string, end: string) => {
 			const mapped = map[end.toLowerCase()];
 			if (!mapped) return match;
 			count++;
@@ -176,7 +176,7 @@ export const convertIsoDates: Transform = (text) => {
 	let count = 0;
 
 	// ISO → русский формат. `(?<!\d)` / `(?!\d)` — не часть большего числа.
-	text = text.replace(/(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/g, (_, y, m, d) => {
+	text = text.replace(/(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/g, (_: string, y: string, m: string, d: string) => {
 		count++;
 		return `${d}.${m}.${y}`;
 	});
@@ -187,7 +187,7 @@ export const convertIsoDates: Transform = (text) => {
 
 	text = text.replace(
 		new RegExp(`(?<!\\d)(\\d{1,2})\\s+(${months}|${weekdays})(?![а-яё])`, 'g'),
-		(_, num, w) => { count++; return `${num} ${w.toLowerCase()}`; }
+		(_: string, num: string, w: string) => { count++; return `${num} ${w.toLowerCase()}`; }
 	);
 
 	return { text, count };
@@ -221,7 +221,7 @@ export const convertPhones: Transform = (text) => {
 	let count = 0;
 	const result = text.replace(
 		/(\+7|8)[\s-]*\(?(\d{3,4})\)?\s*-?\s*(\d{3})\s*-?\s*(\d{2})\s*-?\s*(\d{2})/g,
-		(_, code, area, a, b, c) => {
+		(_: string, code: string, area: string, a: string, b: string, c: string) => {
 			// Уже нормализованный +7 (XXX) — не считаем.
 			if (code === '+7' && area.length === 3) return `+7 (${area}) ${a}-${b}-${c}`;
 			count++;
