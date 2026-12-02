@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Docs
+- **RFC 0001 обновлён:** план релиза 2.5.0 — реестр правил как единый источник истины, пользовательские замены v2, подробная справка по опциям, превью v2, пакетная обработка папки (бэкапы в tmp, откат). См. [`docs/rfc-rule-registry.md`](docs/rfc-rule-registry.md).
+
 Все заметные изменения проекта. Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — по [SemVer](https://semver.org/lang/ru/).
 
 ## [2.4.3] — 2026-12-02
