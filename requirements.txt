@@ -27,8 +27,7 @@ npm >= 9.0.0
 
 # ─── Системные утилиты ───────────────────────────────────────────────────
 # git — для клонирования и CI
-# zip — для production-сборки; если zip нет, esbuild.config.mjs использует
-#       python3 -m zipfile (или python -m zipfile)
+# внешние утилиты архивации не нужны: релизный zip собирается на чистом JS (fflate)
 # Не требуется: Python для сборки, pip, make, gcc (всё через npm)
 git >= 2.30
 
@@ -61,7 +60,7 @@ git >= 2.30
 # Проверка окружения после установки:
 #   npm run lint        # oxlint
 #   npm run build       # tsc --noEmit && esbuild production
-#   npm test            # unit + snapshot тесты (на 2.3.7 — 791 тест)
+#   npm test            # unit + snapshot тесты (на 2.3.8 — 791 тест)
 #   npm run test:coverage
 #   npm run fuzz        # 1000 fuzz-проверок, большой текст 100 КБ
 #   npm run bench       # performance benchmarks

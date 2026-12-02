@@ -16,7 +16,7 @@
 │   ├── rutypo-skill.md — проектный навык: архитектура, правила, тесты
 │   ├── tree.md — это дерево файлов с назначением
 │   └── yo-small.json — компактный пример словаря ёфикатора
-├── esbuild.config.mjs — сборка бандла, копирование статики и zip-релиза
+├── esbuild.config.mjs — сборка бандла, копирование статики и zip-релиза (fflate)
 ├── LICENSE — MIT-лицензия проекта
 ├── locales — исходники переводов интерфейса (плоские JSON-ключи; компилируются в main.js)
 │   ├── be.json — белорусский
@@ -30,10 +30,9 @@
 ├── manifest.json — манифест Obsidian: id, версия, minAppVersion, описание
 ├── package.json — npm-метаданные, скрипты сборки/тестов/fuzz/bench
 ├── package-lock.json — зафиксированные версии зависимостей
-├── README.en.md — англоязычная версия документации
-├── README.md — пользовательская и разработческая документация
+├── README.md — двуязычная документация (EN сверху, RU в конце)
 ├── release — генерируемые артефакты релиза (не коммитятся)
-│   ├── rutypograph-ob-v.2.3.7 — распакованная сборка версии 2.3.7
+│   ├── rutypograph-ob-v.2.3.8 — распакованная сборка версии 2.3.8
 │   │   └── rutypograph-ob — содержимое для папки плагина в vault
 │   │       ├── data — копия data/ для поставки
 │   │       │   ├── LICENSE — GPL-3.0 на словари
@@ -41,7 +40,7 @@
 │   │       ├── LICENSE — MIT-лицензия проекта
 │   │       ├── main.js — собранный бандл плагина (включая локали)
 │   │       └── manifest.json — манифест сборки
-│   └── rutypograph-ob-v.2.3.7.zip — архив релиза
+│   └── rutypograph-ob-v.2.3.8.zip — архив релиза
 ├── requirements.txt — требования к окружению (Node/npm/утилиты), не pip
 ├── scripts — вспомогательные скрипты
 │   ├── deploy.mjs — деплой сборки в vault Obsidian
@@ -179,7 +178,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-23 directories, 150 files
+23 directories, 149 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

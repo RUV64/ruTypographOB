@@ -59,6 +59,7 @@ jobs:
           subject-path: |
             release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/main.js
             release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/manifest.json
+            release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/styles.css
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2

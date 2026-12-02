@@ -2,6 +2,16 @@
 
 Все заметные изменения проекта. Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — по [SemVer](https://semver.org/lang/ru/).
 
+## [2.3.8] — 2026-12-02
+
+### Fixed
+- **Сборка без внешних утилит:** релизный zip собирается на чистом JS (`fflate`), поэтому `npm run build` больше не требует `zip`/`python` — чистое окружение (build verification в каталоге) проходит.
+- **README:** основной `README.md` теперь англоязычный (требование каталога), русская версия — в конце файла. `README.en.md` удалён.
+
+### Changed
+- **Релиз:** artifact attestation покрывает `main.js`, `manifest.json` и `styles.css`; в релизе только поддерживаемые Obsidian файлы.
+- **Установка вручную** описана через три файла релиза (`main.js`, `manifest.json`, `styles.css`).
+
 ## [2.3.7] — 2026-12-02
 
 ### Fixed
