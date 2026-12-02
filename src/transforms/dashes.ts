@@ -64,7 +64,7 @@ export const extendDashes: Transform = (text) => {
 	// ─── #58 Десятилетия: 80-90-е → 80—90-е ─────────────────────────
 	// `(\d{2})-(\d{2}-[ех]\s+гг\.?)` — только диапазон с «-е гг.».
 	// `80-90` без «гг.» остаётся дефисом (это может быть любой диапазон).
-	text = text.replace(/(\d{2})\s*-\s*(\d{2}-[ех]\s+гг\.?)/gi, (_, a, b) => {
+	text = text.replace(/(\d{2})\s*-\s*(\d{2}-[ех]\s+гг\.?)/gi, (_: string, a: string, b: string) => {
 		count++; return `${a}—${b}`;
 	});
 
@@ -75,7 +75,7 @@ export const extendDashes: Transform = (text) => {
 	// слова (например, не «XIVXIX»).
 	text = text.replace(
 		/(?<![А-ЯЁIVXLCDM])([IVXLCDM]+)\s*-\s*([IVXLCDM]+)(?![А-ЯЁIVXLCDM])/g,
-		(_, a, b) => { count++; return `${a}—${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}—${b}`; }
 	);
 
 	// ─── #72 Годы: 1999-2000 → 1999—2000 ────────────────────────────
@@ -84,14 +84,14 @@ export const extendDashes: Transform = (text) => {
 	// Границы `(?<!\d)` и `(?!\d)` — не часть большего числа.
 	text = text.replace(
 		/(?<!\d)(1\d{3}|2\d{3})\s*-\s*(1\d{3}|2\d{3})(?!\d)/g,
-		(_, a, b) => { count++; return `${a}—${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}—${b}`; }
 	);
 
 	// ─── #66 Месяцы: май-июнь → май—июнь ────────────────────────────
 	// Обе части — из списка MONTHS. Не трогает «май-2024».
 	text = text.replace(
 		new RegExp(`(?<![а-яё])(${MONTHS})\\s*-\\s*(${MONTHS})(?![а-яё])`, 'gi'),
-		(_, a, b) => { count++; return `${a}—${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}—${b}`; }
 	);
 
 	// ─── #56 Дни месяца: 10-15 мая → 10—15 мая ──────────────────────
@@ -107,7 +107,7 @@ export const extendDashes: Transform = (text) => {
 	// редкий случай, не трогаем.
 	text = text.replace(
 		/(?<![а-яё])(пн|вт|ср|чт|пт|сб|вс)\s*-\s*(пн|вт|ср|чт|пт|сб|вс)(?![а-яё])/g,
-		(_, a, b) => { count++; return `${a}—${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}—${b}`; }
 	);
 
 	// ─── #69 Время: 10:00-12:00 → 10:00—12:00 ───────────────────────
@@ -115,7 +115,7 @@ export const extendDashes: Transform = (text) => {
 	// «10-12» (это диапазон чисел).
 	text = text.replace(
 		/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g,
-		(_, a, b) => { count++; return `${a}—${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}—${b}`; }
 	);
 
 	// ─── #63 кое кто / кое - кто / коекто → кое-кто ─────────────────
@@ -126,7 +126,7 @@ export const extendDashes: Transform = (text) => {
 	//   «кое - кто» (дефис с пробелами).
 	text = text.replace(
 		/(?<![а-яё])(кое|кой)\s*-?\s*(кто|что|где|куда|откуда|как|когда|чей)(?![а-яё])/gi,
-		(_, a, b) => { count++; return `${a}-${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}-${b}`; }
 	);
 
 	// ─── #57 де факто → де-факто ────────────────────────────────────
@@ -135,7 +135,7 @@ export const extendDashes: Transform = (text) => {
 	// «де-факто» в других контекстах).
 	text = text.replace(
 		/(?<![а-яё])(де)\s*-?\s*(факто|юре)(?![а-яё])/gi,
-		(_, a, b) => { count++; return `${a}-${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}-${b}`; }
 	);
 
 	// ─── #62 скажи ка → скажи-ка ────────────────────────────────────
@@ -145,7 +145,7 @@ export const extendDashes: Transform = (text) => {
 	// «кинь камень» → «кинь-камень» — уже ошибка).
 	text = text.replace(
 		/(?<![а-яё])(скажи|дай|пойдём|иди|смотри|слушай|покажи|подожди|возьми)\s*-?\s*(ка|кась)(?![а-яё])/gi,
-		(_, a, b) => { count++; return `${a}-${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}-${b}`; }
 	);
 
 	// ─── из за → из-за, из под → из-под ─────────────────────────────
@@ -153,7 +153,7 @@ export const extendDashes: Transform = (text) => {
 	// Не включает латиницу в границах — чтобы не задеть «IZ ZA» в транслите.
 	text = text.replace(
 		/(?<![а-яёa-z])(из)\s*-?\s*(за|под)(?![а-яёa-z])/gi,
-		(_, a, b) => { count++; return `${a}-${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}-${b}`; }
 	);
 
 	// ─── кто-то, всё - таки → дефис ─────────────────────────────────
@@ -162,7 +162,7 @@ export const extendDashes: Transform = (text) => {
 	// «всё таки» (без дефиса) не трогается — может быть опечаткой.
 	text = text.replace(
 		/(?<![а-яёa-z])([а-яё]+)\s*-\s*(то|либо|нибудь|таки)(?![а-яёa-z])/gi,
-		(_, a, b) => { count++; return `${a}-${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}-${b}`; }
 	);
 
 	// ─── #65 слово - слово → слово — слово ──────────────────────────
@@ -173,7 +173,7 @@ export const extendDashes: Transform = (text) => {
 	// Границы `(?<![а-яёa-z0-9])` — не внутри слова или числа.
 	text = text.replace(
 		/(?<![а-яёa-z0-9])([а-яё]+)[ \t]+-[ \t]+([а-яё]+)(?![а-яёa-z0-9])/gi,
-		(_, a, b) => { count++; return `${a} — ${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a} — ${b}`; }
 	);
 
 	return { text, count };

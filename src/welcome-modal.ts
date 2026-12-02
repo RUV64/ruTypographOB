@@ -50,7 +50,7 @@ export class WelcomeModal extends Modal {
 		addList(t('welcome.presetsTitle'), 'welcome.presetsItems');
 
 		// ─── Кнопки ────────────────────────────────────────────────────
-		const btnRow = contentEl.createEl('div', { cls: 'rutypograph-btn-row' });
+		const btnRow = contentEl.createDiv({ cls: 'rutypograph-btn-row' });
 
 		const okBtn = btnRow.createEl('button', { text: t('welcome.okButton'), cls: 'mod-cta' });
 		okBtn.addEventListener('click', () => {

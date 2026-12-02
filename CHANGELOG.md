@@ -2,6 +2,12 @@
 
 Все заметные изменения проекта. Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — по [SemVer](https://semver.org/lang/ru/).
 
+## [2.3.9] — 2026-12-02
+
+### Changed
+- **Предупреждения каталога Obsidian:** `builtin-modules` заменён на встроенный `node:module` (зависимость удалена); убран устаревший `setDynamicTooltip`; `createEl('div')` → `createDiv()` во всём UI; в колбэках `String.replace` проставлены типы параметров (снижает `no-unsafe-*`).
+- **`no-empty`:** пустой `catch` в `typography.ts` закрыт комментарием.
+
 ## [2.3.8] — 2026-12-02
 
 ### Fixed

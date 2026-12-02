@@ -59,7 +59,7 @@ export const convertMathSymbols: Transform = (text) => {
 export const convertCopyright: Transform = (text) => {
 	let count = 0;
 	const map: Record<string, string> = { c: '©', tm: '™', r: '®' };
-	const result = text.replace(/\((c|tm|r)\)/gi, (_, m: string) => {
+	const result = text.replace(/\((c|tm|r)\)/gi, (_: string, m: string) => {
 		count++;
 		return map[m.toLowerCase()];
 	});

@@ -46,7 +46,7 @@ export const extendedNbsp: Transform = (text) => {
 
 	// ─── § / ¶ + NBSP ────────────────────────────────────────────────
 	// «§ 5» → «§\u00A05», «¶ 3» → «¶\u00A03».
-	text = text.replace(/([§¶])\s+/g, (_, s) => { count++; return `${s}${NBSP}`; });
+	text = text.replace(/([§¶])\s+/g, (_: string, s: string) => { count++; return `${s}${NBSP}`; });
 
 	// ─── #77 т. д., т. п., т. е., т. к. ──────────────────────────────
 	// «т.» + пробел + «д./п./е./к.» → NBSP между ними.
@@ -86,7 +86,7 @@ export const extendedNbsp: Transform = (text) => {
 	// «см. 5» → «см.\u00A05», «им. Пушкина» → «им.\u00A0Пушкина».
 	text = text.replace(
 		/(?<![а-яёa-z])(см\.|им\.)\s+/gi,
-		(_, s) => { count++; return `${s}${NBSP}`; }
+		(_: string, s: string) => { count++; return `${s}${NBSP}`; }
 	);
 
 	// ─── м² / м³ ─────────────────────────────────────────────────────

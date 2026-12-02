@@ -16,13 +16,13 @@ export const cleanupSpaces: Transform = (text) => {
 	let count = 0;
 
 	// Пробел(ы) перед пунктуацией: «слово .» → «слово.»
-	text = text.replace(/[ \t]+([.,;:!?…)\]])/g, (_, p) => { count++; return p; });
+	text = text.replace(/[ \t]+([.,;:!?…)\]])/g, (_: string, p: string) => { count++; return p; });
 
 	// Пробел(ы) после открывающей скобки/кавычки: «( слово» → «(слово»
-	text = text.replace(/([([{«„])[ \t]+/g, (_, p) => { count++; return p; });
+	text = text.replace(/([([{«„])[ \t]+/g, (_: string, p: string) => { count++; return p; });
 
 	// Пробел(ы) перед закрывающей кавычкой: «текст »» → «текст»»
-	text = text.replace(/[ \t]+([»“”])/g, (_, p) => { count++; return p; });
+	text = text.replace(/[ \t]+([»“”])/g, (_: string, p: string) => { count++; return p; });
 
 	// Двойные пробелы — ТОЛЬКО между словами.
 	// `[^\s]` — перед пробелом не-пробельный символ (без lookbehind: он

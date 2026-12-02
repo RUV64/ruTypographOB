@@ -1,6 +1,6 @@
 /**
  * Точка входа плагина.
- * релиз 2.3.8
+ * релиз 2.3.9
  * Отвечает за:
  *   • загрузку настроек, локалей, словаря ёфикатора;
  *   • регистрацию команд и обработчиков событий;
@@ -479,7 +479,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		} else {
 			// Файла нет — используем встроенный словарь. Разбираем его
 			// лениво (только когда ёфикатор реально включён).
-			this.yoDictionary = this.settings.enableYo ? await getBuiltinYoDictionary() : new Map();
+			this.yoDictionary = this.settings.enableYo ? await getBuiltinYoDictionary() : new Map<string, string>();
 			this.yoStatus = {
 				loaded: true,
 				count: BUILTIN_YO_COUNT,
@@ -543,7 +543,8 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		// Object.assign — shallow merge. Новые поля из DEFAULT_SETTINGS
 		// автоматически подхватятся; старые — сохранят пользовательские
 		// значения из data.json.
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+		const stored = (await this.loadData()) as Partial<RushyfenSettings> | null;
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, stored ?? {});
 	}
 
 	async saveSettings() {

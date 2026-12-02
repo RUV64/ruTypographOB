@@ -230,7 +230,7 @@ export function t(key: MessageKey | string, params?: Record<string, string | num
 			? messages.en[key]
 			: key;
 	if (!params) return template;
-	return template.replace(/\{(\w+)\}/g, (_, k: string) => {
+	return template.replace(/\{(\w+)\}/g, (_: string, k: string) => {
 		const v = params[k];
 		return v !== undefined ? String(v) : `{${k}}`;  // оставляем {k} видимым — отладка
 	});

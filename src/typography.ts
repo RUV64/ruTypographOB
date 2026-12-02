@@ -186,7 +186,7 @@ export function removeAllTypography(host: TypographerHost, editor: Editor): void
 		t('confirm.removeAll.cancel'),
 		() => {
 			replaceEditorContent(editor, text);
-			try { editor.setCursor(cursor); } catch {}
+			try { editor.setCursor(cursor); } catch { /* курсор мог устареть — не критично */ }
 			new Notice(t('notices.removed', { count: removed }));
 		}
 	).open();

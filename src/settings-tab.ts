@@ -48,7 +48,7 @@ function createCollapsibleGroup(parent: HTMLElement, title: string): HTMLElement
 
 	header.createSpan({ text: title });
 
-	const body = parent.createEl('div', {
+	const body = parent.createDiv({
 		cls: expandedGroups.has(title)
 			? 'rutypograph-group-body'
 			: 'rutypograph-group-body is-collapsed'
@@ -130,11 +130,11 @@ export class RushyfenSettingTab extends PluginSettingTab {
 				: s.source === 'builtin'
 					? t('settings.yo.statusBuiltin', { count: s.count })
 					: t('settings.yo.statusError', { error: s.error ?? '', path: s.path });
-			yoStatusContainer.createEl('div', { text, cls: 'setting-item-description' });
+			yoStatusContainer.createDiv({ text, cls: 'setting-item-description' });
 
 			const downloadedAt = this.plugin.settings.yoDictionaryDownloadedAt;
 			if (downloadedAt) {
-				yoStatusContainer.createEl('div', {
+				yoStatusContainer.createDiv({
 					text: t('settings.yo.downloadedAt', { date: downloadedAt.slice(0, 10) }),
 					cls: 'setting-item-description'
 				});
@@ -184,7 +184,6 @@ export class RushyfenSettingTab extends PluginSettingTab {
 				.setDesc(t('settings.hyphens.minWordLength.desc'))
 				.addSlider(sl => sl.setLimits(3, 8, 1)   // 3..8 с шагом 1
 					.setValue(this.plugin.settings.minWordLength)
-					.setDynamicTooltip()
 					.onChange(async (v) => {
 						this.plugin.settings.minWordLength = v;
 						await this.plugin.saveSettings();
@@ -310,7 +309,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 						renderYoStatus();
 					}));
 
-			yoStatusContainer = g.createEl('div');
+			yoStatusContainer = g.createDiv();
 			renderYoStatus();
 		}
 
@@ -398,7 +397,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 	 *   • все не-enable поля (minWordLength, language, customReplacements и т.п.).
 	 */
 	private renderPresets(containerEl: HTMLElement): void {
-		const row = containerEl.createEl('div', { cls: 'rutypograph-presets' });
+		const row = containerEl.createDiv({ cls: 'rutypograph-presets' });
 
 		const presets: Array<{ id: string; nameKey: string; tooltipKey: string }> = [
 			{ id: 'strict', nameKey: 'settings.presets.strict', tooltipKey: 'settings.presets.strict.tooltip' },
