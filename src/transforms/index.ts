@@ -10,7 +10,10 @@
  *   • легко тестировать: applyPipeline(text, ctx) — чистая функция;
  *   • статистика «какое правило сколько заменило» — бесплатно.
  *
- * Порядок в PIPELINE КРИТИЧЕН:
+ * Порядок задаётся реестром правил (src/rules/registry.ts) и КРИТИЧЕН:
+ * массив RULES = порядок PIPELINE. Менять только с обновлением снапшотов.
+ *
+ * Исторические заметки о порядке:
  *   1. BOM и нормализация NBSP — первыми, до всего.
  *   2. Символы (ellipsis, punctuation, arrows, ...) — меняют символы.
  *   3. Числа и валюта — работают с цифрами до join*.
@@ -30,6 +33,7 @@
 import type {
 	StatEntry, Transform, TransformContext, TransformToggleKey
 } from '../types';
+import { RULES } from '../rules/registry';
 
 import {
 	convertEllipsis, fixPunctuation, convertArrows, convertMathSymbols,
@@ -93,69 +97,12 @@ export interface PipelineEntry {
 /**
  * Пайплайн. Порядок критичен — см. комментарий в шапке файла.
  */
-export const PIPELINE: ReadonlyArray<PipelineEntry> = [
-	// ─── 1. Служебные alwaysOn ──────────────────────────────────────
-	{ name: 'BOM',                    alwaysOn: true,                          transform: removeBOM },
-	{ name: 'Нормализация NBSP',      enabledKey: 'enableNormalizeNbsp',      transform: normalizeNbsp },
-
-	// ─── 2. Символы ────────────────────────────────────────────────
-	{ name: 'Многоточие',             enabledKey: 'enableEllipsis',           transform: convertEllipsis },
-	{ name: 'Пунктуация',             enabledKey: 'enablePunctuation',        transform: fixPunctuation },
-	{ name: 'Стрелки',                enabledKey: 'enableArrows',             transform: convertArrows },
-	{ name: 'Матем. символы',         enabledKey: 'enableMathSymbols',        transform: convertMathSymbols },
-	{ name: 'Копирайт',               enabledKey: 'enableCopyright',          transform: convertCopyright },
-	{ name: 'Дроби',                  enabledKey: 'enableFractions',          transform: convertFractions },
-	{ name: 'Апостроф',               enabledKey: 'enableApostrophe',         transform: convertApostrophe },
-	{ name: 'Спецсимволы',            enabledKey: 'enableSymbolsMisc',        transform: convertSymbolsMisc },
-	{ name: 'Римские цифры',          enabledKey: 'enableRomanNumerals',      transform: convertRomanNumerals },
-	{ name: 'Повторы слов',           enabledKey: 'enableWordRepeats',        transform: removeWordRepeats },
-	{ name: 'Пробелы после знаков',   enabledKey: 'enableForceSpaces',        transform: forceSpacesAfterPunct },
-
-	// ─── 3. Числа и валюта ────────────────────────────────────────
-	{ name: 'Формат чисел',           enabledKey: 'enableNumberFormatting',   transform: formatNumbers },
-	{ name: 'Валюта',                 enabledKey: 'enableCurrency',           transform: convertCurrency },
-	{ name: 'Порядковые',             enabledKey: 'enableOrdinals',           transform: fixOrdinals },
-	{ name: 'ISO-даты',               enabledKey: 'enableIsoDates',           transform: convertIsoDates },
-	{ name: 'Телефоны',               enabledKey: 'enablePhones',             transform: convertPhones },
-	{ name: 'Млн/млрд',               enabledKey: 'enableMillionsNbsp',       transform: joinMillionsNbsp },
-
-	// ─── 4. Тире (расширенные) ───────────────────────────────────
-	{ name: 'Расширенные тире',       enabledKey: 'enableExtendedDashes',     transform: extendDashes },
-
-	// ─── 5. Переносы ─────────────────────────────────────────────
-	{ name: 'Мягкие переносы',        enabledKey: 'enableSoftHyphens',        transform: addSoftHyphens },
-
-	// ─── 6. Склейки ──────────────────────────────────────────────
-	{ name: 'Служебные слова',        enabledKey: 'enableFunctionWords',      transform: joinFunctionWords },
-	{ name: 'Короткие слова',         enabledKey: 'enableShortWordsJoin',     transform: joinShortWords },
-	{ name: 'Частицы',                enabledKey: 'enableParticles',          transform: joinParticles },
-	{ name: 'Адресные части',         enabledKey: 'enableAddressParts',       transform: joinAddressParts },
-	{ name: 'Ссылки',                 enabledKey: 'enableReferences',         transform: joinReferences },
-	{ name: 'Единицы',                enabledKey: 'enableUnits',              transform: joinUnits },
-	{ name: 'Числа и слова',          enabledKey: 'enableNumberWords',        transform: joinNumberWords },
-	{ name: 'Скобки',                 enabledKey: 'enableParentheses',        transform: joinParentheses },
-	{ name: 'NBSP после числа',       enabledKey: 'enableNumberAnyWord',      transform: joinNumberAnyWord },
-
-	// ─── 7. Расширенные NBSP ─────────────────────────────────────
-	{ name: 'Инициалы, §, P.S.',      enabledKey: 'enableExtendedNbsp',       transform: extendedNbsp },
-	{ name: 'NBSP в конце фразы',     enabledKey: 'enableSentenceEndNbsp',    transform: sentenceEndNbsp },
-
-	// ─── 8. Тире и кавычки ────────────────────────────────────────
-	{ name: 'Диалоговые тире',        enabledKey: 'enableDialogueDashes',     transform: convertDialogueDashes },
-	{ name: 'Кавычки',                enabledKey: 'enableQuotes',             transform: convertQuotes },
-
-	// ─── 9. Ёфикатор ─────────────────────────────────────────────
-	{ name: 'Ёфикатор',               enabledKey: 'enableYo',                 transform: applyYo },
-
-	// ─── 10. Пробелы ─────────────────────────────────────────────
-	{ name: 'Лишние пробелы',         enabledKey: 'enableSpaceCleanup',       transform: cleanupSpaces },
-
-	// ─── 11. Пользовательские замены ─────────────────────────────
-	{ name: 'Пользовательские замены', enabledKey: 'enableCustomReplacements', transform: applyCustomReplacements },
-
-	// ─── 12. Заголовки без переносов (alwaysOn + проверка в transform) ──
-	{ name: 'Заголовки без переносов', alwaysOn: true, transform: stripHeadingSoftHyphens }
-];
+export const PIPELINE: ReadonlyArray<PipelineEntry> = RULES.map((rule) => ({
+	name: rule.name,
+	enabledKey: rule.enabledKey,
+	alwaysOn: rule.alwaysOn,
+	transform: rule.transform
+}));
 
 /**
  * Прогоняет текст через все включённые трансформации.

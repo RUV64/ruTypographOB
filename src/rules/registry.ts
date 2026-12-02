@@ -1,0 +1,281 @@
+/**
+ * Реестр правил типографики (RFC 0001, Фаза 1).
+ *
+ * Единственный источник истины: порядок массива = порядок PIPELINE.
+ * Из реестра выводятся PIPELINE, ключи-переключатели, (Фаза 2) настройки,
+ * (Фаза 4) пресеты, (Фаза 5) документация.
+ *
+ * Фаза 1 — «зеркало»: состав, порядок и имена 1:1 соответствуют прежнему
+ * PIPELINE (проверяется снапшотами tests/rules-freeze.test.ts).
+ *
+ * ВАЖНО: менять порядок можно только осознанно, обновив снапшоты и
+ * добавив регрессионный тест.
+ */
+import type { RuleDefinition } from './types';
+
+import {
+	removeBOM, normalizeNbsp,
+	convertEllipsis, fixPunctuation, convertArrows, convertMathSymbols,
+	convertCopyright, convertApostrophe, convertSymbolsMisc,
+	convertRomanNumerals, removeWordRepeats, forceSpacesAfterPunct
+} from '../transforms/symbols';
+import { convertFractions } from '../transforms/fractions';
+import {
+	formatNumbers, convertCurrency, fixOrdinals, convertIsoDates,
+	convertPhones, joinMillionsNbsp, joinNumberAnyWord, sentenceEndNbsp
+} from '../transforms/numbers';
+import { addSoftHyphens } from '../transforms/hyphens';
+import { stripHeadingSoftHyphens } from '../transforms/headings';
+import {
+	joinFunctionWords, joinParticles, joinAddressParts, joinReferences,
+	joinUnits, joinNumberWords, joinParentheses, joinShortWords
+} from '../transforms/joins';
+import { convertDialogueDashes, extendDashes } from '../transforms/dashes';
+import { convertQuotes } from '../transforms/quotes';
+import { cleanupSpaces } from '../transforms/spaces';
+import { extendedNbsp } from '../transforms/extended-nbsp';
+import { applyYo } from '../transforms/yo';
+import { applyCustomReplacements } from '../transforms/custom';
+
+// Префиксы ключей локализации (совпадают с display-группами настроек).
+const SY = 'settings.symbols';
+const NM = 'settings.numbers';
+const SP = 'settings.spacesAndJoins';
+const QD = 'settings.quotesAndDashes';
+
+export const RULES: readonly RuleDefinition[] = [
+	// ─── Служебные alwaysOn ─────────────────────────────────────────
+	{
+		id: 'bom',
+		name: 'BOM',
+		transform: removeBOM,
+		group: 'service',
+		risk: 'safe',
+		alwaysOn: true,
+		defaultEnabled: true
+	},
+
+	// ─── Пробелы и склейки (часть 1: нормализация) ──────────────────
+	{
+		id: 'normalizeNbsp',
+		name: 'Нормализация NBSP',
+		transform: normalizeNbsp,
+		group: 'symbols',
+		risk: 'aggressive',
+		enabledKey: 'enableNormalizeNbsp',
+		defaultEnabled: false,
+		titleKey: `${SY}.normalizeNbsp.name`,
+		descriptionKey: `${SY}.normalizeNbsp.desc`
+	},
+
+	// ─── Символы ────────────────────────────────────────────────────
+	{
+		id: 'ellipsis', name: 'Многоточие', transform: convertEllipsis,
+		group: 'symbols', risk: 'safe', enabledKey: 'enableEllipsis', defaultEnabled: true,
+		titleKey: `${SY}.ellipsis.name`, descriptionKey: `${SY}.ellipsis.desc`
+	},
+	{
+		id: 'punctuation', name: 'Пунктуация', transform: fixPunctuation,
+		group: 'symbols', risk: 'safe', enabledKey: 'enablePunctuation', defaultEnabled: true,
+		titleKey: `${SY}.punctuation.name`, descriptionKey: `${SY}.punctuation.desc`
+	},
+	{
+		id: 'arrows', name: 'Стрелки', transform: convertArrows,
+		group: 'symbols', risk: 'moderate', enabledKey: 'enableArrows', defaultEnabled: false,
+		titleKey: `${SY}.arrows.name`, descriptionKey: `${SY}.arrows.desc`
+	},
+	{
+		id: 'mathSymbols', name: 'Матем. символы', transform: convertMathSymbols,
+		group: 'symbols', risk: 'moderate', enabledKey: 'enableMathSymbols', defaultEnabled: false,
+		titleKey: `${SY}.mathSymbols.name`, descriptionKey: `${SY}.mathSymbols.desc`
+	},
+	{
+		id: 'copyright', name: 'Копирайт', transform: convertCopyright,
+		group: 'symbols', risk: 'safe', enabledKey: 'enableCopyright', defaultEnabled: true,
+		titleKey: `${SY}.copyright.name`, descriptionKey: `${SY}.copyright.desc`
+	},
+	{
+		id: 'fractions', name: 'Дроби', transform: convertFractions,
+		group: 'symbols', risk: 'safe', enabledKey: 'enableFractions', defaultEnabled: true,
+		titleKey: `${SY}.fractions.name`, descriptionKey: `${SY}.fractions.desc`
+	},
+	{
+		id: 'apostrophe', name: 'Апостроф', transform: convertApostrophe,
+		group: 'symbols', risk: 'safe', enabledKey: 'enableApostrophe', defaultEnabled: true,
+		titleKey: `${SY}.apostrophe.name`, descriptionKey: `${SY}.apostrophe.desc`
+	},
+	{
+		id: 'symbolsMisc', name: 'Спецсимволы', transform: convertSymbolsMisc,
+		group: 'symbols', risk: 'moderate', enabledKey: 'enableSymbolsMisc', defaultEnabled: true,
+		titleKey: `${SY}.symbolsMisc.name`, descriptionKey: `${SY}.symbolsMisc.desc`
+	},
+	{
+		id: 'romanNumerals', name: 'Римские цифры', transform: convertRomanNumerals,
+		group: 'symbols', risk: 'safe', enabledKey: 'enableRomanNumerals', defaultEnabled: true,
+		titleKey: `${SY}.romanNumerals.name`, descriptionKey: `${SY}.romanNumerals.desc`
+	},
+	{
+		id: 'wordRepeats', name: 'Повторы слов', transform: removeWordRepeats,
+		group: 'symbols', risk: 'aggressive', enabledKey: 'enableWordRepeats', defaultEnabled: false,
+		titleKey: `${SY}.wordRepeats.name`, descriptionKey: `${SY}.wordRepeats.desc`
+	},
+	{
+		id: 'forceSpaces', name: 'Пробелы после знаков', transform: forceSpacesAfterPunct,
+		group: 'symbols', risk: 'moderate', enabledKey: 'enableForceSpaces', defaultEnabled: true,
+		titleKey: `${SY}.forceSpaces.name`, descriptionKey: `${SY}.forceSpaces.desc`
+	},
+
+	// ─── Числа и валюта ────────────────────────────────────────────
+	{
+		id: 'numberFormatting', name: 'Формат чисел', transform: formatNumbers,
+		group: 'numbers', risk: 'safe', enabledKey: 'enableNumberFormatting', defaultEnabled: true,
+		titleKey: `${NM}.numberFormatting.name`, descriptionKey: `${NM}.numberFormatting.desc`
+	},
+	{
+		id: 'currency', name: 'Валюта', transform: convertCurrency,
+		group: 'numbers', risk: 'safe', enabledKey: 'enableCurrency', defaultEnabled: true,
+		titleKey: `${NM}.currency.name`, descriptionKey: `${NM}.currency.desc`
+	},
+	{
+		id: 'ordinals', name: 'Порядковые', transform: fixOrdinals,
+		group: 'numbers', risk: 'safe', enabledKey: 'enableOrdinals', defaultEnabled: true,
+		titleKey: `${NM}.ordinals.name`, descriptionKey: `${NM}.ordinals.desc`
+	},
+	{
+		id: 'isoDates', name: 'ISO-даты', transform: convertIsoDates,
+		group: 'numbers', risk: 'safe', enabledKey: 'enableIsoDates', defaultEnabled: true,
+		titleKey: `${NM}.isoDates.name`, descriptionKey: `${NM}.isoDates.desc`
+	},
+	{
+		id: 'phones', name: 'Телефоны', transform: convertPhones,
+		group: 'numbers', risk: 'moderate', enabledKey: 'enablePhones', defaultEnabled: true,
+		titleKey: `${NM}.phones.name`, descriptionKey: `${NM}.phones.desc`
+	},
+	{
+		id: 'millionsNbsp', name: 'Млн/млрд', transform: joinMillionsNbsp,
+		group: 'numbers', risk: 'safe', enabledKey: 'enableMillionsNbsp', defaultEnabled: true,
+		titleKey: `${NM}.millionsNbsp.name`, descriptionKey: `${NM}.millionsNbsp.desc`
+	},
+
+	// ─── Тире (расширенные) ────────────────────────────────────────
+	{
+		id: 'extendedDashes', name: 'Расширенные тире', transform: extendDashes,
+		group: 'quotesAndDashes', risk: 'safe', enabledKey: 'enableExtendedDashes', defaultEnabled: true,
+		titleKey: `${QD}.extendedDashes.name`, descriptionKey: `${QD}.extendedDashes.desc`
+	},
+
+	// ─── Переносы ──────────────────────────────────────────────────
+	{
+		id: 'softHyphens', name: 'Мягкие переносы', transform: addSoftHyphens,
+		group: 'hyphens', risk: 'safe', enabledKey: 'enableSoftHyphens', defaultEnabled: true,
+		titleKey: 'settings.hyphens.softHyphens.name', descriptionKey: 'settings.hyphens.softHyphens.desc',
+		options: [{ key: 'minWordLength', control: { type: 'slider', min: 3, max: 8, step: 1 } }]
+	},
+
+	// ─── Склейки ───────────────────────────────────────────────────
+	{
+		id: 'functionWords', name: 'Служебные слова', transform: joinFunctionWords,
+		group: 'spacesAndJoins', risk: 'safe', enabledKey: 'enableFunctionWords', defaultEnabled: true,
+		titleKey: `${SP}.functionWords.name`, descriptionKey: `${SP}.functionWords.desc`
+	},
+	{
+		id: 'shortWordsJoin', name: 'Короткие слова', transform: joinShortWords,
+		group: 'spacesAndJoins', risk: 'moderate', enabledKey: 'enableShortWordsJoin', defaultEnabled: false,
+		titleKey: `${SP}.shortWords.name`, descriptionKey: `${SP}.shortWords.desc`
+	},
+	{
+		id: 'particles', name: 'Частицы', transform: joinParticles,
+		group: 'spacesAndJoins', risk: 'safe', enabledKey: 'enableParticles', defaultEnabled: true,
+		titleKey: `${SP}.particles.name`, descriptionKey: `${SP}.particles.desc`
+	},
+	{
+		id: 'addressParts', name: 'Адресные части', transform: joinAddressParts,
+		group: 'spacesAndJoins', risk: 'safe', enabledKey: 'enableAddressParts', defaultEnabled: true,
+		titleKey: `${SP}.addressParts.name`, descriptionKey: `${SP}.addressParts.desc`
+	},
+	{
+		id: 'references', name: 'Ссылки', transform: joinReferences,
+		group: 'spacesAndJoins', risk: 'safe', enabledKey: 'enableReferences', defaultEnabled: true,
+		titleKey: `${SP}.references.name`, descriptionKey: `${SP}.references.desc`
+	},
+	{
+		id: 'units', name: 'Единицы', transform: joinUnits,
+		group: 'spacesAndJoins', risk: 'safe', enabledKey: 'enableUnits', defaultEnabled: true,
+		titleKey: `${SP}.units.name`, descriptionKey: `${SP}.units.desc`
+	},
+	{
+		id: 'numberWords', name: 'Числа и слова', transform: joinNumberWords,
+		group: 'spacesAndJoins', risk: 'safe', enabledKey: 'enableNumberWords', defaultEnabled: true,
+		titleKey: `${SP}.numberWords.name`, descriptionKey: `${SP}.numberWords.desc`
+	},
+	{
+		id: 'parentheses', name: 'Скобки', transform: joinParentheses,
+		group: 'spacesAndJoins', risk: 'safe', enabledKey: 'enableParentheses', defaultEnabled: true,
+		titleKey: `${SP}.parentheses.name`, descriptionKey: `${SP}.parentheses.desc`
+	},
+	{
+		id: 'numberAnyWord', name: 'NBSP после числа', transform: joinNumberAnyWord,
+		group: 'spacesAndJoins', risk: 'safe', enabledKey: 'enableNumberAnyWord', defaultEnabled: true,
+		titleKey: `${SP}.numberAnyWord.name`, descriptionKey: `${SP}.numberAnyWord.desc`
+	},
+
+	// ─── Расширенные NBSP ──────────────────────────────────────────
+	{
+		id: 'extendedNbsp', name: 'Инициалы, §, P.S.', transform: extendedNbsp,
+		group: 'spacesAndJoins', risk: 'safe', enabledKey: 'enableExtendedNbsp', defaultEnabled: true,
+		titleKey: `${SP}.extendedNbsp.name`, descriptionKey: `${SP}.extendedNbsp.desc`
+	},
+	{
+		id: 'sentenceEndNbsp', name: 'NBSP в конце фразы', transform: sentenceEndNbsp,
+		group: 'spacesAndJoins', risk: 'moderate', enabledKey: 'enableSentenceEndNbsp', defaultEnabled: true,
+		titleKey: `${SP}.sentenceEndNbsp.name`, descriptionKey: `${SP}.sentenceEndNbsp.desc`
+	},
+
+	// ─── Тире и кавычки ────────────────────────────────────────────
+	{
+		id: 'dialogueDashes', name: 'Диалоговые тире', transform: convertDialogueDashes,
+		group: 'quotesAndDashes', risk: 'aggressive', enabledKey: 'enableDialogueDashes', defaultEnabled: false,
+		titleKey: `${QD}.dialogueDashes.name`, descriptionKey: `${QD}.dialogueDashes.desc`
+	},
+	{
+		id: 'quotes', name: 'Кавычки', transform: convertQuotes,
+		group: 'quotesAndDashes', risk: 'safe', enabledKey: 'enableQuotes', defaultEnabled: true,
+		titleKey: `${QD}.quotes.name`, descriptionKey: `${QD}.quotes.desc`
+	},
+
+	// ─── Ёфикатор ──────────────────────────────────────────────────
+	{
+		id: 'yo', name: 'Ёфикатор', transform: applyYo,
+		group: 'yo', risk: 'aggressive', enabledKey: 'enableYo', defaultEnabled: false,
+		titleKey: 'settings.yo.enable.name', descriptionKey: 'settings.yo.enable.desc'
+	},
+
+	// ─── Пробелы ───────────────────────────────────────────────────
+	{
+		id: 'spaceCleanup', name: 'Лишние пробелы', transform: cleanupSpaces,
+		group: 'spacesAndJoins', risk: 'safe', enabledKey: 'enableSpaceCleanup', defaultEnabled: true,
+		titleKey: `${SP}.spaceCleanup.name`, descriptionKey: `${SP}.spaceCleanup.desc`
+	},
+
+	// ─── Пользовательские замены ───────────────────────────────────
+	{
+		id: 'customReplacements', name: 'Пользовательские замены', transform: applyCustomReplacements,
+		group: 'advanced', risk: 'moderate', enabledKey: 'enableCustomReplacements', defaultEnabled: false,
+		titleKey: 'settings.advanced.customReplacements.name',
+		descriptionKey: 'settings.advanced.customReplacements.desc'
+	},
+
+	// ─── Заголовки без переносов (alwaysOn + собственный флаг) ─────
+	{
+		id: 'noHyphensInHeadings',
+		name: 'Заголовки без переносов',
+		transform: stripHeadingSoftHyphens,
+		group: 'hyphens',
+		risk: 'moderate',
+		alwaysOn: true,
+		toggleKey: 'enableNoHyphensInHeadings',
+		defaultEnabled: false,
+		titleKey: 'settings.hyphens.noHeadings.name',
+		descriptionKey: 'settings.hyphens.noHeadings.desc'
+	}
+];
