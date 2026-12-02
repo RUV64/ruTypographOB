@@ -3,13 +3,16 @@ name: Release
 on:
   push:
     tags:
-      # Только числовой формат (например, 2.3.4), без префикса 'v':
+      # Только числовой формат (например, 2.3.6), без префикса 'v':
       # тег обязан совпадать с version в manifest.json, иначе Obsidian
       # не сопоставит релиз с плагином.
       - '[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
   contents: write
+  # Нужно для artifact attestations (провенанс сборки).
+  id-token: write
+  attestations: write
 
 jobs:
   release:
@@ -50,10 +53,12 @@ jobs:
       - name: Validate submission prerequisites
         run: npm run submission:check
 
-      - name: Create dictionary checksum
-        run: |
-          DICT="release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/data/yo.json"
-          sha256sum "$DICT" | awk '{print $1}' > "$DICT.sha256"
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/main.js
+            release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/manifest.json
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
@@ -61,13 +66,10 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
           generate_release_notes: true
-          # Падение при отсутствии любого из файлов: лучше поймать опечатку в пути,
-          # чем опубликовать релиз без main.js/manifest.json.
+          # Только поддерживаемые Obsidian файлы: лишние ассеты каталог
+          # помечает отдельной рекомендацией.
           fail_on_unmatched_files: true
           files: |
-            release/rutypograph-ob-v.${{ steps.version.outputs.version }}.zip
             release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/main.js
             release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/manifest.json
-            release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/LICENSE
-            release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/data/yo.json
-            release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/data/yo.json.sha256
+            release/rutypograph-ob-v.${{ steps.version.outputs.version }}/rutypograph-ob/styles.css

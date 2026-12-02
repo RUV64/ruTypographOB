@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { createHash } from 'node:crypto';
 import { requestUrl } from 'obsidian';
 import { downloadYoDictionary, isSupportedDictionaryUrl } from '../src/yo-download';
 
@@ -64,6 +65,23 @@ describe('downloadYoDictionary', () => {
 		const result = await downloadYoDictionary(app, 'plugin', 'https://example.com/yo.json');
 		expect(result.ok).toBe(false);
 		expect(result.error).toMatch(/мало слов/);
+	});
+
+	it('совпадающий sha256 — загрузка проходит', async () => {
+		const text = bigDictionary();
+		(requestUrl as any).mockResolvedValue({ status: 200, text });
+		const hash = createHash('sha256').update(Buffer.from(text, 'utf8')).digest('hex');
+		const app = makeApp();
+		const result = await downloadYoDictionary(app, 'plugin', 'https://example.com/yo.json', hash);
+		expect(result.ok).toBe(true);
+	});
+
+	it('несовпадающий sha256 — отказ', async () => {
+		(requestUrl as any).mockResolvedValue({ status: 200, text: bigDictionary() });
+		const app = makeApp();
+		const result = await downloadYoDictionary(app, 'plugin', 'https://example.com/yo.json', 'deadbeef');
+		expect(result.ok).toBe(false);
+		expect(result.error).toMatch(/контрольная сумма/);
 	});
 
 	it('http-адрес отклоняется до сети', async () => {

@@ -28,6 +28,20 @@ export interface YoDownloadResult {
  */
 const MIN_ENTRIES = 1000;
 
+/** sha256 текста в hex; null, если SubtleCrypto недоступен (не блокируем загрузку). */
+async function sha256Hex(text: string): Promise<string | null> {
+	const subtle = (globalThis as { crypto?: { subtle?: SubtleCrypto } }).crypto?.subtle;
+	if (!subtle) return null;
+	try {
+		const digest = await subtle.digest('SHA-256', new TextEncoder().encode(text));
+		return Array.from(new Uint8Array(digest))
+			.map((b) => b.toString(16).padStart(2, '0'))
+			.join('');
+	} catch {
+		return null;
+	}
+}
+
 /** Разрешаем только https: http и file-схемы небезопасны для загрузки. */
 export function isSupportedDictionaryUrl(url: string): boolean {
 	try {
@@ -47,7 +61,8 @@ export function isSupportedDictionaryUrl(url: string): boolean {
 export async function downloadYoDictionary(
 	app: App,
 	pluginDir: string,
-	url: string
+	url: string,
+	expectedSha256?: string
 ): Promise<YoDownloadResult> {
 	const dir = normalizePath(`${pluginDir}/data`);
 	const path = normalizePath(`${dir}/yo.json`);
@@ -72,6 +87,13 @@ export async function downloadYoDictionary(
 	const count = dict.size;
 	if (count < MIN_ENTRIES) {
 		return fail(`слишком мало слов (${count}) — похоже, это не словарь`);
+	}
+
+	if (expectedSha256) {
+		const actual = await sha256Hex(raw);
+		if (actual && actual !== expectedSha256) {
+			return fail('контрольная сумма не совпала — файл повреждён или подменён');
+		}
 	}
 
 	try {

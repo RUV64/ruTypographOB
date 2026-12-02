@@ -35,8 +35,7 @@ export class ConfirmModal extends Modal {
 		contentEl.createEl('h2', { text: this.title });
 		contentEl.createEl('p', { text: this.message });
 
-		const btnRow = contentEl.createEl('div');
-		btnRow.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;margin-top:16px';
+		const btnRow = contentEl.createEl('div', { cls: 'rutypograph-btn-row' });
 
 		// mod-warning — оранжевая/красная кнопка, визуально
 		// указывает на деструктивное действие.

@@ -2,6 +2,20 @@
 
 Все заметные изменения проекта. Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — по [SemVer](https://semver.org/lang/ru/).
 
+## [2.3.7] — 2026-12-02
+
+### Fixed
+- **Замечания каталога Obsidian:** инлайн-стили вынесены в `styles.css` (`no-static-styles-assignment`); статус-бар использует классы `is-on`/`is-off`; заголовок настроек — `Setting.setHeading()` вместо `<h2>` (`no-manual-html-headings`).
+- **Lookbehind убран** из регулярки двойных пробелов (`src/transforms/spaces.ts`) — совместимо с iOS < 16.4.
+- **`src/yo-builtin.ts`:** убран `eslint-disable` и `any` при работе с `DecompressionStream` — описан структурный тип.
+- **Дефолтные хоткеи** команд удалены (каталог не рекомендует навязывать горячие клавиши).
+- **Таймеры** переведены на `window.setTimeout`/`window.clearTimeout` (совместимость с popout-окнами).
+
+### Changed
+- **`minAppVersion` → 1.6.0**: используются API `setDisabled`, `setHeading` и др.
+- **GitHub Release:** только `main.js`, `manifest.json`, `styles.css`; добавлены artifact attestations (`actions/attest-build-provenance`) для проверки провенанса сборки.
+- **Словарь ёфикатора** скачивается из репозитория по тегу (`raw.githubusercontent.com/<repo>/<version>/data/yo.json`) и проверяется по sha256; тот же хэш зашит во встроенный словарь.
+
 ## [2.3.6] — 2026-12-02
 
 ### Added

@@ -38,28 +38,31 @@ const expandedGroups = new Set<string>();
  *   createToggle(g, 'enableEllipsis', ...);
  */
 function createCollapsibleGroup(parent: HTMLElement, title: string): HTMLElement {
-	// Заголовок с треугольником-стрелкой.
-	// Инлайн-стили, а не CSS-классы, — чтобы не тащить styles.css.
-	const header = parent.createEl('h3');
-	header.style.cssText = 'cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px';
+	// Заголовок с треугольником-стрелкой. Стили — в styles.css.
+	const header = parent.createEl('h3', { cls: 'rutypograph-group-header' });
 
-	const arrow = header.createSpan({ text: expandedGroups.has(title) ? '▾' : '▸' });
-	arrow.style.cssText = 'display:inline-block;width:1em;font-size:0.85em;opacity:0.7';
+	const arrow = header.createSpan({
+		text: expandedGroups.has(title) ? '▾' : '▸',
+		cls: 'rutypograph-group-arrow'
+	});
 
 	header.createSpan({ text: title });
 
-	const body = parent.createEl('div');
-	body.style.cssText = `display:${expandedGroups.has(title) ? 'block' : 'none'};margin-left:18px;margin-bottom:8px`;
+	const body = parent.createEl('div', {
+		cls: expandedGroups.has(title)
+			? 'rutypograph-group-body'
+			: 'rutypograph-group-body is-collapsed'
+	});
 
 	header.addEventListener('click', () => {
 		const open = expandedGroups.has(title);
 		if (open) {
 			expandedGroups.delete(title);
-			body.style.display = 'none';
+			body.addClass('is-collapsed');
 			arrow.textContent = '▸';
 		} else {
 			expandedGroups.add(title);
-			body.style.display = 'block';
+			body.removeClass('is-collapsed');
 			arrow.textContent = '▾';
 		}
 	});
@@ -78,7 +81,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 	display(): void {
 		const { containerEl } = this;
 		containerEl.empty();  // обязательно — display() вызывается повторно
-		containerEl.createEl('h2', { text: t('settings.title') });
+		new Setting(containerEl).setName(t('settings.title')).setHeading();
 
 		// ─── Выбор языка ─────────────────────────────────────────────────
 		// detectLocale() возвращает текущий язык ОС/Obsidian — нужен
@@ -395,8 +398,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 	 *   • все не-enable поля (minWordLength, language, customReplacements и т.п.).
 	 */
 	private renderPresets(containerEl: HTMLElement): void {
-		const row = containerEl.createEl('div');
-		row.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px';
+		const row = containerEl.createEl('div', { cls: 'rutypograph-presets' });
 
 		const presets: Array<{ id: string; nameKey: string; tooltipKey: string }> = [
 			{ id: 'strict', nameKey: 'settings.presets.strict', tooltipKey: 'settings.presets.strict.tooltip' },

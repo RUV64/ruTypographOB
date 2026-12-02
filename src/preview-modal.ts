@@ -67,8 +67,7 @@ export class PreviewModal extends Modal {
 			contentEl.createEl('h3', { text: t('preview.changedLines') });
 
 			// Заголовки колонок.
-			const header = contentEl.createEl('div');
-			header.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;font-weight:bold;opacity:0.7';
+			const header = contentEl.createEl('div', { cls: 'rutypograph-diff-header' });
 			header.createEl('div', { text: t('preview.columnBefore') });
 			header.createEl('div', { text: t('preview.columnAfter') });
 
@@ -77,17 +76,14 @@ export class PreviewModal extends Modal {
 			// модалка перестанет быть читаемой.
 			const MAX_SHOW = 20;
 			for (const change of changes.slice(0, MAX_SHOW)) {
-				const row = contentEl.createEl('div');
-				row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;font-size:0.9em';
+				const row = contentEl.createEl('div', { cls: 'rutypograph-diff-row' });
 
 				// Левая колонка — «было» (красный фон, левая граница).
-				const left = row.createEl('div');
-				left.style.cssText = 'padding:4px;background:rgba(255,80,80,0.08);border-left:2px solid var(--text-error);white-space:pre-wrap;word-break:break-word;color:var(--text-error)';
+				const left = row.createEl('div', { cls: 'rutypograph-diff-before' });
 				left.textContent = `− ${this.escapeVisible(change.before)}`;
 
 				// Правая колонка — «стало» (зелёный фон).
-				const right = row.createEl('div');
-				right.style.cssText = 'padding:4px;background:rgba(80,200,80,0.08);border-left:2px solid var(--text-success);white-space:pre-wrap;word-break:break-word;color:var(--text-success)';
+				const right = row.createEl('div', { cls: 'rutypograph-diff-after' });
 				right.textContent = `+ ${this.escapeVisible(change.after)}`;
 			}
 
@@ -102,8 +98,7 @@ export class PreviewModal extends Modal {
 		}
 
 		// ─── Кнопки ────────────────────────────────────────────────────
-		const btnRow = contentEl.createEl('div');
-		btnRow.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;margin-top:16px';
+		const btnRow = contentEl.createEl('div', { cls: 'rutypograph-btn-row' });
 
 		const applyBtn = btnRow.createEl('button', { text: t('preview.apply'), cls: 'mod-cta' });
 		applyBtn.addEventListener('click', () => {
@@ -117,8 +112,7 @@ export class PreviewModal extends Modal {
 		// ─── Чекбокс «Больше не показывать» ────────────────────────────
 		// Уникальный id на случай нескольких модалок (хотя одновременно
 		// может быть только одна — перестраховка).
-		const disableRow = contentEl.createEl('div');
-		disableRow.style.marginTop = '12px';
+		const disableRow = contentEl.createEl('div', { cls: 'rutypograph-preview-toggle' });
 		const checkboxId = `rutypograph-disable-preview-${Date.now()}`;
 		const checkbox = disableRow.createEl('input', { type: 'checkbox' });
 		checkbox.id = checkboxId;

@@ -19,13 +19,16 @@
  * при выключенном ёфикаторе старт не страдает.
  */
 import { gunzipSync } from 'fflate';
-import { YO_COMPACT_GZ, YO_COUNT } from './generated/yo-compact';
+import { YO_COMPACT_GZ, YO_COUNT, YO_SHA256 } from './generated/yo-compact';
 
 /** Словарь ёфикатора: слово с «е» → слово с «ё». */
 export type YoDictionary = Map<string, string>;
 
 /** Число слов во встроенном словаре (доступно без распаковки). */
 export const BUILTIN_YO_COUNT = YO_COUNT;
+
+/** sha256 файла data/yo.json — для проверки скачанного словаря. */
+export const BUILTIN_YO_SHA256 = YO_SHA256;
 
 let cache: Promise<YoDictionary> | null = null;
 
@@ -73,17 +76,25 @@ function base64ToBytes(base64: string): Uint8Array {
 }
 
 /**
+ * Минимальный структурный тип нативного DecompressionStream:
+ * его нет в lib.dom TypeScript 4.7, поэтому описываем сами, без `any`.
+ */
+interface GzipStream {
+	readable: ReadableStream<Uint8Array>;
+	writable: WritableStream<Uint8Array>;
+}
+interface GzipStreamCtor {
+	new (format: string): GzipStream;
+}
+
+/**
  * gzip → строка. Приоритет у нативной DecompressionStream, фолбэк — fflate.
- * Тип DecompressionStream не входит в lib DOM TypeScript 4.7, поэтому берём
- * его через globalThis и приводим к any.
  */
 export async function inflateGzip(bytes: Uint8Array): Promise<string> {
-	const Ctor = (globalThis as { DecompressionStream?: unknown }).DecompressionStream;
+	const scope = globalThis as unknown as { DecompressionStream?: GzipStreamCtor };
+	const Ctor = scope.DecompressionStream;
 	if (typeof Ctor === 'function') {
-		const stream = new Blob([bytes])
-			.stream()
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			.pipeThrough(new (Ctor as any)('gzip'));
+		const stream = new Blob([bytes]).stream().pipeThrough(new Ctor('gzip'));
 		return await new Response(stream).text();
 	}
 	return new TextDecoder().decode(gunzipSync(bytes));

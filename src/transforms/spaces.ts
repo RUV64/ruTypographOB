@@ -25,10 +25,10 @@ export const cleanupSpaces: Transform = (text) => {
 	text = text.replace(/[ \t]+([»“”])/g, (_, p) => { count++; return p; });
 
 	// Двойные пробелы — ТОЛЬКО между словами.
-	// `(?<=\S)` — перед пробелом не-пробельный символ;
-	// `(?=\S)` — после пробелов не-пробельный символ.
+	// `[^\s]` — перед пробелом не-пробельный символ (без lookbehind: он
+	// не поддерживается на iOS < 16.4); `(?=\S)` — после пробелов не-пробельный.
 	// «a  b» → «a b», но «a  \n» (hard break) и «  a» (отступ) сохраняются.
-	text = text.replace(/(?<=\S) {2,}(?=\S)/g, () => { count++; return ' '; });
+	text = text.replace(/([^\s]) {2,}(?=\S)/g, (_, prev: string) => { count++; return prev + ' '; });
 
 	return { text, count };
 };

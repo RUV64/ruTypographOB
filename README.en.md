@@ -5,7 +5,7 @@
 Russian typography plugin for [Obsidian](https://obsidian.md): soft hyphens, non-breaking spaces, guillemet quotes, dashes, number/date/currency formatting, a yoficator, live mode, and paste handling — with protection for Markdown, code, and math.
 
 [![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.0.0-7C3AED?logo=obsidian&logoColor=white)](https://obsidian.md)
-[![Version](https://img.shields.io/badge/version-2.3.6-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.3.7-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Locales](https://img.shields.io/badge/locales-7-blue)](locales)
 [![Node](https://img.shields.io/badge/node-%E2%89%A524-339933?logo=node.js&logoColor=white)](requirements.txt)
@@ -168,7 +168,7 @@ The **Advanced → Format of hyphen and non-breaking-space characters** switch:
 
 - Enabled in settings (**Yoficator → Yoficator (е → ё)**), off by default.
 - **Works right after installation:** a compact dictionary (~58,000 words) is gzip-compressed and compiled into `main.js`, so no separate file is needed. This matters for the Obsidian directory, which only installs `main.js`, `manifest.json`, and `styles.css`.
-- **Updating the dictionary:** in the Yoficator settings group click **Download** — the plugin fetches `yo.json` from the GitHub release and saves it to `<plugin>/data/yo.json`, which overrides the built-in dictionary. You can set the URL manually (the “Dictionary URL” field; `https` only).
+- **Updating the dictionary:** in the Yoficator settings group click **Download** — the plugin fetches `data/yo.json` from the repository at the version tag (`raw.githubusercontent.com`) and saves it to `<plugin>/data/yo.json`, which overrides the built-in dictionary; the download is verified by sha256. You can set the URL manually (the “Dictionary URL” field; `https` only).
 - **Remove dictionary** resets to the built-in one.
 - A custom dictionary path is relative to the plugin folder (default `data/`); after editing the file click **Reload** — no Obsidian restart required.
 - Settings show the source and word count: built-in dictionary or downloaded file.

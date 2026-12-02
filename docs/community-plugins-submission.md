@@ -17,7 +17,7 @@
 - [x] В корне репозитория (на `HEAD` ветки `main`): `README.md`, `LICENSE`, `manifest.json`, `versions.json`.
 - [x] `id` в `manifest.json` не содержит `obsidian` (сейчас `rutypograph-ob`).
 - [x] `description` короче 250 символов, заканчивается точкой и не содержит слово «Obsidian» (сейчас 200).
-- [x] Версия в `manifest.json` совпадает с тегом GitHub Release (`2.3.6`).
+- [x] Версия в `manifest.json` совпадает с тегом GitHub Release (`2.3.7`).
 - [x] В Release приложены `main.js` и `manifest.json` (`styles.css` опционален).
 - [x] `npm run lint`, `npm test`, `npm run build`, `npm run submission:check` проходят.
 - [x] CI (GitHub Actions) на Node 24 зелёный.
@@ -74,8 +74,9 @@ Dashboard показывает конкретные замечания с фай
 - Каталог доставляет только `main.js`, `manifest.json` и (опционально) `styles.css`.
 - Локали и встроенный компактный словарь ёфикатора (~58 000 слов, сжат gzip) скомпилированы
   в `main.js`, поэтому отдельные файлы в установке не нужны.
-- Полный `data/yo.json` публикуется отдельным ассетом релиза (`yo.json`, `yo.json.sha256`);
-  плагин скачивает его по кнопке **Скачать** в настройках, и этот файл перекрывает встроенный словарь.
+- Полный `data/yo.json` плагин скачивает по кнопке **Скачать** прямо из репозитория
+  по тегу версии (`raw.githubusercontent.com`) и проверяет по sha256; в релиз кладём
+  только `main.js`, `manifest.json` и `styles.css`, как ожидает каталог.
 
 ## Локальная проверка
 

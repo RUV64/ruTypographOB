@@ -63,8 +63,12 @@ export const YO_DICTIONARY_REPO = 'RUV64/ruTypographOB';
 
 /**
  * URL словаря ёфикатора для указанной версии плагина.
- * Формат тега в этом репозитории — без префикса `v` (например, `2.3.4`).
+ *
+ * Берём файл прямо из репозитория на теге версии: релизные ассеты Obsidian
+ * считает «лишними файлами», а raw.githubusercontent отдаёт CORS `*`,
+ * поэтому requestUrl() работает и на десктопе, и на мобильных.
+ * Формат тега — без префикса `v` (например, `2.3.7`).
  */
 export function yoDictionaryUrl(version: string): string {
-	return `https://github.com/${YO_DICTIONARY_REPO}/releases/download/${version}/yo.json`;
+	return `https://raw.githubusercontent.com/${YO_DICTIONARY_REPO}/${version}/data/yo.json`;
 }

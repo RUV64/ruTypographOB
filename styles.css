@@ -1,0 +1,96 @@
+/* Стили плагина. Инлайн-стили вынесены сюда, чтобы не нарушать
+   правила каталога Obsidian (no-static-styles-assignment). */
+
+/* ─── Статус-бар ────────────────────────────────────────────────────── */
+.rutypograph-status {
+	cursor: pointer;
+}
+
+.rutypograph-status.is-on {
+	color: var(--color-green);
+}
+
+.rutypograph-status.is-off {
+	color: var(--text-faint);
+}
+
+/* ─── Общие ряды кнопок в модалках ──────────────────────────────────── */
+.rutypograph-btn-row {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+	margin-top: 16px;
+}
+
+/* ─── Пресеты в настройках ──────────────────────────────────────────── */
+.rutypograph-presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 16px;
+}
+
+/* ─── Сворачиваемые группы настроек ─────────────────────────────────── */
+.rutypograph-group-header {
+	cursor: pointer;
+	user-select: none;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.rutypograph-group-arrow {
+	display: inline-block;
+	width: 1em;
+	font-size: 0.85em;
+	opacity: 0.7;
+}
+
+.rutypograph-group-body {
+	margin-left: 18px;
+	margin-bottom: 8px;
+}
+
+.rutypograph-group-body.is-collapsed {
+	display: none;
+}
+
+/* ─── Превью изменений (diff) ───────────────────────────────────────── */
+.rutypograph-diff-header {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	margin-bottom: 4px;
+	font-weight: bold;
+	opacity: 0.7;
+}
+
+.rutypograph-diff-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	margin-bottom: 6px;
+	font-size: 0.9em;
+}
+
+.rutypograph-diff-before {
+	padding: 4px;
+	background: rgba(255, 80, 80, 0.08);
+	border-left: 2px solid var(--text-error);
+	white-space: pre-wrap;
+	word-break: break-word;
+	color: var(--text-error);
+}
+
+.rutypograph-diff-after {
+	padding: 4px;
+	background: rgba(80, 200, 80, 0.08);
+	border-left: 2px solid var(--text-success);
+	white-space: pre-wrap;
+	word-break: break-word;
+	color: var(--text-success);
+}
+
+.rutypograph-preview-toggle {
+	margin-top: 12px;
+}

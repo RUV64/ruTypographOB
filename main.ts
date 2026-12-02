@@ -1,6 +1,6 @@
 /**
  * Точка входа плагина.
- * релиз 2.3.6
+ * релиз 2.3.7
  * Отвечает за:
  *   • загрузку настроек, локалей, словаря ёфикатора;
  *   • регистрацию команд и обработчиков событий;
@@ -22,7 +22,7 @@ import { createHypher } from './src/hyphenator';
 import { RushyfenSettingTab } from './src/settings-tab';
 import { applyTypography, removeAllTypography, TypographerHost } from './src/typography';
 import { loadYoDictionary } from './src/dictionaries';
-import { getBuiltinYoDictionary, BUILTIN_YO_COUNT } from './src/yo-builtin';
+import { getBuiltinYoDictionary, BUILTIN_YO_COUNT, BUILTIN_YO_SHA256 } from './src/yo-builtin';
 import { downloadYoDictionary as fetchYoDictionary } from './src/yo-download';
 import { yoDictionaryUrl } from './src/constants';
 import { processTypographText } from './src/core/processor';
@@ -50,7 +50,8 @@ function getManifestDir(plugin: Plugin): string | null {
 }
 
 function getConfigDir(app: import('obsidian').App): string {
-	return (app.vault as { configDir?: string }).configDir || '.obsidian';
+	// Vault#configDir — реальная папка конфигурации (её можно переименовать).
+	return app.vault.configDir;
 }
 
 /**
@@ -72,9 +73,9 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 
 	// ─── Таймеры и флаги ────────────────────────────────────────────────
 	/** Debounce для watcher'а yo.json (300 мс). */
-	private reloadTimer: ReturnType<typeof setTimeout> | null = null;
+	private reloadTimer: number | null = null;
 	/** Debounce для live-обработки (300 мс). */
-	private liveTimer: ReturnType<typeof setTimeout> | null = null;
+	private liveTimer: number | null = null;
 	/** Флаг рекурсии — наш replaceRange снова вызывает editor-change. */
 	private liveApplying = false;
 	/** Элемент статус-бара (live ON/OFF). */
@@ -100,13 +101,11 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		this.addCommand({
 			id: 'apply-hyphens',
 			name: t('commands.applyHyphens'),
-			hotkeys: [{ modifiers: ['Mod', 'Shift'], key: 'T' }],
 			editorCallback: (editor) => applyTypography(this, editor, 'hyphens-only')
 		});
 		this.addCommand({
 			id: 'apply-hyphens-and-typography',
 			name: t('commands.applyHyphensAndTypography'),
-			hotkeys: [{ modifiers: ['Mod', 'Shift', 'Alt'], key: 'T' }],
 			editorCallback: (editor) => applyTypography(this, editor, 'full')
 		});
 		this.addCommand({
@@ -122,14 +121,12 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		this.addCommand({
 			id: 'toggle-live-mode',
 			name: t('commands.toggleLiveMode'),
-			hotkeys: [{ modifiers: ['Mod', 'Alt'], key: 'T' }],
 			callback: () => { void this.toggleLiveMode(); }
 		});
 
 		// ─── 4. Статус-бар ──────────────────────────────────────────────
 		this.statusBarEl = this.addStatusBarItem();
 		this.statusBarEl.addClass('rutypograph-status');
-		this.statusBarEl.style.cursor = 'pointer';
 		this.statusBarEl.setAttribute('aria-label', t('statusBar.liveTooltip'));
 		// Клик по индикатору — toggle live.
 		this.statusBarEl.addEventListener('click', () => { void this.toggleLiveMode(); });
@@ -153,8 +150,8 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		const onDictChanged = (file: TAbstractFile): void => {
 			if (!(file instanceof TFile)) return;
 			if (!file.path.endsWith('yo.json')) return;
-			if (this.reloadTimer) clearTimeout(this.reloadTimer);
-			this.reloadTimer = setTimeout(() => { void this.reloadYoDictionary(false); }, 300);
+			if (this.reloadTimer) window.clearTimeout(this.reloadTimer);
+			this.reloadTimer = window.setTimeout(() => { void this.reloadYoDictionary(false); }, 300);
 		};
 		this.registerEvent(this.app.vault.on('modify', onDictChanged));
 		this.registerEvent(this.app.vault.on('create', onDictChanged));
@@ -168,7 +165,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		// инициализировать workspace (иначе getActiveViewOfType в кнопке
 		// «Открыть настройки» может вернуть null).
 		if (!this.settings.welcomeShown) {
-			setTimeout(() => {
+			window.setTimeout(() => {
 				new WelcomeModal(this.app, (opts) => {
 					this.settings.welcomeShown = true;
 					void this.saveSettings();
@@ -182,8 +179,8 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		// Снимаем таймеры, чтобы не сработали после выгрузки.
 		// Event listeners (editor-change, paste, vault.on) снимаются
 		// автоматически через registerEvent/registerDomEvent.
-		if (this.reloadTimer) clearTimeout(this.reloadTimer);
-		if (this.liveTimer) clearTimeout(this.liveTimer);
+		if (this.reloadTimer) window.clearTimeout(this.reloadTimer);
+		if (this.liveTimer) window.clearTimeout(this.liveTimer);
 	}
 
 	// ─── Paste ──────────────────────────────────────────────────────────
@@ -244,10 +241,12 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		if (!this.statusBarEl) return;
 		if (this.settings.enableLiveMode) {
 			this.statusBarEl.setText(t('statusBar.liveOn'));
-			this.statusBarEl.style.color = 'var(--color-green)';
+			this.statusBarEl.addClass('is-on');
+			this.statusBarEl.removeClass('is-off');
 		} else {
 			this.statusBarEl.setText(t('statusBar.liveOff'));
-			this.statusBarEl.style.color = 'var(--text-faint)';
+			this.statusBarEl.addClass('is-off');
+			this.statusBarEl.removeClass('is-on');
 		}
 	}
 
@@ -299,13 +298,13 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 
 		try {
 			if (this.liveTimer) {
-				clearTimeout(this.liveTimer);
+				window.clearTimeout(this.liveTimer);
 				this.liveTimer = null;
 			}
 
 			// Выделение — обрабатываем его, не строку.
 			if (editor.getSelection().length > 0) {
-				this.liveTimer = setTimeout(() => this.applyLiveSelection(editor), 300);
+				this.liveTimer = window.setTimeout(() => this.applyLiveSelection(editor), 300);
 				return;
 			}
 
@@ -317,7 +316,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			if (cursor.ch === 0 && cursor.line > 0) {
 				const prevNum = cursor.line - 1;
 				if (this.canProcessLine(editor, prevNum)) {
-					this.liveTimer = setTimeout(() => this.applyLiveLine(editor, prevNum), 300);
+					this.liveTimer = window.setTimeout(() => this.applyLiveLine(editor, prevNum), 300);
 				}
 				return;
 			}
@@ -328,7 +327,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			if (!prevChar || !triggers.includes(prevChar)) return;
 			if (!this.canProcessLine(editor, cursor.line)) return;
 
-			this.liveTimer = setTimeout(() => this.applyLiveLine(editor, cursor.line), 300);
+			this.liveTimer = window.setTimeout(() => this.applyLiveLine(editor, cursor.line), 300);
 		} catch (e) {
 			console.error('[ruTypographOB] editor-change error:', e);
 		}
@@ -503,8 +502,16 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	 * версии) и перезагружает его. Используется кнопкой в настройках.
 	 */
 	async downloadYoDictionary(): Promise<void> {
-		const url = this.settings.yoDictionaryUrl.trim() || yoDictionaryUrl(this.manifest.version);
-		const result = await fetchYoDictionary(this.app, this.pluginDir(), url);
+		const custom = this.settings.yoDictionaryUrl.trim();
+		const url = custom || yoDictionaryUrl(this.manifest.version);
+		// Контрольную сумму проверяем только для нашего дефолтного адреса:
+		// у пользовательского URL хэш может быть другим.
+		const result = await fetchYoDictionary(
+			this.app,
+			this.pluginDir(),
+			url,
+			custom ? undefined : BUILTIN_YO_SHA256
+		);
 
 		if (!result.ok) {
 			new Notice(t('notices.yoDownloadFailed', { error: result.error ?? '' }), 8000);
