@@ -14,11 +14,10 @@ import {
 	type SettingDefinition, type SettingDefinitionGroup, type SettingDefinitionItem, type SettingGroupItem
 } from 'obsidian';
 import type RuTypographOBPlugin from '../main';
-import type { RushyfenSettings } from './types';
-import { DEFAULT_SETTINGS } from './defaults';
 import { yoDictionaryUrl } from './constants';
 import { t, detectLocale, nativeName, type LanguageSetting } from './i18n';
 import { ruleItemsForGroup, RULE_GROUP_ORDER, RULE_GROUP_HEADING_KEY } from './rules/ui';
+import { getPresetValues } from './rules/presets';
 
 
 /** Пресеты настроек (id + ключи локализации). Общие для display() и декларативных настроек. */
@@ -247,64 +246,10 @@ export class RushyfenSettingTab extends PluginSettingTab {
 	}
 
 	private async applyPreset(id: string, nameKey: string): Promise<void> {
-		Object.assign(this.plugin.settings, this.getPresetValues(id));
+		Object.assign(this.plugin.settings, getPresetValues(id));
 		await this.plugin.saveSettings();
 		new Notice(t('notices.presetApplied', { name: t(nameKey) }));
 		this.update();
 	}
 
-	/**
-	 * Набор настроек для каждого пресета.
-	 *
-	 * Логика setAll(v):
-	 *   • собрать ВСЕ enable-ключи из DEFAULT_SETTINGS;
-	 *   • исключить enableLiveMode, enableCustomReplacements, enablePasteTypograph
-	 *     (это «не типографика», пресеты не должны их сбрасывать);
-	 *   • вернуть объект { 'enableXxx': v, ... }.
-	 *
-	 * Затем частично переопределяем специфичные ключи для каждого пресета.
-	 */
-	private getPresetValues(name: string): Partial<RushyfenSettings> {
-		const allKeys = (Object.keys(DEFAULT_SETTINGS) as (keyof RushyfenSettings)[])
-			.filter(k => k.startsWith('enable'))
-			.filter(k => k !== 'enableLiveMode' && k !== 'enableCustomReplacements' && k !== 'enablePasteTypograph');
-
-		const setAll = (v: boolean): Partial<RushyfenSettings> =>
-			Object.fromEntries(allKeys.map(k => [k, v]));
-
-		switch (name) {
-			case 'hyphens-only':
-				// Все правила выключены, работает только enableSoftHyphens.
-				return { ...setAll(false), enableSoftHyphens: true };
-
-			case 'strict':
-				// Все правила включены, кроме рискованных (ёфикатор — агрессивно,
-				// commaBeforeConj — орфография, а не типографика).
-				return { ...setAll(true), enableYo: false };
-
-			case 'soft':
-				// Только безопасные правила — те, которые не меняют смысл
-				// и не могут сломать markdown.
-				return {
-					...setAll(false),
-					enableSoftHyphens: true, enableFunctionWords: true, enableParticles: true,
-					enableUnits: true, enableEllipsis: true, enableQuotes: true,
-					enableCopyright: true, enableFractions: true, enableApostrophe: true,
-					enableIsoDates: true
-				};
-
-			case 'publishing':
-				// Типограф-стиль для вёрстки: без переносов и диалоговых тире
-				// (они ломают markdown-списки), без ёфикатора (агрессивно),
-				// без повторов (может испортить литературный текст).
-				return {
-					...setAll(true),
-					enableSoftHyphens: false, enableDialogueDashes: false,
-					enableYo: false, enableWordRepeats: false
-				};
-
-			default:
-				return {};
-		}
-	}
 }
