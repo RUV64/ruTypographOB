@@ -19,8 +19,8 @@
    ```
 5. Создайте и отправьте тег:
    ```bash
-   git tag vX.Y.Z
-   git push origin vX.Y.Z
+   git tag X.Y.Z
+   git push origin X.Y.Z
    ```
 
 ## Артефакты релиза
@@ -29,7 +29,7 @@
 - `release/rutypograph-ob-v.X.Y.Z/rutypograph-ob/` — папка плагина (`main.js`, `manifest.json`, `data/`, `locales/`, `styles.css` при наличии)
 - `release/rutypograph-ob-v.X.Y.Z.zip` — архив, внутри которого находится папка `rutypograph-ob`
 
-GitHub Actions workflow `Release` автоматически собирает проект по тегу `v*` и прикрепляет к GitHub Release:
+GitHub Actions workflow `Release` автоматически собирает проект по тегу `*` и прикрепляет к GitHub Release:
 - `release/rutypograph-ob-v.X.Y.Z.zip`
 - `release/rutypograph-ob-v.X.Y.Z/rutypograph-ob/main.js`
 - `release/rutypograph-ob-v.X.Y.Z/rutypograph-ob/manifest.json`

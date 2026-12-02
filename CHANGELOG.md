@@ -2,6 +2,26 @@
 
 Все заметные изменения проекта. Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — по [SemVer](https://semver.org/lang/ru/).
 
+## [2.3.4]
+
+### Added
+- **Локализация на 7 языков:** к `ru`, `en`, `be` добавлены `uk`, `de`, `zh-CN` и `fr`. Новые языки доступны в настройках, автоматически определяются по языку Obsidian/системы и включаются в релизную сборку.
+- **Расширенные тесты i18n:** проверка полноты всех словарей, совпадения ключей и плейсхолдеров, определения локали (включая `zh-CN` и традиционный китайский), выбора языка, fallback на `en`, интерполяции и нативных названий.
+- **Линтер:** `oxlint` добавлен в devDependencies, скрипты `lint`/`lint:fix` и шаг линтера в GitHub Actions.
+- **Документация:** RFC о едином реестре правил и чек-лист заявки в Obsidian Community Plugins.
+- **Проверка заявки:** скрипт `submission:check` (`scripts/validate-submission.mjs`) валидирует `manifest.json`, `versions.json`, обязательные файлы и релизные артефакты; запускается в CI и в релизном workflow.
+
+### Changed
+- **Единая версия Node.js:** 24 закреплена в `.nvmrc`, `package.json`, GitHub Actions и `requirements.txt`.
+- **Релизные артефакты больше не коммитятся:** каталог `release/` добавлен в `.gitignore`, сборка создаёт его локально и в CI.
+
+### Removed
+- **Лишние npm-зависимости:** удалены пакеты `node` и `nvm`, которые не являются системными Node/nvm.
+- **Устаревший тест:** удалён `tests/transforms/symbols.test.old.ts`, который не запускался.
+
+### Fixed
+- `detectLocale()`, `setLocale()` и `t()` больше не могут получить свойства `Object.prototype` (`constructor`, `toString`, `__proto__`) вместо строки локали/перевода.
+
 ## [2.3.3] — 2026-11-30
 
 ### Added

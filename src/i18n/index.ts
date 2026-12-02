@@ -57,6 +57,11 @@ export type MessageKey = keyof typeof ruBundled;
 /** Плоский словарь: ключ (с точками) → строка (с плейсхолдерами {name}). */
 type Dictionary = Record<string, string>;
 
+/** Только собственные ключи: не путать `t('toString')` с методом Object.prototype. */
+function hasOwn(object: object, key: PropertyKey): boolean {
+	return Object.prototype.hasOwnProperty.call(object, key);
+}
+
 const LOCALES: Locale[] = ['ru', 'en', 'be', 'uk', 'de', 'zh-CN', 'fr'];
 
 /**
@@ -172,9 +177,8 @@ export function detectLocale(): Locale {
 			?.getItem('language')
 			?.toLowerCase()
 			.replace(/_/g, '-');
-		if (stored) {
-			const exact = STORED_LOCALE_MAP[stored];
-			if (exact) return exact;
+		if (stored && hasOwn(STORED_LOCALE_MAP, stored)) {
+			return STORED_LOCALE_MAP[stored];
 		}
 	} catch { /* localStorage throws — идём к navigator */ }
 
@@ -211,7 +215,7 @@ export function resolveLocale(setting: LanguageSetting): Locale {
  * при повреждении данных) — откатываемся на 'en'.
  */
 export function setLocale(locale: Locale): void {
-	currentLocale = messages[locale] ? locale : 'en';
+	currentLocale = hasOwn(messages, locale) ? locale : 'en';
 }
 
 /** Возвращает текущую локаль (для отладки/тестов). */
@@ -254,7 +258,13 @@ export function nativeName(locale: Locale): string {
  */
 export function t(key: MessageKey | string, params?: Record<string, string | number>): string {
 	const dict = messages[currentLocale] ?? messages.en;
-	const template = dict[key] ?? messages.en[key] ?? key;
+	// hasOwn важен для ключей вроде 'constructor': они не должны
+	// случайно вернуть метод Object.prototype вместо строки/фолбэка.
+	const template = hasOwn(dict, key)
+		? dict[key]
+		: hasOwn(messages.en, key)
+			? messages.en[key]
+			: key;
 	if (!params) return template;
 	return template.replace(/\{(\w+)\}/g, (_, k: string) => {
 		const v = params[k];

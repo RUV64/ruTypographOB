@@ -17,9 +17,9 @@ description: Навык для разработки, рефакторинга и
 ## Обзор проекта
 - **Тип:** плагин Obsidian для типографики русского текста (TypeScript).
 - **Входная точка:** `main.ts` (`RuTypographOBPlugin`).
-- **Ключевые возможности:** мягкие переносы (Hypher + русские паттерны), NBSP-склейки, кавычки/тире/символы/числа/даты/валюта/дроби, ёфикатор, пользовательские замены, live-режим, обработка вставки, пресеты, локализация (ru/en/be).
+- **Ключевые возможности:** мягкие переносы (Hypher + русские паттерны), NBSP-склейки, кавычки/тире/символы/числа/даты/валюта/дроби, ёфикатор, пользовательские замены, live-режим, обработка вставки, пресеты, локализация (ru, en, be, uk, de, zh-CN, fr).
 - **Зависимости рантайма:** отсутствуют (vendor `src/vendor/hypher`, паттерны в `src/patterns`).
-- **Тесты:** Vitest (`tests/**/*.test.ts`, `newtests/**/*.test.ts`), есть property/snapshot/real-notes/bench/fuzz-сценарии.
+- **Тесты:** Vitest (`tests/**/*.test.ts`), есть property/snapshot/real-notes/bench/fuzz-сценарии.
 
 ## Архитектура и границы ответственности
 
@@ -63,7 +63,7 @@ description: Навык для разработки, рефакторинга и
 - `src/defaults.ts` — `DEFAULT_SETTINGS` (контракт дефолтов и opt-in/opt-out поведения).
 - `src/dictionaries.ts` — загрузка `yo.json` через `vault.adapter`.
 - `src/hyphenator.ts`, `src/vendor/hypher/*`, `src/patterns/*` — движок переносов и паттерны.
-- `src/i18n/index.ts`, `locales/{ru,en,be}.json` — локализация (`t`, загрузка/override из папки плагина).
+- `src/i18n/index.ts`, `locales/{ru,en,be,uk,de,zh-CN,fr}.json` — локализация (`t`, загрузка/override из папки плагина).
 
 ## Потоки выполнения
 - **Команды редактора:** `applyTypography(host, editor, mode)` → `processTypographText(..., { mode })` → preview (кроме `hyphens-only`/отключённого) → замена в редакторе.
@@ -81,7 +81,7 @@ description: Навык для разработки, рефакторинга и
    - Указать `name` (для статистики/preview), `enabledKey` или `alwaysOn`.
    - **Выбрать корректную позицию**: порядок влияет на результат (NBSP/кавычки/тире/числа/очистка пробелов и т.д.).
 3. **Настройки и типы:** обновить `src/types.ts` (`RushyfenSettings`, при необходимости `TransformToggleKey`) и `src/defaults.ts`.
-4. **UI и i18n:** добавить тумблер/описание в `src/settings-tab.ts`, ключи в `locales/ru.json`, `locales/en.json`, `locales/be.json`.
+4. **UI и i18n:** добавить тумблер/описание в `src/settings-tab.ts`, ключи в `locales/ru.json` и во все остальные `locales/*.json` (наборы ключей должны совпадать).
 5. **Интеграция:** при необходимости учесть режимы (`core/settings.ts` использует ключи пайплайна автоматически для toggle-правил) и особые потоки (live/paste).
 6. **Тесты:** добавить unit-тесты transform, обновить/добавить интеграционные сценарии, проверить отсутствие регрессий.
 
@@ -103,9 +103,10 @@ description: Навык для разработки, рефакторинга и
 ## Команды разработки и проверки
 ```bash
 npm install
+npm run lint         # oxlint
 npm run dev          # watch build
 npm run build        # tsc + production bundle
-npm test             # vitest run (tests + newtests)
+npm test             # vitest run (tests)
 npm run test:watch
 npm run test:coverage
 npm run bench        # benchmarks
@@ -125,7 +126,7 @@ npm run fuzz         # fuzz protect/invariants
 - `src/settings-tab.ts`, `src/*-modal.ts`
 - `src/utils/`, `src/types.ts`, `src/defaults.ts`, `src/constants.ts`
 - `src/i18n/`, `locales/`, `data/`, `src/vendor/`, `src/patterns/`
-- `tests/`, `newtests/`, `scripts/`
+- `tests/`, `scripts/`
 
 ## Практические советы по рефакторингу
 - Сначала фиксируй поведение тестами/контрактами, затем меняй структуру.

@@ -10,12 +10,12 @@
 #   • порядок установки и проверки.
 #
 # Проверка окружения:
-#   node --version   # должно быть >= 18.0.0 (рекомендуется 20.x LTS)
+#   node --version   # должно быть >= 24.0.0 (рекомендуется 24 LTS)
 #   npm --version    # должно быть >= 9.0.0
 # ─────────────────────────────────────────────────────────────────────────
 
 # ─── Среда выполнения ────────────────────────────────────────────────────
-node >= 18.0.0
+node >= 24.0.0
 npm >= 9.0.0
 
 # ─── ОС ──────────────────────────────────────────────────────────────────
@@ -27,7 +27,9 @@ npm >= 9.0.0
 
 # ─── Системные утилиты ───────────────────────────────────────────────────
 # git — для клонирования и CI
-# Не требуется: Python, pip, make, gcc (всё через npm)
+# zip — для production-сборки; если zip нет, esbuild.config.mjs использует
+#       python3 -m zipfile (или python -m zipfile)
+# Не требуется: Python для сборки, pip, make, gcc (всё через npm)
 git >= 2.30
 
 # ─── Основные зависимости (устанавливаются через npm) ────────────────────
@@ -35,42 +37,46 @@ git >= 2.30
 # package-lock.json. Здесь — минимальные совместимые.
 #
 # runtime:
-#   hypher ^0.2.5              — расстановка мягких переносов
-#   hyphenation.ru ^0.2.0      — паттерны русского языка для Hypher
+#   нет npm-зависимостей. Hypher и русские паттерны переносов вендорены
+#   в src/vendor/hypher и src/patterns; словари лежат в data/.
 #
 # devDependencies:
-#   typescript ^4.7.4           — компилятор (tsc -noEmit для проверки)
-#   esbuild ^0.17.3             — сборщик main.js
+#   typescript 4.7.4            — компилятор (tsc -noEmit для проверки)
+#   esbuild ^0.28.2             — сборщик main.js и релизного zip
 #   obsidian latest             — типы Obsidian API
-#   tslib ^2.4.0                — runtime для esbuild с importHelpers
+#   tslib 2.4.0                 — runtime для esbuild с importHelpers
 #   builtin-modules 3.3.0       — список встроенных модулей Node (external в esbuild)
-#   @types/node ^20.0.0         — типы Node.js (нужны Vitest 2.x)
-#   vitest ^2.1.0               — test runner
-#   @vitest/ui ^2.1.0           — UI для отладки тестов
-#   @vitest/coverage-v8 ^2.1.0  — coverage через V8
+#   @types/node ^22.12.0        — типы Node.js для TypeScript
+#   vitest ^5.1.2               — test runner
+#   @vitest/ui ^5.1.2           — UI для отладки тестов
+#   @vitest/coverage-v8 ^5.1.2  — coverage через V8
 #   fast-check ^3.23.0          — property-based тесты
 #   tsx ^4.19.0                 — запуск .ts скриптов без сборки (fuzz)
+#   vite ^7.3.8                 — движок Vitest
+#   oxlint ^1.96.0              — линтер
 
 # ─── Установка ───────────────────────────────────────────────────────────
 # npm install
 #
 # Проверка окружения после установки:
+#   npm run lint        # oxlint
 #   npm run build       # tsc --noEmit && esbuild production
-#   npm test            # ~540 unit + snapshot тестов
+#   npm test            # unit + snapshot тесты (на 2.3.4 — 779 тестов)
 #   npm run test:coverage
-#   npm run fuzz        # 2000 fuzz-проверок
+#   npm run fuzz        # 1000 fuzz-проверок, большой текст 100 КБ
 #   npm run bench       # performance benchmarks
 
 # ─── CI / GitHub Actions ─────────────────────────────────────────────────
-# GitHub Actions использует actions/setup-node@v4 с node-version: '20'.
+# GitHub Actions использует actions/setup-node@v4 с node-version-file: '.nvmrc'
+# (сейчас Node 24).
 # Файлы:
-#   .github/workflows/ci.yml     — push/PR: build + test + fuzz(200)
-#   .github/workflows/fuzz.yml   — еженедельно + workflow_dispatch: fuzz(5000)
-#   .github/workflows/release.yml — теги v*: build + GitHub Release
+#   .github/workflows/ci.yml      — push/PR: lint + build + test + fuzz(200)
+#   .github/workflows/fuzz.yml    — еженедельно + workflow_dispatch: fuzz(5000)
+#   .github/workflows/release.yml — теги 1.1.1: build + GitHub Release
 
 # ─── Заметки ─────────────────────────────────────────────────────────────
 # • Пакеты @types/hypher и @types/hyphenation.ru НЕ требуются —
-#   типы для них объявлены локально в hypher.d.ts (см. комментарий в файле).
+#   типы объявлены локально в src/vendor/hypher.
 # • Для запуска fuzz нужен tsx (включён в devDependencies).
 # • Для сборки релиза требуется tsc (TypeScript) — устанавливается через npm.
 
@@ -82,4 +88,4 @@ git >= 2.30
 
 # ─── Проверка версий ─────────────────────────────────────────────────────
 # Быстрая проверка, что окружение соответствует:
-#   node -e "const v=process.versions.node.split('.').map(Number); if (v[0]<18) { console.error('Node >= 18 required, got ' + process.versions.node); process.exit(1); } console.log('Node OK:', process.versions.node);"
+#   node -e "const v=process.versions.node.split('.').map(Number); if (v[0]<24) { console.error('Node >= 24 required, got ' + process.versions.node); process.exit(1); } console.log('Node OK:', process.versions.node);"
