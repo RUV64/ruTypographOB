@@ -1,4 +1,5 @@
 {
+	"commands.whatsNew": "Neuigkeiten anzeigen",
 	"commands.typographFolder": "Ordner typografieren…",
 	"commands.rollbackBatch": "Откатить последнюю обработку папки",
 	"commands.applyHyphens": "Weiche Trennzeichen einfügen",
@@ -216,6 +217,10 @@
 	"settings.advanced.preview.name": "Vorschau anzeigen",
 	"settings.advanced.preview.desc": "Vor dem Anwenden einen Dialog mit Zählern und Diff anzeigen.",
 
+	"whatsNew.title": "Neu in Version {version}",
+	"whatsNew.intro": "Das Plugin wurde aktualisiert. Das Wichtigste:",
+	"whatsNew.changelog": "Vollständiges Änderungsprotokoll",
+	"whatsNew.ok": "Verstanden",
 	"welcome.title": "Willkommen bei ruTypographOB",
 	"welcome.intro": "Das Plugin wendet automatisch Typografie auf russischen Text an: Anführungszeichen, geschützte Leerzeichen, weiche Trennzeichen, Gedankenstriche, Zahlen, Währung und mehr.",
 	"welcome.quickStartTitle": "Schnellstart",

@@ -1,4 +1,5 @@
 {
+	"commands.whatsNew": "Показати, що нового",
 	"commands.typographFolder": "Типографіка папки…",
 	"commands.rollbackBatch": "Откатить последнюю обработку папки",
 	"commands.applyHyphens": "Розставити переноси",
@@ -216,6 +217,10 @@
 	"settings.advanced.preview.name": "Показувати прев'ю",
 	"settings.advanced.preview.desc": "Перед застосуванням — модальне вікно з лічильником і diff.",
 
+	"whatsNew.title": "Що нового у версії {version}",
+	"whatsNew.intro": "Плагін оновлено. Коротко про головне:",
+	"whatsNew.changelog": "Повний список змін",
+	"whatsNew.ok": "Зрозуміло",
 	"welcome.title": "Ласкаво просимо до ruTypographOB",
 	"welcome.intro": "Плагін автоматично застосовує типографіку до українського тексту: лапки, нерозривні пробіли, м'які переноси, тире, числа, валюту та інше.",
 	"welcome.quickStartTitle": "Швидкий старт",

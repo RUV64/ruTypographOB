@@ -1,4 +1,5 @@
 {
+	"commands.whatsNew": "Afficher les nouveautés",
 	"commands.typographFolder": "Typographier le dossier…",
 	"commands.rollbackBatch": "Откатить последнюю обработку папки",
 	"commands.applyHyphens": "Insérer des traits d'union conditionnels",
@@ -216,6 +217,10 @@
 	"settings.advanced.preview.name": "Afficher l'aperçu",
 	"settings.advanced.preview.desc": "Afficher une fenêtre avec compteurs et diff avant l'application.",
 
+	"whatsNew.title": "Nouveautés de la version {version}",
+	"whatsNew.intro": "Le plugin a été mis à jour. L’essentiel :",
+	"whatsNew.changelog": "Journal des modifications complet",
+	"whatsNew.ok": "Compris",
 	"welcome.title": "Bienvenue dans ruTypographOB",
 	"welcome.intro": "Le plugin applique automatiquement la typographie au texte russe : guillemets, espaces insécables, traits d'union conditionnels, tirets, nombres, devises et plus encore.",
 	"welcome.quickStartTitle": "Démarrage rapide",

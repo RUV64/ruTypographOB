@@ -1,4 +1,5 @@
 {
+	"commands.whatsNew": "Show what's new",
 	"commands.typographFolder": "Typograph folder…",
 	"commands.rollbackBatch": "Roll back last folder run",
 	"commands.applyHyphens": "Insert soft hyphens",
@@ -216,6 +217,10 @@
 	"settings.advanced.preview.name": "Show preview",
 	"settings.advanced.preview.desc": "Show modal with counters and diff before applying.",
 
+	"whatsNew.title": "What's new in version {version}",
+	"whatsNew.intro": "The plugin has been updated. Here are the highlights:",
+	"whatsNew.changelog": "Full changelog",
+	"whatsNew.ok": "Got it",
 	"welcome.title": "Welcome to ruTypographOB",
 	"welcome.intro": "The plugin automatically applies typography to Russian text: quotes, non-breaking spaces, soft hyphens, dashes, numbers, currency and more.",
 	"welcome.quickStartTitle": "Quick start",

@@ -32,6 +32,7 @@ import { yoDictionaryUrl } from './src/constants';
 import { processTypographText } from './src/core/processor';
 import { computeProtectedLines } from './src/live-protect';
 import { WelcomeModal } from './src/welcome-modal';
+import { WhatsNewModal } from './src/whats-new-modal';
 import { resolveLocale, setLocale, t } from './src/i18n';
 
 /**
@@ -138,6 +139,11 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			name: t('commands.toggleLiveMode'),
 			callback: () => { void this.toggleLiveMode(); }
 		});
+		this.addCommand({
+			id: 'show-whats-new',
+			name: t('commands.whatsNew'),
+			callback: () => this.openWhatsNew()
+		});
 
 		// ─── 4. Статус-бар ──────────────────────────────────────────────
 		this.statusBarEl = this.addStatusBarItem();
@@ -175,18 +181,22 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		// ─── 8. Вкладка настроек ────────────────────────────────────────
 		this.addSettingTab(new RushyfenSettingTab(this.app, this));
 
-		// ─── 9. Welcome-модалка ─────────────────────────────────────────
-		// Показывается один раз. setTimeout 500 мс — чтобы Obsidian успел
-		// инициализировать workspace (иначе getActiveViewOfType в кнопке
-		// «Открыть настройки» может вернуть null).
+		// ─── 9. Welcome / «Что нового» ──────────────────────────────────
+		// Первый запуск — приветствие. После обновления — окно «Что нового»
+		// (один раз на версию: сравниваем lastSeenVersion с manifest.version).
+		// setTimeout 500 мс — чтобы Obsidian успел инициализировать workspace
+		// (иначе getActiveViewOfType в кнопке «Открыть настройки» вернёт null).
 		if (!this.settings.welcomeShown) {
 			window.setTimeout(() => {
 				new WelcomeModal(this.app, (opts) => {
 					this.settings.welcomeShown = true;
+					this.settings.lastSeenVersion = this.manifest.version;
 					void this.saveSettings();
 					if (opts.openSettings) this.openPluginSettings();
 				}).open();
 			}, 500);
+		} else if (this.settings.lastSeenVersion !== this.manifest.version) {
+			window.setTimeout(() => this.openWhatsNew(), 500);
 		}
 	}
 
@@ -283,6 +293,20 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		if (!setting) return;
 		setting.open();
 		setting.openTabById(this.manifest.id);
+	}
+
+	/**
+	 * Открывает окно «Что нового» для текущей версии. По закрытии (любым
+	 * способом) фиксируем версию, чтобы окно больше не показывалось само.
+	 */
+	openWhatsNew(): void {
+		const version = this.manifest.version;
+		new WhatsNewModal(this.app, version, () => {
+			if (this.settings.lastSeenVersion !== version) {
+				this.settings.lastSeenVersion = version;
+				void this.saveSettings();
+			}
+		}).open();
 	}
 
 	// ─── Live-режим ─────────────────────────────────────────────────────

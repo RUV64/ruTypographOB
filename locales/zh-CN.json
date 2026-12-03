@@ -1,4 +1,5 @@
 {
+	"commands.whatsNew": "查看新功能",
 	"commands.typographFolder": "对文件夹排版…",
 	"commands.rollbackBatch": "Откатить последнюю обработку папки",
 	"commands.applyHyphens": "插入软连字符",
@@ -216,6 +217,10 @@
 	"settings.advanced.preview.name": "显示预览",
 	"settings.advanced.preview.desc": "应用前显示带计数和差异的对话框。",
 
+	"whatsNew.title": "版本 {version} 的新功能",
+	"whatsNew.intro": "插件已更新。要点如下：",
+	"whatsNew.changelog": "完整更新日志",
+	"whatsNew.ok": "知道了",
 	"welcome.title": "欢迎使用 ruTypographOB",
 	"welcome.intro": "插件会自动为俄语文本应用排版：引号、不换行空格、软连字符、破折号、数字、货币等。",
 	"welcome.quickStartTitle": "快速开始",

@@ -119,5 +119,6 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	language: 'auto',
 
 	// ─── Welcome ────────────────────────────────────────────────────────
-	welcomeShown: false
+	welcomeShown: false,
+	lastSeenVersion: '',
 };

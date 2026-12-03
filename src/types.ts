@@ -125,6 +125,8 @@ export interface RushyfenSettings {
 
 	// ─── Welcome ────────────────────────────────────────────────────────
 	welcomeShown: boolean;
+	/** Версия, для которой пользователю уже показали «Что нового». */
+	lastSeenVersion: string;
 
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: boolean;
