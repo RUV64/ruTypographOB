@@ -16,7 +16,9 @@ import {
 import type RuTypographOBPlugin from '../main';
 import { yoDictionaryUrl } from './constants';
 import { t, detectLocale, nativeName, type LanguageSetting } from './i18n';
-import { ruleItemsForGroup, RULE_GROUP_ORDER, RULE_GROUP_HEADING_KEY } from './rules/ui';
+import { ruleItemsForGroup, rulesForGroup, RULE_GROUP_ORDER, RULE_GROUP_HEADING_KEY } from './rules/ui';
+import { RuleHelpModal } from './modals/rules-help';
+import type { RuleGroup } from './rules/types';
 import { getPresetValues } from './rules/presets';
 
 
@@ -54,6 +56,26 @@ export class RushyfenSettingTab extends PluginSettingTab {
 			type: 'group',
 			heading: t(headingKey),
 			items
+		});
+
+		// Группа правил со кнопкой «?» — открывает справку по правилам группы.
+		const groupWithHelp = (
+			headingKey: string,
+			ruleGroup: RuleGroup,
+			items: SettingGroupItem[]
+		): SettingDefinitionGroup => ({
+			type: 'group',
+			heading: t(headingKey),
+			items,
+			extraButtons: [
+				(btn) => {
+					btn.setIcon('help-circle');
+					btn.setTooltip(t('settings.rules.helpTooltip'));
+					btn.onClick(() => {
+						new RuleHelpModal(this.app, t(headingKey), rulesForGroup(ruleGroup)).open();
+					});
+				}
+			]
 		});
 
 		const statusText = (): string => {
@@ -104,7 +126,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 			},
 			// ─── Группы правил (генерируются из реестра) ────────────────
 			...RULE_GROUP_ORDER.map((g) =>
-				group(RULE_GROUP_HEADING_KEY[g], ruleItemsForGroup(g, this.plugin.settings))
+				groupWithHelp(RULE_GROUP_HEADING_KEY[g], g, ruleItemsForGroup(g, this.plugin.settings))
 			),
 			// ─── Ёфикатор ───────────────────────────────────────────────
 			group('settings.groups.yo', [

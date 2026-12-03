@@ -23,6 +23,7 @@
 	"statusBar.liveOff": "live OFF",
 	"statusBar.liveTooltip": "ruTypographOB：点击切换实时模式",
 
+	"settings.rules.helpTooltip": "规则说明",
 	"settings.title": "ruTypographOB 设置",
 	"settings.language.name": "界面语言",
 	"settings.language.desc": "「自动」— 跟随 Obsidian 的语言。",

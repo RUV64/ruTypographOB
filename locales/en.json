@@ -23,6 +23,7 @@
 	"statusBar.liveOff": "live OFF",
 	"statusBar.liveTooltip": "ruTypographOB: click to toggle live mode",
 
+	"settings.rules.helpTooltip": "Rule help",
 	"settings.title": "ruTypographOB settings",
 	"settings.language.name": "Interface language",
 	"settings.language.desc": "\"Auto\" — follow Obsidian language.",

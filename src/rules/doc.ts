@@ -6,6 +6,7 @@
  * tests/rules-doc.test.ts (обновление: npm run rules:doc).
  */
 import { RULES } from './registry';
+import { RULE_HELP_RU } from './help';
 import type { RuleGroup } from './types';
 
 const GROUP_LABELS: Record<RuleGroup, string> = {
@@ -34,8 +35,8 @@ export function buildRulesDoc(): string {
 		'',
 		'Порядок в таблице совпадает с порядком применения (пайплайн).',
 		'',
-		'| # | Правило | Группа | Риск | По умолчанию | Флаг | Опции |',
-		'| --- | --- | --- | --- | --- | --- | --- |'
+		'| # | Правило | Группа | Риск | По умолчанию | Флаг | Опции | Пояснение |',
+		'| --- | --- | --- | --- | --- | --- | --- | --- |'
 	];
 
 	RULES.forEach((rule, index) => {
@@ -45,9 +46,10 @@ export function buildRulesDoc(): string {
 		const options = (rule.options ?? [])
 			.map((o) => `\`${String(o.key)}\``)
 			.join(', ') || '—';
+		const help = (RULE_HELP_RU[rule.id] ?? '').replace(/\|/g, '\\|');
 		lines.push(
 			`| ${index + 1} | ${rule.name} | ${GROUP_LABELS[rule.group]} | ${RISK_LABELS[rule.risk]} | ` +
-			`${rule.defaultEnabled ? 'вкл' : 'выкл'} | ${flag} | ${options} |`
+			`${rule.defaultEnabled ? 'вкл' : 'выкл'} | ${flag} | ${options} | ${help} |`
 		);
 	});
 

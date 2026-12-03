@@ -11,7 +11,7 @@ import type { SettingDefinition } from 'obsidian';
 import type { RushyfenSettings } from '../types';
 import { t } from '../i18n';
 import { RULES } from './registry';
-import type { RuleGroup } from './types';
+import type { RuleDefinition, RuleGroup } from './types';
 
 /** Порядок групп в UI (совпадает с императивным display() до Фазы 2). */
 export const RULE_GROUP_ORDER: readonly RuleGroup[] = [
@@ -36,13 +36,18 @@ export const RULE_GROUP_HEADING_KEY: Record<RuleGroup, string> = {
  * Пропускаем служебные (`service`) и группу `yo`: у ёфикатора особые строки
  * с побочными эффектами (загрузка словаря, статус) — они рендерятся вручную.
  */
+export function rulesForGroup(group: RuleGroup): RuleDefinition[] {
+	return RULES
+		.map((rule, index) => ({ rule, index }))
+		.filter(({ rule }) => rule.group === group)
+		.sort((a, b) => (a.rule.uiOrder ?? a.index) - (b.rule.uiOrder ?? b.index))
+		.map(({ rule }) => rule);
+}
+
 export function ruleItemsForGroup(group: RuleGroup, _settings: RushyfenSettings): SettingDefinition[] {
 	if (group === 'service' || group === 'yo') return [];
 
-	const indexed = RULES
-		.map((rule, index) => ({ rule, index }))
-		.filter(({ rule }) => rule.group === group)
-		.sort((a, b) => (a.rule.uiOrder ?? a.index) - (b.rule.uiOrder ?? b.index));
+	const indexed = rulesForGroup(group).map((rule, index) => ({ rule, index }));
 
 	const visible = indexed.filter(({ rule }) => Boolean(rule.toggleKey ?? rule.enabledKey));
 

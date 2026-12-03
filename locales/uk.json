@@ -23,6 +23,7 @@
 	"statusBar.liveOff": "live OFF",
 	"statusBar.liveTooltip": "ruTypographOB: клацніть, щоб перемкнути live",
 
+	"settings.rules.helpTooltip": "Довідка щодо правил",
 	"settings.title": "Налаштування ruTypographOB",
 	"settings.language.name": "Мова інтерфейсу",
 	"settings.language.desc": "«Авто» — за мовою системи Obsidian.",
