@@ -121,4 +121,12 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	// ─── Welcome ────────────────────────────────────────────────────────
 	welcomeShown: false,
 	lastSeenVersion: '',
+
+	// Структурные правила (релиз 3.0): по умолчанию выключены общим свитчем,
+	// но сами правила включены — включение свитча активирует весь набор.
+	enableStructuralRules: false,
+	enableStructTrailingSpaces: true,
+	enableStructBlankLines: true,
+	enableStructFinalNewline: true,
+	enableStructHeadingPunctuation: true,
 };

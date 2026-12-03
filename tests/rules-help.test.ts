@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { RULES } from '../src/rules/registry';
+import { RULES, STRUCTURAL_RULES } from '../src/rules/registry';
 import { RULE_HELP_RU, RULE_HELP_EN, getRuleHelp, getHelpEntry } from '../src/rules/help';
 
 /**
@@ -26,7 +26,7 @@ describe('rules help', () => {
 	});
 
 	it('getHelpEntry: справка есть по каждому правилу (ru/en)', () => {
-		for (const rule of RULES) {
+		for (const rule of [...RULES, ...STRUCTURAL_RULES]) {
 			expect(getHelpEntry(rule.id, 'ru')?.summary, `${rule.id}: ru`).toBeTruthy();
 			expect(getHelpEntry(rule.id, 'en')?.summary, `${rule.id}: en`).toBeTruthy();
 		}

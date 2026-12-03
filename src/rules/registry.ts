@@ -36,6 +36,10 @@ import { cleanupSpaces } from '../transforms/spaces';
 import { extendedNbsp } from '../transforms/extended-nbsp';
 import { applyYo } from '../transforms/yo';
 import { applyCustomReplacements } from '../transforms/custom';
+import {
+	structuralTrailingSpaces, structuralBlankLines,
+	structuralFinalNewline, structuralHeadingPunctuation
+} from '../transforms/structural';
 
 // Префиксы ключей локализации (совпадают с display-группами настроек).
 const SY = 'settings.symbols';
@@ -289,5 +293,40 @@ export const RULES: readonly RuleDefinition[] = [
 		defaultEnabled: false,
 		titleKey: 'settings.hyphens.noHeadings.name',
 		descriptionKey: 'settings.hyphens.noHeadings.desc'
+	}
+];
+
+/** Ключи локализации группы «Структура». */
+const ST = 'settings.structure';
+
+/**
+ * Структурные правила (релиз 3.0): отдельный проход после типографики,
+ * под общим выключателем `enableStructuralRules`. В PIPELINE не входят —
+ * их запускает процессор (см. src/core/processor.ts).
+ */
+export const STRUCTURAL_RULES: readonly RuleDefinition[] = [
+	{
+		id: 'structTrailingSpaces', name: 'Хвостовые пробелы', kind: 'structural',
+		transform: structuralTrailingSpaces,
+		group: 'structure', risk: 'safe', enabledKey: 'enableStructTrailingSpaces', defaultEnabled: true,
+		titleKey: `${ST}.trailingSpaces.name`, descriptionKey: `${ST}.trailingSpaces.desc`
+	},
+	{
+		id: 'structBlankLines', name: 'Пустые строки', kind: 'structural',
+		transform: structuralBlankLines,
+		group: 'structure', risk: 'moderate', enabledKey: 'enableStructBlankLines', defaultEnabled: true,
+		titleKey: `${ST}.blankLines.name`, descriptionKey: `${ST}.blankLines.desc`
+	},
+	{
+		id: 'structFinalNewline', name: 'Перевод строки в конце', kind: 'structural',
+		transform: structuralFinalNewline,
+		group: 'structure', risk: 'safe', enabledKey: 'enableStructFinalNewline', defaultEnabled: true,
+		titleKey: `${ST}.finalNewline.name`, descriptionKey: `${ST}.finalNewline.desc`
+	},
+	{
+		id: 'structHeadingPunctuation', name: 'Пунктуация в заголовке', kind: 'structural',
+		transform: structuralHeadingPunctuation,
+		group: 'structure', risk: 'safe', enabledKey: 'enableStructHeadingPunctuation', defaultEnabled: true,
+		titleKey: `${ST}.headingPunctuation.name`, descriptionKey: `${ST}.headingPunctuation.desc`
 	}
 ];

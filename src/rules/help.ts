@@ -76,7 +76,11 @@ export const RULE_HELP_RU: HelpMap = {
 	yo: 'Заменяет «е» на «ё» по словарю. Агрессивно: зависит от контекста. Пример: «еще» → «ещё».',
 	spaceCleanup: 'Убирает лишние пробелы, пробелы перед пунктуацией и после скобок.',
 	customReplacements: 'Ваши собственные правила замен и защит. Настраиваются тремя списками ниже.',
-	noHyphensInHeadings: 'Удаляет мягкие переносы из заголовков Markdown (ATX и Setext).'
+	noHyphensInHeadings: 'Удаляет мягкие переносы из заголовков Markdown (ATX и Setext).',
+	structTrailingSpaces: 'Удаляет пробелы и табы в конце строк — файлы остаются чистыми.',
+	structBlankLines: 'Заменяет идущие подряд пустые строки одной. Внутри блоков кода не трогает.',
+	structFinalNewline: 'Оставляет ровно один перевод строки в конце файла (частая норма git). Пример: текст без «\\n» в конце → текст с одним «\\n».',
+	structHeadingPunctuation: 'Убирает точку и подобную пунктуацию в конце заголовка. Пример: «Заголовок.» → «Заголовок».'
 };
 
 export const RULE_HELP_EN: HelpMap = {
@@ -117,7 +121,11 @@ export const RULE_HELP_EN: HelpMap = {
 	yo: 'Replaces “е” with “ё” using the dictionary. Aggressive: context-dependent.',
 	spaceCleanup: 'Removes extra spaces, spaces before punctuation and after brackets.',
 	customReplacements: 'Your own replacement and protection rules. Configured in the three lists below.',
-	noHyphensInHeadings: 'Removes soft hyphens from Markdown headings (ATX and Setext).'
+	noHyphensInHeadings: 'Removes soft hyphens from Markdown headings (ATX and Setext).',
+	structTrailingSpaces: 'Removes spaces and tabs at the end of lines — keeps files clean.',
+	structBlankLines: 'Collapses consecutive blank lines into one. Never touches code blocks.',
+	structFinalNewline: 'Keeps exactly one newline at the end of the file (a common git norm).',
+	structHeadingPunctuation: 'Removes a trailing period and similar punctuation from headings. Example: “Heading.” → “Heading”.'
 };
 
 /** Короткая справка по настройкам, которые не являются правилами. */
@@ -133,7 +141,8 @@ const SETTING_HELP_RU: HelpMap = {
 	'setting.live.triggers': 'Символы, после которых запускается обработка строки (пробел, знаки, скобки).',
 	'setting.paste.enable': 'Типографировать текст, вставленный из буфера обмена.',
 	'setting.advanced.format': 'Формат вставляемых символов: Unicode (\\u00A0, \\u00AD) или HTML (&nbsp;, &shy;). Для обычной работы — Unicode.',
-	'setting.advanced.preview': 'Показывать окно предпросмотра перед применением изменений.'
+	'setting.advanced.preview': 'Показывать окно предпросмотра перед применением изменений.',
+	'setting.structure.master': 'Общий выключатель структурных правил ниже. Пока он выключен — ни одно из них не выполняется.'
 };
 
 const SETTING_HELP_EN: HelpMap = {
@@ -148,7 +157,8 @@ const SETTING_HELP_EN: HelpMap = {
 	'setting.live.triggers': 'Characters that trigger line processing (space, punctuation, brackets).',
 	'setting.paste.enable': 'Typograph text pasted from the clipboard.',
 	'setting.advanced.format': 'Format of inserted characters: Unicode (\\u00A0, \\u00AD) or HTML (&nbsp;, &shy;). Use Unicode for normal work.',
-	'setting.advanced.preview': 'Show the preview window before applying changes.'
+	'setting.advanced.preview': 'Show the preview window before applying changes.',
+	'setting.structure.master': 'Master switch for the structural rules below. While off, none of them run.'
 };
 
 const MDN_RU = 'https://developer.mozilla.org/ru/docs/Web/JavaScript/Guide/Regular_expressions';

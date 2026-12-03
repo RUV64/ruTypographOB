@@ -6,7 +6,7 @@ import ukBundle from '../locales/uk.json';
 import deBundle from '../locales/de.json';
 import zhCNBundle from '../locales/zh-CN.json';
 import frBundle from '../locales/fr.json';
-import { RULES } from '../src/rules/registry';
+import { RULES, STRUCTURAL_RULES } from '../src/rules/registry';
 
 /**
  * Фаза 3 RFC 0001: у каждого правила есть ключи локализации.
@@ -19,6 +19,18 @@ describe('rules i18n', () => {
 		for (const rule of RULES) {
 			const keys = [rule.titleKey, rule.descriptionKey].filter(Boolean) as string[];
 			if (keys.length === 0) continue;
+			for (const [locale, bundle] of Object.entries(ALL)) {
+				for (const key of keys) {
+					expect((bundle as Record<string, string>)[key], `${rule.id}: ${locale}: ${key}`).toBeTruthy();
+				}
+			}
+		}
+	});
+
+	it('структурные правила тоже имеют ключи во всех локалях', () => {
+		for (const rule of STRUCTURAL_RULES) {
+			const keys = [rule.titleKey, rule.descriptionKey].filter(Boolean) as string[];
+			expect(keys.length, `${rule.id}: ключи заданы`).toBe(2);
 			for (const [locale, bundle] of Object.entries(ALL)) {
 				for (const key of keys) {
 					expect((bundle as Record<string, string>)[key], `${rule.id}: ${locale}: ${key}`).toBeTruthy();

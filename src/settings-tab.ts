@@ -19,7 +19,7 @@ import {
 import type RuTypographOBPlugin from '../main';
 import { yoDictionaryUrl } from './constants';
 import { t, detectLocale, getLocale, nativeName } from './i18n';
-import { ruleItemsForGroup, RULE_GROUP_ORDER, RULE_GROUP_HEADING_KEY, type RuleSettingDefinition } from './rules/ui';
+import { ruleItemsForGroup, structuralItems, RULE_GROUP_ORDER, RULE_GROUP_HEADING_KEY, type RuleSettingDefinition } from './rules/ui';
 import { HelpModal } from './modals/help';
 import { getHelpEntry } from './rules/help';
 import type { RuleGroup, PresetId } from './rules/types';
@@ -280,8 +280,57 @@ export class RushyfenSettingTab extends PluginSettingTab {
 					}
 				}, 'setting.advanced.format'),
 				toggle('showPreview', `${ad}.preview.name`, `${ad}.preview.desc`, 'setting.advanced.preview')
-			])
+			]),
+
+			// ─── Структура (релиз 3.0) ─────────────────────────────────
+			this.collapsibleGroup('structure', `${g}.structure`, this.structureGroupItems())
 		];
+	}
+
+	/** Элементы группы «Структура»: предупреждение о Linter, мастер-свитч, правила. */
+	private structureGroupItems(): SettingGroupItem[] {
+		const items: SettingGroupItem[] = [];
+
+		if (this.isLinterEnabled()) {
+			items.push({
+				name: t('settings.structure.linterTitle'),
+				desc: t('settings.structure.linterWarning')
+			});
+		}
+
+		items.push(this.withHelp({
+			name: t('settings.structure.master.name'),
+			desc: t('settings.structure.master.desc'),
+			render: (setting) => {
+				setting.addToggle((tg) => tg
+					.setValue(this.plugin.settings.enableStructuralRules)
+					.onChange((v) => {
+						this.plugin.settings.enableStructuralRules = v;
+						void this.plugin.saveSettings();
+						this.update();
+					}));
+			}
+		}, 'setting.structure.master'));
+
+		items.push(...structuralItems().map((item) => this.withHelp(item, item.helpId)));
+		return items;
+	}
+
+	/**
+	 * Включён ли Obsidian Linter. Плагины — недокументированный API,
+	 * поэтому проверяем аккуратно и не бросаем.
+	 */
+	private isLinterEnabled(): boolean {
+		try {
+			const plugins = (this.app as {
+				plugins?: { enabledPlugins?: Set<string>; getPlugin?(id: string): unknown };
+			}).plugins;
+			if (!plugins) return false;
+			if (plugins.enabledPlugins?.has('obsidian-linter')) return true;
+			return Boolean(plugins.getPlugin?.('obsidian-linter'));
+		} catch {
+			return false;
+		}
 	}
 
 	/**

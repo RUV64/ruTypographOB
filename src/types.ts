@@ -128,6 +128,14 @@ export interface RushyfenSettings {
 	/** Версия, для которой пользователю уже показали «Что нового». */
 	lastSeenVersion: string;
 
+	// ─── Структурные правила (релиз 3.0) ────────────────────────────────
+	/** Общий выключатель структурных правил. */
+	enableStructuralRules: boolean;
+	enableStructTrailingSpaces: boolean;
+	enableStructBlankLines: boolean;
+	enableStructFinalNewline: boolean;
+	enableStructHeadingPunctuation: boolean;
+
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: boolean;
 
@@ -231,4 +239,8 @@ export type TransformToggleKey =
 	| 'enableMillionsNbsp' | 'enablePhones'
 	| 'enableRomanNumerals' | 'enableWordRepeats' | 'enableForceSpaces'
 	| 'enableNumberAnyWord' | 'enableSentenceEndNbsp' | 'enableCommaBeforeConj'
-	| 'enableNormalizeNbsp' | 'enableShortWordsJoin';
+	| 'enableNormalizeNbsp' | 'enableShortWordsJoin'
+	// Структурные правила (релиз 3.0, отдельный проход)
+	| 'enableStructuralRules'
+	| 'enableStructTrailingSpaces' | 'enableStructBlankLines'
+	| 'enableStructFinalNewline' | 'enableStructHeadingPunctuation';
