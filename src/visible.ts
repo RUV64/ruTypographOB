@@ -9,9 +9,7 @@
  *
  * Чистая функция без зависимостей — используется и в UI, и в тестах.
  */
-
-const NBSP = '\u00A0';
-const SHY = '\u00AD';
+import { NBSP, SHY } from './constants';
 
 export function visualizeInvisibles(text: string): string {
 	return text.split(NBSP).join('␣').split(SHY).join('¬');

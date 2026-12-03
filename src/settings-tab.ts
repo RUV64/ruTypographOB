@@ -18,12 +18,13 @@ import {
 } from 'obsidian';
 import type RuTypographOBPlugin from '../main';
 import { yoDictionaryUrl } from './constants';
-import { t, detectLocale, getLocale, nativeName, type LanguageSetting } from './i18n';
+import { t, detectLocale, getLocale, nativeName } from './i18n';
 import { ruleItemsForGroup, RULE_GROUP_ORDER, RULE_GROUP_HEADING_KEY, type RuleSettingDefinition } from './rules/ui';
 import { HelpModal } from './modals/help';
 import { getHelpEntry } from './rules/help';
 import type { RuleGroup } from './rules/types';
 import { getPresetValues } from './rules/presets';
+import { isLanguageSetting } from './utils/validation';
 
 
 /** Пресеты настроек (id + ключи локализации). */
@@ -51,8 +52,9 @@ export class RushyfenSettingTab extends PluginSettingTab {
 	}
 
 	/**
-	 * Декларативные настройки (Obsidian 1.13+). Нужны для поиска настроек.
-	 * На Obsidian < 1.13 рендерится display(); на 1.13+ display() пропускается.
+	 * Декларативные настройки (Obsidian 1.13+): Obsidian сам рендерит контролы,
+	 * сохраняет значения и индексирует их в поиске. `display()` не используется
+	 * (minAppVersion = 1.13.0).
 	 */
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		this.ensureHelpDelegation();
@@ -94,7 +96,8 @@ export class RushyfenSettingTab extends PluginSettingTab {
 						.addOption('fr', t('settings.language.fr'))
 						.setValue(this.plugin.settings.language)
 						.onChange((v) => {
-							this.plugin.settings.language = v as LanguageSetting;
+							if (!isLanguageSetting(v)) return;
+							this.plugin.settings.language = v;
 							void this.plugin.saveSettings()
 								.then(() => this.plugin.refreshLocale())
 								.then(() => this.update());

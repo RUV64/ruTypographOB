@@ -102,12 +102,14 @@ export function parseLegacyReplacements(text: string): ParsedRule[] {
 		}
 		if (!left) continue;
 
-		const match = left.match(/^\/(.*)\/([gimsuy]*)$/);
-		if (match) {
-			rules.push({ kind: 'regex', source: match[1], flags: match[2] || 'g', replacement: right });
-		} else if (left.startsWith('/')) {
-			// Начинается со слэша, но не валидная регулярка — пропускаем (как в v1).
-			continue;
+		if (left.startsWith('/')) {
+			// `/шаблон/флаги` — разбираем по ПОСЛЕДНЕМУ слэшу (flags после него).
+			const lastSlash = left.lastIndexOf('/');
+			const source = lastSlash > 0 ? left.slice(1, lastSlash) : '';
+			const flags = lastSlash > 0 ? left.slice(lastSlash + 1) : '';
+			// Не валидная регулярка — пропускаем (как в v1).
+			if (!source || !/^[gimsuy]*$/.test(flags)) continue;
+			rules.push({ kind: 'regex', source, flags: flags || 'g', replacement: right });
 		} else {
 			rules.push({ kind: 'plain', source: left, flags: 'g', replacement: right });
 		}

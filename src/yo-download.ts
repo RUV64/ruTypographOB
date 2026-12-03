@@ -12,6 +12,7 @@
  */
 import { App, requestUrl, normalizePath } from 'obsidian';
 import { parseYoDictionary } from './dictionaries';
+import { errorMessage } from './utils/errors';
 
 /** Результат загрузки словаря из сети. */
 export interface YoDownloadResult {
@@ -79,7 +80,7 @@ export async function downloadYoDictionary(
 		const response = await requestUrl({ url, method: 'GET' });
 		raw = response.text;
 	} catch (e) {
-		return fail(`не удалось скачать — ${(e as Error).message || 'сеть недоступна'}`);
+		return fail(`не удалось скачать — ${errorMessage(e) || 'сеть недоступна'}`);
 	}
 
 	const { dict, error } = parseYoDictionary(raw);
@@ -104,7 +105,7 @@ export async function downloadYoDictionary(
 		} catch { /* папка уже существует */ }
 		await app.vault.adapter.write(path, raw);
 	} catch (e) {
-		return fail(`не удалось сохранить файл — ${(e as Error).message}`);
+		return fail(`не удалось сохранить файл — ${errorMessage(e)}`);
 	}
 
 	return { ok: true, count, bytes: raw.length, path, error: null };

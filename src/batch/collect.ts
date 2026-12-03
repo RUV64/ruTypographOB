@@ -6,14 +6,21 @@
 
 /** Преобразует маску (`templates/**`) в RegExp. */
 export function maskToRegExp(mask: string): RegExp {
-	const escaped = mask
-		.trim()
-		.replace(/[.+^${}()|[\]\\]/g, '\\$&')
-		// Двойная звёздочка — «любые пути», одиночная — «в пределах сегмента».
-		.replace(/\*\*/g, '__DOUBLESTAR__')
-		.replace(/\*/g, '[^/]*')
-		.replace(/__DOUBLESTAR__/g, '.*');
-	return new RegExp(`^${escaped}$`);
+	const escaped = mask.trim().replace(/[.+^${}()|[\]\\]/g, '\\$&');
+	// `**` — «любые пути», `*` — «в пределах сегмента». Разбираем одним проходом,
+	// без placeholder-трюка (иначе маска могла бы «сломать» его подстрокой).
+	let source = '';
+	for (let i = 0; i < escaped.length; i++) {
+		if (escaped[i] !== '*') {
+			source += escaped[i];
+		} else if (escaped[i + 1] === '*') {
+			source += '.*';
+			i++;
+		} else {
+			source += '[^/]*';
+		}
+	}
+	return new RegExp(`^${source}$`);
 }
 
 /** Маски из многострочной строки настроек. */

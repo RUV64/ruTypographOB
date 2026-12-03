@@ -10,6 +10,7 @@ import { App, TFile } from 'obsidian';
 import type { TypographyMode } from '../core/settings';
 import { collectMarkdownPaths, parseExcludes } from './collect';
 import { pruneManifests, writeBackup, writeManifest } from './manifest';
+import { errorMessage } from '../utils/errors';
 import { sha256 } from './rollback';
 import type { BatchFileResult, BatchManifest, BatchReport, FolderBatchOptions, ManifestFile } from './types';
 
@@ -69,7 +70,7 @@ export async function runFolderBatch(
 		try {
 			before = await app.vault.read(file);
 		} catch (e) {
-			results.push({ path, changed: false, count: 0, error: (e as Error).message });
+			results.push({ path, changed: false, count: 0, error: errorMessage(e) });
 			continue;
 		}
 
@@ -85,7 +86,7 @@ export async function runFolderBatch(
 			after = processed.text;
 			count = processed.count;
 		} catch (e) {
-			results.push({ path, changed: false, count: 0, error: (e as Error).message });
+			results.push({ path, changed: false, count: 0, error: errorMessage(e) });
 			continue;
 		}
 
@@ -99,7 +100,7 @@ export async function runFolderBatch(
 				if (options.backups) writeBackup(id, path, before, hooks.backupRoot);
 				await app.vault.modify(file, after);
 			} catch (e) {
-				results.push({ path, changed: false, count: 0, error: (e as Error).message });
+				results.push({ path, changed: false, count: 0, error: errorMessage(e) });
 				continue;
 			}
 		}

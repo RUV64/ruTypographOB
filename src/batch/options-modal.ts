@@ -4,8 +4,8 @@
  */
 import { App, Modal, Setting } from 'obsidian';
 import { t } from '../i18n';
-import type { TypographyMode } from '../core/settings';
 import type { FolderBatchOptions } from './types';
+import { isTypographyMode } from '../utils/validation';
 
 export class FolderBatchOptionsModal extends Modal {
 	private options: FolderBatchOptions;
@@ -36,7 +36,7 @@ export class FolderBatchOptionsModal extends Modal {
 				.addOption('typography-only', t('batch.options.mode.typographyOnly'))
 				.addOption('hyphens-only', t('batch.options.mode.hyphensOnly'))
 				.setValue(this.options.mode)
-				.onChange((value) => { this.options.mode = value as TypographyMode; }));
+				.onChange((value) => { if (isTypographyMode(value)) this.options.mode = value; }));
 
 		const toggle = (nameKey: string, key: 'recursive' | 'onlyChanged' | 'backups' | 'skipFrontmatterOff'): void => {
 			new Setting(contentEl)

@@ -17,6 +17,7 @@
  */
 import { App, normalizePath } from 'obsidian';
 import type { YoDictionary, YoDictionaryStatus } from './types';
+import { errorMessage } from './utils/errors';
 
 /** Результат загрузки словаря: сам словарь + статус для UI. */
 export interface YoLoadResult {
@@ -51,7 +52,7 @@ export function parseYoDictionary(raw: string): ParsedDictionary {
 		// при сохранении UTF-8. JSON.parse на нём падает.
 		data = JSON.parse(raw.replace(/^\uFEFF/, '').trim());
 	} catch (e) {
-		return { dict: new Map(), error: `некорректный JSON — ${(e as Error).message}` };
+		return { dict: new Map(), error: `некорректный JSON — ${errorMessage(e)}` };
 	}
 
 	// Проверка: должен быть объект (не массив, не примитив).
