@@ -5,6 +5,7 @@
 	"commands.removeAllTypography": "移除所有排版符号",
 	"commands.toggleLiveMode": "切换实时模式",
 
+	"notices.customMigrated": "ruTypographOB：自定义规则已迁移到新格式",
 	"notices.changesNotFound": "ruTypographOB：未找到更改。",
 	"notices.applied": "ruTypographOB：已应用 {count} 处替换。",
 	"notices.noSymbols": "ruTypographOB：未找到排版符号。",
@@ -163,6 +164,12 @@
 
 	"settings.advanced.customReplacements.name": "自定义替换",
 	"settings.advanced.customReplacements.desc": "应用下方文本框中的规则。",
+	"settings.advanced.protected.name": "不排版（保护）",
+	"settings.advanced.protected.desc": "每行一个短语——排版不会改动它们。",
+	"settings.advanced.protected.placeholder": "所有人\nГОСТ",
+	"settings.advanced.yoWords.name": "自定义 ё 词",
+	"settings.advanced.yoWords.desc": "每行一对：“含 е 的形式 -> 含 ё 的形式”。",
+	"settings.advanced.yoWords.placeholder": "елка -> ёлка",
 	"settings.advanced.rules.name": "替换规则",
 	"settings.advanced.rules.desc": "每行一条：regex/plain/!保护/ё-词/注释。",
 	"settings.advanced.rules.placeholder": "/\\b(т\\.е\\.)\\b/gi|то есть\nслово1|слово2\n!все люди\nёлка",

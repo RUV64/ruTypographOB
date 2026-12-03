@@ -5,6 +5,7 @@
 	"commands.removeAllTypography": "Alle typografischen Symbole entfernen",
 	"commands.toggleLiveMode": "Live-Modus umschalten",
 
+	"notices.customMigrated": "ruTypographOB: Benutzerregeln in das neue Format übernommen",
 	"notices.changesNotFound": "ruTypographOB: Keine Änderungen gefunden.",
 	"notices.applied": "ruTypographOB: {count} Ersetzungen vorgenommen.",
 	"notices.noSymbols": "ruTypographOB: Keine typografischen Symbole gefunden.",
@@ -163,6 +164,12 @@
 
 	"settings.advanced.customReplacements.name": "Eigene Ersetzungen",
 	"settings.advanced.customReplacements.desc": "Regeln aus dem Textfeld unten anwenden.",
+	"settings.advanced.protected.name": "Nicht typografieren (Schutz)",
+	"settings.advanced.protected.desc": "Eine Phrase pro Zeile — die Typografie lässt sie unberührt.",
+	"settings.advanced.protected.placeholder": "alle Leute\nGOST",
+	"settings.advanced.yoWords.name": "Eigene ё-Wörter",
+	"settings.advanced.yoWords.desc": "Ein Paar pro Zeile: „Form mit е -> Form mit ё“.",
+	"settings.advanced.yoWords.placeholder": "елка -> ёлка",
 	"settings.advanced.rules.name": "Ersetzungsregeln",
 	"settings.advanced.rules.desc": "Eine pro Zeile: regex/plain/!schützen/ё-Wort/Kommentar.",
 	"settings.advanced.rules.placeholder": "/\\bth\\.e\\.\\b/gi|that is\nwort1|wort2\n!geschützter Text\nёлка",

@@ -164,6 +164,16 @@ function buildEffectiveDict(ctx: TransformContext): YoDictionary {
 		const eWord = trimmed.replace(/[ёЁ]/g, 'е').toLowerCase();
 		dict.set(eWord, trimmed);
 	}
+	// Новая секция «Свои ё-слова»: `елка -> ёлка` (по строке).
+	for (const line of (ctx.settings.yoWordsText || '').split('\n')) {
+		const trimmed = line.trim();
+		if (!trimmed || trimmed.startsWith('#')) continue;
+		const arrow = trimmed.indexOf('->');
+		if (arrow < 0) continue;
+		const wrong = trimmed.slice(0, arrow).trim().toLowerCase();
+		const right = trimmed.slice(arrow + 2).trim();
+		if (wrong && right) dict.set(wrong, right);
+	}
 	return dict;
 }
 

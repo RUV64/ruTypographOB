@@ -5,6 +5,7 @@
 	"commands.removeAllTypography": "Прибрати всі типографські символи",
 	"commands.toggleLiveMode": "Увімкнути/вимкнути live-режим",
 
+	"notices.customMigrated": "ruTypographOB: користувацькі правила перенесено у новий формат",
 	"notices.changesNotFound": "ruTypographOB: Змін не знайдено.",
 	"notices.applied": "ruTypographOB: застосовано замін: {count}.",
 	"notices.noSymbols": "ruTypographOB: Типографських символів не знайдено.",
@@ -163,6 +164,12 @@
 
 	"settings.advanced.customReplacements.name": "Власні заміни",
 	"settings.advanced.customReplacements.desc": "Застосовувати правила з текстового поля нижче.",
+	"settings.advanced.protected.name": "Не типографувати (захист)",
+	"settings.advanced.protected.desc": "По одній фразі в рядку — типографіка їх не торкнеться.",
+	"settings.advanced.protected.placeholder": "усі люди\nГОСТ",
+	"settings.advanced.yoWords.name": "Свої ё-слова",
+	"settings.advanced.yoWords.desc": "По одній парі в рядку: «форма з е -> форма з ё».",
+	"settings.advanced.yoWords.placeholder": "елка -> ёлка",
 	"settings.advanced.rules.name": "Правила замін",
 	"settings.advanced.rules.desc": "Кожне з нового рядка: regex/plain/!захист/ё-слово/коментар.",
 	"settings.advanced.rules.placeholder": "/\\b(т\\.е\\.)\\b/gi|тобто\nслово1|слово2\n!усі люди\nёлка",

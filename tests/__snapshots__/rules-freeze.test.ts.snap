@@ -48,6 +48,7 @@ exports[`freeze: DEFAULT_SETTINGS > значения enable-флагов 1`] = `
 exports[`freeze: DEFAULT_SETTINGS > полный набор ключей 1`] = `
 [
   "customReplacements",
+  "customRulesText",
   "enableAddressParts",
   "enableApostrophe",
   "enableArrows",
@@ -91,12 +92,14 @@ exports[`freeze: DEFAULT_SETTINGS > полный набор ключей 1`] = `
   "language",
   "liveTriggerChars",
   "minWordLength",
+  "protectedPhrasesText",
   "showPreview",
   "useUnicodeEntities",
   "welcomeShown",
   "yoDictionaryDownloadedAt",
   "yoDictionaryPath",
   "yoDictionaryUrl",
+  "yoWordsText",
 ]
 `;
 

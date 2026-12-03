@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import * as T from '../src/transforms';
-import { run, NBSP } from './_helpers';
+import { run, settings, NBSP } from './_helpers';
 
 describe('symbols — остаточное', () => {
 	it('normalizeNbsp: NBSP → пробел', () => {
@@ -13,15 +13,16 @@ describe('symbols — остаточное', () => {
 });
 
 describe('custom — catch при невалидной регулярке', () => {
-	it('невалидная регулярка — Notice + console.error', () => {
-		const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-		const r = run(T.applyCustomReplacements, 'a', {
-			enableCustomReplacements: true,
-			customReplacements: '/(/g|b'
-		});
+	it('невалидная регулярка → onError, без изменений', () => {
+		const onError = vi.fn();
+		const r = T.applyCustomReplacements('a', {
+			settings: settings({ enableCustomReplacements: true, customReplacements: '/(/g|b' }),
+			hypher: null as any,
+			yoDictionary: new Map(),
+			onError
+		} as any);
 		expect(r.text).toBe('a');
-		expect(spy).toHaveBeenCalled();
-		spy.mockRestore();
+		expect(onError).toHaveBeenCalled();
 	});
 });
 

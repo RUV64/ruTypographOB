@@ -240,10 +240,29 @@ export class RushyfenSettingTab extends PluginSettingTab {
 					desc: t(`${ad}.rules.desc`),
 					control: {
 						type: 'textarea',
-						key: 'customReplacements',
+						key: 'customRulesText',
 						rows: 6,
-						placeholder: t(`${ad}.rules.placeholder`),
-						disabled: () => !this.plugin.settings.enableCustomReplacements
+						placeholder: t(`${ad}.rules.placeholder`)
+					}
+				},
+				{
+					name: t(`${ad}.protected.name`),
+					desc: t(`${ad}.protected.desc`),
+					control: {
+						type: 'textarea',
+						key: 'protectedPhrasesText',
+						rows: 4,
+						placeholder: t(`${ad}.protected.placeholder`)
+					}
+				},
+				{
+					name: t(`${ad}.yoWords.name`),
+					desc: t(`${ad}.yoWords.desc`),
+					control: {
+						type: 'textarea',
+						key: 'yoWordsText',
+						rows: 4,
+						placeholder: t(`${ad}.yoWords.placeholder`)
 					}
 				},
 				{

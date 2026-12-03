@@ -86,6 +86,9 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	// ─── Дополнительно ──────────────────────────────────────────────────
 	enableCustomReplacements: false,
 	customReplacements: '',
+	customRulesText: '',
+	protectedPhrasesText: '',
+	yoWordsText: '',
 	useUnicodeEntities: true,
 	showPreview: true,
 	yoDictionaryPath: '',

@@ -22,6 +22,7 @@ import { createHypher } from './src/hyphenator';
 import { RushyfenSettingTab } from './src/settings-tab';
 import { applyTypography, removeAllTypography, TypographerHost } from './src/typography';
 import { loadYoDictionary } from './src/dictionaries';
+import { migrateLegacy } from './src/transforms/custom-legacy';
 import { getBuiltinYoDictionary, BUILTIN_YO_COUNT, BUILTIN_YO_SHA256 } from './src/yo-builtin';
 import { downloadYoDictionary as fetchYoDictionary } from './src/yo-download';
 import { yoDictionaryUrl } from './src/constants';
@@ -84,6 +85,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	async onload() {
 		// ─── 1. Настройки и локали ──────────────────────────────────────
 		await this.loadSettings();
+		await this.migrateCustomReplacements();
 		// Локали скомпилированы в main.js (см. src/i18n) — остаётся
 		// только выбрать язык по настройке.
 		setLocale(resolveLocale(this.settings.language));
@@ -545,6 +547,28 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		// значения из data.json.
 		const stored = (await this.loadData()) as Partial<RushyfenSettings> | null;
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, stored ?? {});
+	}
+
+	/**
+	 * Однократная миграция устаревшего формата пользовательских замен
+	 * в три новые секции (Фаза 2c). Старая строка сохраняется для отката.
+	 */
+	private async migrateCustomReplacements(): Promise<void> {
+		const s = this.settings;
+		const hasNew = Boolean(
+			(s.customRulesText || '').trim() ||
+			(s.protectedPhrasesText || '').trim() ||
+			(s.yoWordsText || '').trim()
+		);
+		const legacy = (s.customReplacements || '').trim();
+		if (hasNew || !legacy) return;
+
+		const migrated = migrateLegacy(legacy);
+		s.customRulesText = migrated.rulesText;
+		s.protectedPhrasesText = migrated.protectedText;
+		s.yoWordsText = migrated.yoText;
+		await this.saveSettings();
+		new Notice(t('notices.customMigrated'), 6000);
 	}
 
 	async saveSettings() {

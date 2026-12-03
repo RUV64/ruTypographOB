@@ -5,6 +5,7 @@
 	"commands.removeAllTypography": "Supprimer tous les symboles typographiques",
 	"commands.toggleLiveMode": "Activer/désactiver le mode live",
 
+	"notices.customMigrated": "ruTypographOB : règles personnalisées migrées vers le nouveau format",
 	"notices.changesNotFound": "ruTypographOB : Aucune modification trouvée.",
 	"notices.applied": "ruTypographOB : {count} remplacements appliqués.",
 	"notices.noSymbols": "ruTypographOB : Aucun symbole typographique trouvé.",
@@ -163,6 +164,12 @@
 
 	"settings.advanced.customReplacements.name": "Remplacements personnalisés",
 	"settings.advanced.customReplacements.desc": "Appliquer les règles du champ de texte ci-dessous.",
+	"settings.advanced.protected.name": "Ne pas typographier (protection)",
+	"settings.advanced.protected.desc": "Une phrase par ligne — la typographie ne les modifiera pas.",
+	"settings.advanced.protected.placeholder": "tout le monde\nGOST",
+	"settings.advanced.yoWords.name": "Mots ё personnalisés",
+	"settings.advanced.yoWords.desc": "Une paire par ligne : « forme avec е -> forme avec ё ».",
+	"settings.advanced.yoWords.placeholder": "елка -> ёлка",
 	"settings.advanced.rules.name": "Règles de remplacement",
 	"settings.advanced.rules.desc": "Une par ligne : regex/plain/!protection/mot-ё/commentaire.",
 	"settings.advanced.rules.placeholder": "/\\bth\\.e\\.\\b/gi|that is\nmot1|mot2\n!texte protégé\nёлка",

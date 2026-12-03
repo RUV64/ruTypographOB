@@ -61,7 +61,8 @@ function runPipeline(
 		{
 			settings: host.settings,
 			hypher: host.hypher,
-			yoDictionary: host.yoDictionary
+			yoDictionary: host.yoDictionary,
+			onError: (detail: string) => new Notice(t('errors.regexError', { regex: detail }))
 		},
 		{ mode }
 	);

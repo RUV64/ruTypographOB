@@ -89,8 +89,14 @@ export interface RushyfenSettings {
 
 	// ─── Дополнительно ──────────────────────────────────────────────────
 	enableCustomReplacements: boolean;
-	/** Пользовательские правила замен: regex/plain/!защита/ё-слово. */
+	/** Устаревший (v1) формат пользовательских правил. Сохранён для отката; мигрируется в *_text. */
 	customReplacements: string;
+	/** Секция «Замены»: `текст -> замена`, `~regex/flags -> замена`, `# комментарий`. */
+	customRulesText: string;
+	/** Секция «Защита»: `фраза` или `фраза -> замена` (по строке). */
+	protectedPhrasesText: string;
+	/** Секция «Свои ё-слова»: `елка -> ёлка` (по строке). */
+	yoWordsText: string;
 	/** true = Unicode-символы (\u00A0), false = HTML-сущности (&nbsp;). */
 	useUnicodeEntities: boolean;
 	/** Показывать превью-модалку перед применением. */
@@ -161,6 +167,8 @@ export interface TransformContext {
 	settings: RushyfenSettings;
 	hypher: Hypher;
 	yoDictionary: YoDictionary;
+	/** Сообщить об ошибке правила (например, некорректная регулярка). */
+	onError?: (detail: string) => void;
 }
 
 /**

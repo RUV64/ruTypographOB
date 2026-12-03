@@ -5,6 +5,7 @@
 	"commands.removeAllTypography": "Выдаліць усе тыпаграфічныя сімвалы",
 	"commands.toggleLiveMode": "Укл/выкл live-рэжым",
 
+	"notices.customMigrated": "ruTypographOB: карыстальніцкія правілы перанесены ў новы фармат",
 	"notices.changesNotFound": "ruTypographOB: Зменаў не знойдзена.",
 	"notices.applied": "ruTypographOB: ужыта замен — {count}.",
 	"notices.noSymbols": "ruTypographOB: Тыпаграфічных сімвалаў не знойдзена.",
@@ -163,6 +164,12 @@
 
 	"settings.advanced.customReplacements.name": "Карыстальніцкія замены",
 	"settings.advanced.customReplacements.desc": "Прымяняць правілы з textarea ніжэй.",
+	"settings.advanced.protected.name": "Не тыпаграфаваць (абарона)",
+	"settings.advanced.protected.desc": "Па адной фразе ў радку — тыпаграфіка іх не кране.",
+	"settings.advanced.protected.placeholder": "усе людзі\nГОСТ",
+	"settings.advanced.yoWords.name": "Свае ё-словы",
+	"settings.advanced.yoWords.desc": "Па адной пары ў радку: «форма з е -> форма з ё».",
+	"settings.advanced.yoWords.placeholder": "елка -> ёлка",
 	"settings.advanced.rules.name": "Правілы замен",
 	"settings.advanced.rules.desc": "Кожнае з новага радка: regex/plain/!абарона/ё-слова/каментар.",
 	"settings.advanced.rules.placeholder": "/\\bт\\.ч\\.\\b/gi|то бок\nслова1|слова2\n!усе людзі\nёлка",
