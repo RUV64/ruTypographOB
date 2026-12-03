@@ -218,3 +218,8 @@
 .rutypograph-help-links {
 	margin-block-start: 12px;
 }
+
+/* ─── Настройки: отступ подпунктов под мастер-переключателем ─────────── */
+.rutypograph-subsetting.setting-item {
+	margin-inline-start: 1.5em;
+}

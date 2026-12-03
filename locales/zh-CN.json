@@ -62,6 +62,7 @@
 	"batch.rollback.placeholder": "Выберите операцию для отката",
 	"batch.rollback.done": "Откат завершён: восстановлено {restored}, пропущено {skipped}",
 	"settings.rules.helpTooltip": "规则说明",
+	"settings.titleVersion": "ruTypographOB 设置（v. {version}）",
 	"settings.title": "ruTypographOB 设置",
 	"settings.language.name": "界面语言",
 	"settings.language.desc": "「自动」— 跟随 Obsidian 的语言。",

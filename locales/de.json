@@ -62,6 +62,7 @@
 	"batch.rollback.placeholder": "Выберите операцию для отката",
 	"batch.rollback.done": "Откат завершён: восстановлено {restored}, пропущено {skipped}",
 	"settings.rules.helpTooltip": "Hilfe zu den Regeln",
+	"settings.titleVersion": "ruTypographOB-Einstellungen (v. {version})",
 	"settings.title": "ruTypographOB-Einstellungen",
 	"settings.language.name": "Oberflächensprache",
 	"settings.language.desc": "„Auto“ — Sprache von Obsidian verwenden.",
