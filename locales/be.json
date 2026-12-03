@@ -82,6 +82,8 @@
 	"settings.presets.hyphensOnly": "Толькі пераносы",
 	"settings.presets.hyphensOnly.tooltip": "Толькі мяккія пераносы",
 
+	"settings.group.collapse": "Згарнуць групу",
+	"settings.group.expand": "Разгарнуць групу",
 	"settings.groups.hyphens": "Пераносы",
 	"settings.groups.spacesAndJoins": "Прабелы і склейкі",
 	"settings.groups.symbols": "Сімвалы",

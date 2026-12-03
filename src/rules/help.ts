@@ -1,19 +1,46 @@
 /**
- * Подробная справка по правилам (RFC 0001, Фаза 2b).
+ * Справка по параметрам (RFC 0001, Фазы 2b и 3b).
  *
  * Храним отдельно от `locales/*.json`, чтобы не нарушать инвариант
  * «наборы ключей во всех локалях совпадают»: справка есть в `ru` и `en`,
- * для остальных языков используется английский fallback.
+ * для остальных языков используется английский fallback (кроме be/uk —
+ * они читают русский).
  *
- * Формат текста: 1–2 предложения + пример «до → после».
+ * Виды текстов:
+ *   • справка по правилам (короткая, 1–2 предложения + пример «до → после»);
+ *   • справка по прочим настройкам;
+ *   • развёрнутая справка по пользовательским заменам (пункты + ссылка).
+ *
+ * Невидимые символы (NBSP/SHY) в примерах показываются видимыми знаками:
+ * это делает модалка справки через `visualizeInvisibles()`.
  */
 import type { Locale } from '../i18n';
 
 type HelpMap = Record<string, string>;
 
+/** Ссылка на внешнюю документацию. */
+export interface HelpLink {
+	label: string;
+	url: string;
+}
+
+/** Запись справки: краткое описание + необязательные пункты и ссылки. */
+export interface HelpEntry {
+	/** Одно-два предложения. */
+	summary: string;
+	/** Дополнительные абзацы/пункты списка. */
+	blocks?: string[];
+	/** Внешние ссылки (например, документация по регулярным выражениям). */
+	links?: HelpLink[];
+}
+
+/**
+ * Короткая справка по правилам. Ключ — `RuleDefinition.id`.
+ * Примеры намеренно содержат настоящие NBSP/SHY: модалка покажет их как ␣/¬.
+ */
 export const RULE_HELP_RU: HelpMap = {
 	bom: 'Удаляет BOM (невидимый символ в начале файла). Пример: «\\uFEFFТекст» → «Текст».',
-	normalizeNbsp: 'Приводит все виды неразрывных пробелов к обычному. Рискованно: теряются ваши NBSP. Пример: «а\\u00A0б» → «а б».',
+	normalizeNbsp: 'Приводит все виды неразрывных пробелов к обычному. Рискованно: теряются ваши NBSP. Пример: «а\u00A0б» → «а б».',
 	ellipsis: 'Заменяет три точки на многоточие. Пример: «Текст...» → «Текст…».',
 	punctuation: 'Убирает повторы знаков пунктуации. Пример: «Да!!!» → «Да!».',
 	arrows: 'Превращает стрелки в типографские символы. Пример: «a -> b» → «a → b».',
@@ -30,31 +57,31 @@ export const RULE_HELP_RU: HelpMap = {
 	ordinals: 'Порядковые числительные. Пример: «1-ый» → «1-й».',
 	isoDates: 'ISO-даты → привычный формат. Пример: «2023-10-25» → «25.10.2023».',
 	phones: 'Форматирует телефоны. Пример: «+7 999 123-45-67» → «+7 (999) 123-45-67».',
-	millionsNbsp: 'Неразрывный пробел в «млн», «млрд», «тыс.». Пример: «5 млн» → «5 млн» (NBSP).',
+	millionsNbsp: 'Неразрывный пробел в «млн», «млрд», «тыс.». Пример: «5 млн» → «5\u00A0млн» (NBSP → ␣).',
 	extendedDashes: 'Дефис → тире в диапазонах и конструкциях. Пример: «10-20» → «10–20».',
-	softHyphens: 'Расставляет мягкие переносы (SHY) по алгоритму переносов. Пример: «типографика» → «ти\u00ADпо\u00ADгра\u00ADфи\u00ADка».',
-	functionWords: 'Неразрывный пробел после коротких служебных слов. Пример: «в доме» → «в доме» (NBSP).',
+	softHyphens: 'Расставляет мягкие переносы (SHY) по алгоритму переносов. Пример: «типографика» → «ти\u00ADпо\u00ADгра\u00ADфи\u00ADка» (SHY → ¬).',
+	functionWords: 'Неразрывный пробел после коротких служебных слов. Пример: «в доме» → «в\u00A0доме» (NBSP → ␣).',
 	shortWordsJoin: 'Склейка коротких слов (1–2 буквы) со следующим. Агрессивно — включите с проверкой.',
-	particles: 'Неразрывный пробел перед частицами («ли», «же», «бы»). Пример: «сказал ли» → «сказал ли» (NBSP).',
-	addressParts: 'Неразрывный пробел в адресах. Пример: «г. Москва» → «г. Москва» (NBSP).',
-	references: 'Неразрывный пробел в «№», «§», «стр.». Пример: «стр. 12» → «стр. 12» (NBSP).',
-	units: 'Неразрывный пробел между числом и единицей. Пример: «5 кг» → «5 кг» (NBSP).',
-	numberWords: 'Неразрывный пробел между числом и словом. Пример: «10 яблок» → «10 яблок» (NBSP).',
+	particles: 'Неразрывный пробел перед частицами («ли», «же», «бы»). Пример: «сказал ли» → «сказал\u00A0ли» (NBSP → ␣).',
+	addressParts: 'Неразрывный пробел в адресах. Пример: «г. Москва» → «г.\u00A0Москва» (NBSP → ␣).',
+	references: 'Неразрывный пробел в «№», «§», «стр.». Пример: «стр. 12» → «стр.\u00A012» (NBSP → ␣).',
+	units: 'Неразрывный пробел между числом и единицей. Пример: «5 кг» → «5\u00A0кг» (NBSP → ␣).',
+	numberWords: 'Неразрывный пробел между числом и словом. Пример: «10 яблок» → «10\u00A0яблок» (NBSP → ␣).',
 	parentheses: 'Неразрывный пробел перед скобкой с аббревиатурой. Пример: «(ГОСТ)» остаётся без разрыва.',
-	numberAnyWord: 'Неразрывный пробел после числа перед словом. Пример: «2026 год» → «2026 год» (NBSP).',
+	numberAnyWord: 'Неразрывный пробел после числа перед словом. Пример: «2026 год» → «2026\u00A0год» (NBSP → ␣).',
 	extendedNbsp: 'NBSP для инициалов, «P.S.», «§» и подобных сокращений. Пример: «А. С. Пушкин».',
 	sentenceEndNbsp: 'NBSP перед последним словом фразы, чтобы не оставалось висячих слов.',
 	dialogueDashes: 'Оформляет реплики диалога длинным тире. Агрессивно: может задеть markdown-списки.',
 	quotes: 'Прямые кавычки → «ёлочки» с вложенностью. Пример: «"слово"» → ««слово»».',
 	yo: 'Заменяет «е» на «ё» по словарю. Агрессивно: зависит от контекста. Пример: «еще» → «ещё».',
 	spaceCleanup: 'Убирает лишние пробелы, пробелы перед пунктуацией и после скобок.',
-	customReplacements: 'Ваши собственные правила замен и защит. Настраиваются ниже.',
+	customReplacements: 'Ваши собственные правила замен и защит. Настраиваются тремя списками ниже.',
 	noHyphensInHeadings: 'Удаляет мягкие переносы из заголовков Markdown (ATX и Setext).'
 };
 
 export const RULE_HELP_EN: HelpMap = {
 	bom: 'Removes the BOM (invisible character at the start of a file). Example: “\\uFEFFText” → “Text”.',
-	normalizeNbsp: 'Normalizes all kinds of non-breaking spaces to a regular space. Risky: your NBSP are lost.',
+	normalizeNbsp: 'Normalizes all kinds of non-breaking spaces to a regular space. Risky: your NBSP are lost. Example: “а\u00A0б” → “а б”.',
 	ellipsis: 'Replaces three dots with an ellipsis. Example: “Text...” → “Text…”.',
 	punctuation: 'Collapses repeated punctuation. Example: “Yes!!!” → “Yes!”.',
 	arrows: 'Converts arrows to typographic symbols. Example: “a -> b” → “a → b”.',
@@ -71,32 +98,152 @@ export const RULE_HELP_EN: HelpMap = {
 	ordinals: 'Ordinal numerals. Example: “1st” → “1-й” (Russian style).',
 	isoDates: 'ISO dates → local format. Example: “2023-10-25” → “25.10.2023”.',
 	phones: 'Formats phone numbers. Example: “+7 999 123-45-67” → “+7 (999) 123-45-67”.',
-	millionsNbsp: 'Non-breaking space in “million”, “billion”, “thousand”.',
+	millionsNbsp: 'Non-breaking space in “million”, “billion”, “thousand”. Example: “5 million” → “5\u00A0million” (NBSP → ␣).',
 	extendedDashes: 'Hyphen → en dash in ranges. Example: “10-20” → “10–20”.',
-	softHyphens: 'Inserts soft hyphens (SHY) using the hyphenation algorithm.',
-	functionWords: 'Non-breaking space after short function words (Russian).',
+	softHyphens: 'Inserts soft hyphens (SHY) using the hyphenation algorithm. “typography” → “ty\u00ADpog\u00ADra\u00ADphy” (SHY → ¬).',
+	functionWords: 'Non-breaking space after short function words (Russian). Example: “в доме” → “в\u00A0доме” (NBSP → ␣).',
 	shortWordsJoin: 'Joins short (1–2 letter) words with the next one. Aggressive.',
-	particles: 'Non-breaking space before particles (Russian “ли”, “же”, “бы”).',
+	particles: 'Non-breaking space before particles (Russian “ли”, “же”, “бы”). Example: “сказал ли” → “сказал\u00A0ли” (NBSP → ␣).',
 	addressParts: 'Non-breaking space in addresses (Russian style).',
 	references: 'Non-breaking space in “No.”, “§”, “p.” (Russian abbreviation forms).',
-	units: 'Non-breaking space between a number and a unit. Example: “5 kg” → “5 kg” (NBSP).',
-	numberWords: 'Non-breaking space between a number and a word.',
+	units: 'Non-breaking space between a number and a unit. Example: “5 kg” → “5\u00A0kg” (NBSP → ␣).',
+	numberWords: 'Non-breaking space between a number and a word. Example: “10 apples” → “10\u00A0apples” (NBSP → ␣).',
 	parentheses: 'Non-breaking space before parentheses with an abbreviation.',
-	numberAnyWord: 'Non-breaking space after a number before a word.',
+	numberAnyWord: 'Non-breaking space after a number before a word. Example: “2026 year” → “2026\u00A0year” (NBSP → ␣).',
 	extendedNbsp: 'NBSP for initials, “P.S.”, “§” and similar abbreviations.',
 	sentenceEndNbsp: 'NBSP before the last word of a sentence to avoid orphans.',
 	dialogueDashes: 'Formats dialogue lines with an em dash. Aggressive for Markdown lists.',
 	quotes: 'Straight quotes → guillemets with nesting. Example: “"word"” → “«word»”.',
 	yo: 'Replaces “е” with “ё” using the dictionary. Aggressive: context-dependent.',
 	spaceCleanup: 'Removes extra spaces, spaces before punctuation and after brackets.',
-	customReplacements: 'Your own replacement and protection rules. Configured below.',
+	customReplacements: 'Your own replacement and protection rules. Configured in the three lists below.',
 	noHyphensInHeadings: 'Removes soft hyphens from Markdown headings (ATX and Setext).'
 };
 
-/** Справка по правилу: ru для русской локали, иначе — английская версия. */
-export function getRuleHelp(ruleId: string, locale: Locale): string | undefined {
-	if (locale === 'ru' || locale === 'be' || locale === 'uk') {
-		return RULE_HELP_RU[ruleId] ?? RULE_HELP_EN[ruleId];
+/** Короткая справка по настройкам, которые не являются правилами. */
+const SETTING_HELP_RU: HelpMap = {
+	'setting.language': 'Язык интерфейса плагина. «Авто» — по языку Obsidian/системы.',
+	'setting.presets': 'Готовые наборы правил. Включают и выключают сразу много правил.',
+	'setting.yo.download': 'Скачивает словарь ёфикатора из релиза и сохраняет его в vault.',
+	'setting.yo.url': 'Ссылка на файл словаря. По умолчанию — файл из asset текущего релиза.',
+	'setting.yo.path': 'Путь к словарю внутри vault (относительный). Например: data/yo.json.',
+	'setting.yo.reload': 'Перезагрузить словарь с диска или удалить загруженную копию.',
+	'setting.yo.status': 'Текущий источник словаря и число слов в нём.',
+	'setting.live.enable': 'Автоматически применять типографику при вводе. Переключается командой «Вкл/выкл live-режим» или индикатором в статус-баре (на мобильных статус-бара нет — используйте палитру команд или этот переключатель).',
+	'setting.live.triggers': 'Символы, после которых запускается обработка строки (пробел, знаки, скобки).',
+	'setting.paste.enable': 'Типографировать текст, вставленный из буфера обмена.',
+	'setting.advanced.format': 'Формат вставляемых символов: Unicode (\\u00A0, \\u00AD) или HTML (&nbsp;, &shy;). Для обычной работы — Unicode.',
+	'setting.advanced.preview': 'Показывать окно предпросмотра перед применением изменений.'
+};
+
+const SETTING_HELP_EN: HelpMap = {
+	'setting.language': 'Plugin interface language. “Auto” follows Obsidian/OS language.',
+	'setting.presets': 'Ready-made rule sets. They toggle many rules at once.',
+	'setting.yo.download': 'Downloads the yoficator dictionary from the release and stores it in the vault.',
+	'setting.yo.url': 'Dictionary file URL. Defaults to the asset of the current release.',
+	'setting.yo.path': 'Path to the dictionary inside the vault (relative). For example: data/yo.json.',
+	'setting.yo.reload': 'Reload the dictionary from disk, or delete the downloaded copy.',
+	'setting.yo.status': 'Current dictionary source and word count.',
+	'setting.live.enable': 'Automatically apply typography while typing. Toggle it with the “Toggle live mode” command or the status bar indicator (mobile has no status bar — use the command palette or this switch).',
+	'setting.live.triggers': 'Characters that trigger line processing (space, punctuation, brackets).',
+	'setting.paste.enable': 'Typograph text pasted from the clipboard.',
+	'setting.advanced.format': 'Format of inserted characters: Unicode (\\u00A0, \\u00AD) or HTML (&nbsp;, &shy;). Use Unicode for normal work.',
+	'setting.advanced.preview': 'Show the preview window before applying changes.'
+};
+
+const MDN_RU = 'https://developer.mozilla.org/ru/docs/Web/JavaScript/Guide/Regular_expressions';
+const MDN_EN = 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions';
+
+/** Развёрнутая справка по пользовательским заменам (со ссылкой на regex). */
+const ADVANCED_HELP_RU: Record<string, HelpEntry> = {
+	customReplacements: {
+		summary: 'Свои замены, защита фраз и собственные ё-слова. Настройки — в трёх списках ниже; каждое правило на отдельной строке.',
+		blocks: [
+			'Пустые строки и строки, начинающиеся с «#», игнорируются.',
+			'Старый формат (одно поле) переносится автоматически при первом запуске; старое значение сохраняется в data.json.'
+		]
+	},
+	'setting.advanced.rules': {
+		summary: 'Замены по простому синтаксису — по одному правилу в строке.',
+		blocks: [
+			'текст -> замена — литеральная замена: ищется ровно этот текст.',
+			'~шаблон/флаги -> замена — замена по регулярному выражению. Флаги пишутся после последнего «/», например ~\\b(США|ОАЭ)\\b/gi. В замене можно ссылаться на группы: $1.',
+			'# комментарий — пояснение, не является правилом.'
+		],
+		links: [{ label: 'Справка по регулярным выражениям (MDN)', url: MDN_RU }]
+	},
+	'setting.advanced.protected': {
+		summary: 'Фразы, которые не нужно типографировать — по одной в строке.',
+		blocks: [
+			'фраза — оставить как есть (исключить из обработки).',
+			'фраза -> замена — заменить принудительно, вместо типографики.'
+		]
+	},
+	'setting.advanced.yoWords': {
+		summary: 'Свои пары для ёфикатора — по одной в строке.',
+		blocks: ['елка -> ёлка — добавить пару в словарь ёфикатора (работает при включённом ёфикаторе).']
 	}
-	return RULE_HELP_EN[ruleId];
+};
+
+const ADVANCED_HELP_EN: Record<string, HelpEntry> = {
+	customReplacements: {
+		summary: 'Your own replacements, phrase protection and custom ё-words. Configured in the three lists below; one rule per line.',
+		blocks: [
+			'Empty lines and lines starting with “#” are ignored.',
+			'The old single-field format is migrated automatically on first launch; the old value stays in data.json.'
+		]
+	},
+	'setting.advanced.rules': {
+		summary: 'Replacements with a simple syntax — one rule per line.',
+		blocks: [
+			'text -> replacement — literal replacement: this exact text is matched.',
+			'~pattern/flags -> replacement — regular-expression replacement. Flags go after the last “/”, e.g. ~\\b(USA|UAE)\\b/gi. Use $1 etc. for capture groups.',
+			'# comment — a note, not a rule.'
+		],
+		links: [{ label: 'Regular expressions guide (MDN)', url: MDN_EN }]
+	},
+	'setting.advanced.protected': {
+		summary: 'Phrases that must not be typographed — one per line.',
+		blocks: [
+			'phrase — leave as is (exclude from processing).',
+			'phrase -> replacement — force a replacement instead of typography.'
+		]
+	},
+	'setting.advanced.yoWords': {
+		summary: 'Your own pairs for the yoficator — one per line.',
+		blocks: ['елка -> ёлка — add a pair to the yoficator dictionary (active when the yoficator is on).']
+	}
+};
+
+/** Русская справка — для ru/be/uk, иначе английская. */
+function isRussian(locale: Locale): boolean {
+	return locale === 'ru' || locale === 'be' || locale === 'uk';
+}
+
+/** Короткая справка по правилу: ru для русской локали, иначе — английская версия. */
+export function getRuleHelp(ruleId: string, locale: Locale): string | undefined {
+	return isRussian(locale)
+		? RULE_HELP_RU[ruleId] ?? RULE_HELP_EN[ruleId]
+		: RULE_HELP_EN[ruleId];
+}
+
+/**
+ * Универсальная справка по параметру (правилу или настройке).
+ *
+ * Порядок поиска: развёрнутая справка (замены) → справка по правилу →
+ * справка по настройке. Возвращает undefined, если текста нет.
+ */
+export function getHelpEntry(id: string, locale: Locale): HelpEntry | undefined {
+	const ru = isRussian(locale);
+
+	const advanced = ru ? ADVANCED_HELP_RU[id] ?? ADVANCED_HELP_EN[id] : ADVANCED_HELP_EN[id];
+	if (advanced) return advanced;
+
+	const rule = ru ? RULE_HELP_RU[id] ?? RULE_HELP_EN[id] : RULE_HELP_EN[id];
+	if (rule) return { summary: rule };
+
+	const setting = ru ? SETTING_HELP_RU[id] ?? SETTING_HELP_EN[id] : SETTING_HELP_EN[id];
+	if (setting) return { summary: setting };
+
+	return undefined;
 }

@@ -82,6 +82,8 @@
 	"settings.presets.hyphensOnly": "Только переносы",
 	"settings.presets.hyphensOnly.tooltip": "Только мягкие переносы",
 
+	"settings.group.collapse": "Свернуть группу",
+	"settings.group.expand": "Развернуть группу",
 	"settings.groups.hyphens": "Переносы",
 	"settings.groups.spacesAndJoins": "Пробелы и склейки",
 	"settings.groups.symbols": "Символы",

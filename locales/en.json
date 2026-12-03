@@ -82,6 +82,8 @@
 	"settings.presets.hyphensOnly": "Hyphens only",
 	"settings.presets.hyphensOnly.tooltip": "Only soft hyphens",
 
+	"settings.group.collapse": "Collapse group",
+	"settings.group.expand": "Expand group",
 	"settings.groups.hyphens": "Hyphens",
 	"settings.groups.spacesAndJoins": "Spaces & joins",
 	"settings.groups.symbols": "Symbols",

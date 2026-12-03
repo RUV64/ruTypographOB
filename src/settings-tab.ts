@@ -4,25 +4,29 @@
  * Архитектура:
  *   • Настройки описываются декларативно в getSettingDefinitions();
  *     Obsidian рендерит контролы, сохраняет значения и индексирует их в поиске.
- *   • Настройки декларативные (getSettingDefinitions) — Obsidian сам
- *     рендерит контролы, сохраняет значения и индексирует их в поиске.
+ *   • У каждого параметра — значок «?» из `desc`: по клику открывается справка
+ *     именно по этому параметру (src/rules/help.ts).
+ *   • Группы правил сворачиваются: кнопка-шеврон в заголовке группы и клик по
+ *     её названию. Состояние переживает перерисовку (модульный `collapsedGroups`).
  *   • Все строки — через t() из i18n.
- *   • Пресеты — 4 кнопки над группами, применение → saveSettings + display().
+ *   • Пресеты — 4 кнопки над группами, применение → saveSettings + update().
  */
 import {
 	App, Notice, PluginSettingTab,
+	type ExtraButtonComponent,
 	type SettingDefinition, type SettingDefinitionGroup, type SettingDefinitionItem, type SettingGroupItem
 } from 'obsidian';
 import type RuTypographOBPlugin from '../main';
 import { yoDictionaryUrl } from './constants';
-import { t, detectLocale, nativeName, type LanguageSetting } from './i18n';
-import { ruleItemsForGroup, rulesForGroup, RULE_GROUP_ORDER, RULE_GROUP_HEADING_KEY } from './rules/ui';
-import { RuleHelpModal } from './modals/rules-help';
+import { t, detectLocale, getLocale, nativeName, type LanguageSetting } from './i18n';
+import { ruleItemsForGroup, RULE_GROUP_ORDER, RULE_GROUP_HEADING_KEY, type RuleSettingDefinition } from './rules/ui';
+import { HelpModal } from './modals/help';
+import { getHelpEntry } from './rules/help';
 import type { RuleGroup } from './rules/types';
 import { getPresetValues } from './rules/presets';
 
 
-/** Пресеты настроек (id + ключи локализации). Общие для display() и декларативных настроек. */
+/** Пресеты настроек (id + ключи локализации). */
 const PRESETS: ReadonlyArray<{ id: string; nameKey: string; tooltipKey: string }> = [
 	{ id: 'strict', nameKey: 'settings.presets.strict', tooltipKey: 'settings.presets.strict.tooltip' },
 	{ id: 'soft', nameKey: 'settings.presets.soft', tooltipKey: 'settings.presets.soft.tooltip' },
@@ -30,8 +34,16 @@ const PRESETS: ReadonlyArray<{ id: string; nameKey: string; tooltipKey: string }
 	{ id: 'hyphens-only', nameKey: 'settings.presets.hyphensOnly', tooltipKey: 'settings.presets.hyphensOnly.tooltip' }
 ];
 
+/**
+ * Свёрнутые группы. Живёт на уровне модуля (не экземпляра), чтобы Obsidian
+ * переживал перерисовку вкладки (смена языка → update()): открытые группы
+ * не должны схлопываться. По умолчанию все группы развёрнуты.
+ */
+const collapsedGroups = new Set<string>();
+
 export class RushyfenSettingTab extends PluginSettingTab {
 	plugin: RuTypographOBPlugin;
+	private helpWired = false;
 
 	constructor(app: App, plugin: RuTypographOBPlugin) {
 		super(app, plugin);
@@ -41,42 +53,11 @@ export class RushyfenSettingTab extends PluginSettingTab {
 	/**
 	 * Декларативные настройки (Obsidian 1.13+). Нужны для поиска настроек.
 	 * На Obsidian < 1.13 рендерится display(); на 1.13+ display() пропускается.
-	 *
-	 * ВАЖНО: список обязан совпадать с display() — при добавлении настройки
-	 * правьте оба места.
 	 */
 	getSettingDefinitions(): SettingDefinitionItem[] {
-		const toggle = (key: string, nameKey: string, descKey: string): SettingDefinition => ({
-			name: t(nameKey),
-			desc: t(descKey),
-			control: { type: 'toggle', key }
-		});
-
-		const group = (headingKey: string, items: SettingGroupItem[]): SettingDefinitionGroup => ({
-			type: 'group',
-			heading: t(headingKey),
-			items
-		});
-
-		// Группа правил со кнопкой «?» — открывает справку по правилам группы.
-		const groupWithHelp = (
-			headingKey: string,
-			ruleGroup: RuleGroup,
-			items: SettingGroupItem[]
-		): SettingDefinitionGroup => ({
-			type: 'group',
-			heading: t(headingKey),
-			items,
-			extraButtons: [
-				(btn) => {
-					btn.setIcon('help-circle');
-					btn.setTooltip(t('settings.rules.helpTooltip'));
-					btn.onClick(() => {
-						new RuleHelpModal(this.app, t(headingKey), rulesForGroup(ruleGroup)).open();
-					});
-				}
-			]
-		});
+		this.ensureHelpDelegation();
+		const g = 'settings.groups';
+		const ad = 'settings.advanced';
 
 		const statusText = (): string => {
 			const s = this.plugin.yoStatus;
@@ -85,11 +66,19 @@ export class RushyfenSettingTab extends PluginSettingTab {
 			return t('settings.yo.statusError', { error: s.error ?? '', path: s.path });
 		};
 
-		const ad = 'settings.advanced';
+		/** Настройка-переключатель с подсказкой. */
+		const toggle = (key: string, nameKey: string, descKey: string, helpId?: string): SettingDefinition =>
+			this.withHelp({ name: t(nameKey), desc: t(descKey), control: { type: 'toggle', key } }, helpId);
+
+		/** Группа правил из реестра со значками «?» у каждого параметра. */
+		const ruleGroupItems = (group: RuleGroup): SettingGroupItem[] =>
+			ruleItemsForGroup(group, this.plugin.settings).map(
+				(item: RuleSettingDefinition) => this.withHelp(item, item.helpId)
+			);
 
 		return [
 			// ─── Язык ───────────────────────────────────────────────────
-			{
+			this.withHelp({
 				name: t('settings.language.name'),
 				desc: t('settings.language.desc'),
 				render: (setting) => {
@@ -111,9 +100,10 @@ export class RushyfenSettingTab extends PluginSettingTab {
 								.then(() => this.update());
 						}));
 				}
-			},
+			}, 'setting.language'),
+
 			// ─── Пресеты ────────────────────────────────────────────────
-			{
+			this.withHelp({
 				name: t('settings.presets.heading'),
 				render: (setting) => {
 					const row = setting.controlEl.createDiv({ cls: 'rutypograph-presets' });
@@ -123,14 +113,16 @@ export class RushyfenSettingTab extends PluginSettingTab {
 						btn.addEventListener('click', () => { void this.applyPreset(pr.id, pr.nameKey); });
 					}
 				}
-			},
+			}, 'setting.presets'),
+
 			// ─── Группы правил (генерируются из реестра) ────────────────
-			...RULE_GROUP_ORDER.map((g) =>
-				groupWithHelp(RULE_GROUP_HEADING_KEY[g], g, ruleItemsForGroup(g, this.plugin.settings))
+			...RULE_GROUP_ORDER.map((group) =>
+				this.collapsibleGroup(group, RULE_GROUP_HEADING_KEY[group], ruleGroupItems(group))
 			),
+
 			// ─── Ёфикатор ───────────────────────────────────────────────
-			group('settings.groups.yo', [
-				{
+			this.collapsibleGroup('yo', `${g}.yo`, [
+				this.withHelp({
 					name: t('settings.yo.enable.name'),
 					desc: t('settings.yo.enable.desc'),
 					render: (setting) => {
@@ -143,8 +135,8 @@ export class RushyfenSettingTab extends PluginSettingTab {
 									.then(() => this.update());
 							}));
 					}
-				},
-				{
+				}, 'yo'),
+				this.withHelp({
 					name: t('settings.yo.download.name'),
 					desc: t('settings.yo.download.desc'),
 					render: (setting) => {
@@ -158,8 +150,8 @@ export class RushyfenSettingTab extends PluginSettingTab {
 									.then(() => this.update());
 							}));
 					}
-				},
-				{
+				}, 'setting.yo.download'),
+				this.withHelp({
 					name: t('settings.yo.url.name'),
 					desc: t('settings.yo.url.desc'),
 					render: (setting) => {
@@ -171,8 +163,8 @@ export class RushyfenSettingTab extends PluginSettingTab {
 								void this.plugin.saveSettings();
 							}));
 					}
-				},
-				{
+				}, 'setting.yo.url'),
+				this.withHelp({
 					name: t('settings.yo.path.name'),
 					desc: t('settings.yo.path.desc'),
 					render: (setting) => {
@@ -184,8 +176,8 @@ export class RushyfenSettingTab extends PluginSettingTab {
 								void this.plugin.saveSettings();
 							}));
 					}
-				},
-				{
+				}, 'setting.yo.path'),
+				this.withHelp({
 					name: t('settings.yo.reload.name'),
 					desc: t('settings.yo.reload.desc'),
 					render: (setting) => {
@@ -197,12 +189,13 @@ export class RushyfenSettingTab extends PluginSettingTab {
 							.setDestructive()
 							.onClick(() => { void this.plugin.removeYoDictionary().then(() => this.update()); }));
 					}
-				},
-				{ name: t('settings.yo.status.name'), desc: statusText() }
+				}, 'setting.yo.reload'),
+				this.withHelp({ name: t('settings.yo.status.name'), desc: statusText() }, 'setting.yo.status')
 			]),
+
 			// ─── Live-режим ─────────────────────────────────────────────
-			group('settings.groups.live', [
-				{
+			this.collapsibleGroup('live', `${g}.live`, [
+				this.withHelp({
 					name: t('settings.live.enable.name'),
 					desc: t('settings.live.enable.desc'),
 					render: (setting) => {
@@ -213,8 +206,8 @@ export class RushyfenSettingTab extends PluginSettingTab {
 								void this.plugin.saveSettings().then(() => this.plugin.updateStatusBar());
 							}));
 					}
-				},
-				{
+				}, 'setting.live.enable'),
+				this.withHelp({
 					name: t('settings.live.triggers.name'),
 					desc: t('settings.live.triggers.desc'),
 					render: (setting) => {
@@ -226,16 +219,18 @@ export class RushyfenSettingTab extends PluginSettingTab {
 								void this.plugin.saveSettings();
 							}));
 					}
-				}
+				}, 'setting.live.triggers')
 			]),
+
 			// ─── Вставка ────────────────────────────────────────────────
-			group('settings.groups.paste', [
-				toggle('enablePasteTypograph', 'settings.paste.enable.name', 'settings.paste.enable.desc')
+			this.collapsibleGroup('paste', `${g}.paste`, [
+				toggle('enablePasteTypograph', 'settings.paste.enable.name', 'settings.paste.enable.desc', 'setting.paste.enable')
 			]),
+
 			// ─── Дополнительно ──────────────────────────────────────────
-			group('settings.groups.advanced', [
-				...ruleItemsForGroup('advanced', this.plugin.settings),
-				{
+			this.collapsibleGroup('advanced', `${g}.advanced`, [
+				...ruleGroupItems('advanced'),
+				this.withHelp({
 					name: t(`${ad}.rules.name`),
 					desc: t(`${ad}.rules.desc`),
 					control: {
@@ -244,8 +239,8 @@ export class RushyfenSettingTab extends PluginSettingTab {
 						rows: 6,
 						placeholder: t(`${ad}.rules.placeholder`)
 					}
-				},
-				{
+				}, 'setting.advanced.rules'),
+				this.withHelp({
 					name: t(`${ad}.protected.name`),
 					desc: t(`${ad}.protected.desc`),
 					control: {
@@ -254,8 +249,8 @@ export class RushyfenSettingTab extends PluginSettingTab {
 						rows: 4,
 						placeholder: t(`${ad}.protected.placeholder`)
 					}
-				},
-				{
+				}, 'setting.advanced.protected'),
+				this.withHelp({
 					name: t(`${ad}.yoWords.name`),
 					desc: t(`${ad}.yoWords.desc`),
 					control: {
@@ -264,8 +259,8 @@ export class RushyfenSettingTab extends PluginSettingTab {
 						rows: 4,
 						placeholder: t(`${ad}.yoWords.placeholder`)
 					}
-				},
-				{
+				}, 'setting.advanced.yoWords'),
+				this.withHelp({
 					name: t(`${ad}.format.name`),
 					desc: t(this.plugin.settings.useUnicodeEntities
 						? `${ad}.format.descUnicode`
@@ -280,10 +275,102 @@ export class RushyfenSettingTab extends PluginSettingTab {
 								this.update();
 							}));
 					}
-				},
-				toggle('showPreview', `${ad}.preview.name`, `${ad}.preview.desc`)
+				}, 'setting.advanced.format'),
+				toggle('showPreview', `${ad}.preview.name`, `${ad}.preview.desc`, 'setting.advanced.preview')
 			])
 		];
+	}
+
+	/**
+	 * Сворачиваемая группа: кнопка-шеврон в заголовке + клик по названию.
+	 * Состояние хранится по стабильному `id` (не по переведённому заголовку).
+	 */
+	private collapsibleGroup(id: string, headingKey: string, items: SettingGroupItem[]): SettingDefinitionGroup {
+		return {
+			type: 'group',
+			heading: t(headingKey),
+			cls: 'rutypograph-collapsible',
+			items,
+			extraButtons: [(btn) => this.wireCollapse(btn, id)]
+		};
+	}
+
+	private wireCollapse(btn: ExtraButtonComponent, id: string): void {
+		const groupEl = btn.extraSettingsEl.closest('.setting-group') as HTMLElement | null;
+		const headerEl = groupEl?.querySelector('.setting-item-heading') as HTMLElement | null;
+		const nameEl = headerEl?.querySelector('.setting-item-name') as HTMLElement | null;
+
+		const apply = (): void => {
+			const collapsed = collapsedGroups.has(id);
+			groupEl?.toggleClass('is-collapsed', collapsed);
+			btn.setIcon(collapsed ? 'chevron-right' : 'chevron-down');
+			btn.setTooltip(collapsed ? t('settings.group.expand') : t('settings.group.collapse'));
+		};
+		const toggle = (): void => {
+			if (collapsedGroups.has(id)) collapsedGroups.delete(id);
+			else collapsedGroups.add(id);
+			apply();
+		};
+
+		btn.onClick(toggle);
+		if (nameEl) {
+			nameEl.addClass('rutypograph-group-toggle');
+			nameEl.addEventListener('click', toggle);
+		}
+		apply();
+	}
+
+	/**
+	 * Добавляет к параметру значок «?»: клик открывает справку по этому
+	 * параметру. Текст описания (`desc`) сохраняется.
+	 *
+	 * Важно: Obsidian клонирует фрагмент описания (`cloneNode`), поэтому
+	 * слушатели на самом значке не выживают — используем делегирование
+	 * на `containerEl` (см. `ensureHelpDelegation`).
+	 */
+	private withHelp(def: SettingDefinition, helpId?: string): SettingDefinition {
+		if (!helpId) return def;
+		const desc = (def as { desc?: string | DocumentFragment }).desc;
+		const text = typeof desc === 'string' ? desc : desc?.textContent ?? '';
+		return { ...def, desc: this.helpDescription(text, helpId, def.name) } as SettingDefinition;
+	}
+
+	private helpDescription(text: string, helpId: string, title: string): DocumentFragment {
+		return createFragment((frag) => {
+			if (text) frag.appendText(text + ' ');
+			frag.createEl('a', {
+				cls: 'rutypograph-help-link',
+				text: '?',
+				attr: {
+					role: 'button',
+					tabindex: '0',
+					'aria-label': t('settings.rules.helpTooltip'),
+					'data-help-id': helpId,
+					'data-help-title': title
+				}
+			});
+		});
+	}
+
+	/** Вешает делегированный обработчик справки один раз на контейнер вкладки. */
+	private ensureHelpDelegation(): void {
+		if (this.helpWired || !this.containerEl) return;
+		this.helpWired = true;
+		this.containerEl.addEventListener('click', (evt) => this.onHelpActivate(evt));
+		this.containerEl.addEventListener('keydown', (evt) => {
+			if (evt.key === 'Enter' || evt.key === ' ') this.onHelpActivate(evt);
+		});
+	}
+
+	private onHelpActivate(evt: Event): void {
+		const link = (evt.target as HTMLElement | null)?.closest('.rutypograph-help-link') as HTMLElement | null;
+		if (!link) return;
+		const helpId = link.dataset.helpId;
+		if (!helpId) return;
+		evt.preventDefault();
+		evt.stopPropagation();
+		const entry = getHelpEntry(helpId, getLocale());
+		if (entry) new HelpModal(this.app, link.dataset.helpTitle ?? helpId, entry).open();
 	}
 
 	private async applyPreset(id: string, nameKey: string): Promise<void> {
@@ -292,5 +379,4 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		new Notice(t('notices.presetApplied', { name: t(nameKey) }));
 		this.update();
 	}
-
 }

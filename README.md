@@ -189,6 +189,8 @@ The **Advanced → Format of hyphen and non-breaking-space characters** switch:
 
 Settings are grouped by purpose. Risky rules (those that change the meaning of symbols or break markup) are off by default.
 
+Every setting has a small **?** icon — click it for a plain-language explanation and an example. Groups can be collapsed by clicking their heading or the chevron in the header.
+
 | Group | Purpose | Examples |
 | --- | --- | --- |
 | **Hyphens** | Soft hyphens, minimum word length, heading exclusion. | `ти-по-гра-фи-ка` |
@@ -549,6 +551,8 @@ Live-режим применяет типографику по мере ввод
 ## Справочник настроек
 
 Настройки сгруппированы по назначению. Рискованные правила (меняющие смысл символов или разметку) по умолчанию выключены.
+
+У каждого параметра есть значок **?** — по клику открывается пояснение простым языком и пример. Группы можно сворачивать: клик по заголовку или по шеврону в нём.
 
 | Группа | Назначение | Примеры |
 | --- | --- | --- |

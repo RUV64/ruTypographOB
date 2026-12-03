@@ -82,6 +82,8 @@
 	"settings.presets.hyphensOnly": "Césures seulement",
 	"settings.presets.hyphensOnly.tooltip": "Uniquement les traits d'union conditionnels",
 
+	"settings.group.collapse": "Réduire le groupe",
+	"settings.group.expand": "Développer le groupe",
 	"settings.groups.hyphens": "Césures",
 	"settings.groups.spacesAndJoins": "Espaces et liaisons",
 	"settings.groups.symbols": "Symboles",

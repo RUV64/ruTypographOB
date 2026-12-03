@@ -15,6 +15,7 @@ import { App, Modal, Notice } from 'obsidian';
 import type { StatEntry } from './types';
 import { t } from './i18n';
 import { changedRowIndexes, diffLines, withContext, type DiffRow, type DiffViewRow, type Segment } from './preview/diff';
+import { visualizeInvisibles } from './visible';
 
 const ROW_LIMIT = 200;
 const CONTEXT = 2;
@@ -255,7 +256,6 @@ export class PreviewModal extends Modal {
 	}
 
 	private escapeVisible(text: string): string {
-		if (!this.showInvisible) return text;
-		return text.replace(/\u00A0/g, '␣').replace(/\u00AD/g, '¬');
+		return this.showInvisible ? visualizeInvisibles(text) : text;
 	}
 }

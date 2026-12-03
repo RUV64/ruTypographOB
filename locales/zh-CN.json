@@ -82,6 +82,8 @@
 	"settings.presets.hyphensOnly": "仅连字符",
 	"settings.presets.hyphensOnly.tooltip": "仅软连字符",
 
+	"settings.group.collapse": "折叠分组",
+	"settings.group.expand": "展开分组",
 	"settings.groups.hyphens": "连字符",
 	"settings.groups.spacesAndJoins": "空格与连接",
 	"settings.groups.symbols": "符号",

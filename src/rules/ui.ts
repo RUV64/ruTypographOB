@@ -13,6 +13,12 @@ import { t } from '../i18n';
 import { RULES } from './registry';
 import type { RuleDefinition, RuleGroup } from './types';
 
+/**
+ * Настройка правила с идентификатором справки.
+ * `helpId` позволяет settings-tab прикрепить значок «?» к каждому параметру.
+ */
+export type RuleSettingDefinition = SettingDefinition & { helpId?: string };
+
 /** Порядок групп в UI (совпадает с императивным display() до Фазы 2). */
 export const RULE_GROUP_ORDER: readonly RuleGroup[] = [
 	'hyphens', 'spacesAndJoins', 'symbols', 'numbers', 'quotesAndDashes'
@@ -44,7 +50,7 @@ export function rulesForGroup(group: RuleGroup): RuleDefinition[] {
 		.map(({ rule }) => rule);
 }
 
-export function ruleItemsForGroup(group: RuleGroup, _settings: RushyfenSettings): SettingDefinition[] {
+export function ruleItemsForGroup(group: RuleGroup, _settings: RushyfenSettings): RuleSettingDefinition[] {
 	if (group === 'service' || group === 'yo') return [];
 
 	const indexed = rulesForGroup(group).map((rule, index) => ({ rule, index }));
@@ -53,16 +59,17 @@ export function ruleItemsForGroup(group: RuleGroup, _settings: RushyfenSettings)
 
 	// Сначала все тумблеры группы (в порядке uiOrder), затем параметры правил —
 	// так сохраняется привычный порядок (слайдер идёт после тумблеров группы).
-	const toggles: SettingDefinition[] = visible.map(({ rule }) => {
+	const toggles: RuleSettingDefinition[] = visible.map(({ rule }) => {
 		const key = (rule.toggleKey ?? rule.enabledKey) as string;
 		return {
 			name: t(rule.titleKey ?? rule.name),
 			desc: rule.descriptionKey ? t(rule.descriptionKey) : undefined,
-			control: { type: 'toggle' as const, key }
+			control: { type: 'toggle' as const, key },
+			helpId: rule.id
 		};
 	});
 
-	const options: SettingDefinition[] = [];
+	const options: RuleSettingDefinition[] = [];
 	for (const { rule } of visible) {
 		for (const option of rule.options ?? []) {
 			if (option.control.type !== 'slider') continue;
@@ -75,7 +82,8 @@ export function ruleItemsForGroup(group: RuleGroup, _settings: RushyfenSettings)
 					min: option.control.min,
 					max: option.control.max,
 					step: option.control.step
-				}
+				},
+				helpId: rule.id
 			});
 		}
 	}

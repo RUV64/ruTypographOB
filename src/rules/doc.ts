@@ -7,6 +7,7 @@
  */
 import { RULES } from './registry';
 import { RULE_HELP_RU } from './help';
+import { visualizeInvisibles } from '../visible';
 import type { RuleGroup } from './types';
 
 const GROUP_LABELS: Record<RuleGroup, string> = {
@@ -46,7 +47,7 @@ export function buildRulesDoc(): string {
 		const options = (rule.options ?? [])
 			.map((o) => `\`${String(o.key)}\``)
 			.join(', ') || '—';
-		const help = (RULE_HELP_RU[rule.id] ?? '').replace(/\|/g, '\\|');
+		const help = visualizeInvisibles(RULE_HELP_RU[rule.id] ?? '').replace(/\|/g, '\\|');
 		lines.push(
 			`| ${index + 1} | ${rule.name} | ${GROUP_LABELS[rule.group]} | ${RISK_LABELS[rule.risk]} | ` +
 			`${rule.defaultEnabled ? 'вкл' : 'выкл'} | ${flag} | ${options} | ${help} |`

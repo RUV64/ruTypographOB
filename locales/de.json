@@ -82,6 +82,8 @@
 	"settings.presets.hyphensOnly": "Nur Trennzeichen",
 	"settings.presets.hyphensOnly.tooltip": "Nur weiche Trennzeichen",
 
+	"settings.group.collapse": "Gruppe einklappen",
+	"settings.group.expand": "Gruppe ausklappen",
 	"settings.groups.hyphens": "Silbentrennung",
 	"settings.groups.spacesAndJoins": "Leerzeichen & Bindung",
 	"settings.groups.symbols": "Symbole",
