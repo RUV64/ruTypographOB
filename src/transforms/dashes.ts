@@ -51,6 +51,10 @@ const MONTHS =
 	'январ[ья]|феврал[ья]|март[ае]?|апрел[ья]|ма[йя]|июн[ья]|июл[ья]|' +
 	'август[ае]?|сентябр[ья]|октябр[ья]|ноябр[ья]|декабр[ья]';
 
+// Регексы собраны один раз при импорте (в теле трансформа — на каждый вызов).
+const MONTH_RANGE_RE = new RegExp(`(?<![а-яё])(${MONTHS})\\s*-\\s*(${MONTHS})(?![а-яё])`, 'gi');
+const DAYS_MONTH_RANGE_RE = new RegExp(`(?<!\\d)(\\d{1,2})\\s*-\\s*(\\d{1,2})\\s+(${MONTHS})(?![а-яё])`, 'gi');
+
 /**
  * Расширенные тире и дефисы (13 правил из typograf + 1 своё).
  *
@@ -90,7 +94,7 @@ export const extendDashes: Transform = (text) => {
 	// ─── #66 Месяцы: май-июнь → май—июнь ────────────────────────────
 	// Обе части — из списка MONTHS. Не трогает «май-2024».
 	text = text.replace(
-		new RegExp(`(?<![а-яё])(${MONTHS})\\s*-\\s*(${MONTHS})(?![а-яё])`, 'gi'),
+		MONTH_RANGE_RE,
 		(_: string, a: string, b: string) => { count++; return `${a}—${b}`; }
 	);
 
@@ -98,7 +102,7 @@ export const extendDashes: Transform = (text) => {
 	// Два 1–2-значных числа через дефис, затем месяц.
 	// Должно идти ПОСЛЕ #72 (годы), чтобы 1999-2000 не съелось как дни.
 	text = text.replace(
-		new RegExp(`(?<!\\d)(\\d{1,2})\\s*-\\s*(\\d{1,2})\\s+(${MONTHS})(?![а-яё])`, 'gi'),
+		DAYS_MONTH_RANGE_RE,
 		(_, a, b, m) => { count++; return `${a}—${b} ${m}`; }
 	);
 

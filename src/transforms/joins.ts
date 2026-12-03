@@ -32,6 +32,42 @@ const FUNC_WORDS =
 	'же|бы|ли|ль|ведь|мол|де|вот|вон|не|ни';
 
 /**
+ * Регексы компилируются один раз при импорте модуля. Раньше они собирались
+ * в теле трансформов на каждый вызов, что в пакетном режиме (тысячи файлов)
+ * давало лишние аллокации.
+ */
+const FUNC_WORD_RE = new RegExp(
+	`(?<![а-яё])(${FUNC_WORDS})[ \\t]+(?!(?:${FUNC_WORDS})(?:[ \\t\\u00A0]|$))(?=[а-яёa-z])`,
+	'gi'
+);
+const SHORT_WORD_RE = new RegExp(
+	`(?<![а-яё])([а-яё]{1,2})[ \\t]+(?!(?:${FUNC_WORDS})(?:[ \\t\\u00A0]|$))(?=[а-яёa-z])`,
+	'gi'
+);
+const ADDRESS_KEYWORDS =
+	'дом|корпус|строение|квартира|офис|ул\\.?|улица|проспект\\.?|пр\\.?|переулок\\.?|пер\\.?|бульвар\\.?|б-р\\.?|наб\\.?|набережная|шоссе|пл\\.?|площадь|проезд|тупик|аллея';
+const ADDRESS_KEYWORD_RE = new RegExp(
+	`(?<![а-яё])(${ADDRESS_KEYWORDS})\\s+(\\d+[а-яёА-ЯЁ]?)(?![а-яёА-ЯЁ0-9])`,
+	'gi'
+);
+const ADDRESS_PROPER_RE = /(?<!^)(?<![.!?;:…]\s)([А-ЯЁ][а-яё]{2,})\s+(\d+[а-яёА-ЯЁ]?)(?![а-яёА-ЯЁ0-9])/g;
+const REFERENCE_RE = /(?<![а-яё])(№|§|стр\.|рис\.|табл\.|г\.|в\.)[ \t]+(\d+)/gi;
+const UNITS = 'процентов|кг|мл|мм|см|км\\/ч|м\\/с|байт|Мб|Гб|Тб|Кб|км|руб|г|т|л|м|°[CcСс]|°|%|₽|\\$|€';
+const UNIT_RE = new RegExp(`(\\d+)\\s*(${UNITS})(?![а-яёa-z])`, 'gi');
+const NUMBER_WORD_WORDS =
+	'год|года|лет|месяц|месяца|месяцев|неделя|недели|недель|день|дня|дней|' +
+	'час|часа|часов|минута|минуты|минут|секунда|секунды|секунд|раз|раза|' +
+	'процент|процента|процентов|человек|человека|людей|штука|штуки|штук|' +
+	'тысяч|тысячи|миллионов|миллиардов|' +
+	'января|февраля|марта|апреля|мая|июня|июля|августа|' +
+	'сентября|октября|ноября|декабря';
+const NUMBER_WORD_RE = new RegExp(
+	`(\\d+(?:[.,]\\d+)?(?:\\s*[-–—]\\s*\\d+(?:[.,]\\d+)?)?)\\s+(${NUMBER_WORD_WORDS})(?![а-яё])`,
+	'gi'
+);
+const PAREN_RE = /([а-яёa-z0-9]+)\s+\(([а-яёa-z0-9]+)\)/gi;
+
+/**
  * Склейка служебных слов со следующим словом.
  *
  * Примеры:
@@ -50,12 +86,8 @@ const FUNC_WORDS =
  *                                начинается с буквы (не цифра, не пунктуация).
  */
 export const joinFunctionWords: Transform = (text) => {
-	const regex = new RegExp(
-		`(?<![а-яё])(${FUNC_WORDS})[ \\t]+(?!(?:${FUNC_WORDS})(?:[ \\t\\u00A0]|$))(?=[а-яёa-z])`,
-		'gi'
-	);
 	let count = 0;
-	const result = text.replace(regex, (_, p1: string) => {
+	const result = text.replace(FUNC_WORD_RE, (_, p1: string) => {
 		count++;
 		return `${p1}${NBSP}`;
 	});
@@ -77,12 +109,8 @@ export const joinFunctionWords: Transform = (text) => {
  * хотят такой эффект.
  */
 export const joinShortWords: Transform = (text) => {
-	const regex = new RegExp(
-		`(?<![а-яё])([а-яё]{1,2})[ \\t]+(?!(?:${FUNC_WORDS})(?:[ \\t\\u00A0]|$))(?=[а-яёa-z])`,
-		'gi'
-	);
 	let count = 0;
-	const result = text.replace(regex, (_, p1: string) => {
+	const result = text.replace(SHORT_WORD_RE, (_, p1: string) => {
 		count++;
 		return `${p1}${NBSP}`;
 	});
@@ -132,16 +160,12 @@ export const joinParticles: Transform = (text) => {
  */
 export const joinAddressParts: Transform = (text) => {
 	let count = 0;
-	const keywords = 'дом|корпус|строение|квартира|офис|ул\\.?|улица|проспект\\.?|пр\\.?|переулок\\.?|пер\\.?|бульвар\\.?|б-р\\.?|наб\\.?|набережная|шоссе|пл\\.?|площадь|проезд|тупик|аллея';
 
 	// Проход 1: ключевые слова (регистронезависимо).
 	// `\d+[а-яёА-ЯЁ]?` — номер с опциональной буквой (14, 14а).
 	// `(?![а-яёА-ЯЁ0-9])` — после номера не буква/цифра (не «14аб»).
 	text = text.replace(
-		new RegExp(
-			`(?<![а-яё])(${keywords})\\s+(\\d+[а-яёА-ЯЁ]?)(?![а-яёА-ЯЁ0-9])`,
-			'gi'
-		),
+		ADDRESS_KEYWORD_RE,
 		(_, p1: string, p2: string) => { count++; return `${p1}${NBSP}${p2}`; }
 	);
 
@@ -150,7 +174,7 @@ export const joinAddressParts: Transform = (text) => {
 	// `(?<!^)` — не в начале строки.
 	// `(?<![.!?;:…]\s)` — не после точки/восклицания/etc. + пробел.
 	text = text.replace(
-		/(?<!^)(?<![.!?;:…]\s)([А-ЯЁ][а-яё]{2,})\s+(\d+[а-яёА-ЯЁ]?)(?![а-яёА-ЯЁ0-9])/g,
+		ADDRESS_PROPER_RE,
 		(_, p1: string, p2: string) => { count++; return `${p1}${NBSP}${p2}`; }
 	);
 
@@ -165,8 +189,7 @@ export const joinAddressParts: Transform = (text) => {
  */
 export const joinReferences: Transform = (text) => {
 	let count = 0;
-	const regex = /(?<![а-яё])(№|§|стр\.|рис\.|табл\.|г\.|в\.)[ \t]+(\d+)/gi;
-	const result = text.replace(regex, (_, p1: string, p2: string) => {
+	const result = text.replace(REFERENCE_RE, (_, p1: string, p2: string) => {
 		count++;
 		return `${p1}${NBSP}${p2}`;
 	});
@@ -187,10 +210,8 @@ export const joinReferences: Transform = (text) => {
  * «переворачивает» намерение автора. Осознанный компромисс.
  */
 export const joinUnits: Transform = (text) => {
-	const units = 'процентов|кг|мл|мм|см|км\\/ч|м\\/с|байт|Мб|Гб|Тб|Кб|км|руб|г|т|л|м|°[CcСс]|°|%|₽|\\$|€';
-	const regex = new RegExp(`(\\d+)\\s*(${units})(?![а-яёa-z])`, 'gi');
 	let count = 0;
-	const result = text.replace(regex, (_, p1: string, p2: string) => {
+	const result = text.replace(UNIT_RE, (_, p1: string, p2: string) => {
 		count++;
 		return `${p1}${NBSP}${p2}`;
 	});
@@ -209,19 +230,8 @@ export const joinUnits: Transform = (text) => {
  * бы как «год» + висящая «а» (год — первая альтернатива).
  */
 export const joinNumberWords: Transform = (text) => {
-	const words =
-		'год|года|лет|месяц|месяца|месяцев|неделя|недели|недель|день|дня|дней|' +
-		'час|часа|часов|минута|минуты|минут|секунда|секунды|секунд|раз|раза|' +
-		'процент|процента|процентов|человек|человека|людей|штука|штуки|штук|' +
-		'тысяч|тысячи|миллионов|миллиардов|' +
-		'января|февраля|марта|апреля|мая|июня|июля|августа|' +
-		'сентября|октября|ноября|декабря';
-	const regex = new RegExp(
-		`(\\d+(?:[.,]\\d+)?(?:\\s*[-–—]\\s*\\d+(?:[.,]\\d+)?)?)\\s+(${words})(?![а-яё])`,
-		'gi'
-	);
 	let count = 0;
-	const result = text.replace(regex, (_, p1: string, p2: string) => {
+	const result = text.replace(NUMBER_WORD_RE, (_, p1: string, p2: string) => {
 		count++;
 		return `${p1}${NBSP}${p2}`;
 	});
@@ -235,9 +245,8 @@ export const joinNumberWords: Transform = (text) => {
  * «текст (кг/м³)» не сработает.
  */
 export const joinParentheses: Transform = (text) => {
-	const regex = /([а-яёa-z0-9]+)\s+\(([а-яёa-z0-9]+)\)/gi;
 	let count = 0;
-	const result = text.replace(regex, (_, p1: string, p2: string) => {
+	const result = text.replace(PAREN_RE, (_, p1: string, p2: string) => {
 		count++;
 		return `${p1}${NBSP}(${p2})`;
 	});
