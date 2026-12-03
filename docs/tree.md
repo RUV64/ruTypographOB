@@ -31,6 +31,7 @@
 ├── manifest.json — манифест Obsidian: id, версия, minAppVersion, описание
 ├── package.json — npm-метаданные, скрипты сборки/тестов/fuzz/bench
 ├── package-lock.json — зафиксированные версии зависимостей
+├── phase2b-7.md — подробный план фаз 2b–7 релиза 2.5.0
 ├── README.md — двуязычная документация (EN сверху, RU в конце)
 ├── release — генерируемые артефакты релиза (не коммитятся)
 │   ├── rutypograph-ob-v.2.3.8 — распакованная сборка версии 2.3.8
@@ -180,7 +181,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-24 directories, 164 files
+24 directories, 165 files
 ```
 
 ## Служебные файлы (не показаны в дереве)
