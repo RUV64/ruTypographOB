@@ -8,6 +8,7 @@
 	"commands.removeAllTypography": "Supprimer tous les symboles typographiques",
 	"commands.toggleLiveMode": "Activer/désactiver le mode live",
 
+	"notices.openSettingsFailed": "ruTypographOB : impossible d’ouvrir les réglages automatiquement — ouvrez « Réglages → Modules complémentaires → ruTypographOB »",
 	"notices.customMigrated": "ruTypographOB : règles personnalisées migrées vers le nouveau format",
 	"notices.changesNotFound": "ruTypographOB : Aucune modification trouvée.",
 	"notices.applied": "ruTypographOB : {count} remplacements appliqués.",

@@ -8,6 +8,7 @@
 	"commands.removeAllTypography": "Выдаліць усе тыпаграфічныя сімвалы",
 	"commands.toggleLiveMode": "Укл/выкл live-рэжым",
 
+	"notices.openSettingsFailed": "ruTypographOB: не ўдалося адкрыць налады аўтаматычна — адкрыйце «Налады → Староннія плагіны → ruTypographOB»",
 	"notices.customMigrated": "ruTypographOB: карыстальніцкія правілы перанесены ў новы фармат",
 	"notices.changesNotFound": "ruTypographOB: Зменаў не знойдзена.",
 	"notices.applied": "ruTypographOB: ужыта замен — {count}.",

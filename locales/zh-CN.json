@@ -8,6 +8,7 @@
 	"commands.removeAllTypography": "移除所有排版符号",
 	"commands.toggleLiveMode": "切换实时模式",
 
+	"notices.openSettingsFailed": "ruTypographOB：无法自动打开设置——请打开“设置 → 第三方插件 → ruTypographOB”",
 	"notices.customMigrated": "ruTypographOB：自定义规则已迁移到新格式",
 	"notices.changesNotFound": "ruTypographOB：未找到更改。",
 	"notices.applied": "ruTypographOB：已应用 {count} 处替换。",

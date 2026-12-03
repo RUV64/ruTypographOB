@@ -8,6 +8,7 @@
 	"commands.removeAllTypography": "Remove all typographic symbols",
 	"commands.toggleLiveMode": "Toggle live mode",
 
+	"notices.openSettingsFailed": "ruTypographOB: couldn’t open settings automatically — open “Settings → Community plugins → ruTypographOB”",
 	"notices.customMigrated": "ruTypographOB: custom rules migrated to the new format",
 	"notices.changesNotFound": "ruTypographOB: No changes found.",
 	"notices.applied": "ruTypographOB: {count} replacements applied.",

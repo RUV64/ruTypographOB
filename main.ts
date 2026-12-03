@@ -33,6 +33,7 @@ import { processTypographText } from './src/core/processor';
 import { computeProtectedLines } from './src/live-protect';
 import { WelcomeModal } from './src/welcome-modal';
 import { WhatsNewModal } from './src/whats-new-modal';
+import { errorMessage } from './src/utils/errors';
 import { resolveLocale, setLocale, t } from './src/i18n';
 
 /**
@@ -83,6 +84,8 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	private liveTimer: number | null = null;
 	/** Таймер отложенного показа welcome/«Что нового». */
 	private introTimer: number | null = null;
+	/** Токен поколения перезагрузки словаря (защита от гонки). */
+	private yoReloadSeq = 0;
 	/** Флаг рекурсии — наш replaceRange снова вызывает editor-change. */
 	private liveApplying = false;
 	/** Элемент статус-бара (live ON/OFF). */
@@ -288,14 +291,21 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 
 	/**
 	 * Открывает вкладку настроек плагина.
-	 * app.setting — недокументированный, но стабильный API Obsidian
-	 * для программного открытия настроек.
+	 * app.setting — недокументированный, но стабильный API Obsidian.
+	 * Если он недоступен/сломан — подсказываем пользователю открыть вручную.
 	 */
 	openPluginSettings(): void {
-		const setting = (this.app as { setting?: { open(): void; openTabById(id: string): void } }).setting;
-		if (!setting) return;
-		setting.open();
-		setting.openTabById(this.manifest.id);
+		try {
+			const setting = (this.app as { setting?: { open(): void; openTabById(id: string): void } }).setting;
+			if (setting) {
+				setting.open();
+				setting.openTabById(this.manifest.id);
+				return;
+			}
+		} catch (e) {
+			console.warn('[ruTypographOB] не удалось открыть настройки через app.setting:', errorMessage(e));
+		}
+		new Notice(t('notices.openSettingsFailed'), 8000);
 	}
 
 	/**
@@ -513,16 +523,21 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	 *                     через watcher — false, чтобы не спамить).
 	 */
 	async reloadYoDictionary(showNotice: boolean): Promise<void> {
+		// Токен поколения: если за время await случилась ещё одна перезагрузка
+		// (watcher + ручная кнопка), применяем только последний результат.
+		const seq = ++this.yoReloadSeq;
 		const result = await loadYoDictionary(this.app, this.pluginDir(), this.settings.yoDictionaryPath || '');
 
+		let dict: YoDictionary;
+		let status: YoDictionaryStatus;
 		if (result.status.loaded) {
-			this.yoDictionary = result.dict;
-			this.yoStatus = { ...result.status, source: 'file' };
+			dict = result.dict;
+			status = { ...result.status, source: 'file' };
 		} else {
 			// Файла нет — используем встроенный словарь. Разбираем его
 			// лениво (только когда ёфикатор реально включён).
-			this.yoDictionary = this.settings.enableYo ? await getBuiltinYoDictionary() : new Map<string, string>();
-			this.yoStatus = {
+			dict = this.settings.enableYo ? await getBuiltinYoDictionary() : new Map<string, string>();
+			status = {
 				loaded: true,
 				count: BUILTIN_YO_COUNT,
 				path: result.status.path,
@@ -531,10 +546,14 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			};
 		}
 
+		if (seq !== this.yoReloadSeq) return; // результат устарел
+		this.yoDictionary = dict;
+		this.yoStatus = status;
+
 		if (showNotice) {
-			const notice = this.yoStatus.source === 'file'
-				? t('notices.yoLoaded', { count: this.yoStatus.count })
-				: t('notices.yoLoadedBuiltin', { count: this.yoStatus.count });
+			const notice = status.source === 'file'
+				? t('notices.yoLoaded', { count: status.count })
+				: t('notices.yoLoadedBuiltin', { count: status.count });
 			new Notice(notice, 6000);
 		}
 	}
