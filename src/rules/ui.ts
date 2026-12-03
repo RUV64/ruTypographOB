@@ -10,7 +10,7 @@
 import type { SettingDefinition } from 'obsidian';
 import type { RushyfenSettings } from '../types';
 import { t } from '../i18n';
-import { RULES, STRUCTURAL_RULES } from './registry';
+import { RULES } from './registry';
 import type { RuleDefinition, RuleGroup } from './types';
 
 /**
@@ -90,17 +90,4 @@ export function ruleItemsForGroup(group: RuleGroup, _settings: RushyfenSettings)
 	}
 
 	return [...toggles, ...options];
-}
-
-/**
- * Правила группы «Структура» (релиз 3.0). Отдельно от RULES: запускаются
- * собственным проходом под общим выключателем.
- */
-export function structuralItems(): RuleSettingDefinition[] {
-	return STRUCTURAL_RULES.map((rule) => ({
-		name: t(rule.titleKey ?? rule.name),
-		desc: rule.descriptionKey ? t(rule.descriptionKey) : undefined,
-		control: { type: 'toggle' as const, key: (rule.enabledKey ?? rule.toggleKey) as string },
-		helpId: rule.id
-	}));
 }
