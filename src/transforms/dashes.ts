@@ -30,11 +30,12 @@ import type { Transform } from '../types';
  *   «- Купить хлеб» (список с заглавной) — ошибочно станет тире.
  *   Это осознанный компромисс, описан в настройках.
  */
-export const convertDialogueDashes: Transform = (text) => {
+export const convertDialogueDashes: Transform = (text, ctx) => {
+	const dash = ctx.settings.dashStyle === 'en' ? '–' : '—';
 	let count = 0;
 	const result = text.replace(/^-[ \t]+([А-ЯЁA-Z«"])/gm, (_, p1: string) => {
 		count++;
-		return `—${NBSP}${p1}`;
+		return `${dash}${NBSP}${p1}`;
 	});
 	return { text: result, count };
 };
@@ -62,14 +63,15 @@ const DAYS_MONTH_RANGE_RE = new RegExp(`(?<!\\d)(\\d{1,2})\\s*-\\s*(\\d{1,2})\\s
  * Дефис (hyphen, U+002D) используется только в составных словах
  * (кое-кто, из-за, де-факто).
  */
-export const extendDashes: Transform = (text) => {
+export const extendDashes: Transform = (text, ctx) => {
+	const dash = ctx.settings.dashStyle === 'en' ? '–' : '—';
 	let count = 0;
 
 	// ─── #58 Десятилетия: 80-90-е → 80—90-е ─────────────────────────
 	// `(\d{2})-(\d{2}-[ех]\s+гг\.?)` — только диапазон с «-е гг.».
 	// `80-90` без «гг.» остаётся дефисом (это может быть любой диапазон).
 	text = text.replace(/(\d{2})\s*-\s*(\d{2}-[ех]\s+гг\.?)/gi, (_: string, a: string, b: string) => {
-		count++; return `${a}—${b}`;
+		count++; return `${a}${dash}${b}`;
 	});
 
 	// ─── #55 Века: XVII-XVIII → XVII—XVIII ──────────────────────────
@@ -79,7 +81,7 @@ export const extendDashes: Transform = (text) => {
 	// слова (например, не «XIVXIX»).
 	text = text.replace(
 		/(?<![А-ЯЁIVXLCDM])([IVXLCDM]+)\s*-\s*([IVXLCDM]+)(?![А-ЯЁIVXLCDM])/g,
-		(_: string, a: string, b: string) => { count++; return `${a}—${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}${dash}${b}`; }
 	);
 
 	// ─── #72 Годы: 1999-2000 → 1999—2000 ────────────────────────────
@@ -88,14 +90,14 @@ export const extendDashes: Transform = (text) => {
 	// Границы `(?<!\d)` и `(?!\d)` — не часть большего числа.
 	text = text.replace(
 		/(?<!\d)(1\d{3}|2\d{3})\s*-\s*(1\d{3}|2\d{3})(?!\d)/g,
-		(_: string, a: string, b: string) => { count++; return `${a}—${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}${dash}${b}`; }
 	);
 
 	// ─── #66 Месяцы: май-июнь → май—июнь ────────────────────────────
 	// Обе части — из списка MONTHS. Не трогает «май-2024».
 	text = text.replace(
 		MONTH_RANGE_RE,
-		(_: string, a: string, b: string) => { count++; return `${a}—${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}${dash}${b}`; }
 	);
 
 	// ─── #56 Дни месяца: 10-15 мая → 10—15 мая ──────────────────────
@@ -103,7 +105,7 @@ export const extendDashes: Transform = (text) => {
 	// Должно идти ПОСЛЕ #72 (годы), чтобы 1999-2000 не съелось как дни.
 	text = text.replace(
 		DAYS_MONTH_RANGE_RE,
-		(_, a, b, m) => { count++; return `${a}—${b} ${m}`; }
+		(_, a, b, m) => { count++; return `${a}${dash}${b} ${m}`; }
 	);
 
 	// ─── #71 Дни недели: пн-вт → пн—вт ──────────────────────────────
@@ -111,7 +113,7 @@ export const extendDashes: Transform = (text) => {
 	// редкий случай, не трогаем.
 	text = text.replace(
 		/(?<![а-яё])(пн|вт|ср|чт|пт|сб|вс)\s*-\s*(пн|вт|ср|чт|пт|сб|вс)(?![а-яё])/g,
-		(_: string, a: string, b: string) => { count++; return `${a}—${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}${dash}${b}`; }
 	);
 
 	// ─── #69 Время: 10:00-12:00 → 10:00—12:00 ───────────────────────
@@ -119,7 +121,7 @@ export const extendDashes: Transform = (text) => {
 	// «10-12» (это диапазон чисел).
 	text = text.replace(
 		/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g,
-		(_: string, a: string, b: string) => { count++; return `${a}—${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a}${dash}${b}`; }
 	);
 
 	// ─── #63 кое кто / кое - кто / коекто → кое-кто ─────────────────
@@ -177,7 +179,7 @@ export const extendDashes: Transform = (text) => {
 	// Границы `(?<![а-яёa-z0-9])` — не внутри слова или числа.
 	text = text.replace(
 		/(?<![а-яёa-z0-9])([а-яё]+)[ \t]+-[ \t]+([а-яё]+)(?![а-яёa-z0-9])/gi,
-		(_: string, a: string, b: string) => { count++; return `${a} — ${b}`; }
+		(_: string, a: string, b: string) => { count++; return `${a} ${dash} ${b}`; }
 	);
 
 	return { text, count };

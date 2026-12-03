@@ -139,7 +139,20 @@ export const RULES: readonly RuleDefinition[] = [
 		id: 'numberFormatting',
 		uiOrder: 1, name: 'Формат чисел', transform: formatNumbers,
 		group: 'numbers', risk: 'safe', enabledKey: 'enableNumberFormatting', defaultEnabled: true,
-		titleKey: `${NM}.numberFormatting.name`, descriptionKey: `${NM}.numberFormatting.desc`
+		titleKey: `${NM}.numberFormatting.name`, descriptionKey: `${NM}.numberFormatting.desc`,
+		options: [{
+			key: 'numberSeparator',
+			nameKey: `${NM}.numberSeparator.name`,
+			descriptionKey: `${NM}.numberSeparator.desc`,
+			control: {
+				type: 'dropdown',
+				options: {
+					nbsp: `${NM}.numberSeparator.nbsp`,
+					narrow: `${NM}.numberSeparator.narrow`,
+					space: `${NM}.numberSeparator.space`
+				}
+			}
+		}]
 	},
 	{
 		id: 'currency',
@@ -176,7 +189,19 @@ export const RULES: readonly RuleDefinition[] = [
 	{
 		id: 'extendedDashes', uiOrder: 3, name: 'Расширенные тире', transform: extendDashes,
 		group: 'quotesAndDashes', risk: 'safe', enabledKey: 'enableExtendedDashes', defaultEnabled: true,
-		titleKey: `${QD}.extendedDashes.name`, descriptionKey: `${QD}.extendedDashes.desc`
+		titleKey: `${QD}.extendedDashes.name`, descriptionKey: `${QD}.extendedDashes.desc`,
+		options: [{
+			key: 'dashStyle',
+			nameKey: `${QD}.dashStyle.name`,
+			descriptionKey: `${QD}.dashStyle.desc`,
+			control: {
+				type: 'dropdown',
+				options: {
+					em: `${QD}.dashStyle.em`,
+					en: `${QD}.dashStyle.en`
+				}
+			}
+		}]
 	},
 
 	// ─── Переносы ──────────────────────────────────────────────────

@@ -61,6 +61,7 @@ exports[`freeze: DEFAULT_SETTINGS > полный набор ключей 1`] = `
 [
   "customReplacements",
   "customRulesText",
+  "dashStyle",
   "enableAddressParts",
   "enableApostrophe",
   "enableArrows",
@@ -125,6 +126,7 @@ exports[`freeze: DEFAULT_SETTINGS > полный набор ключей 1`] = `
   "lastSeenVersion",
   "liveTriggerChars",
   "minWordLength",
+  "numberSeparator",
   "protectedPhrasesText",
   "showPreview",
   "useUnicodeEntities",

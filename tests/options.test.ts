@@ -1,0 +1,33 @@
+import { describe, it, expect } from 'vitest';
+import { run } from './_helpers';
+import { formatNumbers } from '../src/transforms/numbers';
+import { extendDashes, convertDialogueDashes } from '../src/transforms/dashes';
+
+/**
+ * §2 (релиз 3.0): опции правил — разделитель разрядов и стиль тире.
+ */
+describe('опции: разделитель разрядов', () => {
+	it('по умолчанию — неразрывный пробел', () => {
+		expect(run(formatNumbers, '1000000').text).toBe('1\u00A0000\u00A0000');
+	});
+
+	it('узкий неразрывный пробел', () => {
+		expect(run(formatNumbers, '1000000', { numberSeparator: 'narrow' }).text).toBe('1\u202F000\u202F000');
+	});
+
+	it('обычный пробел', () => {
+		expect(run(formatNumbers, '1000000', { numberSeparator: 'space' }).text).toBe('1 000 000');
+	});
+});
+
+describe('опции: стиль тире', () => {
+	it('по умолчанию — длинное тире', () => {
+		expect(run(extendDashes, '1999-2000').text).toBe('1999—2000');
+		expect(run(convertDialogueDashes, '- Привет').text).toBe('—\u00A0Привет');
+	});
+
+	it('среднее тире', () => {
+		expect(run(extendDashes, '1999-2000', { dashStyle: 'en' }).text).toBe('1999–2000');
+		expect(run(convertDialogueDashes, '- Привет', { dashStyle: 'en' }).text).toBe('–\u00A0Привет');
+	});
+});

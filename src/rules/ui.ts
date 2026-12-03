@@ -73,19 +73,31 @@ export function ruleItemsForGroup(group: RuleGroup, _settings: RushyfenSettings)
 	const options: RuleSettingDefinition[] = [];
 	for (const { rule } of visible) {
 		for (const option of rule.options ?? []) {
-			if (option.control.type !== 'slider') continue;
-			options.push({
-				name: t(option.nameKey),
-				desc: t(option.descriptionKey),
-				control: {
-					type: 'slider',
-					key: option.key as string,
-					min: option.control.min,
-					max: option.control.max,
-					step: option.control.step
-				},
-				helpId: rule.id
-			});
+			if (option.control.type === 'slider') {
+				options.push({
+					name: t(option.nameKey),
+					desc: t(option.descriptionKey),
+					control: {
+						type: 'slider',
+						key: option.key as string,
+						min: option.control.min,
+						max: option.control.max,
+						step: option.control.step
+					},
+					helpId: rule.id
+				});
+			} else if (option.control.type === 'dropdown') {
+				// Значения опций в реестре — ключи локализации; переводим здесь.
+				const labels = Object.fromEntries(
+					Object.entries(option.control.options).map(([value, labelKey]) => [value, t(labelKey)])
+				);
+				options.push({
+					name: t(option.nameKey),
+					desc: t(option.descriptionKey),
+					control: { type: 'dropdown', key: option.key as string, options: labels },
+					helpId: rule.id
+				});
+			}
 		}
 	}
 

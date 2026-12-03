@@ -136,4 +136,8 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableStructUnorderedStyle: true,
 	enableStructHyphenatedLineBreaks: true,
 	enableStructBlockquoteStyle: true,
+
+	// Опции правил (релиз 3.0, §2)
+	numberSeparator: 'nbsp',
+	dashStyle: 'em',
 };

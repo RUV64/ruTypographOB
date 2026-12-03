@@ -6,7 +6,14 @@
  * lookaround'ы.
  */
 import { NBSP } from '../constants';
-import type { Transform } from '../types';
+import type { Transform, RushyfenSettings } from '../types';
+
+/** Символ-разделитель разрядов в числах (по настройке). */
+function separatorFor(policy: RushyfenSettings['numberSeparator']): string {
+	if (policy === 'narrow') return '\u202F';
+	if (policy === 'space') return ' ';
+	return NBSP;
+}
 
 // Компилируется один раз при импорте (в теле трансформа — на каждый вызов).
 const MONTH_OR_WEEKDAY_RE = new RegExp(
@@ -36,8 +43,9 @@ const MONTH_OR_WEEKDAY_RE = new RegExp(
  *   Если после валюта (`₽`, `$`, `EUR`) — не год (это «2000 рублей»,
  *   не «2000-й год»), форматируем.
  */
-export const formatNumbers: Transform = (text) => {
+export const formatNumbers: Transform = (text, ctx) => {
 	let count = 0;
+	const sep = separatorFor(ctx.settings.numberSeparator);
 
 	// ─── 1. Десятичная точка → запятая ──────────────────────────────
 	// `(\d)\.(\d{1,2})\b` — цифра, точка, 1–2 цифры, граница слова.
@@ -56,7 +64,7 @@ export const formatNumbers: Transform = (text) => {
 		/(?<![\d.,])(\d{5,})(?:,(\d+))?(?![\d])/g,
 		(_: string, int: string, dec: string | undefined) => {
 			count++;
-			return int.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP) + (dec ? ',' + dec : '');
+			return int.replace(/\B(?=(\d{3})+(?!\d))/g, sep) + (dec ? ',' + dec : '');
 		}
 	);
 
@@ -83,7 +91,7 @@ export const formatNumbers: Transform = (text) => {
 
 			// Иначе — обычное число, форматируем.
 			count++;
-			return int.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+			return int.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
 		}
 	);
 

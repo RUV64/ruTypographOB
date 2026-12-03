@@ -130,8 +130,7 @@ export interface RushyfenSettings {
 
 	// ─── Структурные правила (релиз 3.0) ────────────────────────────────
 	/** Общий выключатель структурных правил. */
-	enableStructuralRules: boolean;
-	enableStructTrailingSpaces: boolean;
+	enableStructuralRules: boolean;	enableStructTrailingSpaces: boolean;
 	enableStructBlankLines: boolean;
 	enableStructFinalNewline: boolean;
 	enableStructHeadingPunctuation: boolean;
@@ -142,6 +141,12 @@ export interface RushyfenSettings {
 	enableStructUnorderedStyle: boolean;
 	enableStructHyphenatedLineBreaks: boolean;
 	enableStructBlockquoteStyle: boolean;
+
+	// ─── Опции правил (релиз 3.0, §2) ───────────────────────────────────
+	/** Разделитель разрядов в числах. */
+	numberSeparator: 'nbsp' | 'narrow' | 'space';
+	/** Стиль длинного тире. */
+	dashStyle: 'em' | 'en';
 
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: boolean;
