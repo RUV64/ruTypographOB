@@ -84,7 +84,10 @@ export const RULE_HELP_RU: HelpMap = {
 	structBulletMarkers: 'Заменяет типографские маркеры списка (•, ·, ‣, ◦, ▪) на markdown-дефис. Пример: «• пункт» → «- пункт».',
 	structEmptyListMarkers: 'Удаляет строки, состоящие только из маркера списка (одинокий «-», «*», «1.»).',
 	structFootnotePunctuation: 'Ставит знак сноски после знака препинания (русская норма). Пример: «слово[^1].» → «слово.[^1]».',
-	structLinkSpacing: 'Убирает пробелы внутри ссылок. Пример: «[ текст ]( url )» → «[текст](url)».'
+	structLinkSpacing: 'Убирает пробелы внутри ссылок. Пример: «[ текст ]( url )» → «[текст](url)».',
+	structUnorderedStyle: 'Приводит маркеры неупорядоченного списка «*» и «+» к единому «-». Пример: «* пункт» → «- пункт».',
+	structHyphenatedLineBreaks: 'Соединяет строки, разорванные переносом с дефисом в конце строки.',
+	structBlockquoteStyle: 'Добавляет пробел после «>» в цитатах. Пример: «>текст» → «> текст».'
 };
 
 export const RULE_HELP_EN: HelpMap = {
@@ -133,7 +136,10 @@ export const RULE_HELP_EN: HelpMap = {
 	structBulletMarkers: 'Replaces typographic list markers (•, ·, ‣, ◦, ▪) with a markdown hyphen. Example: “• item” → “- item”.',
 	structEmptyListMarkers: 'Removes lines that consist only of a list marker (a lone “-”, “*”, “1.”).',
 	structFootnotePunctuation: 'Places the footnote reference after punctuation (Russian norm). Example: “word[^1].” → “word.[^1]”.',
-	structLinkSpacing: 'Removes spaces inside links. Example: “[ text ]( url )” → “[text](url)”.'
+	structLinkSpacing: 'Removes spaces inside links. Example: “[ text ]( url )” → “[text](url)”.',
+	structUnorderedStyle: 'Normalizes unordered list markers “*” and “+” to “-”. Example: “* item” → “- item”.',
+	structHyphenatedLineBreaks: 'Joins lines broken with a trailing hyphen.',
+	structBlockquoteStyle: 'Adds a space after “>” in blockquotes. Example: “>text” → “> text”.'
 };
 
 /** Короткая справка по настройкам, которые не являются правилами. */

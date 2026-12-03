@@ -139,6 +139,9 @@ export interface RushyfenSettings {
 	enableStructEmptyListMarkers: boolean;
 	enableStructFootnotePunctuation: boolean;
 	enableStructLinkSpacing: boolean;
+	enableStructUnorderedStyle: boolean;
+	enableStructHyphenatedLineBreaks: boolean;
+	enableStructBlockquoteStyle: boolean;
 
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: boolean;
@@ -249,4 +252,6 @@ export type TransformToggleKey =
 	| 'enableStructTrailingSpaces' | 'enableStructBlankLines'
 	| 'enableStructFinalNewline' | 'enableStructHeadingPunctuation'
 	| 'enableStructBulletMarkers' | 'enableStructEmptyListMarkers'
-	| 'enableStructFootnotePunctuation' | 'enableStructLinkSpacing';
+	| 'enableStructFootnotePunctuation' | 'enableStructLinkSpacing'
+	| 'enableStructUnorderedStyle' | 'enableStructHyphenatedLineBreaks'
+	| 'enableStructBlockquoteStyle';

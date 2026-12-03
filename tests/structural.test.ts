@@ -3,7 +3,9 @@ import {
 	structuralTrailingSpaces, structuralBlankLines,
 	structuralFinalNewline, structuralHeadingPunctuation,
 	structuralBulletMarkers, structuralEmptyListMarkers,
-	structuralFootnotePunctuation, structuralLinkSpacing
+	structuralFootnotePunctuation, structuralLinkSpacing,
+	structuralUnorderedStyle, structuralBlockquoteStyle,
+	structuralHyphenatedLineBreaks
 } from '../src/transforms/structural';
 import { processTypographText } from '../src/core/processor';
 import type { TransformContext } from '../src/types';
@@ -91,6 +93,30 @@ describe('structural: сноски и ссылки', () => {
 
 	it('убирает пробелы в ссылках', () => {
 		expect(structuralLinkSpacing('[ текст ]( url ) и [[ сс ]].', ctx()).text).toBe('[текст](url) и [[сс]].');
+	});
+});
+
+describe('structural: стиль списков, переносы, цитаты', () => {
+	it('приводит маркеры списка к дефису', () => {
+		expect(structuralUnorderedStyle('* один\n+ два', ctx()).text).toBe('- один\n- два');
+	});
+
+	it('не трогает курсив без пробела', () => {
+		expect(structuralUnorderedStyle('*курсив*', ctx()).text).toBe('*курсив*');
+	});
+
+	it('добавляет пробел после «>»', () => {
+		expect(structuralBlockquoteStyle('>текст\n> уже', ctx()).text).toBe('> текст\n> уже');
+	});
+
+	it('склеивает перенос с дефисом', () => {
+		expect(structuralHyphenatedLineBreaks('слово-\nпродолжение', ctx()).text).toBe('словопродолжение');
+	});
+
+	it('не склеивает, если дальше не буква, и не трогает код', () => {
+		expect(structuralHyphenatedLineBreaks('5-\n6', ctx()).text).toBe('5-\n6');
+		const code = '```\nслово-\nпродолжение\n```';
+		expect(structuralHyphenatedLineBreaks(code, ctx()).text).toBe(code);
 	});
 });
 

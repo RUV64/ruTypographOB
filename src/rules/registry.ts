@@ -40,7 +40,9 @@ import {
 	structuralTrailingSpaces, structuralBlankLines,
 	structuralFinalNewline, structuralHeadingPunctuation,
 	structuralBulletMarkers, structuralEmptyListMarkers,
-	structuralFootnotePunctuation, structuralLinkSpacing
+	structuralFootnotePunctuation, structuralLinkSpacing,
+	structuralUnorderedStyle, structuralBlockquoteStyle,
+	structuralHyphenatedLineBreaks
 } from '../transforms/structural';
 
 // Префиксы ключей локализации (совпадают с display-группами настроек).
@@ -344,6 +346,12 @@ export const STRUCTURAL_RULES: readonly RuleDefinition[] = [
 		titleKey: `${ST}.emptyListMarkers.name`, descriptionKey: `${ST}.emptyListMarkers.desc`
 	},
 	{
+		id: 'structUnorderedStyle', name: 'Единый маркер списка', kind: 'structural',
+		transform: structuralUnorderedStyle, subgroup: `${ST}.group.lists`,
+		group: 'structure', risk: 'moderate', enabledKey: 'enableStructUnorderedStyle', defaultEnabled: true,
+		titleKey: `${ST}.unorderedStyle.name`, descriptionKey: `${ST}.unorderedStyle.desc`
+	},
+	{
 		id: 'structFootnotePunctuation', name: 'Сноска после пунктуации', kind: 'structural',
 		transform: structuralFootnotePunctuation, subgroup: `${ST}.group.footnotes`,
 		group: 'structure', risk: 'safe', enabledKey: 'enableStructFootnotePunctuation', defaultEnabled: true,
@@ -354,5 +362,17 @@ export const STRUCTURAL_RULES: readonly RuleDefinition[] = [
 		transform: structuralLinkSpacing, subgroup: `${ST}.group.links`,
 		group: 'structure', risk: 'safe', enabledKey: 'enableStructLinkSpacing', defaultEnabled: true,
 		titleKey: `${ST}.linkSpacing.name`, descriptionKey: `${ST}.linkSpacing.desc`
+	},
+	{
+		id: 'structHyphenatedLineBreaks', name: 'Склейка переносов', kind: 'structural',
+		transform: structuralHyphenatedLineBreaks, subgroup: `${ST}.group.linebreaks`,
+		group: 'structure', risk: 'moderate', enabledKey: 'enableStructHyphenatedLineBreaks', defaultEnabled: true,
+		titleKey: `${ST}.hyphenatedLineBreaks.name`, descriptionKey: `${ST}.hyphenatedLineBreaks.desc`
+	},
+	{
+		id: 'structBlockquoteStyle', name: 'Пробел в цитате', kind: 'structural',
+		transform: structuralBlockquoteStyle, subgroup: `${ST}.group.quotes`,
+		group: 'structure', risk: 'safe', enabledKey: 'enableStructBlockquoteStyle', defaultEnabled: true,
+		titleKey: `${ST}.blockquoteStyle.name`, descriptionKey: `${ST}.blockquoteStyle.desc`
 	}
 ];

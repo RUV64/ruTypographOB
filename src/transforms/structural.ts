@@ -118,3 +118,39 @@ export const structuralLinkSpacing: Transform = (text) =>
 			.replace(/\[\s+([^\]]*?)\s*\]\(\s*([^)]*?)\s*\)/g, '[$1]($2)')
 			.replace(/\[\[\s*([^\]]*?)\s*\]\]/g, '[[$1]]')
 	);
+
+/** Единый маркер неупорядоченного списка: `*`/`+` (следом пробел) → `-`. */
+export const structuralUnorderedStyle: Transform = (text) =>
+	mapUnprotected(text, (line) => line.replace(/^(\s*(?:>[ \t]*)*)[*+]([ \t]+)/, '$1-$2'));
+
+/** Пробел после `>` в цитате: `>текст` → `> текст`. */
+export const structuralBlockquoteStyle: Transform = (text) =>
+	mapUnprotected(text, (line) => line.replace(/^(\s*)(>+)(?![ \t>])(?=\S)/, '$1$2 '));
+
+/**
+ * Склеивает строки, разорванные переносом с дефисом: «слово-\nпродолжение» →
+ * «словопродолжение» (дефис убирается). Не трогает защищённые блоки и строки,
+ * где следующая начинается не с буквы.
+ */
+export const structuralHyphenatedLineBreaks: Transform = (text) => {
+	const lines = text.split('\n');
+	const protectedLines = computeProtectedLines(lines);
+	const out: string[] = [];
+	let count = 0;
+	for (let i = 0; i < lines.length; i++) {
+		const line = lines[i];
+		const next = lines[i + 1];
+		const canJoin = next !== undefined
+			&& !protectedLines.has(i) && !protectedLines.has(i + 1)
+			&& /[а-яёa-z]-$/i.test(line)
+			&& /^[а-яёa-z]/i.test(next);
+		if (canJoin) {
+			out.push(line.slice(0, -1) + next);
+			count++;
+			i++;
+		} else {
+			out.push(line);
+		}
+	}
+	return { text: out.join('\n'), count };
+};

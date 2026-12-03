@@ -133,4 +133,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableStructEmptyListMarkers: true,
 	enableStructFootnotePunctuation: true,
 	enableStructLinkSpacing: true,
+	enableStructUnorderedStyle: true,
+	enableStructHyphenatedLineBreaks: true,
+	enableStructBlockquoteStyle: true,
 };
