@@ -18,6 +18,7 @@
 │   ├── tree.md — это дерево файлов с назначением
 │   └── yo-small.json — компактный пример словаря ёфикатора
 ├── esbuild.config.mjs — сборка бандла, копирование статики и zip-релиза (fflate)
+├── future-plans.md — планы развития, техдолг и открытые вопросы
 ├── LICENSE — MIT-лицензия проекта
 ├── locales — исходники переводов интерфейса (плоские JSON-ключи; компилируются в main.js)
 │   ├── be.json — белорусский
@@ -51,6 +52,7 @@
 │   ├── generate-yo-bundle.mjs — генерация src/generated/yo-compact.ts из data/yo.json
 │   └── validate-submission.mjs — проверка готовности заявки в Community Plugins
 ├── src — исходный код плагина
+│   ├── changelog.ts — заметки о выпусках для окна «Что нового»
 │   ├── confirm-modal.ts — модалка подтверждения деструктивных действий
 │   ├── constants.ts — NBSP, SHY и другие общие символы пайплайна
 │   ├── core — ядро обработки без UI
@@ -75,7 +77,7 @@
 │   ├── rules — реестр правил: types, registry, ui, presets, doc, help
 │   ├── preview — diff для превью (LCS, пословные сегменты)
 │   ├── batch — пакетная обработка папки: collect, run, manifest, rollback, модалки
-│   ├── modals — модальные окна (справка по правилам)
+│   ├── modals — модальные окна (справка по параметрам)
 │   ├── settings-tab.ts — вкладка настроек: группы, пресеты, выбор языка
 │   ├── transforms — правила типографики (чистые функции)
 │   │   ├── custom.ts — пользовательские замены (regex/plain, `->` и `|`)
@@ -100,7 +102,9 @@
 │   │   └── hypher — Hypher 0.2.5 (MIT), переносы по Ляну
 │   │       ├── index.ts — реализация алгоритма Hypher
 │   │       └── LICENSE — MIT
+│   ├── visible.ts — отображение невидимых символов (NBSP/SHY → ␣/¬)
 │   ├── welcome-modal.ts — приветственная модалка первого запуска
+│   ├── whats-new-modal.ts — окно «Что нового» после обновления версии
 │   ├── yo-builtin.ts — разбор и ленивое кэширование встроенного словаря ёфикатора
 │   └── yo-download.ts — загрузка словаря из сети по кнопке в настройках
 ├── tests — unit, интеграционные, property-based и snapshot-тесты
@@ -184,7 +188,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-27 directories, 183 files
+27 directories, 190 files
 ```
 
 ## Служебные файлы (не показаны в дереве)
