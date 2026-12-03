@@ -108,8 +108,14 @@ All commands are available through the Obsidian command palette (`Ctrl/Cmd+P`).
 | **Apply typography** | All enabled rules without soft hyphens. |
 | **Remove all typographic characters** | Removes non-breaking spaces and soft hyphens. |
 | **Toggle live mode** | Switches automatic processing while typing. |
+| **Typograph folder…** | Processes the current note's folder (preview, backups, rollback). |
+| **Roll back last folder run** | Restores files from the latest folder run. |
 
 The live-mode state is shown in the status bar; clicking it also toggles the mode.
+
+#### Folder processing
+
+**Typograph folder…** works on the folder of the active note (the vault root is not supported). It always shows a preview first, writes backups to the system temp folder (5 runs / 50 MB retention) and lets you roll back from the report or with **Roll back last folder run**. Files changed manually after a run are not overwritten. Desktop only.
 
 ### Presets
 
@@ -137,25 +143,31 @@ When enabled, pasted text goes through the pipeline. Processing is not applied i
 
 ### Custom replacements and protections
 
-Enable **Advanced → Custom replacements** and fill in the rule list — one rule per line:
+The **Advanced** group has three separate lists (one entry per line):
 
-| Syntax | Meaning |
-| --- | --- |
-| `text -> replacement` | Literal replacement (recommended separator). |
-| `text \| replacement` | Literal replacement (legacy separator). |
-| `/pattern/flags -> replacement` | Regular-expression replacement. |
-| `/pattern/flags \| replacement` | Same via `\|` (careful with alternation `\|` inside the pattern). |
-| `!phrase` | Protection: the phrase is excluded from processing. |
-| `#comment` | Ignored. |
+| Section | Syntax | Meaning |
+| --- | --- | --- |
+| **Custom replacements** | `text -> replacement` | Literal replacement. |
+| **Custom replacements** | `~pattern/flags -> replacement` | Regular-expression replacement (`flags` after the last `/`, e.g. `~т\.е\./gi`). |
+| **Custom replacements** | `#comment` | Ignored. |
+| **Do not typograph (protection)** | `phrase` | The phrase is excluded from processing. |
+| **Do not typograph (protection)** | `phrase -> replacement` | Forced replacement. |
+| **Custom ё words** | `елка -> ёлка` | Adds a pair to the yoficator dictionary. |
 
 Example:
 
 ```text
-# greeting
-/здравствуй(те)?/gi -> привет
+# Custom replacements
 т.е. -> то есть
-!все люди
+~\b(США|ОАЭ)\b/gi -> $1
+# Protected phrases
+все люди
+ГОСТ Р
+# Custom ё words
+елка -> ёлка
 ```
+
+> Rules written in the old single-field format are migrated automatically on the first launch; the old value stays in `data.json` for rollback.
 
 ### Symbol format
 
@@ -457,8 +469,14 @@ npm run build
 | **Применить типографику** | Все включённые правила без мягких переносов. |
 | **Убрать все типографские символы** | Удаляет неразрывные пробелы и мягкие переносы. |
 | **Вкл/выкл live-режим** | Переключает автоматическую обработку при вводе. |
+| **Типографика папки…** | Обрабатывает папку текущей заметки (предпросмотр, бэкапы, откат). |
+| **Откатить последнюю обработку папки** | Восстанавливает файлы из последнего прогона по папке. |
 
 Статус live-режима отображается в строке состояния; клик по нему также переключает режим.
+
+#### Пакетная обработка папки
+
+Команда **Типографика папки…** работает по папке активной заметки (корень vault не поддерживается). Предпросмотр показывается всегда, резервные копии пишутся в системный временный каталог (хранение — 5 запусков / 50 МБ), откат — из отчёта или командой **Откатить последнюю обработку папки**. Файлы, изменённые вручную после прогона, не перезаписываются. Только на десктопе.
 
 ### Пресеты
 
@@ -486,25 +504,31 @@ Live-режим применяет типографику по мере ввод
 
 ### Пользовательские замены и защиты
 
-Включите **Дополнительно → Пользовательские замены** и заполните список правил — по одному на строку:
+В группе **Дополнительно** три отдельных списка (по одному правилу в строке):
 
-| Синтаксис | Значение |
-| --- | --- |
-| `текст -> замена` | Буквальная замена (рекомендуемый разделитель). |
-| `текст \| замена` | Буквальная замена (устаревший разделитель). |
-| `/шаблон/флаги -> замена` | Замена по регулярному выражению. |
-| `/шаблон/флаги \| замена` | То же через `\|` (осторожно с альтернацией `\|` внутри шаблона). |
-| `!фраза` | Защита: фраза исключается из обработки. |
-| `#комментарий` | Игнорируется. |
+| Раздел | Синтаксис | Значение |
+| --- | --- | --- |
+| **Пользовательские замены** | `текст -> замена` | Литеральная замена. |
+| **Пользовательские замены** | `~шаблон/флаги -> замена` | Замена по регулярному выражению (флаги после последнего `/`, напр. `~т\.е\./gi`). |
+| **Пользовательские замены** | `#комментарий` | Игнорируется. |
+| **Не типографировать (защита)** | `фраза` | Фраза исключается из обработки. |
+| **Не типографировать (защита)** | `фраза -> замена` | Принудительная замена. |
+| **Свои ё-слова** | `елка -> ёлка` | Добавляет пару в словарь ёфикатора. |
 
 Пример:
 
 ```text
-# приветствие
-/здравствуй(те)?/gi -> привет
+# Пользовательские замены
 т.е. -> то есть
-!все люди
+~\b(США|ОАЭ)\b/gi -> $1
+# Защита
+все люди
+ГОСТ Р
+# Свои ё-слова
+елка -> ёлка
 ```
+
+> Правила старого формата (одно поле) переносятся автоматически при первом запуске; старое значение сохраняется в `data.json` для отката.
 
 ### Формат символов
 
