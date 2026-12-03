@@ -129,4 +129,8 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableStructBlankLines: true,
 	enableStructFinalNewline: true,
 	enableStructHeadingPunctuation: true,
+	enableStructBulletMarkers: true,
+	enableStructEmptyListMarkers: true,
+	enableStructFootnotePunctuation: true,
+	enableStructLinkSpacing: true,
 };

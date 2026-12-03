@@ -135,6 +135,10 @@ export interface RushyfenSettings {
 	enableStructBlankLines: boolean;
 	enableStructFinalNewline: boolean;
 	enableStructHeadingPunctuation: boolean;
+	enableStructBulletMarkers: boolean;
+	enableStructEmptyListMarkers: boolean;
+	enableStructFootnotePunctuation: boolean;
+	enableStructLinkSpacing: boolean;
 
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: boolean;
@@ -243,4 +247,6 @@ export type TransformToggleKey =
 	// Структурные правила (релиз 3.0, отдельный проход)
 	| 'enableStructuralRules'
 	| 'enableStructTrailingSpaces' | 'enableStructBlankLines'
-	| 'enableStructFinalNewline' | 'enableStructHeadingPunctuation';
+	| 'enableStructFinalNewline' | 'enableStructHeadingPunctuation'
+	| 'enableStructBulletMarkers' | 'enableStructEmptyListMarkers'
+	| 'enableStructFootnotePunctuation' | 'enableStructLinkSpacing';

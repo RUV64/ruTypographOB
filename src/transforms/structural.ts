@@ -80,3 +80,41 @@ export const structuralHeadingPunctuation: Transform = (text) =>
 		if (!stripped || stripped === body) return line;
 		return `${match[1]}${stripped}${match[3]}`;
 	});
+
+/**
+ * Заменяет типографские маркеры списка (`•`, `·`, `‣`, `◦`, `▪`, `●`, `○`, `∙`)
+ * на markdown-дефис. Частый результат вставки из Word/веба.
+ */
+export const structuralBulletMarkers: Transform = (text) =>
+	mapUnprotected(text, (line) => line.replace(/^(\s*(?:>[ \t]*)*)([•·‣◦▪●○∙])/u, '$1-'));
+
+/** Удаляет пустые маркеры списка (строки, состоящие только из `-`/`*`/`+`/`1.`). */
+export const structuralEmptyListMarkers: Transform = (text) => {
+	const lines = text.split('\n');
+	const protectedLines = computeProtectedLines(lines);
+	const out: string[] = [];
+	let count = 0;
+	for (let i = 0; i < lines.length; i++) {
+		if (!protectedLines.has(i) && /^\s*(?:>[ \t]*)*(?:[-*+]|\d+[.)])[ \t]*$/.test(lines[i])) {
+			count++;
+			continue;
+		}
+		out.push(lines[i]);
+	}
+	return { text: out.join('\n'), count };
+};
+
+/**
+ * Ставит знак сноски `[^n]` ПОСЛЕ знака препинания (русская норма):
+ * «слово[^1].» → «слово.[^1]».
+ */
+export const structuralFootnotePunctuation: Transform = (text) =>
+	mapUnprotected(text, (line) => line.replace(/(\S)(\[\^[^\]]+\])([.,;:!?…]+)(?=\s|$)/g, '$1$3$2'));
+
+/** Убирает пробелы внутри markdown-ссылок: `[ текст ]( url )` → `[текст](url)`. */
+export const structuralLinkSpacing: Transform = (text) =>
+	mapUnprotected(text, (line) =>
+		line
+			.replace(/\[\s+([^\]]*?)\s*\]\(\s*([^)]*?)\s*\)/g, '[$1]($2)')
+			.replace(/\[\[\s*([^\]]*?)\s*\]\]/g, '[[$1]]')
+	);

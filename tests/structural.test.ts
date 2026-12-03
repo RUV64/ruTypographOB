@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import {
 	structuralTrailingSpaces, structuralBlankLines,
-	structuralFinalNewline, structuralHeadingPunctuation
+	structuralFinalNewline, structuralHeadingPunctuation,
+	structuralBulletMarkers, structuralEmptyListMarkers,
+	structuralFootnotePunctuation, structuralLinkSpacing
 } from '../src/transforms/structural';
 import { processTypographText } from '../src/core/processor';
 import type { TransformContext } from '../src/types';
@@ -64,6 +66,31 @@ describe('structural: пунктуация в заголовках', () => {
 	it('не трогает строки внутри блока кода', () => {
 		const text = '```\n# not a heading.\n```';
 		expect(structuralHeadingPunctuation(text, ctx()).text).toBe(text);
+	});
+});
+
+describe('structural: маркеры списка и пустые маркеры', () => {
+	it('заменяет типографский маркер на дефис', () => {
+		expect(structuralBulletMarkers('• пункт\n  ‣ вложенный', ctx()).text).toBe('- пункт\n  - вложенный');
+	});
+
+	it('не трогает блок кода', () => {
+		const text = '```\n• код\n```';
+		expect(structuralBulletMarkers(text, ctx()).text).toBe(text);
+	});
+
+	it('удаляет пустые маркеры списка', () => {
+		expect(structuralEmptyListMarkers('- один\n-\n* два\n1.', ctx()).text).toBe('- один\n* два');
+	});
+});
+
+describe('structural: сноски и ссылки', () => {
+	it('переносит сноску за знак препинания', () => {
+		expect(structuralFootnotePunctuation('Lorem[^1]. Ipsum[^2],', ctx()).text).toBe('Lorem.[^1] Ipsum,[^2]');
+	});
+
+	it('убирает пробелы в ссылках', () => {
+		expect(structuralLinkSpacing('[ текст ]( url ) и [[ сс ]].', ctx()).text).toBe('[текст](url) и [[сс]].');
 	});
 });
 

@@ -38,7 +38,9 @@ import { applyYo } from '../transforms/yo';
 import { applyCustomReplacements } from '../transforms/custom';
 import {
 	structuralTrailingSpaces, structuralBlankLines,
-	structuralFinalNewline, structuralHeadingPunctuation
+	structuralFinalNewline, structuralHeadingPunctuation,
+	structuralBulletMarkers, structuralEmptyListMarkers,
+	structuralFootnotePunctuation, structuralLinkSpacing
 } from '../transforms/structural';
 
 // Префиксы ключей локализации (совпадают с display-группами настроек).
@@ -328,5 +330,29 @@ export const STRUCTURAL_RULES: readonly RuleDefinition[] = [
 		transform: structuralHeadingPunctuation, subgroup: `${ST}.group.headings`,
 		group: 'structure', risk: 'safe', enabledKey: 'enableStructHeadingPunctuation', defaultEnabled: true,
 		titleKey: `${ST}.headingPunctuation.name`, descriptionKey: `${ST}.headingPunctuation.desc`
+	},
+	{
+		id: 'structBulletMarkers', name: 'Маркеры списка', kind: 'structural',
+		transform: structuralBulletMarkers, subgroup: `${ST}.group.lists`,
+		group: 'structure', risk: 'safe', enabledKey: 'enableStructBulletMarkers', defaultEnabled: true,
+		titleKey: `${ST}.bulletMarkers.name`, descriptionKey: `${ST}.bulletMarkers.desc`
+	},
+	{
+		id: 'structEmptyListMarkers', name: 'Пустые маркеры списка', kind: 'structural',
+		transform: structuralEmptyListMarkers, subgroup: `${ST}.group.lists`,
+		group: 'structure', risk: 'moderate', enabledKey: 'enableStructEmptyListMarkers', defaultEnabled: true,
+		titleKey: `${ST}.emptyListMarkers.name`, descriptionKey: `${ST}.emptyListMarkers.desc`
+	},
+	{
+		id: 'structFootnotePunctuation', name: 'Сноска после пунктуации', kind: 'structural',
+		transform: structuralFootnotePunctuation, subgroup: `${ST}.group.footnotes`,
+		group: 'structure', risk: 'safe', enabledKey: 'enableStructFootnotePunctuation', defaultEnabled: true,
+		titleKey: `${ST}.footnotePunctuation.name`, descriptionKey: `${ST}.footnotePunctuation.desc`
+	},
+	{
+		id: 'structLinkSpacing', name: 'Пробелы в ссылках', kind: 'structural',
+		transform: structuralLinkSpacing, subgroup: `${ST}.group.links`,
+		group: 'structure', risk: 'safe', enabledKey: 'enableStructLinkSpacing', defaultEnabled: true,
+		titleKey: `${ST}.linkSpacing.name`, descriptionKey: `${ST}.linkSpacing.desc`
 	}
 ];

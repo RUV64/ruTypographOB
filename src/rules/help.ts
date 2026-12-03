@@ -80,7 +80,11 @@ export const RULE_HELP_RU: HelpMap = {
 	structTrailingSpaces: 'Удаляет пробелы и табы в конце строк — файлы остаются чистыми.',
 	structBlankLines: 'Заменяет идущие подряд пустые строки одной. Внутри блоков кода не трогает.',
 	structFinalNewline: 'Оставляет ровно один перевод строки в конце файла (частая норма git). Пример: текст без «\\n» в конце → текст с одним «\\n».',
-	structHeadingPunctuation: 'Убирает точку и подобную пунктуацию в конце заголовка. Пример: «Заголовок.» → «Заголовок».'
+	structHeadingPunctuation: 'Убирает точку и подобную пунктуацию в конце заголовка. Пример: «Заголовок.» → «Заголовок».',
+	structBulletMarkers: 'Заменяет типографские маркеры списка (•, ·, ‣, ◦, ▪) на markdown-дефис. Пример: «• пункт» → «- пункт».',
+	structEmptyListMarkers: 'Удаляет строки, состоящие только из маркера списка (одинокий «-», «*», «1.»).',
+	structFootnotePunctuation: 'Ставит знак сноски после знака препинания (русская норма). Пример: «слово[^1].» → «слово.[^1]».',
+	structLinkSpacing: 'Убирает пробелы внутри ссылок. Пример: «[ текст ]( url )» → «[текст](url)».'
 };
 
 export const RULE_HELP_EN: HelpMap = {
@@ -125,7 +129,11 @@ export const RULE_HELP_EN: HelpMap = {
 	structTrailingSpaces: 'Removes spaces and tabs at the end of lines — keeps files clean.',
 	structBlankLines: 'Collapses consecutive blank lines into one. Never touches code blocks.',
 	structFinalNewline: 'Keeps exactly one newline at the end of the file (a common git norm).',
-	structHeadingPunctuation: 'Removes a trailing period and similar punctuation from headings. Example: “Heading.” → “Heading”.'
+	structHeadingPunctuation: 'Removes a trailing period and similar punctuation from headings. Example: “Heading.” → “Heading”.',
+	structBulletMarkers: 'Replaces typographic list markers (•, ·, ‣, ◦, ▪) with a markdown hyphen. Example: “• item” → “- item”.',
+	structEmptyListMarkers: 'Removes lines that consist only of a list marker (a lone “-”, “*”, “1.”).',
+	structFootnotePunctuation: 'Places the footnote reference after punctuation (Russian norm). Example: “word[^1].” → “word.[^1]”.',
+	structLinkSpacing: 'Removes spaces inside links. Example: “[ text ]( url )” → “[text](url)”.'
 };
 
 /** Короткая справка по настройкам, которые не являются правилами. */
