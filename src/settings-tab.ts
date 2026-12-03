@@ -17,6 +17,7 @@ import {
 	type SettingDefinition, type SettingDefinitionGroup, type SettingDefinitionItem, type SettingGroupItem
 } from 'obsidian';
 import type RuTypographOBPlugin from '../main';
+import type { RushyfenSettings } from './types';
 import { yoDictionaryUrl } from './constants';
 import { t, detectLocale, getLocale, nativeName } from './i18n';
 import { ruleItemsForGroup, RULE_GROUP_ORDER, RULE_GROUP_HEADING_KEY, type RuleSettingDefinition } from './rules/ui';
@@ -79,6 +80,11 @@ export class RushyfenSettingTab extends PluginSettingTab {
 			);
 
 		return [
+			// ─── Заголовок вкладки с версией ────────────────────────────
+			{
+				name: t('settings.titleVersion', { version: this.plugin.manifest.version }),
+				render: (setting) => { setting.setHeading(); }
+			},
 			// ─── Язык ───────────────────────────────────────────────────
 			this.withHelp({
 				name: t('settings.language.name'),
@@ -233,42 +239,16 @@ export class RushyfenSettingTab extends PluginSettingTab {
 			// ─── Дополнительно ──────────────────────────────────────────
 			this.collapsibleGroup('advanced', `${g}.advanced`, [
 				...ruleGroupItems('advanced'),
-				this.withHelp({
-					name: t(`${ad}.rules.name`),
-					desc: t(`${ad}.rules.desc`),
-					control: {
-						type: 'textarea',
-						key: 'customRulesText',
-						rows: 6,
-						placeholder: t(`${ad}.rules.placeholder`)
-					}
-				}, 'setting.advanced.rules'),
-				this.withHelp({
-					name: t(`${ad}.protected.name`),
-					desc: t(`${ad}.protected.desc`),
-					control: {
-						type: 'textarea',
-						key: 'protectedPhrasesText',
-						rows: 4,
-						placeholder: t(`${ad}.protected.placeholder`)
-					}
-				}, 'setting.advanced.protected'),
-				this.withHelp({
-					name: t(`${ad}.yoWords.name`),
-					desc: t(`${ad}.yoWords.desc`),
-					control: {
-						type: 'textarea',
-						key: 'yoWordsText',
-						rows: 4,
-						placeholder: t(`${ad}.yoWords.placeholder`)
-					}
-				}, 'setting.advanced.yoWords'),
+				this.subTextArea('customRulesText', `${ad}.rules.name`, `${ad}.rules.desc`, 6, t(`${ad}.rules.placeholder`), 'setting.advanced.rules'),
+				this.subTextArea('protectedPhrasesText', `${ad}.protected.name`, `${ad}.protected.desc`, 4, t(`${ad}.protected.placeholder`), 'setting.advanced.protected'),
+				this.subTextArea('yoWordsText', `${ad}.yoWords.name`, `${ad}.yoWords.desc`, 4, t(`${ad}.yoWords.placeholder`), 'setting.advanced.yoWords'),
 				this.withHelp({
 					name: t(`${ad}.format.name`),
 					desc: t(this.plugin.settings.useUnicodeEntities
 						? `${ad}.format.descUnicode`
 						: `${ad}.format.descHtml`),
 					render: (setting) => {
+						setting.settingEl.addClass('rutypograph-subsetting');
 						setting.addToggle(tg => tg
 							.setValue(this.plugin.settings.useUnicodeEntities)
 							.onChange((v) => {
@@ -279,9 +259,49 @@ export class RushyfenSettingTab extends PluginSettingTab {
 							}));
 					}
 				}, 'setting.advanced.format'),
-				toggle('showPreview', `${ad}.preview.name`, `${ad}.preview.desc`, 'setting.advanced.preview')
+				this.subToggle('showPreview', `${ad}.preview.name`, `${ad}.preview.desc`, 'setting.advanced.preview')
 			])
 		];
+	}
+
+	/** Подпункт-переключатель: ручной рендер с визуальным отступом. */
+	private subToggle(key: keyof RushyfenSettings, nameKey: string, descKey: string, helpId?: string): SettingDefinition {
+		return this.withHelp({
+			name: t(nameKey),
+			desc: t(descKey),
+			render: (setting) => {
+				setting.settingEl.addClass('rutypograph-subsetting');
+				setting.addToggle((tg) => tg
+					.setValue(Boolean(this.plugin.settings[key]))
+					.onChange((v) => {
+						(this.plugin.settings as unknown as Record<string, unknown>)[key] = v;
+						void this.plugin.saveSettings();
+					}));
+			}
+		}, helpId);
+	}
+
+	/** Подпункт-текстовое поле: ручной рендер с визуальным отступом. */
+	private subTextArea(
+		key: keyof RushyfenSettings, nameKey: string, descKey: string,
+		rows: number, placeholder: string, helpId?: string
+	): SettingDefinition {
+		return this.withHelp({
+			name: t(nameKey),
+			desc: t(descKey),
+			render: (setting) => {
+				setting.settingEl.addClass('rutypograph-subsetting');
+				setting.addTextArea((ta) => {
+					ta.inputEl.rows = rows;
+					ta.setPlaceholder(placeholder)
+						.setValue(String(this.plugin.settings[key] ?? ''))
+						.onChange((v) => {
+							(this.plugin.settings as unknown as Record<string, unknown>)[key] = v;
+							void this.plugin.saveSettings();
+						});
+				});
+			}
+		}, helpId);
 	}
 
 	/**

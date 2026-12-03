@@ -62,6 +62,7 @@
 	"batch.rollback.placeholder": "Choose a run to roll back",
 	"batch.rollback.done": "Rollback finished: restored {restored}, skipped {skipped}",
 	"settings.rules.helpTooltip": "Rule help",
+	"settings.titleVersion": "ruTypographOB settings (v. {version})",
 	"settings.title": "ruTypographOB settings",
 	"settings.language.name": "Interface language",
 	"settings.language.desc": "\"Auto\" — follow Obsidian language.",
