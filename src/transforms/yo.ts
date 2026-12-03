@@ -178,17 +178,20 @@ function buildEffectiveDict(ctx: TransformContext): YoDictionary {
 }
 
 function getDictIndex(ctx: TransformContext): DictIndex {
-	const custom = ctx.settings.customReplacements || '';
-	let byCustom = indexCache.get(ctx.yoDictionary);
-	if (!byCustom) {
-		byCustom = new Map();
-		indexCache.set(ctx.yoDictionary, byCustom);
+	// Ключ кэша обязан учитывать ВСЕ входы buildEffectiveDict: и старое поле
+	// customReplacements, и новую секцию yoWordsText. Иначе правка «Своих
+	// ё-слов» в настройках не применится до перезагрузки плагина.
+	const key = `${ctx.settings.customReplacements || ''}\u0000${ctx.settings.yoWordsText || ''}`;
+	let byKey = indexCache.get(ctx.yoDictionary);
+	if (!byKey) {
+		byKey = new Map();
+		indexCache.set(ctx.yoDictionary, byKey);
 	}
 
-	let index = byCustom.get(custom);
+	let index = byKey.get(key);
 	if (!index) {
 		index = indexDictionary(buildEffectiveDict(ctx));
-		byCustom.set(custom, index);
+		byKey.set(key, index);
 	}
 	return index;
 }

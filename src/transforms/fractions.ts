@@ -61,6 +61,3 @@ export const convertFractions: Transform = (text) => {
 	});
 	return { text: result, count };
 };
-
-/** Для тестов. */
-export const _fractionsMap = FRACTIONS;

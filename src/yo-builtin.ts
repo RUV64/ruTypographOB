@@ -53,6 +53,7 @@ export function parseYoCompact(text: string): YoDictionary {
 	for (const line of multi.split('\n')) {
 		if (!line) continue;
 		const tab = line.indexOf('\t');
+		if (tab < 0) continue;
 		const word = line.slice(0, tab);
 		const index = Number(line.slice(tab + 1));
 		dict.set(word, `${word.slice(0, index)}ё${word.slice(index + 1)}`);
@@ -61,6 +62,7 @@ export function parseYoCompact(text: string): YoDictionary {
 	for (const line of exceptions.split('\n')) {
 		if (!line) continue;
 		const tab = line.indexOf('\t');
+		if (tab < 0) continue;
 		dict.set(line.slice(0, tab), line.slice(tab + 1));
 	}
 

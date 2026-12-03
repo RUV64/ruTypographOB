@@ -15,8 +15,6 @@
  * Здесь же — разбор СТАРОГО формата (`customReplacements`) и миграция
  * старой строки в три новые секции (без потерь).
  */
-import { escapeRegex } from '../utils/regex';
-
 export interface ParsedRule {
 	kind: 'plain' | 'regex';
 	source: string;
@@ -115,10 +113,6 @@ export function parseLegacyReplacements(text: string): ParsedRule[] {
 		}
 	}
 	return rules;
-}
-
-export function escapeLiteral(text: string): string {
-	return escapeRegex(text);
 }
 
 /**

@@ -81,6 +81,8 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	private reloadTimer: number | null = null;
 	/** Debounce для live-обработки (300 мс). */
 	private liveTimer: number | null = null;
+	/** Таймер отложенного показа welcome/«Что нового». */
+	private introTimer: number | null = null;
 	/** Флаг рекурсии — наш replaceRange снова вызывает editor-change. */
 	private liveApplying = false;
 	/** Элемент статус-бара (live ON/OFF). */
@@ -187,7 +189,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		// setTimeout 500 мс — чтобы Obsidian успел инициализировать workspace
 		// (иначе getActiveViewOfType в кнопке «Открыть настройки» вернёт null).
 		if (!this.settings.welcomeShown) {
-			window.setTimeout(() => {
+			this.introTimer = window.setTimeout(() => {
 				new WelcomeModal(this.app, (opts) => {
 					this.settings.welcomeShown = true;
 					this.settings.lastSeenVersion = this.manifest.version;
@@ -196,7 +198,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 				}).open();
 			}, 500);
 		} else if (this.settings.lastSeenVersion !== this.manifest.version) {
-			window.setTimeout(() => this.openWhatsNew(), 500);
+			this.introTimer = window.setTimeout(() => this.openWhatsNew(), 500);
 		}
 	}
 
@@ -206,6 +208,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		// автоматически через registerEvent/registerDomEvent.
 		if (this.reloadTimer) window.clearTimeout(this.reloadTimer);
 		if (this.liveTimer) window.clearTimeout(this.liveTimer);
+		if (this.introTimer) window.clearTimeout(this.introTimer);
 	}
 
 	// ─── Paste ──────────────────────────────────────────────────────────
