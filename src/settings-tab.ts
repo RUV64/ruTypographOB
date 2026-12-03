@@ -35,11 +35,11 @@ const PRESETS: ReadonlyArray<{ id: string; nameKey: string; tooltipKey: string }
 ];
 
 /**
- * Свёрнутые группы. Живёт на уровне модуля (не экземпляра), чтобы Obsidian
- * переживал перерисовку вкладки (смена языка → update()): открытые группы
- * не должны схлопываться. По умолчанию все группы развёрнуты.
+ * Развёрнутые группы. Живёт на уровне модуля (не экземпляра), чтобы Obsidian
+ * переживал перерисовку вкладки (смена языка → update()): раскрытые группы
+ * не должны схлопываться. По умолчанию все группы свёрнуты.
  */
-const collapsedGroups = new Set<string>();
+const expandedGroups = new Set<string>();
 
 export class RushyfenSettingTab extends PluginSettingTab {
 	plugin: RuTypographOBPlugin;
@@ -301,14 +301,14 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		const nameEl = headerEl?.querySelector('.setting-item-name') as HTMLElement | null;
 
 		const apply = (): void => {
-			const collapsed = collapsedGroups.has(id);
+			const collapsed = !expandedGroups.has(id);
 			groupEl?.toggleClass('is-collapsed', collapsed);
 			btn.setIcon(collapsed ? 'chevron-right' : 'chevron-down');
 			btn.setTooltip(collapsed ? t('settings.group.expand') : t('settings.group.collapse'));
 		};
 		const toggle = (): void => {
-			if (collapsedGroups.has(id)) collapsedGroups.delete(id);
-			else collapsedGroups.add(id);
+			if (expandedGroups.has(id)) expandedGroups.delete(id);
+			else expandedGroups.add(id);
 			apply();
 		};
 
