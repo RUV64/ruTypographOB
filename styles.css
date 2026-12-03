@@ -94,3 +94,58 @@
 .rutypograph-preview-toggle {
 	margin-top: 12px;
 }
+
+/* ─── Превью: панель инструментов и diff ───────────────────────────── */
+.rutypograph-preview-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin: 8px 0 12px;
+}
+
+.rutypograph-preview-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 0.9em;
+}
+
+.rutypograph-diff {
+	max-height: 50vh;
+	overflow: auto;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+}
+
+.rutypograph-diff-row.is-changed {
+	background: var(--background-secondary);
+}
+
+.rutypograph-diff-row.is-current {
+	outline: 2px solid var(--interactive-accent);
+}
+
+.rutypograph-diff-no {
+	display: inline-block;
+	min-width: 2.5em;
+	margin-right: 6px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.rutypograph-diff-gap {
+	padding: 2px 8px;
+	color: var(--text-faint);
+	font-size: 0.85em;
+	background: var(--background-secondary-alt);
+}
+
+.is-word-changed {
+	background: var(--text-highlight-bg);
+	border-radius: 2px;
+}
+
+.rutypograph-preview-more {
+	margin-top: 8px;
+}
