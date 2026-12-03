@@ -49,7 +49,7 @@
 │   ├── deploy.mjs — деплой сборки в vault Obsidian
 │   ├── fuzz-protect.ts — fuzz-тесты roundtrip protect()
 │   ├── generate-patterns.mjs — генерация patterns/ru.json из TeX
-│   ├── generate-yo-bundle.mjs — генерация src/generated/yo-compact.ts из data/yo.json
+│   ├── generate-yo-bundle.mjs — генерация частотного ядра src/generated/yo-compact.ts
 │   └── validate-submission.mjs — проверка готовности заявки в Community Plugins
 ├── src — исходный код плагина
 │   ├── changelog.ts — заметки о выпусках для окна «Что нового»
@@ -63,7 +63,7 @@
 │   ├── editor.ts — replaceEditorContent: замена с сохранением undo
 │   ├── format.ts — toUnicode/fromUnicode: NBSP/SHY ↔ HTML-сущности
 │   ├── generated — сгенерированный компактный словарь ёфикатора
-│   │   └── yo-compact.ts — компактная форма data/yo.json (коммитится)
+│   │   └── yo-compact.ts — частотное ядро словаря ёфикатора (коммитится)
 │   ├── hyphenator.ts — создание Hypher с русскими паттернами
 │   ├── i18n — локализация
 │   │   └── index.ts — бандлы локалей (компилируются в main.js), detect/resolve/setLocale, t()

@@ -1,26 +1,50 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { getBuiltinYoDictionary, parseYoCompact, inflateGzip, BUILTIN_YO_COUNT } from '../src/yo-builtin';
+import {
+	getBuiltinYoDictionary, parseYoCompact, inflateGzip,
+	BUILTIN_YO_COUNT, FULL_YO_COUNT
+} from '../src/yo-builtin';
 import { parseYoDictionary } from '../src/dictionaries';
 
 /**
- * Встроенный словарь — это сжатая (gzip) компактная форма data/yo.json.
- * Здесь проверяем, что распаковка и разбор дают ровно тот же словарь,
- * что и загрузка полного JSON: расхождение означало бы потерю слов.
+ * Встроенный словарь — частотное ЯДРО полного data/yo.json (см.
+ * scripts/generate-yo-bundle.mjs). Здесь проверяем, что:
+ *   • ядро — подмножество полного словаря (значения совпадают);
+ *   • ядро компактно, но не пусто;
+ *   • в нём есть самые частые ё-слова.
+ * Полный словарь скачивается отдельно и не обязан совпадать с ядром.
  */
-describe('встроенный словарь ёфикатора', () => {
+describe('встроенный словарь ёфикатора (частотное ядро)', () => {
 	const full = parseYoDictionary(readFileSync('data/yo.json', 'utf8'));
 
 	it('data/yo.json читается без ошибок', () => {
 		expect(full.error).toBeNull();
-		expect(full.dict.size).toBe(BUILTIN_YO_COUNT);
+		expect(full.dict.size).toBe(FULL_YO_COUNT);
 	});
 
-	it('совпадает с полным словарём по составу и значениям', async () => {
+	it('ядро — подмножество полного словаря', async () => {
 		const builtin = await getBuiltinYoDictionary();
-		expect(builtin.size).toBe(full.dict.size);
-		expect(builtin).toEqual(full.dict);
+		expect(builtin.size).toBe(BUILTIN_YO_COUNT);
+		for (const [key, value] of builtin) {
+			expect(full.dict.get(key), `ключ «${key}»`).toBe(value);
+		}
+	});
+
+	it('ядро компактно, но не пусто', () => {
+		expect(BUILTIN_YO_COUNT).toBeGreaterThanOrEqual(1000);
+		expect(BUILTIN_YO_COUNT).toBeLessThan(5000);
+		expect(BUILTIN_YO_COUNT).toBeLessThan(FULL_YO_COUNT);
+	});
+
+	it('ядро содержит самые частые ё-слова', async () => {
+		const builtin = await getBuiltinYoDictionary();
+		const samples: Array<[string, string]> = [
+			['еще', 'ещё'], ['елка', 'ёлка'], ['трех', 'трёх'], ['черный', 'чёрный']
+		];
+		for (const [key, value] of samples) {
+			expect(builtin.get(key), key).toBe(value);
+		}
 	});
 
 	it('кэширует результат (одна и та же ссылка)', async () => {
@@ -38,7 +62,7 @@ describe('встроенный словарь ёфикатора', () => {
 		expect(dict.get('вереш')).toBe('вёрёш');
 	});
 
-	it('омографы исключены из словаря (ё зависит от контекста)', () => {
+	it('омографы исключены из полного словаря (ё зависит от контекста)', () => {
 		const homographs = [
 			'берет', 'все', 'лен', 'мел', 'небо', 'осел', 'падеж', 'передохнем',
 			'поем', 'села', 'совершенный', 'совершенная', 'стекла', 'черта',

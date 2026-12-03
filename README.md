@@ -179,8 +179,8 @@ The **Advanced → Format of hyphen and non-breaking-space characters** switch:
 ### Yoficator
 
 - Enabled in settings (**Yoficator → Yoficator (е → ё)**), off by default.
-- **Works right after installation:** a compact dictionary (~58,000 words) is gzip-compressed and compiled into `main.js`, so no separate file is needed. This matters for the Obsidian directory, which only installs `main.js`, `manifest.json`, and `styles.css`.
-- **Updating the dictionary:** in the Yoficator settings group click **Download** — the plugin fetches `data/yo.json` from the repository at the version tag (`raw.githubusercontent.com`) and saves it to `<plugin>/data/yo.json`, which overrides the built-in dictionary; the download is verified by sha256. You can set the URL manually (the “Dictionary URL” field; `https` only).
+- **Works right after installation:** a compact **basic** dictionary (a frequency-based core of ~1,500 most common ё-words) is gzip-compressed and compiled into `main.js`, so no separate file is needed. This matters for the Obsidian directory, which only installs `main.js`, `manifest.json`, and `styles.css`.
+- **Updating the dictionary:** in the Yoficator settings group click **Download** — the plugin fetches the **full** `data/yo.json` (~58,000 words) from the repository at the version tag (`raw.githubusercontent.com`) and saves it to `<plugin>/data/yo.json`, which overrides the built-in dictionary; the download is verified by sha256. You can set the URL manually (the “Dictionary URL” field; `https` only).
 - **Remove dictionary** resets to the built-in one.
 - A custom dictionary path is relative to the plugin folder (default `data/`); after editing the file click **Reload** — no Obsidian restart required.
 - Settings show the source and word count: built-in dictionary or downloaded file.
@@ -264,7 +264,7 @@ npm test                 # unit, integration, and snapshot tests
 npm run test:watch       # tests in watch mode
 npm run test:coverage    # coverage
 npm run bench            # benchmarks
-npm run generate:yo      # regenerate the built-in compact yoficator dictionary
+npm run generate:yo      # regenerate the built-in basic (frequency-core) dictionary
 npm run fuzz             # fuzz check of protect()
 npm run submission:check # Community Plugins readiness check
 ```
@@ -542,8 +542,8 @@ Live-режим применяет типографику по мере ввод
 ### Ёфикатор
 
 - Включается в настройках (**Ёфикатор → Ёфикатор (е → ё)**), по умолчанию выключен.
-- **Работает сразу после установки:** компактный словарь (~58 000 слов) сжат gzip и вкомпилирован в `main.js`, поэтому отдельный файл не нужен — это важно для каталога Obsidian, куда попадают только `main.js`, `manifest.json` и `styles.css`.
-- **Обновление словаря:** в настройках группы «Ёфикатор» нажмите **Скачать** — плагин возьмёт `data/yo.json` из репозитория по тегу версии (`raw.githubusercontent.com`) и положит его в `<plugin>/data/yo.json`; файл перекрывает встроенный, а скачанное проверяется по sha256. Адрес можно задать вручную (поле «Адрес словаря», только `https`).
+- **Работает сразу после установки:** базовый компактный словарь (частотное ядро — ~1500 самых нужных ё-слов) сжат gzip и вкомпилирован в `main.js`, поэтому отдельный файл не нужен — это важно для каталога Obsidian, куда попадают только `main.js`, `manifest.json` и `styles.css`.
+- **Обновление словаря:** в настройках группы «Ёфикатор» нажмите **Скачать** — плагин возьмёт **полный** `data/yo.json` (~58 000 слов) из репозитория по тегу версии (`raw.githubusercontent.com`) и положит его в `<plugin>/data/yo.json`; файл перекрывает встроенный, а скачанное проверяется по sha256. Адрес можно задать вручную (поле «Адрес словаря», только `https`).
 - Кнопка **Удалить словарь** возвращает встроенный словарь.
 - Путь к собственному словарю задаётся относительно папки плагина (по умолчанию `data/`); после правки файла — **Перезагрузить**, перезапуск Obsidian не нужен.
 - В настройках показывается источник и число слов: встроенный словарь или загруженный файл.
@@ -628,7 +628,7 @@ npm run test:watch       # тесты в watch-режиме
 npm run test:coverage    # покрытие
 npm run bench            # бенчмарки
 npm run fuzz             # fuzz-проверка protect()
-npm run generate:yo      # пересобрать встроенный компактный словарь ёфикатора
+npm run generate:yo      # пересобрать встроенный базовый словарь (частотное ядро)
 npm run submission:check # проверка готовности к заявке в Community Plugins
 ```
 
