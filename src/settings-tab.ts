@@ -22,13 +22,13 @@ import { t, detectLocale, getLocale, nativeName } from './i18n';
 import { ruleItemsForGroup, RULE_GROUP_ORDER, RULE_GROUP_HEADING_KEY, type RuleSettingDefinition } from './rules/ui';
 import { HelpModal } from './modals/help';
 import { getHelpEntry } from './rules/help';
-import type { RuleGroup } from './rules/types';
+import type { RuleGroup, PresetId } from './rules/types';
 import { getPresetValues } from './rules/presets';
 import { isLanguageSetting } from './utils/validation';
 
 
-/** Пресеты настроек (id + ключи локализации). */
-const PRESETS: ReadonlyArray<{ id: string; nameKey: string; tooltipKey: string }> = [
+/** Пресеты настроек (id + ключи локализации). Тип `PresetId` ловит опечатки. */
+const PRESETS: ReadonlyArray<{ id: PresetId; nameKey: string; tooltipKey: string }> = [
 	{ id: 'strict', nameKey: 'settings.presets.strict', tooltipKey: 'settings.presets.strict.tooltip' },
 	{ id: 'soft', nameKey: 'settings.presets.soft', tooltipKey: 'settings.presets.soft.tooltip' },
 	{ id: 'publishing', nameKey: 'settings.presets.publishing', tooltipKey: 'settings.presets.publishing.tooltip' },
@@ -376,7 +376,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		if (entry) new HelpModal(this.app, link.dataset.helpTitle ?? helpId, entry).open();
 	}
 
-	private async applyPreset(id: string, nameKey: string): Promise<void> {
+	private async applyPreset(id: PresetId, nameKey: string): Promise<void> {
 		Object.assign(this.plugin.settings, getPresetValues(id));
 		await this.plugin.saveSettings();
 		new Notice(t('notices.presetApplied', { name: t(nameKey) }));

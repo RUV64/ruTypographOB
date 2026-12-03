@@ -122,17 +122,16 @@ const TRADITIONAL_ZH_PREFIXES: readonly string[] = ['zh-tw', 'zh-hant', 'zh-hk',
  * Определяет текущий язык системы.
  *
  * Приоритет:
- *   1. localStorage.getItem('language') — Obsidian хранит выбранный
- *      язык интерфейса именно там (значения 'ru', 'uk', 'de', 'zh', ...).
+ *   1. getLanguage() — язык интерфейса Obsidian (API 1.8.7+).
  *   2. navigator.language — язык браузера/ОС (например, 'uk-UA').
  *   3. Fallback — 'en'.
  *
- * Язык из localStorage проверяется по точному коду: 'zh-TW' не должен
+ * Язык из getLanguage() проверяется по точному коду: 'zh-TW' не должен
  * превращаться в упрощённый китайский. В navigator.language допускаются
  * региональные суффиксы ('fr-CA', 'zh-Hans-CN') и подчёркивание вместо
  * дефиса ('zh_CN').
  *
- * try/catch — navigator/localStorage могут быть недоступны в некоторых
+ * try/catch — getLanguage()/navigator могут быть недоступны в некоторых
  * sandbox-сценариях (тесты, SSR). Безопасно возвращаем 'en'.
  */
 export function detectLocale(): Locale {
