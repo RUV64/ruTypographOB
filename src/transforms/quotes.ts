@@ -22,10 +22,19 @@
  * Сброс `depth` на пустой строке (\n\n):
  *   незакрытая кавычка в одном абзаце не ломает все последующие.
  */
-import type { Transform } from '../types';
+import type { Transform, RushyfenSettings } from '../types';
 
 /** Сентинел курсора из live-режима. Не должен влиять на решение. */
 const SENTINEL = '\uE003';
+
+/** Пары кавычек по стилю: внешние и вложенные. */
+const QUOTE_GLYPHS: Record<RushyfenSettings['quoteStyle'], {
+	open: string; close: string; nestedOpen: string; nestedClose: string;
+}> = {
+	guillemets: { open: '«', close: '»', nestedOpen: '„', nestedClose: '“' },
+	german: { open: '„', close: '“', nestedOpen: '‚', nestedClose: '‘' },
+	english: { open: '“', close: '”', nestedOpen: '‘', nestedClose: '’' }
+};
 
 /**
  * Маркер «слева был защищённый фрагмент» (\uE000N\uE001).
@@ -62,9 +71,10 @@ function nextReal(chars: string[], from: number): string {
 	return '';
 }
 
-export const convertQuotes: Transform = (text) => {
+export const convertQuotes: Transform = (text, ctx) => {
 	let count = 0;
 	let depth = 0;
+	const glyphs = QUOTE_GLYPHS[ctx.settings.quoteStyle] ?? QUOTE_GLYPHS.guillemets;
 	const chars = [...text];
 	const out: string[] = [];
 
@@ -121,11 +131,11 @@ export const convertQuotes: Transform = (text) => {
 			}
 
 			if (isOpening) {
-				out.push(depth === 0 ? '«' : '„');
+				out.push(depth === 0 ? glyphs.open : glyphs.nestedOpen);
 				depth++;
 			} else {
 				depth = Math.max(0, depth - 1);
-				out.push(depth === 0 ? '»' : '“');
+				out.push(depth === 0 ? glyphs.close : glyphs.nestedClose);
 			}
 			count++;
 		}

@@ -285,7 +285,20 @@ export const RULES: readonly RuleDefinition[] = [
 	{
 		id: 'quotes', uiOrder: 1, name: 'Кавычки', transform: convertQuotes,
 		group: 'quotesAndDashes', risk: 'safe', enabledKey: 'enableQuotes', defaultEnabled: true,
-		titleKey: `${QD}.quotes.name`, descriptionKey: `${QD}.quotes.desc`
+		titleKey: `${QD}.quotes.name`, descriptionKey: `${QD}.quotes.desc`,
+		options: [{
+			key: 'quoteStyle',
+			nameKey: `${QD}.quoteStyle.name`,
+			descriptionKey: `${QD}.quoteStyle.desc`,
+			control: {
+				type: 'dropdown',
+				options: {
+					guillemets: `${QD}.quoteStyle.guillemets`,
+					german: `${QD}.quoteStyle.german`,
+					english: `${QD}.quoteStyle.english`
+				}
+			}
+		}]
 	},
 
 	// ─── Ёфикатор ──────────────────────────────────────────────────

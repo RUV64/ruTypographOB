@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { run } from './_helpers';
 import { formatNumbers } from '../src/transforms/numbers';
 import { extendDashes, convertDialogueDashes } from '../src/transforms/dashes';
+import { convertQuotes } from '../src/transforms/quotes';
 
 /**
  * §2 (релиз 3.0): опции правил — разделитель разрядов и стиль тире.
@@ -29,5 +30,19 @@ describe('опции: стиль тире', () => {
 	it('среднее тире', () => {
 		expect(run(extendDashes, '1999-2000', { dashStyle: 'en' }).text).toBe('1999–2000');
 		expect(run(convertDialogueDashes, '- Привет', { dashStyle: 'en' }).text).toBe('–\u00A0Привет');
+	});
+});
+
+describe('опции: стиль кавычек', () => {
+	it('по умолчанию — ёлочки', () => {
+		expect(run(convertQuotes, '"привет"').text).toBe('«привет»');
+	});
+
+	it('немецкие кавычки', () => {
+		expect(run(convertQuotes, '"привет"', { quoteStyle: 'german' }).text).toBe('„привет“');
+	});
+
+	it('английские кавычки', () => {
+		expect(run(convertQuotes, '"привет"', { quoteStyle: 'english' }).text).toBe('“привет”');
 	});
 });

@@ -20,6 +20,7 @@ exports[`rules ui (Фаза 2) > структура групп из реестр
     "Конвертация кавычек :: enableQuotes",
     "Диалоговые тире :: enableDialogueDashes",
     "Расширенные тире :: enableExtendedDashes",
+    "Стиль кавычек :: quoteStyle",
     "Стиль тире :: dashStyle",
   ],
   "spacesAndJoins": [

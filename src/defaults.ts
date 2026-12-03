@@ -140,4 +140,5 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	// Опции правил (релиз 3.0, §2)
 	numberSeparator: 'nbsp',
 	dashStyle: 'em',
+	quoteStyle: 'guillemets',
 };

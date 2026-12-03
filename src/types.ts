@@ -147,6 +147,8 @@ export interface RushyfenSettings {
 	numberSeparator: 'nbsp' | 'narrow' | 'space';
 	/** Стиль длинного тире. */
 	dashStyle: 'em' | 'en';
+	/** Стиль кавычек. */
+	quoteStyle: 'guillemets' | 'german' | 'english';
 
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: boolean;
