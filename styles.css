@@ -149,3 +149,19 @@
 .rutypograph-preview-more {
 	margin-top: 8px;
 }
+
+/* ─── Пакетная обработка: прогресс ─────────────────────────────────── */
+.rutypograph-progress {
+	height: 8px;
+	background: var(--background-modifier-border);
+	border-radius: 4px;
+	overflow: hidden;
+	margin: 8px 0 12px;
+}
+
+.rutypograph-progress-fill {
+	height: 100%;
+	width: 0;
+	background: var(--interactive-accent);
+	transition: width 0.15s ease;
+}

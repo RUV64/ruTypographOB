@@ -13,8 +13,11 @@
  * и координация.
  */
 import {
-	Editor, MarkdownView, Notice, Plugin, TAbstractFile, TFile, normalizePath
+	App, Editor, FuzzySuggestModal, MarkdownView, Notice, Platform, Plugin,
+	TAbstractFile, TFile, normalizePath
 } from 'obsidian';
+import type { BatchProcessor } from './src/batch/run';
+import type { BatchManifest, FolderBatchOptions } from './src/batch/types';
 import type { RushyfenSettings, YoDictionary, YoDictionaryStatus } from './src/types';
 import type { Hypher } from './src/vendor/hypher';
 import { DEFAULT_SETTINGS } from './src/defaults';
@@ -119,6 +122,16 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			id: 'remove-all-typography',
 			name: t('commands.removeAllTypography'),
 			editorCallback: (editor) => removeAllTypography(this, editor)
+		});
+		this.addCommand({
+			id: 'typograph-folder',
+			name: t('commands.typographFolder'),
+			callback: () => { void this.runFolderBatchCommand(); }
+		});
+		this.addCommand({
+			id: 'rollback-last-batch',
+			name: t('commands.rollbackBatch'),
+			callback: () => { void this.rollbackBatchCommand(); }
 		});
 		this.addCommand({
 			id: 'toggle-live-mode',
@@ -539,6 +552,161 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		this.settings.yoDictionaryDownloadedAt = '';
 		await this.saveSettings();
 		await this.reloadYoDictionary(false);
+	}
+
+	// ─── Пакетная обработка папки (Фаза 7) ──────────────────────────────
+
+	private batchOptions(): FolderBatchOptions {
+		return {
+			mode: this.settings.folderBatchMode,
+			recursive: this.settings.folderBatchRecursive,
+			onlyChanged: this.settings.folderBatchOnlyChanged,
+			backups: this.settings.folderBatchBackups,
+			skipFrontmatterOff: this.settings.folderBatchSkipFrontmatterOff,
+			exclude: this.settings.folderBatchExclude
+		};
+	}
+
+	private batchProcessor(): BatchProcessor {
+		return {
+			process: (text, mode) => {
+				const res = processTypographText(text, {
+					settings: this.settings,
+					hypher: this.hypher,
+					yoDictionary: this.yoDictionary,
+					onError: (detail) => new Notice(t('errors.regexError', { regex: detail }))
+				}, { mode });
+				return { text: res.text, count: res.stats.reduce((sum, entry) => sum + entry.count, 0) };
+			}
+		};
+	}
+
+	/** Текущая папка = папка активного файла; корень vault не поддерживается. */
+	private currentFolder(): string | null {
+		const active = this.app.workspace.getActiveFile();
+		if (!active) return null;
+		const folder = active.parent?.path ?? '';
+		return folder || null;
+	}
+
+	private async runFolderBatchCommand(): Promise<void> {
+		if (!Platform.isDesktopApp) {
+			new Notice(t('batch.notice.desktopOnly'), 6000);
+			return;
+		}
+		const folder = this.currentFolder();
+		if (!folder) {
+			new Notice(t('batch.notice.noFolder'), 6000);
+			return;
+		}
+		const { FolderBatchOptionsModal } = await import('./src/batch/options-modal');
+		new FolderBatchOptionsModal(this.app, folder, this.batchOptions(), (options) => {
+			void this.executeFolderBatch(folder, options);
+		}).open();
+	}
+
+	private async executeFolderBatch(folder: string, options: FolderBatchOptions): Promise<void> {
+		// Ленивая загрузка: модули читают fs/tmp и доступны только на десктопе.
+		const [{ runFolderBatch }, { FolderBatchReportModal }] = await Promise.all([
+			import('./src/batch/run'),
+			import('./src/batch/report-modal')
+		]);
+		const processor = this.batchProcessor();
+		// Предпросмотр обязателен: сначала dry-run, затем применение.
+		const dry = await runFolderBatch(this.app, folder, options, processor, { dryRun: true });
+		if (dry.report.changed === 0) {
+			new Notice(t('batch.notice.noChanges'), 5000);
+			return;
+		}
+		new FolderBatchReportModal(this.app, dry.report, 'preview', () => {
+			void this.applyFolderBatch(folder, options, processor);
+		}, null).open();
+	}
+
+	private async applyFolderBatch(folder: string, options: FolderBatchOptions, processor: BatchProcessor): Promise<void> {
+		const [{ runFolderBatch }, { FolderBatchProgressModal }, { FolderBatchReportModal }] = await Promise.all([
+			import('./src/batch/run'),
+			import('./src/batch/progress-modal'),
+			import('./src/batch/report-modal')
+		]);
+		const progress = new FolderBatchProgressModal(this.app);
+		progress.open();
+
+		const result = await runFolderBatch(this.app, folder, options, processor, {
+			onProgress: (done, total, path) => progress.update(done, total, path),
+			isCancelled: () => progress.isCancelled,
+			maxRuns: this.settings.folderBatchMaxRuns,
+			maxBytes: this.settings.folderBatchMaxBytes
+		});
+		progress.close();
+
+		this.settings.folderBatchMode = options.mode;
+		this.settings.folderBatchRecursive = options.recursive;
+		this.settings.folderBatchOnlyChanged = options.onlyChanged;
+		this.settings.folderBatchBackups = options.backups;
+		this.settings.folderBatchSkipFrontmatterOff = options.skipFrontmatterOff;
+		this.settings.folderBatchExclude = options.exclude;
+		await this.saveSettings();
+
+		new Notice(t('batch.notice.done', { changed: result.report.changed }), 6000);
+		new FolderBatchReportModal(this.app, result.report, 'applied', null, () => {
+			if (result.manifest) void this.rollbackBatch(result.manifest.id);
+		}).open();
+	}
+
+	private async rollbackBatchCommand(): Promise<void> {
+		if (!Platform.isDesktopApp) {
+			new Notice(t('batch.notice.desktopOnly'), 6000);
+			return;
+		}
+		const { listManifests } = await import('./src/batch/manifest');
+		const manifests = listManifests();
+		if (manifests.length === 0) {
+			new Notice(t('batch.rollback.empty'), 6000);
+			return;
+		}
+
+		class ManifestSuggest extends FuzzySuggestModal<BatchManifest> {
+			constructor(app: App, private items: BatchManifest[], private onPick: (manifest: BatchManifest) => void) {
+				super(app);
+			}
+			getItems(): BatchManifest[] { return this.items; }
+			getItemText(manifest: BatchManifest): string {
+				return `${new Date(manifest.createdAt).toLocaleString()} — ${manifest.folder} (${manifest.files.length})`;
+			}
+			onChooseItem(manifest: BatchManifest): void { this.onPick(manifest); }
+		}
+
+		new ManifestSuggest(this.app, manifests, (manifest) => { void this.rollbackBatch(manifest.id); }).open();
+	}
+
+	private async rollbackBatch(id: string): Promise<void> {
+		const [{ readManifest }, { rollbackManifest }] = await Promise.all([
+			import('./src/batch/manifest'),
+			import('./src/batch/rollback')
+		]);
+		const manifest = readManifest(id);
+		if (!manifest) {
+			new Notice(t('batch.rollback.empty'), 6000);
+			return;
+		}
+		const io = {
+			read: async (path: string): Promise<string> => {
+				const file = this.app.vault.getAbstractFileByPath(path);
+				if (!(file instanceof TFile)) throw new Error('not found');
+				return this.app.vault.read(file);
+			},
+			write: async (path: string, content: string): Promise<void> => {
+				const file = this.app.vault.getAbstractFileByPath(path);
+				if (!(file instanceof TFile)) throw new Error('not found');
+				await this.app.vault.modify(file, content);
+			}
+		};
+		const result = await rollbackManifest(manifest, io);
+		new Notice(t('batch.rollback.done', {
+			restored: result.restored.length,
+			skipped: result.skipped.length
+		}), 8000);
 	}
 
 	async loadSettings() {

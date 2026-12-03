@@ -72,7 +72,10 @@
 │   │   └── ru.json — TeX-паттерны русского переноса
 │   ├── preview-modal.ts — превью: diff, статистика, «больше не показывать»
 │   ├── protect.ts — маскирование защищённых Markdown/HTML/Obsidian/math-регионов
-│   ├── rules — реестр правил: types, registry, ui, presets, doc
+│   ├── rules — реестр правил: types, registry, ui, presets, doc, help
+│   ├── preview — diff для превью (LCS, пословные сегменты)
+│   ├── batch — пакетная обработка папки: collect, run, manifest, rollback, модалки
+│   ├── modals — модальные окна (справка по правилам)
 │   ├── settings-tab.ts — вкладка настроек: группы, пресеты, выбор языка
 │   ├── transforms — правила типографики (чистые функции)
 │   │   ├── custom.ts — пользовательские замены (regex/plain, `->` и `|`)
@@ -181,7 +184,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-24 directories, 165 files
+27 directories, 183 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

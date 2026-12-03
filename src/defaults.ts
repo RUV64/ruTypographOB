@@ -105,6 +105,16 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: false,
 
+	// ─── Пакетная обработка папки (Фаза 7) ──────────────────────────────
+	folderBatchMode: 'full',
+	folderBatchRecursive: true,
+	folderBatchOnlyChanged: true,
+	folderBatchBackups: true,
+	folderBatchSkipFrontmatterOff: true,
+	folderBatchExclude: '',
+	folderBatchMaxRuns: 5,
+	folderBatchMaxBytes: 50 * 1024 * 1024,
+
 	// ─── Локализация ────────────────────────────────────────────────────
 	language: 'auto',
 

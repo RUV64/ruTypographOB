@@ -64,7 +64,8 @@ const context = await esbuild.context({
 		"@lezer/common",
 		"@lezer/highlight",
 		"@lezer/lr",
-		...builtinModules
+		...builtinModules,
+		...builtinModules.map((name) => `node:${name}`)
 	],
 	format: "cjs",
 	target: "es2018",

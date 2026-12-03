@@ -129,6 +129,16 @@ export interface RushyfenSettings {
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: boolean;
 
+	// ─── Пакетная обработка папки (Фаза 7) ──────────────────────────────
+	folderBatchMode: 'full' | 'typography-only' | 'hyphens-only';
+	folderBatchRecursive: boolean;
+	folderBatchOnlyChanged: boolean;
+	folderBatchBackups: boolean;
+	folderBatchSkipFrontmatterOff: boolean;
+	folderBatchExclude: string;
+	folderBatchMaxRuns: number;
+	folderBatchMaxBytes: number;
+
 	// ─── Локализация ────────────────────────────────────────────────────
 	language: LanguageSetting;
 }
