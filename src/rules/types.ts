@@ -68,6 +68,8 @@ export interface RuleDefinition {
 	descriptionKey?: string;
 	/** Ключ длинной справки (заполняется в Фазе 2b). */
 	helpKey?: string;
+	/** Подгруппа внутри группы «Структура» (ключ локализации подзаголовка). */
+	subgroup?: string;
 	/** Параметры правила (Фаза 2). */
 	options?: RuleOption[];
 	/** Принадлежность пресетам (Фаза 4). */

@@ -307,25 +307,25 @@ const ST = 'settings.structure';
 export const STRUCTURAL_RULES: readonly RuleDefinition[] = [
 	{
 		id: 'structTrailingSpaces', name: 'Хвостовые пробелы', kind: 'structural',
-		transform: structuralTrailingSpaces,
+		transform: structuralTrailingSpaces, subgroup: `${ST}.group.whitespace`,
 		group: 'structure', risk: 'safe', enabledKey: 'enableStructTrailingSpaces', defaultEnabled: true,
 		titleKey: `${ST}.trailingSpaces.name`, descriptionKey: `${ST}.trailingSpaces.desc`
 	},
 	{
 		id: 'structBlankLines', name: 'Пустые строки', kind: 'structural',
-		transform: structuralBlankLines,
+		transform: structuralBlankLines, subgroup: `${ST}.group.whitespace`,
 		group: 'structure', risk: 'moderate', enabledKey: 'enableStructBlankLines', defaultEnabled: true,
 		titleKey: `${ST}.blankLines.name`, descriptionKey: `${ST}.blankLines.desc`
 	},
 	{
 		id: 'structFinalNewline', name: 'Перевод строки в конце', kind: 'structural',
-		transform: structuralFinalNewline,
+		transform: structuralFinalNewline, subgroup: `${ST}.group.newlines`,
 		group: 'structure', risk: 'safe', enabledKey: 'enableStructFinalNewline', defaultEnabled: true,
 		titleKey: `${ST}.finalNewline.name`, descriptionKey: `${ST}.finalNewline.desc`
 	},
 	{
 		id: 'structHeadingPunctuation', name: 'Пунктуация в заголовке', kind: 'structural',
-		transform: structuralHeadingPunctuation,
+		transform: structuralHeadingPunctuation, subgroup: `${ST}.group.headings`,
 		group: 'structure', risk: 'safe', enabledKey: 'enableStructHeadingPunctuation', defaultEnabled: true,
 		titleKey: `${ST}.headingPunctuation.name`, descriptionKey: `${ST}.headingPunctuation.desc`
 	}

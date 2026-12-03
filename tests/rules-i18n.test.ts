@@ -39,6 +39,15 @@ describe('rules i18n', () => {
 		}
 	});
 
+	it('подгруппы структурных правил имеют ключи во всех локалях', () => {
+		const subgroups = [...new Set(STRUCTURAL_RULES.map((r) => r.subgroup).filter(Boolean))] as string[];
+		for (const [locale, bundle] of Object.entries(ALL)) {
+			for (const key of subgroups) {
+				expect((bundle as Record<string, string>)[key], `${locale}: ${key}`).toBeTruthy();
+			}
+		}
+	});
+
 	it('helpKey (если задан) есть в ru и en', () => {
 		for (const rule of RULES) {
 			if (!rule.helpKey) continue;

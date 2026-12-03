@@ -297,14 +297,27 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		return items;
 	}
 
-	/** Подпункты структурных правил: визуальный отступ + значок «?». */
+	/** Подпункты структурных правил: подзаголовки подгрупп + визуальный отступ. */
 	private structuralSubItems(): SettingGroupItem[] {
-		return STRUCTURAL_RULES.map((rule) => this.subToggle(
-			(rule.enabledKey ?? rule.toggleKey) as keyof RushyfenSettings,
-			rule.titleKey ?? rule.name,
-			rule.descriptionKey ?? rule.name,
-			rule.id
-		));
+		const items: SettingGroupItem[] = [];
+		let currentSubgroup: string | undefined;
+
+		for (const rule of STRUCTURAL_RULES) {
+			if (rule.subgroup && rule.subgroup !== currentSubgroup) {
+				currentSubgroup = rule.subgroup;
+				items.push({
+					name: t(rule.subgroup),
+					render: (setting) => { setting.setHeading(); }
+				});
+			}
+			items.push(this.subToggle(
+				(rule.enabledKey ?? rule.toggleKey) as keyof RushyfenSettings,
+				rule.titleKey ?? rule.name,
+				rule.descriptionKey ?? rule.name,
+				rule.id
+			));
+		}
+		return items;
 	}
 
 	/**
