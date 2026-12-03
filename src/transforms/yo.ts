@@ -23,6 +23,7 @@
 import { PHRASE_SPACE_CHARS, TRANSPARENT_CHARS } from '../constants';
 import type { Transform, TransformContext, YoDictionary } from '../types';
 import { escapeRegex } from '../utils/regex';
+import { parseYoWords, parseLegacyYoWords } from './custom-legacy';
 
 const transparentTail = String.raw`[${TRANSPARENT_CHARS}]*`;
 const wordChar = String.raw`[\p{L}\p{M}\p{N}]`;
@@ -151,28 +152,16 @@ function canonicalize(text: string): { canonical: string; positions: number[] } 
 /** Индекс словаря переиспользуется между вызовами: словарь меняется только при перезагрузке. */
 const indexCache = new WeakMap<YoDictionary, Map<string, DictIndex>>();
 
-/** yo.json + customReplacements (строки с «ё» без |). */
+/** yo.json + «свои ё-слова» из двух источников (старое поле и новая секция). */
 function buildEffectiveDict(ctx: TransformContext): YoDictionary {
 	// Копия нужна, чтобы добавление customReplacements не мутировало
 	// словарь плагина: по нему кэшируется индекс в indexCache.
 	const dict: YoDictionary = new Map(ctx.yoDictionary);
-	for (const line of (ctx.settings.customReplacements || '').split('\n')) {
-		const trimmed = line.trim();
-		if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('!')) continue;
-		if (trimmed.includes('|')) continue;   // это правило замены, не ё-слово
-		if (!/[ёЁ]/.test(trimmed)) continue;   // нет «ё» — не ё-слово
-		const eWord = trimmed.replace(/[ёЁ]/g, 'е').toLowerCase();
-		dict.set(eWord, trimmed);
+	for (const { wrong, right } of parseLegacyYoWords(ctx.settings.customReplacements || '')) {
+		dict.set(wrong, right);
 	}
-	// Новая секция «Свои ё-слова»: `елка -> ёлка` (по строке).
-	for (const line of (ctx.settings.yoWordsText || '').split('\n')) {
-		const trimmed = line.trim();
-		if (!trimmed || trimmed.startsWith('#')) continue;
-		const arrow = trimmed.indexOf('->');
-		if (arrow < 0) continue;
-		const wrong = trimmed.slice(0, arrow).trim().toLowerCase();
-		const right = trimmed.slice(arrow + 2).trim();
-		if (wrong && right) dict.set(wrong, right);
+	for (const { wrong, right } of parseYoWords(ctx.settings.yoWordsText || '')) {
+		dict.set(wrong, right);
 	}
 	return dict;
 }

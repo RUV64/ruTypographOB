@@ -62,6 +62,23 @@ export function parseYoWords(text: string): Array<{ wrong: string; right: string
 	return out;
 }
 
+/**
+ * Извлекает ё-слова из УСТАРЕВШЕГО поля `customReplacements`:
+ * строки с «ё» без «|» (например, «ёлка»). Строки-замены и защиты
+ * (`!`), а также комментарии — пропускаются.
+ */
+export function parseLegacyYoWords(text: string): Array<{ wrong: string; right: string }> {
+	const out: Array<{ wrong: string; right: string }> = [];
+	for (const raw of (text || '').split('\n')) {
+		const line = raw.trim();
+		if (!line || line.startsWith('#') || line.startsWith('!')) continue;
+		if (line.includes('|')) continue;
+		if (!/[ёЁ]/.test(line)) continue;
+		out.push({ wrong: line.replace(/[ёЁ]/g, 'е').toLowerCase(), right: line });
+	}
+	return out;
+}
+
 /** Разбор секции «Защита»: `фраза` или `фраза -> замена`. */
 export function parseProtectedPhrases(text: string): Array<{ phrase: string; replacement: string | null }> {
 	const out: Array<{ phrase: string; replacement: string | null }> = [];
@@ -76,6 +93,28 @@ export function parseProtectedPhrases(text: string): Array<{ phrase: string; rep
 			const replacement = line.slice(arrow + 2).trim();
 			if (phrase) out.push({ phrase, replacement: replacement || null });
 		}
+	}
+	return out;
+}
+
+/**
+ * Разбирает строки защит, начинающиеся с «!»: `!фраза` или `!фраза -> замена`.
+ * Возвращает фразы в порядке следования; используется в protect().
+ */
+export function parseProtectedLines(text: string): Array<{ phrase: string; replacement: string | null }> {
+	const out: Array<{ phrase: string; replacement: string | null }> = [];
+	for (const raw of (text || '').split('\n')) {
+		const trimmed = raw.trim();
+		if (!trimmed.startsWith('!')) continue;
+		const body = trimmed.slice(1).trim();
+		if (!body) continue;
+
+		const hasArrow = body.includes('->');
+		const [phrase, replacement] = hasArrow
+			? body.split('->').map((s) => s.trim())
+			: [body, null];
+		if (!phrase) continue;
+		out.push({ phrase, replacement: replacement || null });
 	}
 	return out;
 }

@@ -68,6 +68,7 @@
  *                            обычные экранированные скобки в ваших заметках)
  */
 import { escapeRegex, patternWithFlexibleSpaces } from './utils/regex';
+import { parseProtectedLines } from './transforms/custom-legacy';
 
 export function protect(
 	text: string,
@@ -232,26 +233,15 @@ export function protect(
 	// Если right === null (нет `->`), сохраняем `m`, а не lowercase-ключ
 	// из правила. Иначе `!все люди` превращало бы «Все люди» в «все люди».
 	if (customReplacements) {
-		for (const line of customReplacements.split('\n')) {
-			const trimmed = line.trim();
-			if (!trimmed.startsWith('!')) continue;
-			const body = trimmed.slice(1).trim();
-			if (!body) continue;
-
-			const hasArrow = body.includes('->');
-			const [wrong, right] = hasArrow
-				? body.split('->').map(s => s.trim())
-				: [body, null];
-			if (!wrong) continue;
-
+		for (const { phrase, replacement } of parseProtectedLines(customReplacements)) {
 			// Экранирование regex-спецсимволов в фразе.
-			const escaped = escapeRegex(wrong);
+			const escaped = escapeRegex(phrase);
 			// Фразы с пробелами: `все люди` → `все\s+люди`.
 			const pattern = patternWithFlexibleSpaces(escaped);
 			// Границы слова.
 			const re = new RegExp(`(?<![а-яёa-z])${pattern}(?![а-яёa-z])`, 'gi');
 
-			masked = masked.replace(re, (m) => put(right !== null ? right : m));
+			masked = masked.replace(re, (m) => put(replacement !== null ? replacement : m));
 		}
 	}
 
