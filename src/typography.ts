@@ -25,6 +25,7 @@ import { ConfirmModal } from './confirm-modal';
 import { addSoftHyphens } from './transforms/hyphens';
 import { t } from './i18n';
 import { processTypographText } from './core/processor';
+import { RULES } from './rules/registry';
 import type { TypographyMode } from './core/settings';
 
 export type { TypographyMode } from './core/settings';
@@ -54,7 +55,8 @@ export interface TypographerHost {
 function runPipeline(
 	host: TypographerHost,
 	targetText: string,
-	mode: TypographyMode
+	mode: TypographyMode,
+	disabledRuleIds?: ReadonlySet<string>
 ): { text: string; stats: import('./types').StatEntry[] } {
 	return processTypographText(
 		targetText,
@@ -64,7 +66,7 @@ function runPipeline(
 			yoDictionary: host.yoDictionary,
 			onError: (detail: string) => new Notice(t('errors.regexError', { regex: detail }))
 		},
-		{ mode }
+		{ mode, disabledRuleIds }
 	);
 }
 
@@ -147,6 +149,13 @@ export function applyTypography(host: TypographerHost, editor: Editor, mode: Typ
 			// Чекбокс «Больше не показывать» в модалке.
 			host.settings.showPreview = false;
 			void host.saveSettings();
+		},
+		{
+			// Список правил с флагами — для интерактивного превью.
+			rules: RULES
+				.filter((rule) => rule.enabledKey)
+				.map((rule) => ({ id: rule.id, name: t(rule.titleKey ?? rule.name) })),
+			recompute: (disabled) => runPipeline(host, targetText, mode, disabled)
 		}
 	).open();
 }

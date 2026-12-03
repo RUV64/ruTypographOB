@@ -17,6 +17,8 @@ export interface ProcessingContext {
 export interface ProcessingOptions {
 	mode?: TypographyMode;
 	skipHyphens?: boolean;
+	/** Пропустить указанные правила (интерактивное превью). */
+	disabledRuleIds?: ReadonlySet<string>;
 }
 
 /**
@@ -48,7 +50,8 @@ export function processTypographText(
 		settings: effectiveSettings,
 		hypher: ctx.hypher,
 		yoDictionary: ctx.yoDictionary,
-		onError: ctx.onError
+		onError: ctx.onError,
+		disabledRuleIds: options.disabledRuleIds
 	});
 
 	normalized = fromUnicode(transformed, ctx.settings.useUnicodeEntities);

@@ -19,6 +19,18 @@ import { changedRowIndexes, diffLines, withContext, type DiffRow, type DiffViewR
 const ROW_LIMIT = 200;
 const CONTEXT = 2;
 
+export interface PreviewRuleOption {
+	id: string;
+	name: string;
+}
+
+export interface PreviewOptions {
+	/** Правила для интерактивного включения/выключения. */
+	rules?: PreviewRuleOption[];
+	/** Пересчёт результата при изменении набора правил (opt-in). */
+	recompute?: (disabled: ReadonlySet<string>) => { text: string; stats: StatEntry[] };
+}
+
 export class PreviewModal extends Modal {
 	private rows: DiffRow[] = [];
 	private viewRows: DiffViewRow[] = [];
@@ -34,10 +46,13 @@ export class PreviewModal extends Modal {
 		private stats: StatEntry[],
 		private isSelection: boolean,
 		private onApply: () => void,
-		private onDisablePreview: () => void
+		private onDisablePreview: () => void,
+		private options: PreviewOptions = {}
 	) {
 		super(app);
 	}
+
+	private disabledRules = new Set<string>();
 
 	onOpen(): void {
 		this.rows = diffLines(this.original, this.result);
@@ -62,6 +77,7 @@ export class PreviewModal extends Modal {
 		header.setAttribute('aria-live', 'polite');
 
 		this.renderStats(contentEl);
+		this.renderRules(contentEl);
 		this.renderToolbar(contentEl);
 		this.renderDiff(contentEl);
 		this.renderFooter(contentEl);
@@ -78,6 +94,31 @@ export class PreviewModal extends Modal {
 		const ul = parent.createEl('ul');
 		for (const { name, count } of this.stats) {
 			ul.createEl('li', { text: `${name}: ${count}` });
+		}
+	}
+
+	private renderRules(parent: HTMLElement): void {
+		const rules = this.options.rules;
+		if (!rules || rules.length === 0 || !this.options.recompute) return;
+
+		parent.createEl('h3', { text: t('preview.rules.title') });
+		const box = parent.createDiv({ cls: 'rutypograph-preview-rules' });
+		for (const rule of rules) {
+			const label = box.createEl('label', { cls: 'rutypograph-preview-check' });
+			const cb = label.createEl('input', { type: 'checkbox' });
+			cb.checked = !this.disabledRules.has(rule.id);
+			cb.addEventListener('change', () => {
+				if (cb.checked) this.disabledRules.delete(rule.id);
+				else this.disabledRules.add(rule.id);
+				const next = this.options.recompute?.(this.disabledRules);
+				if (next) {
+					this.result = next.text;
+					this.stats = next.stats;
+				}
+				this.rows = diffLines(this.original, this.result);
+				this.render();
+			});
+			label.appendText(' ' + rule.name);
 		}
 	}
 

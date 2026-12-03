@@ -225,6 +225,7 @@
 	"welcome.okButton": "Понятно",
 	"welcome.settingsButton": "Открыть настройки",
 
+	"preview.rules.title": "Правила",
 	"preview.prevChange": "Предыдущее изменение",
 	"preview.nextChange": "Следующее изменение",
 	"preview.onlyChanged": "Только изменённые",

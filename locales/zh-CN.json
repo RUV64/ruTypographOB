@@ -225,6 +225,7 @@
 	"welcome.okButton": "知道了",
 	"welcome.settingsButton": "打开设置",
 
+	"preview.rules.title": "规则",
 	"preview.prevChange": "上一处更改",
 	"preview.nextChange": "下一处更改",
 	"preview.onlyChanged": "仅更改项",

@@ -165,3 +165,12 @@
 	background: var(--interactive-accent);
 	transition: width 0.15s ease;
 }
+
+.rutypograph-preview-rules {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	max-height: 8em;
+	overflow: auto;
+	margin-bottom: 8px;
+}

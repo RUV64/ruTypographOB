@@ -88,6 +88,8 @@ export {
  *   • transform — сама функция.
  */
 export interface PipelineEntry {
+	/** Стабильный id правила (из реестра). */
+	id: string;
 	name: string;
 	enabledKey?: TransformToggleKey;
 	alwaysOn?: boolean;
@@ -98,6 +100,7 @@ export interface PipelineEntry {
  * Пайплайн. Порядок критичен — см. комментарий в шапке файла.
  */
 export const PIPELINE: ReadonlyArray<PipelineEntry> = RULES.map((rule) => ({
+	id: rule.id,
 	name: rule.name,
 	enabledKey: rule.enabledKey,
 	alwaysOn: rule.alwaysOn,
@@ -128,6 +131,7 @@ export function applyPipeline(
 		//   • не alwaysOn И
 		//   • есть enabledKey И
 		//   • соответствующая настройка выключена.
+		if (ctx.disabledRuleIds?.has(entry.id)) continue;
 		if (!entry.alwaysOn && entry.enabledKey && !ctx.settings[entry.enabledKey]) continue;
 		const result = entry.transform(current, ctx);
 		if (result.count > 0) stats.push({ name: entry.name, count: result.count });

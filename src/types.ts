@@ -179,6 +179,8 @@ export interface TransformContext {
 	yoDictionary: YoDictionary;
 	/** Сообщить об ошибке правила (например, некорректная регулярка). */
 	onError?: (detail: string) => void;
+	/** Правила, которые нужно пропустить (интерактивное превью). */
+	disabledRuleIds?: ReadonlySet<string>;
 }
 
 /**

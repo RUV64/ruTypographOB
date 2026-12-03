@@ -225,6 +225,7 @@
 	"welcome.okButton": "Compris",
 	"welcome.settingsButton": "Ouvrir les paramètres",
 
+	"preview.rules.title": "Règles",
 	"preview.prevChange": "Modification précédente",
 	"preview.nextChange": "Modification suivante",
 	"preview.onlyChanged": "Modifiées seulement",
