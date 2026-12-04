@@ -142,4 +142,5 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	decimalMark: 'comma',
 	dashStyle: 'em',
 	quoteStyle: 'guillemets',
+	enableFrontmatterProfiles: false,
 };

@@ -8,6 +8,7 @@
 	"commands.removeAllTypography": "Alle typografischen Symbole entfernen",
 	"commands.toggleLiveMode": "Live-Modus umschalten",
 
+	"notices.skippedByFrontmatter": "ruTypographOB: Notiz ist mit rutypograph: off markiert — übersprungen.",
 	"notices.openSettingsFailed": "ruTypographOB: Einstellungen konnten nicht automatisch geöffnet werden — öffne „Einstellungen → Community-Plugins → ruTypographOB“",
 	"notices.customMigrated": "ruTypographOB: Benutzerregeln in das neue Format übernommen",
 	"notices.changesNotFound": "ruTypographOB: Keine Änderungen gefunden.",
@@ -255,6 +256,8 @@
 	"settings.paste.enable.name": "Eingefügten Text verarbeiten",
 	"settings.paste.enable.desc": "Regeln beim Einfügen anwenden. In code/math/frontmatter deaktiviert.",
 
+	"settings.advanced.frontmatterProfiles.name": "Notizprofile (Frontmatter)",
+	"settings.advanced.frontmatterProfiles.desc": "Profil aus dem Frontmatter der Notiz lesen: rutypograph: strict|soft|publishing|hyphens-only|off.",
 	"settings.advanced.customReplacements.name": "Eigene Ersetzungen",
 	"settings.advanced.customReplacements.desc": "Regeln aus dem Textfeld unten anwenden.",
 	"settings.advanced.protected.name": "Nicht typografieren (Schutz)",

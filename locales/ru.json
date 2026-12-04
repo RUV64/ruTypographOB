@@ -8,6 +8,7 @@
 	"commands.removeAllTypography": "Убрать все типографские символы",
 	"commands.toggleLiveMode": "Вкл/выкл live-режим",
 
+	"notices.skippedByFrontmatter": "ruTypographOB: заметка помечена rutypograph: off — обработка пропущена.",
 	"notices.openSettingsFailed": "ruTypographOB: не удалось открыть настройки автоматически — откройте «Настройки → Сторонние плагины → ruTypographOB»",
 	"notices.customMigrated": "ruTypographOB: пользовательские правила перенесены в новый формат",
 	"notices.changesNotFound": "ruTypographOB: Изменений не найдено.",
@@ -255,6 +256,8 @@
 	"settings.paste.enable.name": "Обрабатывать вставляемый текст",
 	"settings.paste.enable.desc": "При вставке применять правила. Не работает в code/math/frontmatter.",
 
+	"settings.advanced.frontmatterProfiles.name": "Профили заметок (frontmatter)",
+	"settings.advanced.frontmatterProfiles.desc": "Читать профиль из frontmatter заметки: rutypograph: strict|soft|publishing|hyphens-only|off.",
 	"settings.advanced.customReplacements.name": "Пользовательские замены",
 	"settings.advanced.customReplacements.desc": "Применять правила из textarea ниже.",
 	"settings.advanced.protected.name": "Не типографировать (защита)",

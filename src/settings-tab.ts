@@ -239,6 +239,18 @@ export class RushyfenSettingTab extends PluginSettingTab {
 
 			// ─── Дополнительно ──────────────────────────────────────────
 			this.collapsibleGroup('advanced', `${g}.advanced`, [
+				this.withHelp({
+					name: t(`${ad}.frontmatterProfiles.name`),
+					desc: t(`${ad}.frontmatterProfiles.desc`),
+					render: (setting) => {
+						setting.addToggle((tg) => tg
+							.setValue(this.plugin.settings.enableFrontmatterProfiles)
+							.onChange((v) => {
+								this.plugin.settings.enableFrontmatterProfiles = v;
+								void this.plugin.saveSettings();
+							}));
+					}
+				}, 'setting.advanced.frontmatterProfiles'),
 				...ruleGroupItems('advanced'),
 				this.subTextArea('customRulesText', `${ad}.rules.name`, `${ad}.rules.desc`, 6, t(`${ad}.rules.placeholder`), 'setting.advanced.rules'),
 				this.subTextArea('protectedPhrasesText', `${ad}.protected.name`, `${ad}.protected.desc`, 4, t(`${ad}.protected.placeholder`), 'setting.advanced.protected'),

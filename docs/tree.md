@@ -73,6 +73,7 @@
 │   │   ├── LICENSE — MIT на паттерны hyphenation.ru
 │   │   └── ru.json — TeX-паттерны русского переноса
 │   ├── preview-modal.ts — превью: diff, статистика, «больше не показывать»
+│   ├── profiles.ts — профили заметок из frontmatter (preset/off)
 │   ├── protect.ts — маскирование защищённых Markdown/HTML/Obsidian/math-регионов
 │   ├── rules — реестр правил: types, registry, ui, presets, doc, help
 │   ├── preview — diff для превью (LCS, пословные сегменты)
@@ -134,6 +135,7 @@
 │   ├── pipeline — сквозные тесты пайплайна
 │   │   └── protect_format_live.test.ts — совместная работа protect/format/live-protect
 │   ├── pipeline.test.ts — порядок правил и статистика applyPipeline
+│   ├── profiles.test.ts — профили заметок из frontmatter
 │   ├── property-pipeline.test.ts — property-based тесты пайплайна (fast-check)
 │   ├── property-protect.test.ts — property-based roundtrip protect/restore
 │   ├── property-transforms.test.ts — property-based инварианты трансформаций
@@ -190,7 +192,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-27 directories, 194 files
+27 directories, 197 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

@@ -8,6 +8,7 @@
 	"commands.removeAllTypography": "Supprimer tous les symboles typographiques",
 	"commands.toggleLiveMode": "Activer/désactiver le mode live",
 
+	"notices.skippedByFrontmatter": "ruTypographOB : note marquée rutypograph: off — ignorée.",
 	"notices.openSettingsFailed": "ruTypographOB : impossible d’ouvrir les réglages automatiquement — ouvrez « Réglages → Modules complémentaires → ruTypographOB »",
 	"notices.customMigrated": "ruTypographOB : règles personnalisées migrées vers le nouveau format",
 	"notices.changesNotFound": "ruTypographOB : Aucune modification trouvée.",
@@ -255,6 +256,8 @@
 	"settings.paste.enable.name": "Traiter le texte collé",
 	"settings.paste.enable.desc": "Appliquer les règles au collage. Ignoré dans code/math/frontmatter.",
 
+	"settings.advanced.frontmatterProfiles.name": "Profils de note (frontmatter)",
+	"settings.advanced.frontmatterProfiles.desc": "Lire le profil depuis le frontmatter de la note : rutypograph: strict|soft|publishing|hyphens-only|off.",
 	"settings.advanced.customReplacements.name": "Remplacements personnalisés",
 	"settings.advanced.customReplacements.desc": "Appliquer les règles du champ de texte ci-dessous.",
 	"settings.advanced.protected.name": "Ne pas typographier (protection)",

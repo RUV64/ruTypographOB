@@ -8,6 +8,7 @@
 	"commands.removeAllTypography": "Прибрати всі типографські символи",
 	"commands.toggleLiveMode": "Увімкнути/вимкнути live-режим",
 
+	"notices.skippedByFrontmatter": "ruTypographOB: нотатку позначено rutypograph: off — обробку пропущено.",
 	"notices.openSettingsFailed": "ruTypographOB: не вдалося відкрити налаштування автоматично — відкрийте «Налаштування → Сторонні плагіни → ruTypographOB»",
 	"notices.customMigrated": "ruTypographOB: користувацькі правила перенесено у новий формат",
 	"notices.changesNotFound": "ruTypographOB: Змін не знайдено.",
@@ -255,6 +256,8 @@
 	"settings.paste.enable.name": "Обробляти вставлений текст",
 	"settings.paste.enable.desc": "Під час вставки застосовувати правила. Не працює в code/math/frontmatter.",
 
+	"settings.advanced.frontmatterProfiles.name": "Профілі нотаток (frontmatter)",
+	"settings.advanced.frontmatterProfiles.desc": "Читати профіль із frontmatter нотатки: rutypograph: strict|soft|publishing|hyphens-only|off.",
 	"settings.advanced.customReplacements.name": "Власні заміни",
 	"settings.advanced.customReplacements.desc": "Застосовувати правила з текстового поля нижче.",
 	"settings.advanced.protected.name": "Не типографувати (захист)",

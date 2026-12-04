@@ -26,6 +26,7 @@ import { addSoftHyphens } from './transforms/hyphens';
 import { t } from './i18n';
 import { processTypographText } from './core/processor';
 import { RULES } from './rules/registry';
+import { parseFrontmatterProfile, applyProfile, type FrontmatterProfile } from './profiles';
 import type { TypographyMode } from './core/settings';
 
 export type { TypographyMode } from './core/settings';
@@ -54,6 +55,7 @@ export interface TypographerHost {
  */
 function runPipeline(
 	host: TypographerHost,
+	settings: RushyfenSettings,
 	targetText: string,
 	mode: TypographyMode,
 	disabledRuleIds?: ReadonlySet<string>
@@ -61,13 +63,29 @@ function runPipeline(
 	return processTypographText(
 		targetText,
 		{
-			settings: host.settings,
+			settings,
 			hypher: host.hypher,
 			yoDictionary: host.yoDictionary,
 			onError: (detail: string) => new Notice(t('errors.regexError', { regex: detail }))
 		},
 		{ mode, disabledRuleIds }
 	);
+}
+
+/**
+ * Профиль заметки из frontmatter (`rutypograph: <preset|off>`), если включено.
+ * Не бросает: frontmatter может быть недоступен.
+ */
+function readFrontmatterProfile(host: TypographerHost): FrontmatterProfile {
+	if (!host.settings.enableFrontmatterProfiles) return null;
+	try {
+		const file = host.app.workspace.getActiveFile();
+		if (!file) return null;
+		const fm = host.app.metadataCache.getFileCache(file)?.frontmatter as Record<string, unknown> | undefined;
+		return parseFrontmatterProfile(fm?.rutypograph);
+	} catch {
+		return null;
+	}
 }
 
 /**
@@ -89,20 +107,28 @@ export function applyTypography(host: TypographerHost, editor: Editor, mode: Typ
 	const targetText = isSelection ? selection : editor.getValue();
 	const cursor = editor.getCursor();
 
+	// ─── Профиль заметки (frontmatter, §3) ──────────────────────────────
+	const profile = readFrontmatterProfile(host);
+	if (profile === 'off') {
+		new Notice(t('notices.skippedByFrontmatter'));
+		return;
+	}
+	const effectiveSettings = applyProfile(host.settings, profile);
+
 	// ─── Предупреждение о пустом словаре ёфикатора ──────────────────────
 	// Проверка customReplacements: если там есть слово с «ё» (без `|`),
 	// ёфикатор что-то сделает и без yo.json — не пугаем пользователя.
 	// Регулярка: ^|\n, пробелы, не-#, не-!, не-|, символ [ёЁ].
 	if (
 		mode !== 'hyphens-only' &&
-		host.settings.enableYo &&
+		effectiveSettings.enableYo &&
 		host.yoDictionary.size === 0 &&
-		!/(^|\n)\s*[^#!\n|]*[ёЁ]/.test(host.settings.customReplacements || '')
+		!/(^|\n)\s*[^#!\n|]*[ёЁ]/.test(effectiveSettings.customReplacements || '')
 	) {
 		new Notice(t('notices.yoNotLoaded', { error: 'dictionary empty' }), 6000);
 	}
 
-	const { text, stats } = runPipeline(host, targetText, mode);
+	const { text, stats } = runPipeline(host, effectiveSettings, targetText, mode);
 
 	// Если текст не изменился — не трогаем редактор вообще.
 	// Это дешевле, чем replaceRange + замена undo-стека.
@@ -155,7 +181,7 @@ export function applyTypography(host: TypographerHost, editor: Editor, mode: Typ
 			rules: RULES
 				.filter((rule) => rule.enabledKey)
 				.map((rule) => ({ id: rule.id, name: t(rule.titleKey ?? rule.name) })),
-			recompute: (disabled) => runPipeline(host, targetText, mode, disabled)
+			recompute: (disabled) => runPipeline(host, effectiveSettings, targetText, mode, disabled)
 		}
 	).open();
 }

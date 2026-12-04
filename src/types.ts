@@ -151,6 +151,8 @@ export interface RushyfenSettings {
 	dashStyle: 'em' | 'en';
 	/** Стиль кавычек. */
 	quoteStyle: 'guillemets' | 'german' | 'english';
+	/** Профили заметок через frontmatter (`rutypograph: <preset|off>`). */
+	enableFrontmatterProfiles: boolean;
 
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: boolean;
