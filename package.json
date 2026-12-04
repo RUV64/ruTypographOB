@@ -26,6 +26,7 @@
     "patterns:generate": "curl -fsSL -o /tmp/hyph-ru.tex https://raw.githubusercontent.com/hyphenation/tex-hyphen/master/hyph-utf8/tex/generic/hyph-utf8/patterns/tex/hyph-ru.tex && node scripts/generate-patterns.mjs /tmp/hyph-ru.tex",
     "rules:doc": "UPDATE_RULES_DOC=1 vitest run tests/rules-doc.test.ts",
     "i18n:report": "node scripts/i18n-report.mjs",
+    "i18n:template": "node scripts/i18n-template.mjs",
     "build:core": "node scripts/build-core.mjs",
     "core:cli": "tsx scripts/typograph-cli.ts"
   },

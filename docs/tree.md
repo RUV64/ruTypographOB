@@ -52,6 +52,7 @@
 │   ├── generate-patterns.mjs — генерация patterns/ru.json из TeX
 │   ├── generate-yo-bundle.mjs — генерация частотного ядра src/generated/yo-compact.ts
 │   ├── i18n-report.mjs — отчёт по локалям (паритет ключей)
+│   ├── i18n-template.mjs — генератор шаблона новой локали
 │   └── validate-submission.mjs — проверка готовности заявки в Community Plugins
 ├── src — исходный код плагина
 │   ├── changelog.ts — заметки о выпусках для окна «Что нового»
@@ -192,6 +193,7 @@
 │   │   ├── symbols.test.ts — символы, дроби, римские, BOM и повторы
 │   │   └── yo.test.ts — ёфикатор: регистр, невидимые символы, NBSP
 │   ├── typography.test.ts — applyTypography/removeAllTypography, превью и undo
+│   ├── utils-helpers.test.ts — errorMessage и валидация настроек
 │   ├── wave1-extra.test.ts — остаточные тесты Wave 1
 │   ├── wave1.test.ts — правила Wave 1 (дроби и др.)
 │   ├── wave2.test.ts — правила Wave 2 (римские цифры и др.)
@@ -205,7 +207,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-28 directories, 217 files
+28 directories, 219 files
 ```
 
 ## Служебные файлы (не показаны в дереве)
