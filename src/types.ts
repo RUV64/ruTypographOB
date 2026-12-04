@@ -153,6 +153,8 @@ export interface RushyfenSettings {
 	quoteStyle: 'guillemets' | 'german' | 'english';
 	/** Профили заметок через frontmatter (`rutypograph: <preset|off>`). */
 	enableFrontmatterProfiles: boolean;
+	/** JSON пользовательских профилей: имя → частичные настройки. */
+	customProfilesJson: string;
 
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: boolean;

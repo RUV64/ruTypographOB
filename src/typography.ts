@@ -26,7 +26,7 @@ import { addSoftHyphens } from './transforms/hyphens';
 import { t } from './i18n';
 import { processTypographText } from './core/processor';
 import { RULES } from './rules/registry';
-import { parseFrontmatterProfile, applyProfile, type FrontmatterProfile } from './profiles';
+import { parseFrontmatterProfile, parseCustomProfiles, applyProfile, PRESET_NAMES, type FrontmatterProfile, type ProfileMap } from './profiles';
 import type { TypographyMode } from './core/settings';
 
 export type { TypographyMode } from './core/settings';
@@ -76,13 +76,14 @@ function runPipeline(
  * Профиль заметки из frontmatter (`rutypograph: <preset|off>`), если включено.
  * Не бросает: frontmatter может быть недоступен.
  */
-function readFrontmatterProfile(host: TypographerHost): FrontmatterProfile {
+function readFrontmatterProfile(host: TypographerHost, custom: ProfileMap): FrontmatterProfile {
 	if (!host.settings.enableFrontmatterProfiles) return null;
 	try {
 		const file = host.app.workspace.getActiveFile();
 		if (!file) return null;
 		const fm = host.app.metadataCache.getFileCache(file)?.frontmatter as Record<string, unknown> | undefined;
-		return parseFrontmatterProfile(fm?.rutypograph);
+		const known = new Set<string>([...PRESET_NAMES, ...Object.keys(custom)]);
+		return parseFrontmatterProfile(fm?.rutypograph, known);
 	} catch {
 		return null;
 	}
@@ -108,12 +109,13 @@ export function applyTypography(host: TypographerHost, editor: Editor, mode: Typ
 	const cursor = editor.getCursor();
 
 	// ─── Профиль заметки (frontmatter, §3) ──────────────────────────────
-	const profile = readFrontmatterProfile(host);
+	const customProfiles = parseCustomProfiles(host.settings.customProfilesJson || '');
+	const profile = readFrontmatterProfile(host, customProfiles);
 	if (profile === 'off') {
 		new Notice(t('notices.skippedByFrontmatter'));
 		return;
 	}
-	const effectiveSettings = applyProfile(host.settings, profile);
+	const effectiveSettings = applyProfile(host.settings, profile, customProfiles);
 
 	// ─── Предупреждение о пустом словаре ёфикатора ──────────────────────
 	// Проверка customReplacements: если там есть слово с «ё» (без `|`),

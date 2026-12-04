@@ -143,4 +143,5 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	dashStyle: 'em',
 	quoteStyle: 'guillemets',
 	enableFrontmatterProfiles: false,
+	customProfilesJson: '{}',
 };

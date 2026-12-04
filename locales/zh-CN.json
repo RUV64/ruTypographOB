@@ -257,6 +257,9 @@
 	"settings.paste.enable.name": "处理粘贴的文本",
 	"settings.paste.enable.desc": "粘贴时应用规则。在代码/公式/frontmatter 中不生效。",
 
+	"settings.advanced.customProfiles.name": "自定义配置（JSON）",
+	"settings.advanced.customProfiles.desc": "JSON 格式的配置（名称 → 部分设置）。在 frontmatter 中引用：rutypograph: 名称。",
+	"settings.advanced.customProfiles.placeholder": "{\n  \"example\": { \"enableYo\": false, \"enableQuotes\": true }\n}",
 	"settings.advanced.frontmatterProfiles.name": "笔记配置（frontmatter）",
 	"settings.advanced.frontmatterProfiles.desc": "从笔记 frontmatter 读取配置：rutypograph: strict|soft|publishing|hyphens-only|off。",
 	"settings.advanced.customReplacements.name": "自定义替换",

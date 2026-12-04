@@ -251,6 +251,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 							}));
 					}
 				}, 'setting.advanced.frontmatterProfiles'),
+				this.subTextArea('customProfilesJson', `${ad}.customProfiles.name`, `${ad}.customProfiles.desc`, 5, t(`${ad}.customProfiles.placeholder`), 'setting.advanced.customProfiles'),
 				...ruleGroupItems('advanced'),
 				this.subTextArea('customRulesText', `${ad}.rules.name`, `${ad}.rules.desc`, 6, t(`${ad}.rules.placeholder`), 'setting.advanced.rules'),
 				this.subTextArea('protectedPhrasesText', `${ad}.protected.name`, `${ad}.protected.desc`, 4, t(`${ad}.protected.placeholder`), 'setting.advanced.protected'),

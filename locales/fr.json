@@ -257,6 +257,9 @@
 	"settings.paste.enable.name": "Traiter le texte collé",
 	"settings.paste.enable.desc": "Appliquer les règles au collage. Ignoré dans code/math/frontmatter.",
 
+	"settings.advanced.customProfiles.name": "Profils personnalisés (JSON)",
+	"settings.advanced.customProfiles.desc": "Profils au format JSON (nom → réglages partiels). Référencés dans le frontmatter : rutypograph: nom.",
+	"settings.advanced.customProfiles.placeholder": "{\n  \"example\": { \"enableYo\": false, \"enableQuotes\": true }\n}",
 	"settings.advanced.frontmatterProfiles.name": "Profils de note (frontmatter)",
 	"settings.advanced.frontmatterProfiles.desc": "Lire le profil depuis le frontmatter de la note : rutypograph: strict|soft|publishing|hyphens-only|off.",
 	"settings.advanced.customReplacements.name": "Remplacements personnalisés",

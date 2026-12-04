@@ -257,6 +257,9 @@
 	"settings.paste.enable.name": "Process pasted text",
 	"settings.paste.enable.desc": "Apply rules on paste. Skipped inside code/math/frontmatter.",
 
+	"settings.advanced.customProfiles.name": "Custom profiles (JSON)",
+	"settings.advanced.customProfiles.desc": "Profiles as JSON (name → partial settings). Referenced from frontmatter: rutypograph: name.",
+	"settings.advanced.customProfiles.placeholder": "{\n  \"example\": { \"enableYo\": false, \"enableQuotes\": true }\n}",
 	"settings.advanced.frontmatterProfiles.name": "Note profiles (frontmatter)",
 	"settings.advanced.frontmatterProfiles.desc": "Read the profile from the note frontmatter: rutypograph: strict|soft|publishing|hyphens-only|off.",
 	"settings.advanced.customReplacements.name": "Custom replacements",

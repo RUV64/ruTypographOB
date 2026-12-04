@@ -257,6 +257,9 @@
 	"settings.paste.enable.name": "Апрацоўваць устаўлены тэкст",
 	"settings.paste.enable.desc": "Пры ўстаўцы прымяняць правілы. Не працуе ў code/math/frontmatter.",
 
+	"settings.advanced.customProfiles.name": "Карыстальніцкія профілі (JSON)",
+	"settings.advanced.customProfiles.desc": "Профілі ў фармаце JSON (імя → частковыя налады). На іх спасылаецца frontmatter: rutypograph: імя.",
+	"settings.advanced.customProfiles.placeholder": "{\n  \"example\": { \"enableYo\": false, \"enableQuotes\": true }\n}",
 	"settings.advanced.frontmatterProfiles.name": "Профілі заметак (frontmatter)",
 	"settings.advanced.frontmatterProfiles.desc": "Чытаць профіль з frontmatter заметкі: rutypograph: strict|soft|publishing|hyphens-only|off.",
 	"settings.advanced.customReplacements.name": "Карыстальніцкія замены",

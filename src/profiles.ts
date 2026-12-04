@@ -3,35 +3,68 @@
  *
  * Если включена настройка `enableFrontmatterProfiles`, при обработке заметки
  * читается ключ `rutypograph` во frontmatter:
- *   • `strict` | `soft` | `publishing` | `hyphens-only` — применить пресет;
+ *   • встроенный пресет: `strict` | `soft` | `publishing` | `hyphens-only`;
+ *   • пользовательский профиль из `customProfilesJson`;
  *   • `off` — не обрабатывать заметку.
  *
- * Модуль headless: не импортирует `obsidian` (значение frontmatter передаёт
- * вызывающий код), поэтому легко тестируется.
+ * Модуль headless: не импортирует `obsidian`, легко тестируется.
  */
 import type { RushyfenSettings } from './types';
 import { getPresetValues } from './rules/presets';
 import type { PresetId } from './rules/types';
 
-const PRESET_NAMES: ReadonlySet<string> = new Set<PresetId>([
-	'strict', 'soft', 'publishing', 'hyphens-only'
-]);
+/** Встроенные имена пресетов. */
+export const PRESET_NAMES: readonly PresetId[] = ['strict', 'soft', 'publishing', 'hyphens-only'];
 
-export type FrontmatterProfile = PresetId | 'off' | null;
+/** Пользовательские профили: имя → частичные настройки. */
+export type ProfileMap = Record<string, Partial<RushyfenSettings>>;
 
-/** Разбирает значение frontmatter `rutypograph`. */
-export function parseFrontmatterProfile(value: unknown): FrontmatterProfile {
+export type FrontmatterProfile = string | 'off' | null;
+
+/**
+ * Разбирает JSON пользовательских профилей. Возвращает только объекты;
+ * некорректный JSON или иная форма → пустая карта (не бросаем).
+ */
+export function parseCustomProfiles(json: string): ProfileMap {
+	let data: unknown;
+	try {
+		data = JSON.parse(json || '{}');
+	} catch {
+		return {};
+	}
+	if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+
+	const out: ProfileMap = {};
+	for (const [name, value] of Object.entries(data as Record<string, unknown>)) {
+		if (value && typeof value === 'object' && !Array.isArray(value)) {
+			out[name] = value as Partial<RushyfenSettings>;
+		}
+	}
+	return out;
+}
+
+/**
+ * Разбирает значение frontmatter `rutypograph` с учётом известных имён
+ * (встроенные пресеты + пользовательские профили).
+ */
+export function parseFrontmatterProfile(
+	value: unknown,
+	known: ReadonlySet<string> = new Set(PRESET_NAMES)
+): FrontmatterProfile {
 	if (value === 'off') return 'off';
-	if (typeof value === 'string' && PRESET_NAMES.has(value)) return value as PresetId;
+	if (typeof value === 'string' && known.has(value)) return value;
 	return null;
 }
 
 /**
- * Возвращает эффективные настройки для заметки с учётом её профиля.
- * `off`/`null` не должны сюда попадать (проверяется вызывающим кодом),
- * но на всякий случай возвращаем настройки без изменений.
+ * Возвращает эффективные настройки для профиля: встроенный пресет + переопределения
+ * пользовательского профиля (последние приоритетнее). `off`/`null` не меняют настройки.
  */
-export function applyProfile(settings: RushyfenSettings, profile: FrontmatterProfile): RushyfenSettings {
+export function applyProfile(
+	settings: RushyfenSettings,
+	profile: FrontmatterProfile,
+	custom: ProfileMap = {}
+): RushyfenSettings {
 	if (!profile || profile === 'off') return settings;
-	return { ...settings, ...getPresetValues(profile) };
+	return { ...settings, ...getPresetValues(profile), ...custom[profile] };
 }

@@ -257,6 +257,9 @@
 	"settings.paste.enable.name": "Eingefügten Text verarbeiten",
 	"settings.paste.enable.desc": "Regeln beim Einfügen anwenden. In code/math/frontmatter deaktiviert.",
 
+	"settings.advanced.customProfiles.name": "Eigene Profile (JSON)",
+	"settings.advanced.customProfiles.desc": "Profile als JSON (Name → Teil-Einstellungen). Referenziert im Frontmatter: rutypograph: name.",
+	"settings.advanced.customProfiles.placeholder": "{\n  \"example\": { \"enableYo\": false, \"enableQuotes\": true }\n}",
 	"settings.advanced.frontmatterProfiles.name": "Notizprofile (Frontmatter)",
 	"settings.advanced.frontmatterProfiles.desc": "Profil aus dem Frontmatter der Notiz lesen: rutypograph: strict|soft|publishing|hyphens-only|off.",
 	"settings.advanced.customReplacements.name": "Eigene Ersetzungen",

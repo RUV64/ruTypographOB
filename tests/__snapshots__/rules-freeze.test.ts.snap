@@ -60,6 +60,7 @@ exports[`freeze: DEFAULT_SETTINGS > значения enable-флагов 1`] = `
 
 exports[`freeze: DEFAULT_SETTINGS > полный набор ключей 1`] = `
 [
+  "customProfilesJson",
   "customReplacements",
   "customRulesText",
   "dashStyle",

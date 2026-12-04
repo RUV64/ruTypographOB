@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseFrontmatterProfile, applyProfile } from '../src/profiles';
+import { parseFrontmatterProfile, applyProfile, parseCustomProfiles } from '../src/profiles';
 import { DEFAULT_SETTINGS } from '../src/defaults';
 
 /**
@@ -15,10 +15,14 @@ describe('профили заметок (frontmatter)', () => {
 		expect(parseFrontmatterProfile('off')).toBe('off');
 	});
 
-	it('неизвестное значение → null', () => {
+	it('неизвестное значение → null (без списка известных)', () => {
 		expect(parseFrontmatterProfile('nonsense')).toBeNull();
 		expect(parseFrontmatterProfile(undefined)).toBeNull();
 		expect(parseFrontmatterProfile(42)).toBeNull();
+	});
+
+	it('учитывает известные пользовательские профили', () => {
+		expect(parseFrontmatterProfile('научный', new Set(['научный']))).toBe('научный');
 	});
 
 	it('applyProfile применяет пресет', () => {
@@ -32,3 +36,24 @@ describe('профили заметок (frontmatter)', () => {
 		expect(applyProfile(DEFAULT_SETTINGS, 'off')).toBe(DEFAULT_SETTINGS);
 	});
 });
+
+describe('пользовательские профили (JSON)', () => {
+	it('parseCustomProfiles: корректный JSON', () => {
+		const map = parseCustomProfiles('{"научный": {"enableYo": false}}');
+		expect(map['научный']).toEqual({ enableYo: false });
+	});
+
+	it('parseCustomProfiles: некорректный JSON → пусто', () => {
+		expect(parseCustomProfiles('{oops')).toEqual({});
+		expect(parseCustomProfiles('[1,2]')).toEqual({});
+		expect(parseCustomProfiles('')).toEqual({});
+	});
+
+	it('applyProfile: пользовательский профиль переопределяет пресет', () => {
+		const custom = parseCustomProfiles('{"my": {"enableEllipsis": false, "enableYo": true}}');
+		const result = applyProfile(DEFAULT_SETTINGS, 'my', custom);
+		expect(result.enableEllipsis).toBe(false);
+		expect(result.enableYo).toBe(true);
+	});
+});
+
