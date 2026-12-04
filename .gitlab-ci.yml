@@ -4,6 +4,7 @@ stages:
   - test
   - fuzz
   - release
+  - pages
   - mirror
 
 default:
@@ -151,3 +152,18 @@ mirror_github:
       else
         git push github "HEAD:refs/heads/${CI_COMMIT_BRANCH}"
       fi
+
+# === Pages: документация из docs/ (Jekyll) ===
+# В GitLab: Settings → Pages → включить, домен задаётся автоматически.
+pages:
+  stage: pages
+  image: ruby:3.3
+  script:
+    - 'gem install jekyll jekyll-theme-minimal jekyll-relative-links jekyll-optional-front-matter --no-document'
+    - 'jekyll build --source docs --destination public'
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "master"'

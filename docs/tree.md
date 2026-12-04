@@ -12,7 +12,9 @@
 ├── docs — проектная документация и вспомогательные данные
 │   ├── community-plugins-submission.md — чек-лист и заявка в каталог Obsidian
 │   ├── omographs.txt — список омографов для проверки ёфикации
+│   ├── _config.yml — конфиг сайта документации (Jekyll)
 │   ├── distribution.md — дистрибуция и релизы
+│   ├── index.md — главная страница сайта документации
 │   ├── mobile-checklist.md — чек-лист мобильной совместимости
 │   ├── rfc-rule-registry.md — RFC 0001: реестр правил и план релиза 2.5.0
 │   ├── rules.md — каталог правил (генерируется из реестра)
@@ -209,7 +211,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-28 directories, 221 files
+28 directories, 223 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

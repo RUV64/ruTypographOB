@@ -35,9 +35,11 @@ BRAT ставит плагин прямо из GitHub-релизов — отд�
 
 `docs/` можно опубликовать как GitHub Pages (Jekyll рендерит Markdown):
 
-1. Settings → Pages → Source: `Deploy from a branch`, ветка `main`, папка `/docs`.
-2. Добавить `docs/_config.yml` (тема, заголовок).
-3. Главная страница — `docs/index.md` (создаётся отдельно).
+1. Settings → Pages → Source: **GitHub Actions** (workflow `pages.yml`).
+2. Конфиг — `docs/_config.yml` (тема `jekyll-theme-minimal`, плагины `jekyll-relative-links`
+   и `jekyll-optional-front-matter`), главная — `docs/index.md`.
+3. Для GitLab — job `pages` в `.gitlab-ci.yml` (ruby + jekyll, артефакт `public/`);
+   включите Pages в настройках проекта.
 
 Альтернатива — GitLab Pages (репозиторий зеркалится на GitLab).
 
