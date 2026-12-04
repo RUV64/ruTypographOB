@@ -155,6 +155,8 @@ export interface RushyfenSettings {
 	enableFrontmatterProfiles: boolean;
 	/** JSON пользовательских профилей: имя → частичные настройки. */
 	customProfilesJson: string;
+	/** JSON областей: папка → профиль. */
+	folderProfilesJson: string;
 
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: boolean;

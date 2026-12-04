@@ -144,4 +144,5 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	quoteStyle: 'guillemets',
 	enableFrontmatterProfiles: false,
 	customProfilesJson: '{}',
+	folderProfilesJson: '{}',
 };

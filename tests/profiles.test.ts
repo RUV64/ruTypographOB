@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseFrontmatterProfile, applyProfile, parseCustomProfiles } from '../src/profiles';
+import { parseFrontmatterProfile, applyProfile, parseCustomProfiles, parseFolderProfiles, resolveFolderProfile } from '../src/profiles';
 import { DEFAULT_SETTINGS } from '../src/defaults';
 
 /**
@@ -54,6 +54,20 @@ describe('пользовательские профили (JSON)', () => {
 		const result = applyProfile(DEFAULT_SETTINGS, 'my', custom);
 		expect(result.enableEllipsis).toBe(false);
 		expect(result.enableYo).toBe(true);
+	});
+});
+
+describe('профили по папкам', () => {
+	it('parseFolderProfiles: корректный и некорректный JSON', () => {
+		expect(parseFolderProfiles('{"Projects":"strict","A/B":"soft"}')).toEqual({ Projects: 'strict', 'A/B': 'soft' });
+		expect(parseFolderProfiles('oops')).toEqual({});
+	});
+
+	it('resolveFolderProfile: самый длинный подходящий префикс', () => {
+		const map = { Projects: 'strict', 'Projects/Sub': 'soft' };
+		expect(resolveFolderProfile('Projects/Sub/Notes', map)).toBe('soft');
+		expect(resolveFolderProfile('Projects/Other', map)).toBe('strict');
+		expect(resolveFolderProfile('Other', map)).toBeNull();
 	});
 });
 

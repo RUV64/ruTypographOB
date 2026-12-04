@@ -257,6 +257,9 @@
 	"settings.paste.enable.name": "Process pasted text",
 	"settings.paste.enable.desc": "Apply rules on paste. Skipped inside code/math/frontmatter.",
 
+	"settings.advanced.folderProfiles.name": "Folder profiles (JSON)",
+	"settings.advanced.folderProfiles.desc": "Folder → profile mapping. For example: Projects → strict.",
+	"settings.advanced.folderProfiles.placeholder": "{\n  \"Projects\": \"strict\"\n}",
 	"settings.advanced.customProfiles.name": "Custom profiles (JSON)",
 	"settings.advanced.customProfiles.desc": "Profiles as JSON (name → partial settings). Referenced from frontmatter: rutypograph: name.",
 	"settings.advanced.customProfiles.placeholder": "{\n  \"example\": { \"enableYo\": false, \"enableQuotes\": true }\n}",

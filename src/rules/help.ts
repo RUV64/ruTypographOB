@@ -158,6 +158,7 @@ const SETTING_HELP_RU: HelpMap = {
 	'setting.advanced.preview': 'Показывать окно предпросмотра перед применением изменений.',
 	'setting.advanced.frontmatterProfiles': 'Профиль заметки берётся из её frontmatter: rutypograph: strict|soft|publishing|hyphens-only (применить пресет) или off (не обрабатывать).',
 	'setting.advanced.customProfiles': 'Пользовательские профили в JSON: имя → переопределения настроек. frontmatter ссылается на них как rutypograph: имя.',
+	'setting.advanced.folderProfiles': 'Профили по папкам в JSON: путь папки → имя профиля. Применяется, если у заметки нет профиля в frontmatter.',
 	'setting.structure.master': 'Общий выключатель структурных правил ниже. Пока он выключен — ни одно из них не выполняется.'
 };
 
@@ -176,6 +177,7 @@ const SETTING_HELP_EN: HelpMap = {
 	'setting.advanced.preview': 'Show the preview window before applying changes.',
 	'setting.advanced.frontmatterProfiles': 'The note profile is read from its frontmatter: rutypograph: strict|soft|publishing|hyphens-only (apply preset) or off (skip).',
 	'setting.advanced.customProfiles': 'Custom profiles as JSON: name → setting overrides. frontmatter references them as rutypograph: name.',
+	'setting.advanced.folderProfiles': 'Folder profiles as JSON: folder path → profile name. Used when a note has no frontmatter profile.',
 	'setting.structure.master': 'Master switch for the structural rules below. While off, none of them run.'
 };
 

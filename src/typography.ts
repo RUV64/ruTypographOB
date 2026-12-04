@@ -26,7 +26,7 @@ import { addSoftHyphens } from './transforms/hyphens';
 import { t } from './i18n';
 import { processTypographText } from './core/processor';
 import { RULES } from './rules/registry';
-import { parseFrontmatterProfile, parseCustomProfiles, applyProfile, PRESET_NAMES, type FrontmatterProfile, type ProfileMap } from './profiles';
+import { parseFrontmatterProfile, parseCustomProfiles, parseFolderProfiles, resolveFolderProfile, applyProfile, PRESET_NAMES, type FrontmatterProfile, type ProfileMap } from './profiles';
 import type { TypographyMode } from './core/settings';
 
 export type { TypographyMode } from './core/settings';
@@ -108,9 +108,13 @@ export function applyTypography(host: TypographerHost, editor: Editor, mode: Typ
 	const targetText = isSelection ? selection : editor.getValue();
 	const cursor = editor.getCursor();
 
-	// ─── Профиль заметки (frontmatter, §3) ──────────────────────────────
+	// ─── Профиль заметки (frontmatter/папка, §3) ────────────────────────
 	const customProfiles = parseCustomProfiles(host.settings.customProfilesJson || '');
-	const profile = readFrontmatterProfile(host, customProfiles);
+	let profile = readFrontmatterProfile(host, customProfiles);
+	if (!profile && host.settings.enableFrontmatterProfiles) {
+		const folder = host.app.workspace.getActiveFile()?.parent?.path ?? '';
+		profile = resolveFolderProfile(folder, parseFolderProfiles(host.settings.folderProfilesJson || ''));
+	}
 	if (profile === 'off') {
 		new Notice(t('notices.skippedByFrontmatter'));
 		return;

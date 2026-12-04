@@ -257,6 +257,9 @@
 	"settings.paste.enable.name": "Traiter le texte collé",
 	"settings.paste.enable.desc": "Appliquer les règles au collage. Ignoré dans code/math/frontmatter.",
 
+	"settings.advanced.folderProfiles.name": "Profils par dossier (JSON)",
+	"settings.advanced.folderProfiles.desc": "Correspondance dossier → profil. Par exemple : Projects → strict.",
+	"settings.advanced.folderProfiles.placeholder": "{\n  \"Projects\": \"strict\"\n}",
 	"settings.advanced.customProfiles.name": "Profils personnalisés (JSON)",
 	"settings.advanced.customProfiles.desc": "Profils au format JSON (nom → réglages partiels). Référencés dans le frontmatter : rutypograph: nom.",
 	"settings.advanced.customProfiles.placeholder": "{\n  \"example\": { \"enableYo\": false, \"enableQuotes\": true }\n}",

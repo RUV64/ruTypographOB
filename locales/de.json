@@ -257,6 +257,9 @@
 	"settings.paste.enable.name": "Eingefügten Text verarbeiten",
 	"settings.paste.enable.desc": "Regeln beim Einfügen anwenden. In code/math/frontmatter deaktiviert.",
 
+	"settings.advanced.folderProfiles.name": "Ordnerprofile (JSON)",
+	"settings.advanced.folderProfiles.desc": "Zuordnung Ordner → Profil. Zum Beispiel: Projects → strict.",
+	"settings.advanced.folderProfiles.placeholder": "{\n  \"Projects\": \"strict\"\n}",
 	"settings.advanced.customProfiles.name": "Eigene Profile (JSON)",
 	"settings.advanced.customProfiles.desc": "Profile als JSON (Name → Teil-Einstellungen). Referenziert im Frontmatter: rutypograph: name.",
 	"settings.advanced.customProfiles.placeholder": "{\n  \"example\": { \"enableYo\": false, \"enableQuotes\": true }\n}",
