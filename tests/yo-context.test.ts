@@ -27,4 +27,13 @@ describe('applyYoContext', () => {
 		const once = run(applyYoContext, 'все равно и все же').text;
 		expect(run(applyYoContext, once).text).toBe(once);
 	});
+
+	it('местоимение + берет → берёт', () => {
+		expect(run(applyYoContext, 'он берет книгу').text).toBe('он берёт книгу');
+		expect(run(applyYoContext, 'Он берет').text).toBe('Он берёт');
+	});
+
+	it('«берет» без местоимения не трогает', () => {
+		expect(run(applyYoContext, 'красный берет').text).toBe('красный берет');
+	});
 });

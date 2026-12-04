@@ -13,17 +13,27 @@ import type { Transform } from '../types';
 /** Хвосты, перед которыми «все» читается как «всё». */
 const TAILS = ['равно', 'ещё', 'еще', 'же', 'таки', 'это', 'то'];
 
+/** Личные местоимения — контекст для «берет» → «берёт». */
+const PRONOUNS = 'я|ты|он|она|оно|мы|вы|они';
+
 export const applyYoContext: Transform = (text) => {
 	let count = 0;
-	// Разделитель — пробел/NBSP или дефис («все-таки»).
-	const re = new RegExp(
+
+	// «все» + устойчивый хвост → «всё» (разделитель — пробел/NBSP или дефис).
+	const reAll = new RegExp(
 		`(^|[^а-яёА-ЯЁ])([Вв])се([ \\u00A0-])(${TAILS.join('|')})(?![а-яёА-ЯЁ])`,
 		'g'
 	);
-
-	text = text.replace(re, (_match, pre: string, first: string, sep: string, tail: string) => {
+	text = text.replace(reAll, (_match, pre: string, first: string, sep: string, tail: string) => {
 		count++;
 		return `${pre}${first === 'В' ? 'Всё' : 'всё'}${sep}${tail}`;
+	});
+
+	// Местоимение + «берет» → «берёт» (он берёт). Без lookbehind.
+	const reBeret = new RegExp(`(^|[^а-яёА-ЯЁ])(${PRONOUNS})([ \\u00A0])(берет)(?![а-яёА-ЯЁ])`, 'gi');
+	text = text.replace(reBeret, (_match, pre: string, pronoun: string, sep: string) => {
+		count++;
+		return `${pre}${pronoun}${sep}берёт`;
 	});
 
 	return { text, count };
