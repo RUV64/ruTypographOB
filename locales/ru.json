@@ -251,6 +251,8 @@
 	"settings.yo.reload.button": "Перезагрузить",
 	"settings.yo.statusBuiltin": "✔ Базовый встроенный словарь: {count} слов",
 	"settings.yo.statusFile": "✔ Загружено {count} слов из {path}",
+	"settings.yo.context.name": "Контекстные фразы (все → всё)",
+	"settings.yo.context.desc": "Заменяет «все» на «всё» в устойчивых фразах: все равно, все ещё, все же, все-таки, все это. Агрессивно.",
 	"settings.yo.download.name": "Обновить словарь из интернета",
 	"settings.yo.download.desc": "Скачать полный словарь (≈58 000 слов) из релиза на GitHub. Встроенный словарь — базовый (≈1 500 слов).",
 	"settings.yo.download.button": "Скачать",

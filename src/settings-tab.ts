@@ -147,6 +147,18 @@ export class RushyfenSettingTab extends PluginSettingTab {
 					}
 				}, 'yo'),
 				this.withHelp({
+					name: t('settings.yo.context.name'),
+					desc: t('settings.yo.context.desc'),
+					render: (setting) => {
+						setting.addToggle(tog => tog
+							.setValue(this.plugin.settings.enableYoContext)
+							.onChange((v) => {
+								this.plugin.settings.enableYoContext = v;
+								void this.plugin.saveSettings();
+							}));
+					}
+				}, 'yoContext'),
+				this.withHelp({
 					name: t('settings.yo.download.name'),
 					desc: t('settings.yo.download.desc'),
 					render: (setting) => {

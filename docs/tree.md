@@ -95,7 +95,8 @@
 │   │   ├── spaces.ts — схлопывание пробелов с сохранением Markdown-структуры
 │   │   ├── structural.ts — структурные правила: пробелы, пустые строки, финальный \n, заголовки
 │   │   ├── symbols.ts — многоточие, пунктуация, стрелки, math, ©/™, римские, BOM
-│   │   └── yo.ts — ёфикатор по словарю
+│   │   ├── yo.ts — ёфикатор по словарю
+│   │   └── yo-context.ts — контекстные фразы ёфикатора (все → всё)
 │   ├── types.ts — общие типы и интерфейсы (только декларации)
 │   ├── typography.ts — оркестратор режимов: hyphens-only/full/typography-only
 │   ├── utils — общие утилиты
@@ -190,13 +191,14 @@
 │   ├── wave2.test.ts — правила Wave 2 (римские цифры и др.)
 │   ├── welcome-modal.test.ts — welcome-модалка и флаг welcomeShown
 │   ├── yo-builtin.test.ts — встроенный компактный словарь совпадает с data/yo.json
+│   ├── yo-context.test.ts — контекстные фразы ёфикатора
 │   ├── yo-report.test.ts — сбор пар для отчёта ёфикатора
 │   └── yo-download.test.ts — загрузка словаря из сети: успех, ошибки, валидация
 ├── tsconfig.json — конфигурация TypeScript
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-27 directories, 202 files
+27 directories, 204 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

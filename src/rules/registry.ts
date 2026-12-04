@@ -35,6 +35,7 @@ import { convertQuotes } from '../transforms/quotes';
 import { cleanupSpaces } from '../transforms/spaces';
 import { extendedNbsp } from '../transforms/extended-nbsp';
 import { applyYo } from '../transforms/yo';
+import { applyYoContext } from '../transforms/yo-context';
 import { applyCustomReplacements } from '../transforms/custom';
 import {
 	structuralTrailingSpaces, structuralBlankLines,
@@ -317,6 +318,11 @@ export const RULES: readonly RuleDefinition[] = [
 		id: 'yo', name: 'Ёфикатор', transform: applyYo,
 		group: 'yo', risk: 'aggressive', enabledKey: 'enableYo', defaultEnabled: false,
 		titleKey: 'settings.yo.enable.name', descriptionKey: 'settings.yo.enable.desc'
+	},
+	{
+		id: 'yoContext', name: 'Ёфикатор: контекст', transform: applyYoContext,
+		group: 'yo', risk: 'aggressive', enabledKey: 'enableYoContext', defaultEnabled: false,
+		titleKey: 'settings.yo.context.name', descriptionKey: 'settings.yo.context.desc'
 	},
 
 	// ─── Пробелы ───────────────────────────────────────────────────

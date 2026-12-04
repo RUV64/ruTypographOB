@@ -251,6 +251,8 @@
 	"settings.yo.reload.button": "Recharger",
 	"settings.yo.statusBuiltin": "✔ Dictionnaire de base intégré : {count} mots",
 	"settings.yo.statusFile": "✔ {count} mots chargés depuis {path}",
+	"settings.yo.context.name": "Locutions contextuelles (все → всё)",
+	"settings.yo.context.desc": "Remplace « все » par « всё » dans des locutions figées : все равно, все ещё, все же, все-таки, все это. Agressif.",
 	"settings.yo.download.name": "Mettre à jour le dictionnaire depuis Internet",
 	"settings.yo.download.desc": "Télécharger le dictionnaire complet (≈58 000 mots) depuis la release GitHub. Le dictionnaire intégré est basique (≈1 500 mots).",
 	"settings.yo.download.button": "Télécharger",

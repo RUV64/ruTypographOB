@@ -251,6 +251,8 @@
 	"settings.yo.reload.button": "重新加载",
 	"settings.yo.statusBuiltin": "✔ 内置基础词典：{count} 个词",
 	"settings.yo.statusFile": "✔ 已从 {path} 加载 {count} 个词",
+	"settings.yo.context.name": "上下文短语（все → всё）",
+	"settings.yo.context.desc": "在固定短语中将“все”替换为“всё”：все равно、все ещё、все же、все-таки、все это。较为激进。",
 	"settings.yo.download.name": "从互联网更新词典",
 	"settings.yo.download.desc": "从 GitHub 发布页下载完整词典（约 58,000 词）。内置词典为基础版（约 1,500 词）。",
 	"settings.yo.download.button": "下载",

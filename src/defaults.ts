@@ -69,6 +69,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	// Выключен: агрессивная замена «е» → «ё» может раздражать.
 	// Требует словаря yo.json — без него не работает.
 	enableYo: false,
+	enableYoContext: false,
 
 	// ─── Волна 2 ────────────────────────────────────────────────────────
 	enableRomanNumerals: true,

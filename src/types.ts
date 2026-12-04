@@ -77,6 +77,8 @@ export interface RushyfenSettings {
 
 	// ─── Ёфикатор (A11) ─────────────────────────────────────────────────
 	enableYo: boolean;
+	/** Контекстные фразы ёфикатора («все равно» → «всё равно»). */
+	enableYoContext: boolean;
 
 	// ─── Волна 2 ────────────────────────────────────────────────────────
 	enableRomanNumerals: boolean;
@@ -262,6 +264,7 @@ export type TransformToggleKey =
 	| 'enableRomanNumerals' | 'enableWordRepeats' | 'enableForceSpaces'
 	| 'enableNumberAnyWord' | 'enableSentenceEndNbsp' | 'enableCommaBeforeConj'
 	| 'enableNormalizeNbsp' | 'enableShortWordsJoin'
+	| 'enableYoContext'
 	// Структурные правила (релиз 3.0, отдельный проход)
 	| 'enableStructuralRules'
 	| 'enableStructTrailingSpaces' | 'enableStructBlankLines'

@@ -251,6 +251,8 @@
 	"settings.yo.reload.button": "Перазагрузіць",
 	"settings.yo.statusBuiltin": "✔ Базавы ўбудаваны слоўнік: {count} слоў",
 	"settings.yo.statusFile": "✔ Загружана {count} слоў з {path}",
+	"settings.yo.context.name": "Кантэкстныя фразы (все → всё)",
+	"settings.yo.context.desc": "Замяняе «все» на «всё» ва ўстойлівых фразах: все равно, все ещё, все же, все-таки, все это. Агрэсіўна.",
 	"settings.yo.download.name": "Абнавіць слоўнік з інтэрнэту",
 	"settings.yo.download.desc": "Спампаваць поўны слоўнік (≈58 000 слоў) з рэлізу на GitHub. Убудаваны слоўнік — базавы (≈1 500 слоў).",
 	"settings.yo.download.button": "Спампаваць",

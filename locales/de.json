@@ -251,6 +251,8 @@
 	"settings.yo.reload.button": "Neu laden",
 	"settings.yo.statusBuiltin": "✔ Integriertes Basiswörterbuch: {count} Wörter",
 	"settings.yo.statusFile": "✔ {count} Wörter aus {path} geladen",
+	"settings.yo.context.name": "Kontextphrasen (все → всё)",
+	"settings.yo.context.desc": "Ersetzt „все“ durch „всё“ in festen Wendungen: все равно, все ещё, все же, все-таки, все это. Aggressiv.",
 	"settings.yo.download.name": "Wörterbuch aus dem Internet aktualisieren",
 	"settings.yo.download.desc": "Das vollständige Wörterbuch (≈58.000 Wörter) aus dem GitHub-Release herunterladen. Das integrierte Wörterbuch ist ein Basiswörterbuch (≈1.500 Wörter).",
 	"settings.yo.download.button": "Herunterladen",

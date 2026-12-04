@@ -251,6 +251,8 @@
 	"settings.yo.reload.button": "Reload",
 	"settings.yo.statusBuiltin": "✔ Built-in basic dictionary: {count} words",
 	"settings.yo.statusFile": "✔ {count} words loaded from {path}",
+	"settings.yo.context.name": "Context phrases (все → всё)",
+	"settings.yo.context.desc": "Replaces “все” with “всё” in set phrases: все равно, все ещё, все же, все-таки, все это. Aggressive.",
 	"settings.yo.download.name": "Update dictionary from the internet",
 	"settings.yo.download.desc": "Download the full dictionary (~58,000 words) from the GitHub release. The built-in dictionary is a basic one (~1,500 words).",
 	"settings.yo.download.button": "Download",

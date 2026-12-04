@@ -251,6 +251,8 @@
 	"settings.yo.reload.button": "Перезавантажити",
 	"settings.yo.statusBuiltin": "✔ Базовий вбудований словник: {count} слів",
 	"settings.yo.statusFile": "✔ Завантажено {count} слів із {path}",
+	"settings.yo.context.name": "Контекстні фрази (все → всё)",
+	"settings.yo.context.desc": "Замінює «все» на «всё» у сталих фразах: все равно, все ещё, все же, все-таки, все это. Агресивно.",
 	"settings.yo.download.name": "Оновити словник з інтернету",
 	"settings.yo.download.desc": "Завантажити повний словник (≈58 000 слів) з релізу на GitHub. Вбудований словник — базовий (≈1 500 слів).",
 	"settings.yo.download.button": "Завантажити",

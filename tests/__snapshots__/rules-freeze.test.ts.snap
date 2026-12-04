@@ -55,6 +55,7 @@ exports[`freeze: DEFAULT_SETTINGS > значения enable-флагов 1`] = `
   "enableUnits": true,
   "enableWordRepeats": false,
   "enableYo": false,
+  "enableYoContext": false,
 }
 `;
 
@@ -118,6 +119,7 @@ exports[`freeze: DEFAULT_SETTINGS > полный набор ключей 1`] = `
   "enableUnits",
   "enableWordRepeats",
   "enableYo",
+  "enableYoContext",
   "folderBatchBackups",
   "folderBatchExclude",
   "folderBatchMaxBytes",
@@ -182,6 +184,7 @@ exports[`freeze: PIPELINE > ключи-переключатели пайплай
   "enableUnits",
   "enableWordRepeats",
   "enableYo",
+  "enableYoContext",
 ]
 `;
 
@@ -222,6 +225,7 @@ exports[`freeze: PIPELINE > состав и порядок записей 1`] = 
   "Диалоговые тире (enableDialogueDashes)",
   "Кавычки (enableQuotes)",
   "Ёфикатор (enableYo)",
+  "Ёфикатор: контекст (enableYoContext)",
   "Лишние пробелы (enableSpaceCleanup)",
   "Пользовательские замены (enableCustomReplacements)",
   "Заголовки без переносов [alwaysOn]",

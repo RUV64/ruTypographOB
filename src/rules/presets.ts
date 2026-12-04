@@ -12,7 +12,7 @@ import type { PresetId } from './types';
 
 /** Пресеты не трогают эти флаги (отдельные режимы, не типографика). */
 const EXCLUDED: ReadonlySet<keyof RushyfenSettings> = new Set([
-	'enableLiveMode', 'enableCustomReplacements', 'enablePasteTypograph'
+	'enableLiveMode', 'enableCustomReplacements', 'enablePasteTypograph', 'enableYoContext'
 ]);
 
 /** Флаги, которые не являются правилами, но исторически входят в пресеты. */
