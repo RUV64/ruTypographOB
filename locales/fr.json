@@ -1,4 +1,5 @@
 {
+	"commands.toggleInvisible": "Caractères invisibles : on/off",
 	"commands.manageYoWords": "Gérer les mots ё personnalisés",
 	"commands.exportYoWords": "Exporter les mots ё personnalisés (presse-papiers)",
 	"commands.importYoWords": "Importer les mots ё personnalisés (presse-papiers)",
@@ -15,6 +16,8 @@
 	"commands.removeAllTypography": "Supprimer tous les symboles typographiques",
 	"commands.toggleLiveMode": "Activer/désactiver le mode live",
 
+	"notices.invisibleOn": "ruTypographOB : surlignage des caractères invisibles activé.",
+	"notices.invisibleOff": "ruTypographOB : surlignage des caractères invisibles désactivé.",
 	"notices.yoWordsExported": "ruTypographOB : mots ё personnalisés copiés dans le presse-papiers.",
 	"notices.yoWordsExportFailed": "ruTypographOB : échec de la copie des mots ё.",
 	"notices.yoWordsImported": "ruTypographOB : mots ё ajoutés — {count}.",

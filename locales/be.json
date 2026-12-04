@@ -1,4 +1,5 @@
 {
+	"commands.toggleInvisible": "Нябачныя сімвалы: укл/выкл",
 	"commands.manageYoWords": "Кіраванне сваімі ё-словамі",
 	"commands.exportYoWords": "Экспарт сваіх ё-слоў (у буфер)",
 	"commands.importYoWords": "Імпарт сваіх ё-слоў (з буфера)",
@@ -15,6 +16,8 @@
 	"commands.removeAllTypography": "Выдаліць усе тыпаграфічныя сімвалы",
 	"commands.toggleLiveMode": "Укл/выкл live-рэжым",
 
+	"notices.invisibleOn": "ruTypographOB: падсветка нябачных сімвалаў уключана.",
+	"notices.invisibleOff": "ruTypographOB: падсветка нябачных сімвалаў выключана.",
 	"notices.yoWordsExported": "ruTypographOB: свае ё-словы скапіраваны ў буфер абмену.",
 	"notices.yoWordsExportFailed": "ruTypographOB: не ўдалося скапіраваць ё-словы.",
 	"notices.yoWordsImported": "ruTypographOB: дададзена ё-слоў — {count}.",

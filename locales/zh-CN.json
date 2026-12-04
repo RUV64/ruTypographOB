@@ -1,4 +1,5 @@
 {
+	"commands.toggleInvisible": "不可见字符：开/关",
 	"commands.manageYoWords": "管理自定义 ё 词",
 	"commands.exportYoWords": "导出自定义 ё 词（到剪贴板）",
 	"commands.importYoWords": "导入自定义 ё 词（从剪贴板）",
@@ -15,6 +16,8 @@
 	"commands.removeAllTypography": "移除所有排版符号",
 	"commands.toggleLiveMode": "切换实时模式",
 
+	"notices.invisibleOn": "ruTypographOB：不可见字符高亮已开启。",
+	"notices.invisibleOff": "ruTypographOB：不可见字符高亮已关闭。",
 	"notices.yoWordsExported": "ruTypographOB：自定义 ё 词已复制到剪贴板。",
 	"notices.yoWordsExportFailed": "ruTypographOB：复制 ё 词失败。",
 	"notices.yoWordsImported": "ruTypographOB：已添加 ё 词 — {count}。",

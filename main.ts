@@ -39,8 +39,7 @@ import { YoWordsModal } from './src/modals/yo-words';
 import { exportSettings } from './src/settings-transfer';
 import { addYoWord, mergeYoWords } from './src/yo-words';
 import { effectiveYoDictionary, collectYoChanges } from './src/transforms/yo';
-import { Compartment, type Extension } from '@codemirror/state';
-import { invisibleCharsExtension } from './src/live/invisible-extension';
+import { invisibleCharsExtension, setInvisibleEnabled } from './src/live/invisible-extension';
 import { errorMessage } from './src/utils/errors';
 import { resolveLocale, setLocale, t } from './src/i18n';
 
@@ -96,8 +95,6 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	private yoReloadSeq = 0;
 	/** Вкладка настроек (для обновления после импорта). */
 	private settingTab: RushyfenSettingTab | null = null;
-	/** Compartment для динамического включения подсветки невидимых символов (§5). */
-	private liveDecorations = new Compartment();
 	/** Флаг рекурсии — наш replaceRange снова вызывает editor-change. */
 	private liveApplying = false;
 	/** Элемент статус-бара (live ON/OFF). */
@@ -187,6 +184,11 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			callback: () => this.openYoWordsManager()
 		});
 		this.addCommand({
+			id: 'toggle-invisible-chars',
+			name: t('commands.toggleInvisible'),
+			callback: () => this.toggleInvisibleCommand()
+		});
+		this.addCommand({
 			id: 'export-settings',
 			name: t('commands.exportSettings'),
 			callback: () => this.exportSettingsCommand()
@@ -211,7 +213,8 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		}));
 
 		// ─── 5b. Подсветка невидимых символов (CM6, §5) ─────────────────
-		this.registerEditorExtension(this.liveDecorations.of(this.liveDecorationsExtension()));
+		this.registerEditorExtension(invisibleCharsExtension);
+		setInvisibleEnabled(this.settings.enableLiveDecorations);
 
 		// ─── 6. Paste-обработка ─────────────────────────────────────────
 		// capture=true — перехватываем до Obsidian. registerDomEvent
@@ -475,16 +478,24 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		}).open();
 	}
 
-	private liveDecorationsExtension(): Extension {
-		return this.settings.enableLiveDecorations ? invisibleCharsExtension : [];
-	}
-	/** Пересобирает CM6-расширение подсветки во всех открытых редакторах (§5). */
+	/**
+	 * Применяет настройку подсветки невидимых символов (§5): переключает флаг
+	 * и шлёт пустую транзакцию в открытые редакторы, чтобы декорации пересобрались.
+	 */
 	applyLiveDecorations(): void {
-		const extension = this.liveDecorationsExtension();
+		setInvisibleEnabled(this.settings.enableLiveDecorations);
 		this.app.workspace.iterateAllLeaves((leaf) => {
 			const cm = (leaf.view as { editor?: { cm?: { dispatch?: (spec: unknown) => void } } })?.editor?.cm;
-			cm?.dispatch?.({ effects: this.liveDecorations.reconfigure(extension) });
+			cm?.dispatch?.({});
 		});
+	}
+
+	/** Команда-переключатель подсветки невидимых символов (§5). */
+	toggleInvisibleCommand(): void {
+		this.settings.enableLiveDecorations = !this.settings.enableLiveDecorations;
+		void this.saveSettings();
+		this.applyLiveDecorations();
+		new Notice(this.settings.enableLiveDecorations ? t('notices.invisibleOn') : t('notices.invisibleOff'));
 	}
 
 	// ─── Live-режим ─────────────────────────────────────────────────────

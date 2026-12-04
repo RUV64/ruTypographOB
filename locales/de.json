@@ -1,4 +1,5 @@
 {
+	"commands.toggleInvisible": "Unsichtbare Zeichen: ein/aus",
 	"commands.manageYoWords": "Eigene ё-Wörter verwalten",
 	"commands.exportYoWords": "Eigene ё-Wörter exportieren (in Zwischenablage)",
 	"commands.importYoWords": "Eigene ё-Wörter importieren (aus Zwischenablage)",
@@ -15,6 +16,8 @@
 	"commands.removeAllTypography": "Alle typografischen Symbole entfernen",
 	"commands.toggleLiveMode": "Live-Modus umschalten",
 
+	"notices.invisibleOn": "ruTypographOB: Hervorhebung unsichtbarer Zeichen ist an.",
+	"notices.invisibleOff": "ruTypographOB: Hervorhebung unsichtbarer Zeichen ist aus.",
 	"notices.yoWordsExported": "ruTypographOB: eigene ё-Wörter in die Zwischenablage kopiert.",
 	"notices.yoWordsExportFailed": "ruTypographOB: Kopieren der ё-Wörter fehlgeschlagen.",
 	"notices.yoWordsImported": "ruTypographOB: ё-Wörter hinzugefügt — {count}.",

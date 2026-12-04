@@ -1,4 +1,5 @@
 {
+	"commands.toggleInvisible": "Invisible characters: on/off",
 	"commands.manageYoWords": "Manage custom ё-words",
 	"commands.exportYoWords": "Export custom ё-words (to clipboard)",
 	"commands.importYoWords": "Import custom ё-words (from clipboard)",
@@ -15,6 +16,8 @@
 	"commands.removeAllTypography": "Remove all typographic symbols",
 	"commands.toggleLiveMode": "Toggle live mode",
 
+	"notices.invisibleOn": "ruTypographOB: invisible-character highlighting is on.",
+	"notices.invisibleOff": "ruTypographOB: invisible-character highlighting is off.",
 	"notices.yoWordsExported": "ruTypographOB: custom ё-words copied to clipboard.",
 	"notices.yoWordsExportFailed": "ruTypographOB: failed to copy ё-words.",
 	"notices.yoWordsImported": "ruTypographOB: added ё-words — {count}.",
