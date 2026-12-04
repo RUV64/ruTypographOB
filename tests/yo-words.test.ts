@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { addYoWord, toYoRule } from '../src/yo-words';
+import { addYoWord, toYoRule, mergeYoWords } from '../src/yo-words';
 
 /**
  * §4 (релиз 3.0): пользовательский словарь ёфикатора — добавление слов.
@@ -30,5 +30,17 @@ describe('toYoRule / addYoWord', () => {
 
 	it('пустое слово отклоняется', () => {
 		expect(addYoWord('', '  ').reason).toBe('empty');
+	});
+});
+
+describe('mergeYoWords', () => {
+	it('добавляет новые строки без дубликатов', () => {
+		const result = mergeYoWords('елка -> ёлка', 'елка -> ёлка\nмед -> мёд\n# комментарий');
+		expect(result.added).toBe(1);
+		expect(result.text).toBe('елка -> ёлка\nмед -> мёд');
+	});
+
+	it('пустой вход — ничего не добавляет', () => {
+		expect(mergeYoWords('', '').added).toBe(0);
 	});
 });

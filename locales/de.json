@@ -1,4 +1,6 @@
 {
+	"commands.exportYoWords": "Eigene ё-Wörter exportieren (in Zwischenablage)",
+	"commands.importYoWords": "Eigene ё-Wörter importieren (aus Zwischenablage)",
 	"commands.addYoWord": "Wort zu eigenen ё-Wörtern hinzufügen",
 	"commands.exportSettings": "Einstellungen exportieren (JSON)",
 	"commands.importSettings": "Einstellungen importieren (JSON)",
@@ -12,6 +14,11 @@
 	"commands.removeAllTypography": "Alle typografischen Symbole entfernen",
 	"commands.toggleLiveMode": "Live-Modus umschalten",
 
+	"notices.yoWordsExported": "ruTypographOB: eigene ё-Wörter in die Zwischenablage kopiert.",
+	"notices.yoWordsExportFailed": "ruTypographOB: Kopieren der ё-Wörter fehlgeschlagen.",
+	"notices.yoWordsImported": "ruTypographOB: ё-Wörter hinzugefügt — {count}.",
+	"notices.yoWordsNoneAdded": "ruTypographOB: keine neuen ё-Wörter.",
+	"notices.yoWordsImportFailed": "ruTypographOB: Zwischenablage konnte nicht gelesen werden.",
 	"notices.yoWordAdded": "ruTypographOB: „{word}“ zu eigenen ё-Wörtern hinzugefügt.",
 	"notices.yoWordExists": "ruTypographOB: dieses Wort ist bereits in den eigenen ё-Wörtern.",
 	"notices.yoWordNoYo": "ruTypographOB: wählen Sie ein Wort mit „ё“.",

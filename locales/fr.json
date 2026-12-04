@@ -1,4 +1,6 @@
 {
+	"commands.exportYoWords": "Exporter les mots ё personnalisés (presse-papiers)",
+	"commands.importYoWords": "Importer les mots ё personnalisés (presse-papiers)",
 	"commands.addYoWord": "Ajouter le mot aux mots ё personnalisés",
 	"commands.exportSettings": "Exporter les réglages (JSON)",
 	"commands.importSettings": "Importer les réglages (JSON)",
@@ -12,6 +14,11 @@
 	"commands.removeAllTypography": "Supprimer tous les symboles typographiques",
 	"commands.toggleLiveMode": "Activer/désactiver le mode live",
 
+	"notices.yoWordsExported": "ruTypographOB : mots ё personnalisés copiés dans le presse-papiers.",
+	"notices.yoWordsExportFailed": "ruTypographOB : échec de la copie des mots ё.",
+	"notices.yoWordsImported": "ruTypographOB : mots ё ajoutés — {count}.",
+	"notices.yoWordsNoneAdded": "ruTypographOB : aucun nouveau mot ё.",
+	"notices.yoWordsImportFailed": "ruTypographOB : impossible de lire le presse-papiers.",
 	"notices.yoWordAdded": "ruTypographOB : « {word} » ajouté aux mots ё personnalisés.",
 	"notices.yoWordExists": "ruTypographOB : ce mot est déjà dans les mots ё personnalisés.",
 	"notices.yoWordNoYo": "ruTypographOB : sélectionnez un mot contenant « ё ».",

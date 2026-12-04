@@ -1,4 +1,6 @@
 {
+	"commands.exportYoWords": "Экспарт сваіх ё-слоў (у буфер)",
+	"commands.importYoWords": "Імпарт сваіх ё-слоў (з буфера)",
 	"commands.addYoWord": "Дадаць слова ў свае ё-словы",
 	"commands.exportSettings": "Экспарт налад (JSON)",
 	"commands.importSettings": "Імпарт налад (JSON)",
@@ -12,6 +14,11 @@
 	"commands.removeAllTypography": "Выдаліць усе тыпаграфічныя сімвалы",
 	"commands.toggleLiveMode": "Укл/выкл live-рэжым",
 
+	"notices.yoWordsExported": "ruTypographOB: свае ё-словы скапіраваны ў буфер абмену.",
+	"notices.yoWordsExportFailed": "ruTypographOB: не ўдалося скапіраваць ё-словы.",
+	"notices.yoWordsImported": "ruTypographOB: дададзена ё-слоў — {count}.",
+	"notices.yoWordsNoneAdded": "ruTypographOB: новых ё-слоў няма.",
+	"notices.yoWordsImportFailed": "ruTypographOB: не ўдалося прачытаць буфер абмену.",
 	"notices.yoWordAdded": "ruTypographOB: слова «{word}» дададзена ў свае ё-словы.",
 	"notices.yoWordExists": "ruTypographOB: гэтае слова ўжо ёсць у сваіх ё-словах.",
 	"notices.yoWordNoYo": "ruTypographOB: выдзеліце слова з літарай «ё».",

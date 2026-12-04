@@ -36,7 +36,7 @@ import { WhatsNewModal } from './src/whats-new-modal';
 import { YoReportModal } from './src/yo-report-modal';
 import { SettingsJsonModal } from './src/modals/settings-json';
 import { exportSettings } from './src/settings-transfer';
-import { addYoWord } from './src/yo-words';
+import { addYoWord, mergeYoWords } from './src/yo-words';
 import { effectiveYoDictionary, collectYoChanges } from './src/transforms/yo';
 import { Compartment, type Extension } from '@codemirror/state';
 import { invisibleCharsExtension } from './src/live/invisible-extension';
@@ -169,6 +169,16 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			id: 'add-yo-word',
 			name: t('commands.addYoWord'),
 			editorCallback: (editor) => this.addYoWordCommand(editor)
+		});
+		this.addCommand({
+			id: 'export-yo-words',
+			name: t('commands.exportYoWords'),
+			callback: () => { void this.exportYoWordsCommand(); }
+		});
+		this.addCommand({
+			id: 'import-yo-words',
+			name: t('commands.importYoWords'),
+			callback: () => { void this.importYoWordsCommand(); }
 		});
 		this.addCommand({
 			id: 'export-settings',
@@ -397,6 +407,38 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			new Notice(t('notices.yoWordAdded', { word: word.trim() }));
 			this.settingTab?.update();
 		});
+	}
+
+	/** Копирует «свои ё-слова» в буфер обмена (§4). */
+	async exportYoWordsCommand(): Promise<void> {
+		try {
+			await navigator.clipboard.writeText(this.settings.yoWordsText || '');
+			new Notice(t('notices.yoWordsExported'), 4000);
+		} catch {
+			new Notice(t('notices.yoWordsExportFailed'), 5000);
+		}
+	}
+
+	/** Дополняет «свои ё-слова» из буфера обмена (без дубликатов, §4). */
+	async importYoWordsCommand(): Promise<void> {
+		let text: string;
+		try {
+			text = await navigator.clipboard.readText();
+		} catch {
+			new Notice(t('notices.yoWordsImportFailed'), 5000);
+			return;
+		}
+
+		const merged = mergeYoWords(this.settings.yoWordsText || '', text);
+		if (merged.added === 0) {
+			new Notice(t('notices.yoWordsNoneAdded'), 4000);
+			return;
+		}
+
+		this.settings.yoWordsText = merged.text;
+		await this.saveSettings();
+		new Notice(t('notices.yoWordsImported', { count: merged.added }), 5000);
+		this.settingTab?.update();
 	}
 
 	/** Экспорт настроек в JSON (модалка с копированием). */

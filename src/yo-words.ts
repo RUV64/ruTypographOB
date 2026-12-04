@@ -34,3 +34,27 @@ export function addYoWord(current: string, word: string): AddYoWordResult {
 	const base = (current || '').replace(/\s*$/, '');
 	return { text: base ? `${base}\n${rule}` : rule, added: true };
 }
+
+/**
+ * Объединяет текущий список «своих ё-слов» с импортированным (по строкам).
+ * Пустые строки и комментарии `#` пропускаются; дубликаты не добавляются.
+ */
+export function mergeYoWords(current: string, incoming: string): { text: string; added: number } {
+	const lines = (current || '')
+		.split('\n')
+		.map((line) => line.trim())
+		.filter(Boolean);
+	const seen = new Set(lines.map((line) => line.toLowerCase()));
+	let added = 0;
+
+	for (const raw of (incoming || '').split('\n')) {
+		const line = raw.trim();
+		if (!line || line.startsWith('#')) continue;
+		if (seen.has(line.toLowerCase())) continue;
+		seen.add(line.toLowerCase());
+		lines.push(line);
+		added++;
+	}
+
+	return { text: lines.join('\n'), added };
+}

@@ -1,4 +1,6 @@
 {
+	"commands.exportYoWords": "Export custom ё-words (to clipboard)",
+	"commands.importYoWords": "Import custom ё-words (from clipboard)",
 	"commands.addYoWord": "Add word to custom ё-words",
 	"commands.exportSettings": "Export settings (JSON)",
 	"commands.importSettings": "Import settings (JSON)",
@@ -12,6 +14,11 @@
 	"commands.removeAllTypography": "Remove all typographic symbols",
 	"commands.toggleLiveMode": "Toggle live mode",
 
+	"notices.yoWordsExported": "ruTypographOB: custom ё-words copied to clipboard.",
+	"notices.yoWordsExportFailed": "ruTypographOB: failed to copy ё-words.",
+	"notices.yoWordsImported": "ruTypographOB: added ё-words — {count}.",
+	"notices.yoWordsNoneAdded": "ruTypographOB: no new ё-words.",
+	"notices.yoWordsImportFailed": "ruTypographOB: failed to read the clipboard.",
 	"notices.yoWordAdded": "ruTypographOB: “{word}” added to custom ё-words.",
 	"notices.yoWordExists": "ruTypographOB: this word is already in custom ё-words.",
 	"notices.yoWordNoYo": "ruTypographOB: select a word containing “ё”.",
