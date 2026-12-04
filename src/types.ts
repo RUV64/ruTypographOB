@@ -145,6 +145,8 @@ export interface RushyfenSettings {
 	// ─── Опции правил (релиз 3.0, §2) ───────────────────────────────────
 	/** Разделитель разрядов в числах. */
 	numberSeparator: 'nbsp' | 'narrow' | 'space';
+	/** Десятичный знак в числах. */
+	decimalMark: 'comma' | 'point';
 	/** Стиль длинного тире. */
 	dashStyle: 'em' | 'en';
 	/** Стиль кавычек. */

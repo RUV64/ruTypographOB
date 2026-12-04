@@ -189,6 +189,10 @@
 	"settings.symbols.normalizeNbsp.name": "NBSP normalisieren",
 	"settings.symbols.normalizeNbsp.desc": "NBSP vor der Verarbeitung durch Leerzeichen ersetzen.",
 
+	"settings.numbers.decimalMark.name": "Dezimaltrennzeichen",
+	"settings.numbers.decimalMark.desc": "Trennzeichen zwischen Ganzzahl- und Bruchteil.",
+	"settings.numbers.decimalMark.comma": "Komma (3,14)",
+	"settings.numbers.decimalMark.point": "Punkt (3.14)",
 	"settings.numbers.numberSeparator.name": "Tausendertrennzeichen",
 	"settings.numbers.numberSeparator.desc": "Zeichen zwischen Zifferngruppen in großen Zahlen.",
 	"settings.numbers.numberSeparator.nbsp": "Geschütztes Leerzeichen (U+00A0)",

@@ -189,6 +189,10 @@
 	"settings.symbols.normalizeNbsp.name": "NBSP 规范化",
 	"settings.symbols.normalizeNbsp.desc": "处理前将 NBSP 替换为普通空格。",
 
+	"settings.numbers.decimalMark.name": "小数点",
+	"settings.numbers.decimalMark.desc": "整数部分与小数部分的分隔符。",
+	"settings.numbers.decimalMark.comma": "逗号（3,14）",
+	"settings.numbers.decimalMark.point": "点（3.14）",
 	"settings.numbers.numberSeparator.name": "数字分组分隔符",
 	"settings.numbers.numberSeparator.desc": "大数字中数字组之间的字符。",
 	"settings.numbers.numberSeparator.nbsp": "不换行空格（U+00A0）",

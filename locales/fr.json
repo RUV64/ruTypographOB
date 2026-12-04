@@ -189,6 +189,10 @@
 	"settings.symbols.normalizeNbsp.name": "Normalisation des NBSP",
 	"settings.symbols.normalizeNbsp.desc": "Remplacer les NBSP par des espaces avant le traitement.",
 
+	"settings.numbers.decimalMark.name": "Séparateur décimal",
+	"settings.numbers.decimalMark.desc": "Séparateur entre partie entière et partie décimale.",
+	"settings.numbers.decimalMark.comma": "Virgule (3,14)",
+	"settings.numbers.decimalMark.point": "Point (3.14)",
 	"settings.numbers.numberSeparator.name": "Séparateur de milliers",
 	"settings.numbers.numberSeparator.desc": "Caractère entre les groupes de chiffres des grands nombres.",
 	"settings.numbers.numberSeparator.nbsp": "Espace insécable (U+00A0)",

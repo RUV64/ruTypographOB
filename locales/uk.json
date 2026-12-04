@@ -189,6 +189,10 @@
 	"settings.symbols.normalizeNbsp.name": "Нормалізація NBSP",
 	"settings.symbols.normalizeNbsp.desc": "Замінити NBSP на пробіл перед обробкою.",
 
+	"settings.numbers.decimalMark.name": "Десятковий знак",
+	"settings.numbers.decimalMark.desc": "Роздільник цілої та дробової частин чисел.",
+	"settings.numbers.decimalMark.comma": "Кома (3,14)",
+	"settings.numbers.decimalMark.point": "Крапка (3.14)",
 	"settings.numbers.numberSeparator.name": "Роздільник розрядів",
 	"settings.numbers.numberSeparator.desc": "Символ між групами цифр у великих числах.",
 	"settings.numbers.numberSeparator.nbsp": "Нерозривний пробіл (U+00A0)",

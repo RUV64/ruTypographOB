@@ -189,6 +189,10 @@
 	"settings.symbols.normalizeNbsp.name": "Normalize NBSP",
 	"settings.symbols.normalizeNbsp.desc": "Replace NBSP with space before processing.",
 
+	"settings.numbers.decimalMark.name": "Decimal mark",
+	"settings.numbers.decimalMark.desc": "Separator between the integer and fractional parts.",
+	"settings.numbers.decimalMark.comma": "Comma (3,14)",
+	"settings.numbers.decimalMark.point": "Point (3.14)",
 	"settings.numbers.numberSeparator.name": "Digit grouping separator",
 	"settings.numbers.numberSeparator.desc": "Character between digit groups in large numbers.",
 	"settings.numbers.numberSeparator.nbsp": "Non-breaking space (U+00A0)",

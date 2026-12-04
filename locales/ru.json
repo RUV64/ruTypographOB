@@ -189,6 +189,10 @@
 	"settings.symbols.normalizeNbsp.name": "Нормализация NBSP",
 	"settings.symbols.normalizeNbsp.desc": "Заменить NBSP на пробел перед обработкой.",
 
+	"settings.numbers.decimalMark.name": "Десятичный знак",
+	"settings.numbers.decimalMark.desc": "Разделитель целой и дробной части чисел.",
+	"settings.numbers.decimalMark.comma": "Запятая (3,14)",
+	"settings.numbers.decimalMark.point": "Точка (3.14)",
 	"settings.numbers.numberSeparator.name": "Разделитель разрядов",
 	"settings.numbers.numberSeparator.desc": "Символ между группами цифр в больших числах.",
 	"settings.numbers.numberSeparator.nbsp": "Неразрывный пробел (U+00A0)",

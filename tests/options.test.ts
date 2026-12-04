@@ -21,6 +21,16 @@ describe('опции: разделитель разрядов', () => {
 	});
 });
 
+describe('опции: десятичный знак', () => {
+	it('по умолчанию — запятая', () => {
+		expect(run(formatNumbers, '3.14').text).toBe('3,14');
+	});
+
+	it('точка', () => {
+		expect(run(formatNumbers, '3,14', { decimalMark: 'point' }).text).toBe('3.14');
+	});
+});
+
 describe('опции: стиль тире', () => {
 	it('по умолчанию — длинное тире', () => {
 		expect(run(extendDashes, '1999-2000').text).toBe('1999—2000');

@@ -15,6 +15,7 @@ exports[`rules ui (Фаза 2) > структура групп из реестр
     "Млн/млрд NBSP :: enableMillionsNbsp",
     "Телефоны :: enablePhones",
     "Разделитель разрядов :: numberSeparator",
+    "Десятичный знак :: decimalMark",
   ],
   "quotesAndDashes": [
     "Конвертация кавычек :: enableQuotes",

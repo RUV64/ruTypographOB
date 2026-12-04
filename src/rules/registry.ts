@@ -152,6 +152,17 @@ export const RULES: readonly RuleDefinition[] = [
 					space: `${NM}.numberSeparator.space`
 				}
 			}
+		}, {
+			key: 'decimalMark',
+			nameKey: `${NM}.decimalMark.name`,
+			descriptionKey: `${NM}.decimalMark.desc`,
+			control: {
+				type: 'dropdown',
+				options: {
+					comma: `${NM}.decimalMark.comma`,
+					point: `${NM}.decimalMark.point`
+				}
+			}
 		}]
 	},
 	{
