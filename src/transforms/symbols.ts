@@ -17,20 +17,23 @@ export const convertEllipsis: Transform = (text) => {
 /** Схлопывание повторяющейся пунктуации + #103 (?… → ?.., …,) */
 export const fixPunctuation: Transform = (text) => {
 	let count = 0;
-	const repl = (re: RegExp, to: string) => {
-		const before = text;
-		text = text.replace(re, to);
-		if (text !== before) count++;
-	};
-	repl(/\?{2,}/g, '?');
-	repl(/!{2,}/g, '!');
-	repl(/,{2,}/g, ',');
-	repl(/;{2,}/g, ';');
-	repl(/:{2,}/g, ':');
-	repl(/!\?/g, '?!');
-	repl(/\?…/g, '?..');
-	repl(/!…/g, '!..');
-	repl(/…,/g, '…');
+	// Приводим к фиксированной точке: некоторые комбинации («?!?») требуют
+	// нескольких проходов, иначе f(f(x)) !== f(x) (ловилось property-тестом).
+	let prev: string;
+	do {
+		prev = text;
+		text = text
+			.replace(/\?{2,}/g, '?')
+			.replace(/!{2,}/g, '!')
+			.replace(/,{2,}/g, ',')
+			.replace(/;{2,}/g, ';')
+			.replace(/:{2,}/g, ':')
+			.replace(/!\?/g, '?!')
+			.replace(/\?…/g, '?..')
+			.replace(/!…/g, '!..')
+			.replace(/…,/g, '…');
+		if (text !== prev) count++;
+	} while (text !== prev);
 	return { text, count };
 };
 
