@@ -1,4 +1,5 @@
 {
+	"commands.typographCheck": "检查排版（报告）",
 	"commands.toggleInvisible": "不可见字符：开/关",
 	"commands.manageYoWords": "管理自定义 ё 词",
 	"commands.exportYoWords": "导出自定义 ё 词（到剪贴板）",
@@ -329,6 +330,11 @@
 	"yoWords.add": "添加",
 	"yoWords.delete": "删除",
 	"yoWords.close": "关闭",
+	"diagnostics.title": "排版检查",
+	"diagnostics.empty": "无需更改。",
+	"diagnostics.total": "替换总数：{total}",
+	"diagnostics.hint": "未修改文本——仅为诊断。",
+	"diagnostics.close": "关闭",
 	"welcome.title": "欢迎使用 ruTypographOB",
 	"welcome.intro": "插件会自动为俄语文本应用排版：引号、不换行空格、软连字符、破折号、数字、货币等。",
 	"welcome.quickStartTitle": "快速开始",

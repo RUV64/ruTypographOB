@@ -1,4 +1,5 @@
 {
+	"commands.typographCheck": "Проверить типографику (отчёт, без правок)",
 	"commands.toggleInvisible": "Невидимые символы: вкл/выкл",
 	"commands.manageYoWords": "Управление своими ё-словами",
 	"commands.exportYoWords": "Экспорт своих ё-слов (в буфер)",
@@ -329,6 +330,11 @@
 	"yoWords.add": "Добавить",
 	"yoWords.delete": "Удалить",
 	"yoWords.close": "Закрыть",
+	"diagnostics.title": "Проверка типографики",
+	"diagnostics.empty": "Изменений не требуется.",
+	"diagnostics.total": "Всего замен: {total}",
+	"diagnostics.hint": "Текст не изменялся — это только диагностика.",
+	"diagnostics.close": "Закрыть",
 	"welcome.title": "Добро пожаловать в ruTypographOB",
 	"welcome.intro": "Плагин автоматически расставляет типографику в русском тексте: «ёлочки», неразрывные пробелы, мягкие переносы, тире, числа, валюту и многое другое.",
 	"welcome.quickStartTitle": "Быстрый старт",

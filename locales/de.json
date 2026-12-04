@@ -1,4 +1,5 @@
 {
+	"commands.typographCheck": "Typografie prüfen (Bericht)",
 	"commands.toggleInvisible": "Unsichtbare Zeichen: ein/aus",
 	"commands.manageYoWords": "Eigene ё-Wörter verwalten",
 	"commands.exportYoWords": "Eigene ё-Wörter exportieren (in Zwischenablage)",
@@ -329,6 +330,11 @@
 	"yoWords.add": "Hinzufügen",
 	"yoWords.delete": "Löschen",
 	"yoWords.close": "Schließen",
+	"diagnostics.title": "Typografie-Prüfung",
+	"diagnostics.empty": "Keine Änderungen nötig.",
+	"diagnostics.total": "Ersetzungen insgesamt: {total}",
+	"diagnostics.hint": "Der Text wurde nicht geändert — nur Diagnose.",
+	"diagnostics.close": "Schließen",
 	"welcome.title": "Willkommen bei ruTypographOB",
 	"welcome.intro": "Das Plugin wendet automatisch Typografie auf russischen Text an: Anführungszeichen, geschützte Leerzeichen, weiche Trennzeichen, Gedankenstriche, Zahlen, Währung und mehr.",
 	"welcome.quickStartTitle": "Schnellstart",

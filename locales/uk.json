@@ -1,4 +1,5 @@
 {
+	"commands.typographCheck": "Перевірити типографіку (звіт)",
 	"commands.toggleInvisible": "Невидимі символи: увімк/вимк",
 	"commands.manageYoWords": "Керування своїми ё-словами",
 	"commands.exportYoWords": "Експорт своїх ё-слів (у буфер)",
@@ -329,6 +330,11 @@
 	"yoWords.add": "Додати",
 	"yoWords.delete": "Видалити",
 	"yoWords.close": "Закрити",
+	"diagnostics.title": "Перевірка типографіки",
+	"diagnostics.empty": "Змін не потрібно.",
+	"diagnostics.total": "Усього замін: {total}",
+	"diagnostics.hint": "Текст не змінювався — це лише діагностика.",
+	"diagnostics.close": "Закрити",
 	"welcome.title": "Ласкаво просимо до ruTypographOB",
 	"welcome.intro": "Плагін автоматично застосовує типографіку до українського тексту: лапки, нерозривні пробіли, м'які переноси, тире, числа, валюту та інше.",
 	"welcome.quickStartTitle": "Швидкий старт",

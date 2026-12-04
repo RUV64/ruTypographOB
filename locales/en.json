@@ -1,4 +1,5 @@
 {
+	"commands.typographCheck": "Check typography (report, no changes)",
 	"commands.toggleInvisible": "Invisible characters: on/off",
 	"commands.manageYoWords": "Manage custom ё-words",
 	"commands.exportYoWords": "Export custom ё-words (to clipboard)",
@@ -329,6 +330,11 @@
 	"yoWords.add": "Add",
 	"yoWords.delete": "Delete",
 	"yoWords.close": "Close",
+	"diagnostics.title": "Typography check",
+	"diagnostics.empty": "No changes needed.",
+	"diagnostics.total": "Total replacements: {total}",
+	"diagnostics.hint": "The text was not modified — this is diagnostics only.",
+	"diagnostics.close": "Close",
 	"welcome.title": "Welcome to ruTypographOB",
 	"welcome.intro": "The plugin automatically applies typography to Russian text: quotes, non-breaking spaces, soft hyphens, dashes, numbers, currency and more.",
 	"welcome.quickStartTitle": "Quick start",

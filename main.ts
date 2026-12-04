@@ -36,6 +36,7 @@ import { WhatsNewModal } from './src/whats-new-modal';
 import { YoReportModal } from './src/yo-report-modal';
 import { SettingsJsonModal } from './src/modals/settings-json';
 import { YoWordsModal } from './src/modals/yo-words';
+import { DiagnosticsModal } from './src/modals/diagnostics';
 import { exportSettings } from './src/settings-transfer';
 import { addYoWord, mergeYoWords } from './src/yo-words';
 import { effectiveYoDictionary, collectYoChanges } from './src/transforms/yo';
@@ -187,6 +188,11 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			id: 'toggle-invisible-chars',
 			name: t('commands.toggleInvisible'),
 			callback: () => this.toggleInvisibleCommand()
+		});
+		this.addCommand({
+			id: 'typograph-check',
+			name: t('commands.typographCheck'),
+			editorCallback: (editor) => this.typographCheckCommand(editor)
 		});
 		this.addCommand({
 			id: 'export-settings',
@@ -496,6 +502,25 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		void this.saveSettings();
 		this.applyLiveDecorations();
 		new Notice(this.settings.enableLiveDecorations ? t('notices.invisibleOn') : t('notices.invisibleOff'));
+	}
+
+	/**
+	 * Диагностика: показывает, сколько замен сделало бы каждое правило (§7),
+	 * не изменяя текст (выделение или вся заметка).
+	 */
+	typographCheckCommand(editor: Editor): void {
+		const text = editor.getSelection() || editor.getValue();
+		const { stats } = processTypographText(
+			text,
+			{
+				settings: this.settings,
+				hypher: this.hypher,
+				yoDictionary: this.yoDictionary,
+				onError: (detail) => new Notice(t('errors.regexError', { regex: detail }))
+			},
+			{ mode: 'full' }
+		);
+		new DiagnosticsModal(this.app, stats).open();
 	}
 
 	// ─── Live-режим ─────────────────────────────────────────────────────
