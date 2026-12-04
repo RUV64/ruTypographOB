@@ -36,6 +36,7 @@ import { WhatsNewModal } from './src/whats-new-modal';
 import { YoReportModal } from './src/yo-report-modal';
 import { SettingsJsonModal } from './src/modals/settings-json';
 import { exportSettings } from './src/settings-transfer';
+import { addYoWord } from './src/yo-words';
 import { effectiveYoDictionary, collectYoChanges } from './src/transforms/yo';
 import { Compartment, type Extension } from '@codemirror/state';
 import { invisibleCharsExtension } from './src/live/invisible-extension';
@@ -163,6 +164,11 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			id: 'yoficator-report',
 			name: t('commands.yoficatorReport'),
 			editorCallback: (editor) => this.showYoReport(editor)
+		});
+		this.addCommand({
+			id: 'add-yo-word',
+			name: t('commands.addYoWord'),
+			editorCallback: (editor) => this.addYoWordCommand(editor)
 		});
 		this.addCommand({
 			id: 'export-settings',
@@ -365,6 +371,34 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		new YoReportModal(this.app, collectYoChanges(text, dict)).open();
 	}
 
+	/**
+	 * Добавляет слово (из выделения или под курсором) в «Свои ё-слова» (§4).
+	 * Слово должно содержать «ё» — из него строится пара `е-форма -> ё-форма`.
+	 */
+	addYoWordCommand(editor: Editor): void {
+		const cursor = editor.getCursor();
+		let word = editor.getSelection().trim();
+		if (!word) {
+			const range = editor.wordAt(cursor);
+			if (range) word = editor.getRange(range.from, range.to);
+		}
+
+		const result = addYoWord(this.settings.yoWordsText || '', word);
+		if (!result.added) {
+			const key = result.reason === 'exists'
+				? 'notices.yoWordExists'
+				: result.reason === 'no-yo' ? 'notices.yoWordNoYo' : 'notices.yoWordEmpty';
+			new Notice(t(key));
+			return;
+		}
+
+		this.settings.yoWordsText = result.text;
+		void this.saveSettings().then(() => {
+			new Notice(t('notices.yoWordAdded', { word: word.trim() }));
+			this.settingTab?.update();
+		});
+	}
+
 	/** Экспорт настроек в JSON (модалка с копированием). */
 	exportSettingsCommand(): void {
 		new SettingsJsonModal(this.app, 'export', exportSettings(this.settings), null).open();
@@ -384,7 +418,6 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	private liveDecorationsExtension(): Extension {
 		return this.settings.enableLiveDecorations ? invisibleCharsExtension : [];
 	}
-
 	/** Пересобирает CM6-расширение подсветки во всех открытых редакторах (§5). */
 	applyLiveDecorations(): void {
 		const extension = this.liveDecorationsExtension();

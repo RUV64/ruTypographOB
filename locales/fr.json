@@ -1,4 +1,5 @@
 {
+	"commands.addYoWord": "Ajouter le mot aux mots ё personnalisés",
 	"commands.exportSettings": "Exporter les réglages (JSON)",
 	"commands.importSettings": "Importer les réglages (JSON)",
 	"commands.yoficatorReport": "Vérifier la yofication (rapport)",
@@ -11,6 +12,10 @@
 	"commands.removeAllTypography": "Supprimer tous les symboles typographiques",
 	"commands.toggleLiveMode": "Activer/désactiver le mode live",
 
+	"notices.yoWordAdded": "ruTypographOB : « {word} » ajouté aux mots ё personnalisés.",
+	"notices.yoWordExists": "ruTypographOB : ce mot est déjà dans les mots ё personnalisés.",
+	"notices.yoWordNoYo": "ruTypographOB : sélectionnez un mot contenant « ё ».",
+	"notices.yoWordEmpty": "ruTypographOB : aucun mot sélectionné.",
 	"notices.skippedByFrontmatter": "ruTypographOB : note marquée rutypograph: off — ignorée.",
 	"notices.openSettingsFailed": "ruTypographOB : impossible d’ouvrir les réglages automatiquement — ouvrez « Réglages → Modules complémentaires → ruTypographOB »",
 	"notices.customMigrated": "ruTypographOB : règles personnalisées migrées vers le nouveau format",

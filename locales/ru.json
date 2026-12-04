@@ -1,4 +1,5 @@
 {
+	"commands.addYoWord": "Добавить слово в свои ё-слова",
 	"commands.exportSettings": "Экспорт настроек (JSON)",
 	"commands.importSettings": "Импорт настроек (JSON)",
 	"commands.yoficatorReport": "Проверить ёфикацию (отчёт)",
@@ -11,6 +12,10 @@
 	"commands.removeAllTypography": "Убрать все типографские символы",
 	"commands.toggleLiveMode": "Вкл/выкл live-режим",
 
+	"notices.yoWordAdded": "ruTypographOB: слово «{word}» добавлено в свои ё-слова.",
+	"notices.yoWordExists": "ruTypographOB: это слово уже есть в своих ё-словах.",
+	"notices.yoWordNoYo": "ruTypographOB: выделите слово с буквой «ё».",
+	"notices.yoWordEmpty": "ruTypographOB: слово не выбрано.",
 	"notices.skippedByFrontmatter": "ruTypographOB: заметка помечена rutypograph: off — обработка пропущена.",
 	"notices.openSettingsFailed": "ruTypographOB: не удалось открыть настройки автоматически — откройте «Настройки → Сторонние плагины → ruTypographOB»",
 	"notices.customMigrated": "ruTypographOB: пользовательские правила перенесены в новый формат",

@@ -1,4 +1,5 @@
 {
+	"commands.addYoWord": "Add word to custom ё-words",
 	"commands.exportSettings": "Export settings (JSON)",
 	"commands.importSettings": "Import settings (JSON)",
 	"commands.yoficatorReport": "Check yofication (report)",
@@ -11,6 +12,10 @@
 	"commands.removeAllTypography": "Remove all typographic symbols",
 	"commands.toggleLiveMode": "Toggle live mode",
 
+	"notices.yoWordAdded": "ruTypographOB: “{word}” added to custom ё-words.",
+	"notices.yoWordExists": "ruTypographOB: this word is already in custom ё-words.",
+	"notices.yoWordNoYo": "ruTypographOB: select a word containing “ё”.",
+	"notices.yoWordEmpty": "ruTypographOB: no word selected.",
 	"notices.skippedByFrontmatter": "ruTypographOB: note is marked rutypograph: off — skipped.",
 	"notices.openSettingsFailed": "ruTypographOB: couldn’t open settings automatically — open “Settings → Community plugins → ruTypographOB”",
 	"notices.customMigrated": "ruTypographOB: custom rules migrated to the new format",

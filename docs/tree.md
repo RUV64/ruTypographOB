@@ -114,6 +114,7 @@
 │   ├── yo-report-modal.ts — отчёт «что изменит ёфикатор»
 │   ├── whats-new-modal.ts — окно «Что нового» после обновления версии
 │   ├── yo-builtin.ts — разбор и ленивое кэширование встроенного словаря ёфикатора
+│   ├── yo-words.ts — пользовательский словарь ёфикатора (добавление слов)
 │   └── yo-download.ts — загрузка словаря из сети по кнопке в настройках
 ├── tests — unit, интеграционные, property-based и snapshot-тесты
 │   ├── bench — бенчмарки
@@ -197,12 +198,13 @@
 │   ├── yo-builtin.test.ts — встроенный компактный словарь совпадает с data/yo.json
 │   ├── yo-context.test.ts — контекстные фразы ёфикатора
 │   ├── yo-report.test.ts — сбор пар для отчёта ёфикатора
+│   ├── yo-words.test.ts — добавление слов в свои ё-слова
 │   └── yo-download.test.ts — загрузка словаря из сети: успех, ошибки, валидация
 ├── tsconfig.json — конфигурация TypeScript
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-28 directories, 210 files
+28 directories, 212 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

@@ -1,4 +1,5 @@
 {
+	"commands.addYoWord": "将词添加到自定义 ё 词",
 	"commands.exportSettings": "导出设置（JSON）",
 	"commands.importSettings": "导入设置（JSON）",
 	"commands.yoficatorReport": "检查 ё 化（报告）",
@@ -11,6 +12,10 @@
 	"commands.removeAllTypography": "移除所有排版符号",
 	"commands.toggleLiveMode": "切换实时模式",
 
+	"notices.yoWordAdded": "ruTypographOB：已将“{word}”添加到自定义 ё 词。",
+	"notices.yoWordExists": "ruTypographOB：该词已在自定义 ё 词中。",
+	"notices.yoWordNoYo": "ruTypographOB：请选择包含“ё”的词。",
+	"notices.yoWordEmpty": "ruTypographOB：未选择词。",
 	"notices.skippedByFrontmatter": "ruTypographOB：笔记标记为 rutypograph: off — 已跳过。",
 	"notices.openSettingsFailed": "ruTypographOB：无法自动打开设置——请打开“设置 → 第三方插件 → ruTypographOB”",
 	"notices.customMigrated": "ruTypographOB：自定义规则已迁移到新格式",
