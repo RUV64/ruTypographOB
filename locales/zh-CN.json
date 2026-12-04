@@ -263,6 +263,8 @@
 	"settings.yo.url.desc": "yo.json 的链接（https）。留空 = 当前版本的发布版。",
 	"settings.yo.statusError": "⚠ 词典未加载：{error}（{path}）",
 
+	"settings.live.decorations.name": "高亮不可见字符",
+	"settings.live.decorations.desc": "在编辑器中直接显示 NBSP 和软连字符，不修改文本。",
 	"settings.live.enable.name": "实时模式（不含连字符）",
 	"settings.live.enable.desc": "输入时自动应用。撤销（Ctrl+Z）会回退整行。",
 	"settings.live.triggers.name": "触发字符",

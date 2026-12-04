@@ -236,3 +236,13 @@
 	color: var(--text-error);
 	margin: 4px 0;
 }
+
+/* ─── Редактор: подсветка невидимых символов (CM6) ─────────────────── */
+.rutypograph-invisible-nbsp {
+	background: var(--text-selection);
+	border-radius: 2px;
+}
+
+.rutypograph-invisible-shy {
+	border-bottom: 1px dashed var(--text-faint);
+}

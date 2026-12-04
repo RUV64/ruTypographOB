@@ -99,6 +99,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	// ─── Live-режим ─────────────────────────────────────────────────────
 	enableLiveMode: false,
 	liveTriggerChars: ' .,!?;:…—–"»)]}',
+	enableLiveDecorations: false,
 
 	// ─── Paste ──────────────────────────────────────────────────────────
 	enablePasteTypograph: false,

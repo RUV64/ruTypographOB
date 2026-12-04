@@ -121,6 +121,8 @@ export interface RushyfenSettings {
 	 * Каждый символ строки — триггер. Пробел в начале — самый частый.
 	 */
 	liveTriggerChars: string;
+	/** Неразрушающая подсветка невидимых символов (NBSP/SHY) в редакторе. */
+	enableLiveDecorations: boolean;
 
 	// ─── Paste ──────────────────────────────────────────────────────────
 	enablePasteTypograph: boolean;

@@ -263,6 +263,8 @@
 	"settings.yo.url.desc": "Link zu yo.json (https). Leer = Release der aktuellen Version.",
 	"settings.yo.statusError": "⚠ Wörterbuch nicht geladen: {error} ({path})",
 
+	"settings.live.decorations.name": "Unsichtbare Zeichen hervorheben",
+	"settings.live.decorations.desc": "NBSP und weiche Trennzeichen direkt im Editor anzeigen, ohne den Text zu ändern.",
 	"settings.live.enable.name": "Live-Modus (ohne Trennzeichen)",
 	"settings.live.enable.desc": "Automatische Anwendung bei Eingabe. Undo macht die ganze Zeile rückgängig.",
 	"settings.live.triggers.name": "Auslösezeichen",

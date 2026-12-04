@@ -263,6 +263,8 @@
 	"settings.yo.url.desc": "Link to yo.json (https). Empty = release of the current version.",
 	"settings.yo.statusError": "⚠ Dictionary not loaded: {error} ({path})",
 
+	"settings.live.decorations.name": "Highlight invisible characters",
+	"settings.live.decorations.desc": "Show NBSP and soft hyphens right in the editor without changing the text.",
 	"settings.live.enable.name": "Live mode (no hyphens)",
 	"settings.live.enable.desc": "Auto-apply on input. Undo reverts whole line.",
 	"settings.live.triggers.name": "Trigger characters",

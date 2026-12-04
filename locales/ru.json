@@ -263,6 +263,8 @@
 	"settings.yo.url.desc": "Ссылка на yo.json (https). Пусто = релиз текущей версии.",
 	"settings.yo.statusError": "⚠ Словарь не загружен: {error} ({path})",
 
+	"settings.live.decorations.name": "Подсвечивать невидимые символы",
+	"settings.live.decorations.desc": "Показывать NBSP и мягкие переносы прямо в редакторе, не изменяя текст.",
 	"settings.live.enable.name": "Живой режим (без переносов)",
 	"settings.live.enable.desc": "Автоприменение при вводе. Undo откатывает всю строку.",
 	"settings.live.triggers.name": "Триггерные символы",

@@ -263,6 +263,8 @@
 	"settings.yo.url.desc": "Спасылка на yo.json (https). Пуста = рэліз бягучай версіі.",
 	"settings.yo.statusError": "⚠ Слоўнік не загружаны: {error} ({path})",
 
+	"settings.live.decorations.name": "Падсвечваць нябачныя сімвалы",
+	"settings.live.decorations.desc": "Паказваць NBSP і мягкія пераносы прама ў рэдактары, не змяняючы тэкст.",
 	"settings.live.enable.name": "Жывы рэжым (без пераносаў)",
 	"settings.live.enable.desc": "Аўтапрымяненне пры ўводзе. Undo адкочвае ўвесь радок.",
 	"settings.live.triggers.name": "Трыгерныя сімвалы",

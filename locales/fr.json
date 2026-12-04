@@ -263,6 +263,8 @@
 	"settings.yo.url.desc": "Lien vers yo.json (https). Vide = release de la version actuelle.",
 	"settings.yo.statusError": "⚠ Dictionnaire non chargé : {error} ({path})",
 
+	"settings.live.decorations.name": "Surligner les caractères invisibles",
+	"settings.live.decorations.desc": "Afficher les NBSP et traits d’union conditionnels dans l’éditeur, sans modifier le texte.",
 	"settings.live.enable.name": "Mode live (sans césures)",
 	"settings.live.enable.desc": "Application automatique à la saisie. Ctrl+Z annule toute la ligne.",
 	"settings.live.triggers.name": "Caractères déclencheurs",

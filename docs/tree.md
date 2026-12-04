@@ -69,6 +69,7 @@
 │   ├── hyphenator.ts — создание Hypher с русскими паттернами
 │   ├── i18n — локализация
 │   │   └── index.ts — бандлы локалей (компилируются в main.js), detect/resolve/setLocale, t()
+│   ├── live — CM6-декорации: невидимые символы (invisible.ts, invisible-extension.ts)
 │   ├── live-protect.ts — computeProtectedLines для live-режима
 │   ├── patterns — паттерны переносов
 │   │   ├── index.ts — экспорт RUSSIAN_PATTERNS
@@ -133,6 +134,7 @@
 │   │   ├── apply_typography.test.ts — applyTypography/removeAllTypography с моками UI
 │   │   └── headings.test.ts — заголовки во всех режимах применения
 │   ├── integration.test.ts — связка protect + pipeline + format
+│   ├── live-invisible.test.ts — поиск невидимых символов для подсветки
 │   ├── live-mode.test.ts — обработка одной строки в live-режиме
 │   ├── live-protect.test.ts — computeProtectedLines: fence, math, frontmatter
 │   ├── _mocks — моки внешних API
@@ -200,7 +202,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-27 directories, 206 files
+28 directories, 210 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

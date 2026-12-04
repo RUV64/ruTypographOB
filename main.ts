@@ -37,6 +37,8 @@ import { YoReportModal } from './src/yo-report-modal';
 import { SettingsJsonModal } from './src/modals/settings-json';
 import { exportSettings } from './src/settings-transfer';
 import { effectiveYoDictionary, collectYoChanges } from './src/transforms/yo';
+import { Compartment, type Extension } from '@codemirror/state';
+import { invisibleCharsExtension } from './src/live/invisible-extension';
 import { errorMessage } from './src/utils/errors';
 import { resolveLocale, setLocale, t } from './src/i18n';
 
@@ -92,6 +94,8 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	private yoReloadSeq = 0;
 	/** Вкладка настроек (для обновления после импорта). */
 	private settingTab: RushyfenSettingTab | null = null;
+	/** Compartment для динамического включения подсветки невидимых символов (§5). */
+	private liveDecorations = new Compartment();
 	/** Флаг рекурсии — наш replaceRange снова вызывает editor-change. */
 	private liveApplying = false;
 	/** Элемент статус-бара (live ON/OFF). */
@@ -183,6 +187,9 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		this.registerEvent(this.app.workspace.on('editor-change', (editor: Editor) => {
 			this.onEditorChange(editor);
 		}));
+
+		// ─── 5b. Подсветка невидимых символов (CM6, §5) ─────────────────
+		this.registerEditorExtension(this.liveDecorations.of(this.liveDecorationsExtension()));
 
 		// ─── 6. Paste-обработка ─────────────────────────────────────────
 		// capture=true — перехватываем до Obsidian. registerDomEvent
@@ -372,6 +379,19 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 				this.updateStatusBar();
 			});
 		}).open();
+	}
+
+	private liveDecorationsExtension(): Extension {
+		return this.settings.enableLiveDecorations ? invisibleCharsExtension : [];
+	}
+
+	/** Пересобирает CM6-расширение подсветки во всех открытых редакторах (§5). */
+	applyLiveDecorations(): void {
+		const extension = this.liveDecorationsExtension();
+		this.app.workspace.iterateAllLeaves((leaf) => {
+			const cm = (leaf.view as { editor?: { cm?: { dispatch?: (spec: unknown) => void } } })?.editor?.cm;
+			cm?.dispatch?.({ effects: this.liveDecorations.reconfigure(extension) });
+		});
 	}
 
 	// ─── Live-режим ─────────────────────────────────────────────────────
