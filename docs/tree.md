@@ -50,6 +50,7 @@
 │   ├── fuzz-protect.ts — fuzz-тесты roundtrip protect()
 │   ├── generate-patterns.mjs — генерация patterns/ru.json из TeX
 │   ├── generate-yo-bundle.mjs — генерация частотного ядра src/generated/yo-compact.ts
+│   ├── i18n-report.mjs — отчёт по локалям (паритет ключей)
 │   └── validate-submission.mjs — проверка готовности заявки в Community Plugins
 ├── src — исходный код плагина
 │   ├── changelog.ts — заметки о выпусках для окна «Что нового»
