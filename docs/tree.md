@@ -23,6 +23,7 @@
 │   └── yo-small.json — компактный пример словаря ёфикатора
 ├── esbuild.config.mjs — сборка бандла, копирование статики и zip-релиза (fflate)
 ├── future-plans.md — планы развития, техдолг и открытые вопросы
+├── next_plans_after_3.0.md — что осталось после 3.0 (задачи и техдолг)
 ├── LICENSE — MIT-лицензия проекта
 ├── locales — исходники переводов интерфейса (плоские JSON-ключи; компилируются в main.js)
 │   ├── be.json — белорусский
@@ -211,7 +212,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-28 directories, 223 files
+28 directories, 224 files
 ```
 
 ## Служебные файлы (не показаны в дереве)
