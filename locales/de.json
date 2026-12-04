@@ -1,4 +1,5 @@
 {
+	"commands.yoficatorReport": "Jofikation prüfen (Bericht)",
 	"commands.whatsNew": "Neuigkeiten anzeigen",
 	"commands.typographFolder": "Ordner typografieren…",
 	"commands.rollbackBatch": "Откатить последнюю обработку папки",
@@ -279,6 +280,10 @@
 	"whatsNew.intro": "Das Plugin wurde aktualisiert. Das Wichtigste:",
 	"whatsNew.changelog": "Vollständiges Änderungsprotokoll",
 	"whatsNew.ok": "Verstanden",
+	"yoReport.title": "Der Jofikator würde {count} Wörter ändern",
+	"yoReport.empty": "Für den Jofikator gibt es hier nichts zu ändern.",
+	"yoReport.more": "…und {n} weitere Wörter",
+	"yoReport.close": "Schließen",
 	"welcome.title": "Willkommen bei ruTypographOB",
 	"welcome.intro": "Das Plugin wendet automatisch Typografie auf russischen Text an: Anführungszeichen, geschützte Leerzeichen, weiche Trennzeichen, Gedankenstriche, Zahlen, Währung und mehr.",
 	"welcome.quickStartTitle": "Schnellstart",

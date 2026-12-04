@@ -1,4 +1,5 @@
 {
+	"commands.yoficatorReport": "Check yofication (report)",
 	"commands.whatsNew": "Show what's new",
 	"commands.typographFolder": "Typograph folder…",
 	"commands.rollbackBatch": "Roll back last folder run",
@@ -279,6 +280,10 @@
 	"whatsNew.intro": "The plugin has been updated. Here are the highlights:",
 	"whatsNew.changelog": "Full changelog",
 	"whatsNew.ok": "Got it",
+	"yoReport.title": "Yoficator would change {count} words",
+	"yoReport.empty": "Nothing for the yoficator to change here.",
+	"yoReport.more": "…and {n} more words",
+	"yoReport.close": "Close",
 	"welcome.title": "Welcome to ruTypographOB",
 	"welcome.intro": "The plugin automatically applies typography to Russian text: quotes, non-breaking spaces, soft hyphens, dashes, numbers, currency and more.",
 	"welcome.quickStartTitle": "Quick start",

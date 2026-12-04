@@ -33,6 +33,8 @@ import { processTypographText } from './src/core/processor';
 import { computeProtectedLines } from './src/live-protect';
 import { WelcomeModal } from './src/welcome-modal';
 import { WhatsNewModal } from './src/whats-new-modal';
+import { YoReportModal } from './src/yo-report-modal';
+import { effectiveYoDictionary, collectYoChanges } from './src/transforms/yo';
 import { errorMessage } from './src/utils/errors';
 import { resolveLocale, setLocale, t } from './src/i18n';
 
@@ -148,6 +150,11 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			id: 'show-whats-new',
 			name: t('commands.whatsNew'),
 			callback: () => this.openWhatsNew()
+		});
+		this.addCommand({
+			id: 'yoficator-report',
+			name: t('commands.yoficatorReport'),
+			editorCallback: (editor) => this.showYoReport(editor)
 		});
 
 		// ─── 4. Статус-бар ──────────────────────────────────────────────
@@ -320,6 +327,20 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 				void this.saveSettings();
 			}
 		}).open();
+	}
+
+	/**
+	 * Отчёт «что изменит ёфикатор» для выделения или всей заметки (§4).
+	 * Текст не изменяется — только диагностика.
+	 */
+	showYoReport(editor: Editor): void {
+		const text = editor.getSelection() || editor.getValue();
+		const dict = effectiveYoDictionary({
+			settings: this.settings,
+			hypher: this.hypher,
+			yoDictionary: this.yoDictionary
+		});
+		new YoReportModal(this.app, collectYoChanges(text, dict)).open();
 	}
 
 	// ─── Live-режим ─────────────────────────────────────────────────────

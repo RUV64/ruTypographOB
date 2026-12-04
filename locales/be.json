@@ -1,4 +1,5 @@
 {
+	"commands.yoficatorReport": "Праверыць ёфікацыю (справаздача)",
 	"commands.whatsNew": "Паказаць, што новага",
 	"commands.typographFolder": "Тыпаграфіка папкі…",
 	"commands.rollbackBatch": "Откатить последнюю обработку папки",
@@ -279,6 +280,10 @@
 	"whatsNew.intro": "Плагін абноўлены. Каротка пра галоўнае:",
 	"whatsNew.changelog": "Поўны спіс змен",
 	"whatsNew.ok": "Зразумела",
+	"yoReport.title": "Ёфікатар зменіць слоў: {count}",
+	"yoReport.empty": "Ёфікатару няма чаго змяняць у гэтым тэксце.",
+	"yoReport.more": "…і яшчэ {n} слоў",
+	"yoReport.close": "Закрыць",
 	"welcome.title": "Сардэчна запрашаем у ruTypographOB",
 	"welcome.intro": "Плагін аўтаматычна расстаўляе тыпаграфіку ў рускім тэксце: лапкі, неразрыўныя прабелы, мяккія пераносы, працяжнікі, лікі, валюту і шмат іншага.",
 	"welcome.quickStartTitle": "Хуткі старт",

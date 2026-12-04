@@ -106,6 +106,7 @@
 │   │       └── LICENSE — MIT
 │   ├── visible.ts — отображение невидимых символов (NBSP/SHY → ␣/¬)
 │   ├── welcome-modal.ts — приветственная модалка первого запуска
+│   ├── yo-report-modal.ts — отчёт «что изменит ёфикатор»
 │   ├── whats-new-modal.ts — окно «Что нового» после обновления версии
 │   ├── yo-builtin.ts — разбор и ленивое кэширование встроенного словаря ёфикатора
 │   └── yo-download.ts — загрузка словаря из сети по кнопке в настройках
@@ -187,12 +188,13 @@
 │   ├── wave2.test.ts — правила Wave 2 (римские цифры и др.)
 │   ├── welcome-modal.test.ts — welcome-модалка и флаг welcomeShown
 │   ├── yo-builtin.test.ts — встроенный компактный словарь совпадает с data/yo.json
+│   ├── yo-report.test.ts — сбор пар для отчёта ёфикатора
 │   └── yo-download.test.ts — загрузка словаря из сети: успех, ошибки, валидация
 ├── tsconfig.json — конфигурация TypeScript
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-27 directories, 197 files
+27 directories, 199 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

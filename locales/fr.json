@@ -1,4 +1,5 @@
 {
+	"commands.yoficatorReport": "Vérifier la yofication (rapport)",
 	"commands.whatsNew": "Afficher les nouveautés",
 	"commands.typographFolder": "Typographier le dossier…",
 	"commands.rollbackBatch": "Откатить последнюю обработку папки",
@@ -279,6 +280,10 @@
 	"whatsNew.intro": "Le plugin a été mis à jour. L’essentiel :",
 	"whatsNew.changelog": "Journal des modifications complet",
 	"whatsNew.ok": "Compris",
+	"yoReport.title": "Le yoficateur modifierait {count} mots",
+	"yoReport.empty": "Rien à modifier ici pour le yoficateur.",
+	"yoReport.more": "…et {n} mots de plus",
+	"yoReport.close": "Fermer",
 	"welcome.title": "Bienvenue dans ruTypographOB",
 	"welcome.intro": "Le plugin applique automatiquement la typographie au texte russe : guillemets, espaces insécables, traits d'union conditionnels, tirets, nombres, devises et plus encore.",
 	"welcome.quickStartTitle": "Démarrage rapide",

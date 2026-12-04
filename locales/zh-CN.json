@@ -1,4 +1,5 @@
 {
+	"commands.yoficatorReport": "检查 ё 化（报告）",
 	"commands.whatsNew": "查看新功能",
 	"commands.typographFolder": "对文件夹排版…",
 	"commands.rollbackBatch": "Откатить последнюю обработку папки",
@@ -279,6 +280,10 @@
 	"whatsNew.intro": "插件已更新。要点如下：",
 	"whatsNew.changelog": "完整更新日志",
 	"whatsNew.ok": "知道了",
+	"yoReport.title": "ё 化将更改 {count} 个词",
+	"yoReport.empty": "此文本无需 ё 化。",
+	"yoReport.more": "…还有 {n} 个词",
+	"yoReport.close": "关闭",
 	"welcome.title": "欢迎使用 ruTypographOB",
 	"welcome.intro": "插件会自动为俄语文本应用排版：引号、不换行空格、软连字符、破折号、数字、货币等。",
 	"welcome.quickStartTitle": "快速开始",

@@ -166,6 +166,35 @@ function buildEffectiveDict(ctx: TransformContext): YoDictionary {
 	return dict;
 }
 
+/**
+ * Эффективный словарь ёфикатора (yo.json + «свои ё-слова») для отчётов/диагностики.
+ */
+export function effectiveYoDictionary(ctx: TransformContext): YoDictionary {
+	return buildEffectiveDict(ctx);
+}
+
+/**
+ * Собирает пары «было → станет» для отчёта (без изменения текста).
+ * Сканирует слова; фразовые ключи в отчёт не попадают.
+ */
+export function collectYoChanges(text: string, dict: YoDictionary): Array<{ from: string; to: string }> {
+	const out: Array<{ from: string; to: string }> = [];
+	const seen = new Set<string>();
+	const re = /[\p{L}\p{M}\p{N}]+/gu;
+	let match: RegExpExecArray | null;
+
+	while ((match = re.exec(text)) !== null) {
+		const word = match[0];
+		const key = word.toLowerCase().replace(/ё/g, 'е');
+		const yo = dict.get(key);
+		if (!yo || seen.has(word)) continue;
+		seen.add(word);
+		const capitalized = word[0] === word[0].toUpperCase() && word[0] !== word[0].toLowerCase();
+		out.push({ from: word, to: capitalized ? yo.charAt(0).toUpperCase() + yo.slice(1) : yo });
+	}
+	return out;
+}
+
 function getDictIndex(ctx: TransformContext): DictIndex {
 	// Ключ кэша обязан учитывать ВСЕ входы buildEffectiveDict: и старое поле
 	// customReplacements, и новую секцию yoWordsText. Иначе правка «Своих

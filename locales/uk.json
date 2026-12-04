@@ -1,4 +1,5 @@
 {
+	"commands.yoficatorReport": "Перевірити їфікацію (звіт)",
 	"commands.whatsNew": "Показати, що нового",
 	"commands.typographFolder": "Типографіка папки…",
 	"commands.rollbackBatch": "Откатить последнюю обработку папки",
@@ -279,6 +280,10 @@
 	"whatsNew.intro": "Плагін оновлено. Коротко про головне:",
 	"whatsNew.changelog": "Повний список змін",
 	"whatsNew.ok": "Зрозуміло",
+	"yoReport.title": "Їфікатор змінить слів: {count}",
+	"yoReport.empty": "Їфікатору нічого змінювати в цьому тексті.",
+	"yoReport.more": "…і ще {n} слів",
+	"yoReport.close": "Закрити",
 	"welcome.title": "Ласкаво просимо до ruTypographOB",
 	"welcome.intro": "Плагін автоматично застосовує типографіку до українського тексту: лапки, нерозривні пробіли, м'які переноси, тире, числа, валюту та інше.",
 	"welcome.quickStartTitle": "Швидкий старт",
