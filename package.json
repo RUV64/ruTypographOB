@@ -28,7 +28,8 @@
     "i18n:report": "node scripts/i18n-report.mjs",
     "i18n:template": "node scripts/i18n-template.mjs",
     "build:core": "node scripts/build-core.mjs",
-    "core:cli": "tsx scripts/typograph-cli.ts"
+    "core:cli": "tsx scripts/typograph-cli.ts",
+    "release:notes": "node scripts/release-notes.mjs"
   },
   "keywords": [],
   "author": "Yuri Rodionov",
