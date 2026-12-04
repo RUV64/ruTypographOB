@@ -58,3 +58,16 @@ export function mergeYoWords(current: string, incoming: string): { text: string;
 
 	return { text: lines.join('\n'), added };
 }
+
+/** Строки «своих ё-слов» без пустых строк и комментариев. */
+export function listYoWords(text: string): string[] {
+	return (text || '')
+		.split('\n')
+		.map((line) => line.trim())
+		.filter((line) => line && !line.startsWith('#'));
+}
+
+/** Удаляет строку из списка «своих ё-слов». */
+export function removeYoWord(text: string, line: string): string {
+	return listYoWords(text).filter((item) => item !== line).join('\n');
+}

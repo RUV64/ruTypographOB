@@ -246,3 +246,31 @@
 .rutypograph-invisible-shy {
 	border-bottom: 1px dashed var(--text-faint);
 }
+
+/* ─── Менеджер «своих ё-слов» ──────────────────────────────────────── */
+.rutypograph-yo-words-list {
+	max-height: 40vh;
+	overflow: auto;
+}
+
+.rutypograph-yo-words-list li {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+}
+
+.rutypograph-yo-words-del {
+	padding: 0 6px;
+	line-height: 1.4;
+}
+
+.rutypograph-yo-words-add {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.rutypograph-yo-words-add input {
+	flex: 1;
+}

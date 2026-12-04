@@ -35,6 +35,7 @@ import { WelcomeModal } from './src/welcome-modal';
 import { WhatsNewModal } from './src/whats-new-modal';
 import { YoReportModal } from './src/yo-report-modal';
 import { SettingsJsonModal } from './src/modals/settings-json';
+import { YoWordsModal } from './src/modals/yo-words';
 import { exportSettings } from './src/settings-transfer';
 import { addYoWord, mergeYoWords } from './src/yo-words';
 import { effectiveYoDictionary, collectYoChanges } from './src/transforms/yo';
@@ -179,6 +180,11 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			id: 'import-yo-words',
 			name: t('commands.importYoWords'),
 			callback: () => { void this.importYoWordsCommand(); }
+		});
+		this.addCommand({
+			id: 'manage-yo-words',
+			name: t('commands.manageYoWords'),
+			callback: () => this.openYoWordsManager()
 		});
 		this.addCommand({
 			id: 'export-settings',
@@ -439,6 +445,18 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		await this.saveSettings();
 		new Notice(t('notices.yoWordsImported', { count: merged.added }), 5000);
 		this.settingTab?.update();
+	}
+
+	/** Открывает менеджер «своих ё-слов» (§4). */
+	openYoWordsManager(): void {
+		new YoWordsModal(
+			this.app,
+			() => this.settings.yoWordsText || '',
+			(text) => {
+				this.settings.yoWordsText = text;
+				void this.saveSettings();
+			}
+		).open();
 	}
 
 	/** Экспорт настроек в JSON (модалка с копированием). */
