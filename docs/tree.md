@@ -78,8 +78,9 @@
 │   ├── rules — реестр правил: types, registry, ui, presets, doc, help
 │   ├── preview — diff для превью (LCS, пословные сегменты)
 │   ├── batch — пакетная обработка папки: collect, run, manifest, rollback, модалки
-│   ├── modals — модальные окна (справка по параметрам)
+│   ├── modals — модальные окна (справка, импорт/экспорт настроек)
 │   ├── settings-tab.ts — вкладка настроек: группы, пресеты, выбор языка
+│   ├── settings-transfer.ts — импорт/экспорт настроек (JSON)
 │   ├── transforms — правила типографики (чистые функции)
 │   │   ├── custom.ts — пользовательские замены (regex/plain, `->` и `|`)
 │   │   ├── dashes.ts — диалоговые тире и расширенные дефисные конструкции
@@ -161,6 +162,7 @@
 │   │   └── 15-links.md — ссылки
 │   ├── real-notes.test.ts — snapshot-тесты на реальных заметках
 │   ├── settings-file.test.ts — сериализация настроек и дефолтов
+│   ├── settings-transfer.test.ts — импорт/экспорт настроек
 │   ├── structural.test.ts — структурные правила и их интеграция с процессором
 │   ├── __snapshots__ — эталонные снапшоты
 │   │   ├── real-notes.test.ts.snap — снапшоты real-notes
@@ -194,7 +196,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-27 directories, 199 files
+27 directories, 202 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

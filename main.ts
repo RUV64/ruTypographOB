@@ -34,6 +34,8 @@ import { computeProtectedLines } from './src/live-protect';
 import { WelcomeModal } from './src/welcome-modal';
 import { WhatsNewModal } from './src/whats-new-modal';
 import { YoReportModal } from './src/yo-report-modal';
+import { SettingsJsonModal } from './src/modals/settings-json';
+import { exportSettings } from './src/settings-transfer';
 import { effectiveYoDictionary, collectYoChanges } from './src/transforms/yo';
 import { errorMessage } from './src/utils/errors';
 import { resolveLocale, setLocale, t } from './src/i18n';
@@ -88,6 +90,8 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	private introTimer: number | null = null;
 	/** Токен поколения перезагрузки словаря (защита от гонки). */
 	private yoReloadSeq = 0;
+	/** Вкладка настроек (для обновления после импорта). */
+	private settingTab: RushyfenSettingTab | null = null;
 	/** Флаг рекурсии — наш replaceRange снова вызывает editor-change. */
 	private liveApplying = false;
 	/** Элемент статус-бара (live ON/OFF). */
@@ -156,6 +160,16 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			name: t('commands.yoficatorReport'),
 			editorCallback: (editor) => this.showYoReport(editor)
 		});
+		this.addCommand({
+			id: 'export-settings',
+			name: t('commands.exportSettings'),
+			callback: () => this.exportSettingsCommand()
+		});
+		this.addCommand({
+			id: 'import-settings',
+			name: t('commands.importSettings'),
+			callback: () => this.importSettingsCommand()
+		});
 
 		// ─── 4. Статус-бар ──────────────────────────────────────────────
 		this.statusBarEl = this.addStatusBarItem();
@@ -191,7 +205,8 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		this.registerEvent(this.app.vault.on('delete', onDictChanged));
 
 		// ─── 8. Вкладка настроек ────────────────────────────────────────
-		this.addSettingTab(new RushyfenSettingTab(this.app, this));
+		this.settingTab = new RushyfenSettingTab(this.app, this);
+		this.addSettingTab(this.settingTab);
 
 		// ─── 9. Welcome / «Что нового» ──────────────────────────────────
 		// Первый запуск — приветствие. После обновления — окно «Что нового»
@@ -341,6 +356,22 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			yoDictionary: this.yoDictionary
 		});
 		new YoReportModal(this.app, collectYoChanges(text, dict)).open();
+	}
+
+	/** Экспорт настроек в JSON (модалка с копированием). */
+	exportSettingsCommand(): void {
+		new SettingsJsonModal(this.app, 'export', exportSettings(this.settings), null).open();
+	}
+
+	/** Импорт настроек из JSON (модалка). Применяет только известные ключи. */
+	importSettingsCommand(): void {
+		new SettingsJsonModal(this.app, 'import', exportSettings(this.settings), (values) => {
+			Object.assign(this.settings, values);
+			void this.saveSettings().then(() => {
+				this.settingTab?.update();
+				this.updateStatusBar();
+			});
+		}).open();
 	}
 
 	// ─── Live-режим ─────────────────────────────────────────────────────

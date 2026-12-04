@@ -223,3 +223,16 @@
 .rutypograph-subsetting.setting-item {
 	margin-inline-start: 1.5em;
 }
+
+/* ─── Импорт/экспорт настроек ───────────────────────────────────────── */
+.rutypograph-settings-json-area {
+	width: 100%;
+	font-family: var(--font-monospace);
+	font-size: 0.85em;
+	resize: vertical;
+}
+
+.rutypograph-settings-json-error {
+	color: var(--text-error);
+	margin: 4px 0;
+}
