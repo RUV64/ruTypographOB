@@ -33,6 +33,9 @@ env/
 # Release build output (создаётся npm run build, публикуется в GitHub Release)
 /release/
 
+# Headless-пакет @rutypograph/core (npm run build:core)
+/dist/
+
 # IDE
 .idea/
 .vscode/

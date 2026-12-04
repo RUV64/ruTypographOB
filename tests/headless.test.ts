@@ -24,17 +24,24 @@ function collectSources(dir: string, acc: string[] = []): string[] {
 }
 
 describe('headless core (Фаза 6)', () => {
-	it('src/core, src/rules и src/transforms не импортируют obsidian', () => {
+	it('src/core, src/rules и src/transforms не импортируют obsidian/CM/fflate/node', () => {
 		const files = [
 			...collectSources('src/core'),
 			...collectSources('src/rules'),
 			...collectSources('src/transforms')
 		].filter((file) => !ALLOWED.has(file));
 
-		const offenders = files.filter((file) =>
-			/from\s+['"]obsidian['"]/.test(readFileSync(file, 'utf8'))
-		);
+		const forbidden = [
+			/from\s+['"]obsidian['"]/,
+			/from\s+['"]@codemirror\//,
+			/from\s+['"]fflate['"]/,
+			/from\s+['"]node:/
+		];
+		const offenders = files.filter((file) => {
+			const source = readFileSync(file, 'utf8');
+			return forbidden.some((re) => re.test(source));
+		});
 
-		expect(offenders, `Импорт 'obsidian' найден в: ${offenders.join(', ')}`).toEqual([]);
+		expect(offenders, `Запрещённый импорт в: ${offenders.join(', ')}`).toEqual([]);
 	});
 });

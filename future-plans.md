@@ -139,7 +139,7 @@
 ## 6. Headless-ядро и интеграции
 
 - Вынести `@rutypograph/core` в npm: чистые функции без Obsidian.
-  **Статус (3.0):** готов публичный вход `src/core/index.ts` и тест; осталась упаковка пакета.
+  **Статус (3.0):** вход `src/core/index.ts`, сборка пакета `dist/core` (ESM/CJS + package.json/README) и CLI `core:cli`; headless-тест запрещает obsidian/CM/fflate/node.
 - Интеграции: Templater, QuickAdd, скрипты, CI-проверка текста.
 - CLI-обёртка для линта текста в пайплайнах.
 - Публичный events/hook API для сторонних интеграций (например, `onApply`).
