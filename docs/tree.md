@@ -56,6 +56,7 @@
 │   ├── confirm-modal.ts — модалка подтверждения деструктивных действий
 │   ├── constants.ts — NBSP, SHY и другие общие символы пайплайна
 │   ├── core — ядро обработки без UI
+│   │   ├── index.ts — публичный headless-API (задел на @rutypograph/core)
 │   │   ├── processor.ts — processTypographText: protect → normalize → pipeline → restore
 │   │   └── settings.ts — эффективные настройки по режиму и ключи пайплайна
 │   ├── defaults.ts — DEFAULT_SETTINGS: значения по умолчанию для всех настроек
@@ -198,7 +199,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-27 directories, 204 files
+27 directories, 206 files
 ```
 
 ## Служебные файлы (не показаны в дереве)
