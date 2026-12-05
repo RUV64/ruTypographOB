@@ -24,10 +24,10 @@ describe('Wave 1 — новые правила', () => {
 		});
 	});
 
-	describe('Спецсимволы (#104, #106)', () => {
+	describe('Двойной № (#104)', () => {
 		it('№№ → №', () => expect(run(T.convertSymbolsMisc, '№№ 5').text).toBe('№ 5'));
-		it('…друг → … друг', () => expect(run(T.convertSymbolsMisc, 'Подожди…друг').text).toBe('Подожди… друг'));
-		it('…, → …', () => expect(run(T.convertSymbolsMisc, 'Подожди…, друг').text).toBe('Подожди… друг'));
+		it('№ № → №', () => expect(run(T.convertSymbolsMisc, '№ № 5').text).toBe('№ 5'));
+		it('многоточие не трогает', () => expect(run(T.convertSymbolsMisc, 'Подожди…друг').count).toBe(0));
 	});
 
 	describe('BOM (#23)', () => {

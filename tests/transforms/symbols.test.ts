@@ -18,10 +18,10 @@ describe('transforms/symbols', () => {
 		expect(run(convertMathSymbols, 'a != b, c <= d, e >= f, +-g').text).toBe('a ≠ b, c ≤ d, e ≥ f, ±g');
 	});
 
-	it('копирайт, апостроф, спецсимволы, BOM', () => {
+	it('копирайт, апостроф, двойной №, BOM', () => {
 		expect(run(convertCopyright, '(c) (tm) (r)').text).toBe('© ™ ®');
 		expect(run(convertApostrophe, "О'Коннор d'Artagnan").text).toBe('О’Коннор d’Artagnan');
-		expect(run(convertSymbolsMisc, '№ № …слово …,').text).toBe('№ … слово …');
+		expect(run(convertSymbolsMisc, '№ № 5').text).toBe('№ 5');
 		expect(run(removeBOM, '\uFEFFtext').text).toBe('text');
 	});
 
@@ -30,6 +30,7 @@ describe('transforms/symbols', () => {
 		expect(run(convertRomanNumerals, 'ХХI век, но Ха-ха').text).toContain('Ха-ха');
 		expect(run(removeWordRepeats, 'и и тест тест').text).toBe('и тест');
 		expect(run(forceSpacesAfterPunct, 'а,б!в?г').text).toBe('а, б! в? г');
+		expect(run(forceSpacesAfterPunct, 'Подожди…друг').text).toBe('Подожди… друг');
 		expect(run(normalizeNbsp, 'a\u00A0b').text).toBe('a b');
 	});
 

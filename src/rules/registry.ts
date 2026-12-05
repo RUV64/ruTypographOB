@@ -137,7 +137,7 @@ export const RULES: readonly RuleDefinition[] = [
 		titleKey: `${SY}.apostrophe.name`, descriptionKey: `${SY}.apostrophe.desc`
 	},
 	{
-		id: 'symbolsMisc', name: 'Спецсимволы', transform: convertSymbolsMisc,
+		id: 'symbolsMisc', name: 'Двойной №', transform: convertSymbolsMisc,
 		group: 'symbols', risk: 'moderate', enabledKey: 'enableSymbolsMisc', defaultEnabled: true,
 		titleKey: `${SY}.symbolsMisc.name`, descriptionKey: `${SY}.symbolsMisc.desc`
 	},

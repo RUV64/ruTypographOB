@@ -68,7 +68,7 @@ exports[`rules ui > структура секций из реестра 1`] = `
     "Копирайт :: enableCopyright",
     "Дроби :: enableFractions",
     "Апостроф :: enableApostrophe",
-    "Спецсимволы :: enableSymbolsMisc",
+    "Двойной № :: enableSymbolsMisc",
     "Римские цифры :: enableRomanNumerals",
     "Повторы слов :: enableWordRepeats",
     "Пробел после знаков :: enableForceSpaces",

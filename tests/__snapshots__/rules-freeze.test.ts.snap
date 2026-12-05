@@ -214,7 +214,7 @@ exports[`freeze: PIPELINE > состав и порядок записей 1`] = 
   "Копирайт (enableCopyright)",
   "Дроби (enableFractions)",
   "Апостроф (enableApostrophe)",
-  "Спецсимволы (enableSymbolsMisc)",
+  "Двойной № (enableSymbolsMisc)",
   "Римские цифры (enableRomanNumerals)",
   "Повторы слов (enableWordRepeats)",
   "Пробелы после знаков (enableForceSpaces)",

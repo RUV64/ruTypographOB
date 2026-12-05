@@ -1,6 +1,6 @@
 /**
  * Замены символов: многоточие, пунктуация, стрелки, math, копирайт,
- * апостроф, спецсимволы, римские цифры, повторы, пробелы после знаков.
+ * апостроф, двойной «№», римские цифры, повторы, пробелы после знаков.
  *
  * ВАЖНО: convertFractions вынесен в отдельный ./fractions (полный
  * набор из 17 дробей вместо 3).
@@ -79,12 +79,10 @@ export const convertApostrophe: Transform = (text) => {
 	return { text: result, count };
 };
 
-/** Спецсимволы: №№ → №, пробел после …, …,. */
+/** Двойной знак номера: «№ №» → «№». */
 export const convertSymbolsMisc: Transform = (text) => {
 	let count = 0;
 	text = text.replace(/№\s*№/g, () => { count++; return '№'; });
-	text = text.replace(/…,/g, () => { count++; return '…'; });
-	text = text.replace(/…(?=[А-ЯЁа-яё])/g, () => { count++; return '… '; });
 	return { text, count };
 };
 
