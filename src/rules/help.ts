@@ -171,7 +171,6 @@ const SETTING_HELP_RU: HelpMap = {
 	'setting.advanced.customProfiles': 'Пользовательские профили в JSON: имя → переопределения настроек. frontmatter ссылается на них как rutypograph: имя.',
 	'setting.advanced.folderProfiles': 'Профили по папкам в JSON: путь папки → имя профиля. Применяется, если у заметки нет профиля в frontmatter.',
 	'setting.advanced.nbHyphenList': 'По одному слову в строке. Дефисы в этих словах станут неразрывными (U+2011).',
-	'setting.structure.master': 'Общий выключатель структурных правил ниже. Пока он выключен — ни одно из них не выполняется.'
 };
 
 const SETTING_HELP_EN: HelpMap = {
@@ -192,7 +191,6 @@ const SETTING_HELP_EN: HelpMap = {
 	'setting.advanced.customProfiles': 'Custom profiles as JSON: name → setting overrides. frontmatter references them as rutypograph: name.',
 	'setting.advanced.folderProfiles': 'Folder profiles as JSON: folder path → profile name. Used when a note has no frontmatter profile.',
 	'setting.advanced.nbHyphenList': 'One word per line. Their hyphens become non-breaking (U+2011).',
-	'setting.structure.master': 'Master switch for the structural rules below. While off, none of them run.'
 };
 
 const MDN_RU = 'https://developer.mozilla.org/ru/docs/Web/JavaScript/Guide/Regular_expressions';

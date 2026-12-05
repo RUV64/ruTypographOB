@@ -133,8 +133,7 @@ export interface RushyfenSettings {
 	lastSeenVersion: string;
 
 	// ─── Структурные правила (релиз 3.0) ────────────────────────────────
-	/** Общий выключатель структурных правил. */
-	enableStructuralRules: boolean;	enableStructTrailingSpaces: boolean;
+	enableStructTrailingSpaces: boolean;
 	enableStructBlankLines: boolean;
 	enableStructFinalNewline: boolean;
 	enableStructHeadingPunctuation: boolean;
@@ -284,7 +283,6 @@ export type TransformToggleKey =
 	| 'enableMinusSign' | 'enableNonBreakingHyphen'
 	| 'enableHyphenU2010' | 'enableFigureDash'
 	// Структурные правила (релиз 3.0, отдельный проход)
-	| 'enableStructuralRules'
 	| 'enableStructTrailingSpaces' | 'enableStructBlankLines'
 	| 'enableStructFinalNewline' | 'enableStructHeadingPunctuation'
 	| 'enableStructBulletMarkers' | 'enableStructEmptyListMarkers'

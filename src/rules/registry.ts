@@ -367,7 +367,8 @@ export const RULES: readonly RuleDefinition[] = [
 	// ─── Пробелы ───────────────────────────────────────────────────
 	{
 		id: 'spaceCleanup', name: 'Лишние пробелы', transform: cleanupSpaces,
-		group: 'spacesAndJoins', risk: 'safe', enabledKey: 'enableSpaceCleanup', defaultEnabled: true,
+		group: 'spacesAndJoins', uiSection: 'spacesAndLines', uiOrder: 400,
+		risk: 'safe', enabledKey: 'enableSpaceCleanup', defaultEnabled: true,
 		titleKey: `${SP}.spaceCleanup.name`, descriptionKey: `${SP}.spaceCleanup.desc`
 	},
 
@@ -398,75 +399,92 @@ export const RULES: readonly RuleDefinition[] = [
 const ST = 'settings.structure';
 
 /**
- * Структурные правила (релиз 3.0): отдельный проход после типографики,
- * под общим выключателем `enableStructuralRules`. В PIPELINE не входят —
- * их запускает процессор (см. src/core/processor.ts).
+ * Структурные правила (релиз 3.0): отдельный проход после типографики.
+ * В PIPELINE не входят — их запускает процессор (см. src/core/processor.ts).
+ * Каждое правило включается своим тумблером; в UI распределены по секциям
+ * (`uiSection`) и подгруппам (`subgroup`).
  */
 export const STRUCTURAL_RULES: readonly RuleDefinition[] = [
+	// ─── Секция «Склейки» ───────────────────────────────────────────
+	{
+		id: 'structHyphenatedLineBreaks', name: 'Склейка переносов', kind: 'structural',
+		transform: structuralHyphenatedLineBreaks,
+		group: 'structure', uiSection: 'spacesAndJoins', uiOrder: 500,
+		risk: 'moderate', enabledKey: 'enableStructHyphenatedLineBreaks', defaultEnabled: false,
+		titleKey: `${ST}.hyphenatedLineBreaks.name`, descriptionKey: `${ST}.hyphenatedLineBreaks.desc`
+	},
+
+	// ─── Секция «Пробелы и строки» ──────────────────────────────────
 	{
 		id: 'structTrailingSpaces', name: 'Хвостовые пробелы', kind: 'structural',
-		transform: structuralTrailingSpaces, subgroup: `${ST}.group.whitespace`,
-		group: 'structure', risk: 'safe', enabledKey: 'enableStructTrailingSpaces', defaultEnabled: true,
+		transform: structuralTrailingSpaces,
+		group: 'structure', uiSection: 'spacesAndLines', uiOrder: 500,
+		risk: 'safe', enabledKey: 'enableStructTrailingSpaces', defaultEnabled: false,
 		titleKey: `${ST}.trailingSpaces.name`, descriptionKey: `${ST}.trailingSpaces.desc`
 	},
 	{
 		id: 'structBlankLines', name: 'Пустые строки', kind: 'structural',
-		transform: structuralBlankLines, subgroup: `${ST}.group.whitespace`,
-		group: 'structure', risk: 'moderate', enabledKey: 'enableStructBlankLines', defaultEnabled: true,
+		transform: structuralBlankLines,
+		group: 'structure', uiSection: 'spacesAndLines', uiOrder: 510,
+		risk: 'moderate', enabledKey: 'enableStructBlankLines', defaultEnabled: false,
 		titleKey: `${ST}.blankLines.name`, descriptionKey: `${ST}.blankLines.desc`
 	},
 	{
 		id: 'structFinalNewline', name: 'Перевод строки в конце', kind: 'structural',
-		transform: structuralFinalNewline, subgroup: `${ST}.group.newlines`,
-		group: 'structure', risk: 'safe', enabledKey: 'enableStructFinalNewline', defaultEnabled: true,
+		transform: structuralFinalNewline,
+		group: 'structure', uiSection: 'spacesAndLines', uiOrder: 520,
+		risk: 'safe', enabledKey: 'enableStructFinalNewline', defaultEnabled: false,
 		titleKey: `${ST}.finalNewline.name`, descriptionKey: `${ST}.finalNewline.desc`
 	},
 	{
+		id: 'structBlockquoteStyle', name: 'Пробел в цитате', kind: 'structural',
+		transform: structuralBlockquoteStyle,
+		group: 'structure', uiSection: 'spacesAndLines', uiOrder: 530,
+		risk: 'safe', enabledKey: 'enableStructBlockquoteStyle', defaultEnabled: false,
+		titleKey: `${ST}.blockquoteStyle.name`, descriptionKey: `${ST}.blockquoteStyle.desc`
+	},
+	{
+		id: 'structLinkSpacing', name: 'Пробелы в ссылках', kind: 'structural',
+		transform: structuralLinkSpacing,
+		group: 'structure', uiSection: 'spacesAndLines', uiOrder: 540,
+		risk: 'safe', enabledKey: 'enableStructLinkSpacing', defaultEnabled: false,
+		titleKey: `${ST}.linkSpacing.name`, descriptionKey: `${ST}.linkSpacing.desc`
+	},
+
+	// ─── Секция «Структура»: Заголовки / Списки / Сноски ────────────
+	{
 		id: 'structHeadingPunctuation', name: 'Пунктуация в заголовке', kind: 'structural',
 		transform: structuralHeadingPunctuation, subgroup: `${ST}.group.headings`,
-		group: 'structure', risk: 'safe', enabledKey: 'enableStructHeadingPunctuation', defaultEnabled: true,
+		group: 'structure', uiSection: 'structure', uiOrder: 500,
+		risk: 'safe', enabledKey: 'enableStructHeadingPunctuation', defaultEnabled: false,
 		titleKey: `${ST}.headingPunctuation.name`, descriptionKey: `${ST}.headingPunctuation.desc`
 	},
 	{
 		id: 'structBulletMarkers', name: 'Маркеры списка', kind: 'structural',
 		transform: structuralBulletMarkers, subgroup: `${ST}.group.lists`,
-		group: 'structure', risk: 'safe', enabledKey: 'enableStructBulletMarkers', defaultEnabled: true,
+		group: 'structure', uiSection: 'structure', uiOrder: 510,
+		risk: 'safe', enabledKey: 'enableStructBulletMarkers', defaultEnabled: false,
 		titleKey: `${ST}.bulletMarkers.name`, descriptionKey: `${ST}.bulletMarkers.desc`
 	},
 	{
 		id: 'structEmptyListMarkers', name: 'Пустые маркеры списка', kind: 'structural',
 		transform: structuralEmptyListMarkers, subgroup: `${ST}.group.lists`,
-		group: 'structure', risk: 'moderate', enabledKey: 'enableStructEmptyListMarkers', defaultEnabled: true,
+		group: 'structure', uiSection: 'structure', uiOrder: 511,
+		risk: 'moderate', enabledKey: 'enableStructEmptyListMarkers', defaultEnabled: false,
 		titleKey: `${ST}.emptyListMarkers.name`, descriptionKey: `${ST}.emptyListMarkers.desc`
 	},
 	{
 		id: 'structUnorderedStyle', name: 'Единый маркер списка', kind: 'structural',
 		transform: structuralUnorderedStyle, subgroup: `${ST}.group.lists`,
-		group: 'structure', risk: 'moderate', enabledKey: 'enableStructUnorderedStyle', defaultEnabled: true,
+		group: 'structure', uiSection: 'structure', uiOrder: 512,
+		risk: 'moderate', enabledKey: 'enableStructUnorderedStyle', defaultEnabled: false,
 		titleKey: `${ST}.unorderedStyle.name`, descriptionKey: `${ST}.unorderedStyle.desc`
 	},
 	{
 		id: 'structFootnotePunctuation', name: 'Сноска после пунктуации', kind: 'structural',
 		transform: structuralFootnotePunctuation, subgroup: `${ST}.group.footnotes`,
-		group: 'structure', risk: 'safe', enabledKey: 'enableStructFootnotePunctuation', defaultEnabled: true,
+		group: 'structure', uiSection: 'structure', uiOrder: 520,
+		risk: 'safe', enabledKey: 'enableStructFootnotePunctuation', defaultEnabled: false,
 		titleKey: `${ST}.footnotePunctuation.name`, descriptionKey: `${ST}.footnotePunctuation.desc`
-	},
-	{
-		id: 'structLinkSpacing', name: 'Пробелы в ссылках', kind: 'structural',
-		transform: structuralLinkSpacing, subgroup: `${ST}.group.links`,
-		group: 'structure', risk: 'safe', enabledKey: 'enableStructLinkSpacing', defaultEnabled: true,
-		titleKey: `${ST}.linkSpacing.name`, descriptionKey: `${ST}.linkSpacing.desc`
-	},
-	{
-		id: 'structHyphenatedLineBreaks', name: 'Склейка переносов', kind: 'structural',
-		transform: structuralHyphenatedLineBreaks, subgroup: `${ST}.group.linebreaks`,
-		group: 'structure', risk: 'moderate', enabledKey: 'enableStructHyphenatedLineBreaks', defaultEnabled: true,
-		titleKey: `${ST}.hyphenatedLineBreaks.name`, descriptionKey: `${ST}.hyphenatedLineBreaks.desc`
-	},
-	{
-		id: 'structBlockquoteStyle', name: 'Пробел в цитате', kind: 'structural',
-		transform: structuralBlockquoteStyle, subgroup: `${ST}.group.quotes`,
-		group: 'structure', risk: 'safe', enabledKey: 'enableStructBlockquoteStyle', defaultEnabled: true,
-		titleKey: `${ST}.blockquoteStyle.name`, descriptionKey: `${ST}.blockquoteStyle.desc`
 	}
 ];

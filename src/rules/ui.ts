@@ -1,16 +1,13 @@
 /**
- * Генерация настроек из реестра правил (RFC 0001, Фаза 2).
+ * Генерация настроек из реестра правил (RFC 0001).
  *
- * Из реестра строятся группы и тумблеры; особые строки с побочными
- * эффектами (yo-словарь, live, paste) и не-правила остаются в settings-tab.
- *
- * Порядок внутри группы задаётся `uiOrder` (если задан) или порядком
- * в реестре. Порядок групп — RULE_GROUP_ORDER (совпадает с прежним UI).
+ * Секции настроек смешивают инлайновые (`RULES`) и структурные (`STRUCTURAL_RULES`)
+ * правила: секция каждого правила — `uiSection` (или `group` для инлайновых).
+ * Подзаголовки (`subgroup`) применяются внутри секции (например, «Структура»).
  */
-import type { SettingDefinition } from 'obsidian';
-import type { RushyfenSettings } from '../types';
+import type { Setting, SettingDefinition } from 'obsidian';
 import { t } from '../i18n';
-import { RULES } from './registry';
+import { RULES, STRUCTURAL_RULES } from './registry';
 import type { RuleDefinition, RuleGroup } from './types';
 
 /**
@@ -19,87 +16,105 @@ import type { RuleDefinition, RuleGroup } from './types';
  */
 export type RuleSettingDefinition = SettingDefinition & { helpId?: string };
 
-/** Порядок групп в UI (совпадает с императивным display() до Фазы 2). */
-export const RULE_GROUP_ORDER: readonly RuleGroup[] = [
-	'hyphens', 'spacesAndJoins', 'symbols', 'numbers', 'quotesAndDashes'
+/** Порядок секций настроек (совпадает с целевым UI). */
+export const SETTINGS_SECTION_ORDER: readonly string[] = [
+	'hyphens', 'spacesAndJoins', 'symbols', 'numbers', 'quotesAndDashes',
+	'spacesAndLines', 'structure'
 ];
 
-/** Ключ заголовка группы в локалях. */
-export const RULE_GROUP_HEADING_KEY: Record<RuleGroup, string> = {
-	service: 'settings.groups.service',
+/** Ключ заголовка секции в локалях. */
+export const SECTION_HEADING_KEY: Record<string, string> = {
 	hyphens: 'settings.groups.hyphens',
 	spacesAndJoins: 'settings.groups.spacesAndJoins',
 	symbols: 'settings.groups.symbols',
 	numbers: 'settings.groups.numbers',
 	quotesAndDashes: 'settings.groups.quotesAndDashes',
-	yo: 'settings.groups.yo',
-	advanced: 'settings.groups.advanced',
+	spacesAndLines: 'settings.groups.spacesAndLines',
 	structure: 'settings.groups.structure'
 };
 
-/**
- * Правила группы в виде декларативных настроек.
- *
- * Пропускаем служебные (`service`) и группу `yo`: у ёфикатора особые строки
- * с побочными эффектами (загрузка словаря, статус) — они рендерятся вручную.
- */
-export function rulesForGroup(group: RuleGroup): RuleDefinition[] {
-	return RULES
+/** Секция правила: явная (`uiSection`) или его группа (для инлайновых). */
+function sectionOf(rule: RuleDefinition): string {
+	return rule.uiSection ?? rule.group;
+}
+
+/** Правила секции (инлайновые + структурные) в порядке отображения. */
+export function rulesForSection(section: string): RuleDefinition[] {
+	return [...RULES, ...STRUCTURAL_RULES]
 		.map((rule, index) => ({ rule, index }))
-		.filter(({ rule }) => rule.group === group)
+		.filter(({ rule }) => sectionOf(rule) === section)
 		.sort((a, b) => (a.rule.uiOrder ?? a.index) - (b.rule.uiOrder ?? b.index))
 		.map(({ rule }) => rule);
 }
 
-export function ruleItemsForGroup(group: RuleGroup, _settings: RushyfenSettings): RuleSettingDefinition[] {
-	if (group === 'service' || group === 'yo') return [];
-
-	const indexed = rulesForGroup(group).map((rule, index) => ({ rule, index }));
-
-	const visible = indexed.filter(({ rule }) => Boolean(rule.toggleKey ?? rule.enabledKey));
-
-	// Сначала все тумблеры группы (в порядке uiOrder), затем параметры правил —
-	// так сохраняется привычный порядок (слайдер идёт после тумблеров группы).
-	const toggles: RuleSettingDefinition[] = visible.map(({ rule }) => {
-		const key = (rule.toggleKey ?? rule.enabledKey) as string;
-		return {
-			name: t(rule.titleKey ?? rule.name),
-			desc: rule.descriptionKey ? t(rule.descriptionKey) : undefined,
-			control: { type: 'toggle' as const, key },
-			helpId: rule.id
-		};
-	});
-
-	const options: RuleSettingDefinition[] = [];
-	for (const { rule } of visible) {
-		for (const option of rule.options ?? []) {
-			if (option.control.type === 'slider') {
-				options.push({
-					name: t(option.nameKey),
-					desc: t(option.descriptionKey),
-					control: {
-						type: 'slider',
-						key: option.key as string,
-						min: option.control.min,
-						max: option.control.max,
-						step: option.control.step
-					},
-					helpId: rule.id
-				});
-			} else if (option.control.type === 'dropdown') {
-				// Значения опций в реестре — ключи локализации; переводим здесь.
-				const labels = Object.fromEntries(
-					Object.entries(option.control.options).map(([value, labelKey]) => [value, t(labelKey)])
-				);
-				options.push({
-					name: t(option.nameKey),
-					desc: t(option.descriptionKey),
-					control: { type: 'dropdown', key: option.key as string, options: labels },
-					helpId: rule.id
-				});
-			}
+/** Параметры правила (слайдер/дропдаун) в виде декларативных настроек. */
+function optionItems(rule: RuleDefinition): RuleSettingDefinition[] {
+	const items: RuleSettingDefinition[] = [];
+	for (const option of rule.options ?? []) {
+		if (option.control.type === 'slider') {
+			items.push({
+				name: t(option.nameKey),
+				desc: t(option.descriptionKey),
+				control: {
+					type: 'slider',
+					key: option.key as string,
+					min: option.control.min,
+					max: option.control.max,
+					step: option.control.step
+				},
+				helpId: rule.id
+			});
+		} else if (option.control.type === 'dropdown') {
+			const labels = Object.fromEntries(
+				Object.entries(option.control.options).map(([value, labelKey]) => [value, t(labelKey)])
+			);
+			items.push({
+				name: t(option.nameKey),
+				desc: t(option.descriptionKey),
+				control: { type: 'dropdown', key: option.key as string, options: labels },
+				helpId: rule.id
+			});
 		}
 	}
+	return items;
+}
 
-	return [...toggles, ...options];
+/** Элементы секции: подзаголовки подгрупп, тумблеры, затем параметры правил. */
+export function settingItemsForSection(section: string): RuleSettingDefinition[] {
+	const rules = rulesForSection(section);
+
+	// Группируем подряд идущие правила одной подгруппы (порядок сохраняем).
+	const groups: Array<{ subgroup?: string; rules: RuleDefinition[] }> = [];
+	for (const rule of rules) {
+		const last = groups[groups.length - 1];
+		if (last && last.subgroup === rule.subgroup) last.rules.push(rule);
+		else groups.push({ subgroup: rule.subgroup, rules: [rule] });
+	}
+
+	const out: RuleSettingDefinition[] = [];
+	for (const group of groups) {
+		if (group.subgroup) {
+			out.push({
+				name: t(group.subgroup),
+				render: (setting: Setting) => { setting.setHeading(); }
+			});
+		}
+		for (const rule of group.rules) {
+			const key = rule.toggleKey ?? rule.enabledKey;
+			if (!key) continue;
+			out.push({
+				name: t(rule.titleKey ?? rule.name),
+				desc: rule.descriptionKey ? t(rule.descriptionKey) : undefined,
+				control: { type: 'toggle', key: String(key) },
+				helpId: rule.id
+			});
+		}
+		for (const rule of group.rules) out.push(...optionItems(rule));
+	}
+	return out;
+}
+
+/** Группа правила (для документации/совместимости). */
+export function rulesForGroup(group: RuleGroup): RuleDefinition[] {
+	return rulesForSection(group);
 }

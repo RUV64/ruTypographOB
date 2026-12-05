@@ -124,20 +124,18 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	welcomeShown: false,
 	lastSeenVersion: '',
 
-	// Структурные правила (релиз 3.0): по умолчанию выключены общим свитчем,
-	// но сами правила включены — включение свитча активирует весь набор.
-	enableStructuralRules: false,
-	enableStructTrailingSpaces: true,
-	enableStructBlankLines: true,
-	enableStructFinalNewline: true,
-	enableStructHeadingPunctuation: true,
-	enableStructBulletMarkers: true,
-	enableStructEmptyListMarkers: true,
-	enableStructFootnotePunctuation: true,
-	enableStructLinkSpacing: true,
-	enableStructUnorderedStyle: true,
-	enableStructHyphenatedLineBreaks: true,
-	enableStructBlockquoteStyle: true,
+	// Структурные правила (релиз 3.0): независимые тумблеры, по умолчанию выключены.
+	enableStructTrailingSpaces: false,
+	enableStructBlankLines: false,
+	enableStructFinalNewline: false,
+	enableStructHeadingPunctuation: false,
+	enableStructBulletMarkers: false,
+	enableStructEmptyListMarkers: false,
+	enableStructFootnotePunctuation: false,
+	enableStructLinkSpacing: false,
+	enableStructUnorderedStyle: false,
+	enableStructHyphenatedLineBreaks: false,
+	enableStructBlockquoteStyle: false,
 
 	// Опции правил (релиз 3.0, §2)
 	numberSeparator: 'nbsp',

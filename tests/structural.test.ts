@@ -122,19 +122,25 @@ describe('structural: стиль списков, переносы, цитаты'
 
 describe('structural: интеграция с процессором', () => {
 	const input = '# Заголовок.\n\n\n\nТекст  ';
+	const on = {
+		enableStructHeadingPunctuation: true,
+		enableStructTrailingSpaces: true,
+		enableStructBlankLines: true,
+		enableStructFinalNewline: true
+	};
 
-	it('при выключенном общем свитче структурные правила не выполняются', () => {
+	it('по умолчанию структурные правила выключены', () => {
 		const out = processTypographText(input, {
-			settings: settings({ enableStructuralRules: false }),
+			settings: settings({}),
 			hypher: fakeHypher({}),
 			yoDictionary: new Map()
 		}, { mode: 'full' });
 		expect(out.text).toBe(input);
 	});
 
-	it('при включённом свитче применяются и попадают в статистику', () => {
+	it('включаются своими тумблерами и попадают в статистику', () => {
 		const out = processTypographText(input, {
-			settings: settings({ enableStructuralRules: true }),
+			settings: settings(on),
 			hypher: fakeHypher({}),
 			yoDictionary: new Map()
 		}, { mode: 'full' });
@@ -144,7 +150,7 @@ describe('structural: интеграция с процессором', () => {
 
 	it('в режиме «только переносы» структурные правила не выполняются', () => {
 		const out = processTypographText(input, {
-			settings: settings({ enableStructuralRules: true }),
+			settings: settings(on),
 			hypher: fakeHypher({}),
 			yoDictionary: new Map()
 		}, { mode: 'hyphens-only' });

@@ -20,11 +20,10 @@ import type RuTypographOBPlugin from '../main';
 import type { RushyfenSettings } from './types';
 import { yoDictionaryUrl } from './constants';
 import { t, detectLocale, getLocale, nativeName } from './i18n';
-import { ruleItemsForGroup, RULE_GROUP_ORDER, RULE_GROUP_HEADING_KEY, type RuleSettingDefinition } from './rules/ui';
-import { STRUCTURAL_RULES } from './rules/registry';
+import { SETTINGS_SECTION_ORDER, SECTION_HEADING_KEY, settingItemsForSection, type RuleSettingDefinition } from './rules/ui';
 import { HelpModal } from './modals/help';
 import { getHelpEntry } from './rules/help';
-import type { RuleGroup, PresetId } from './rules/types';
+import type { PresetId } from './rules/types';
 import { getPresetValues } from './rules/presets';
 import { isLanguageSetting } from './utils/validation';
 
@@ -74,9 +73,9 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		const toggle = (key: string, nameKey: string, descKey: string, helpId?: string): SettingDefinition =>
 			this.withHelp({ name: t(nameKey), desc: t(descKey), control: { type: 'toggle', key } }, helpId);
 
-		/** Группа правил из реестра со значками «?» у каждого параметра. */
-		const ruleGroupItems = (group: RuleGroup): SettingGroupItem[] =>
-			ruleItemsForGroup(group, this.plugin.settings).map(
+		/** Секция правил из реестра со значками «?» у каждого параметра. */
+		const sectionItems = (section: string): SettingGroupItem[] =>
+			settingItemsForSection(section).map(
 				(item: RuleSettingDefinition) => this.withHelp(item, item.helpId)
 			);
 
@@ -125,9 +124,9 @@ export class RushyfenSettingTab extends PluginSettingTab {
 				}
 			}, 'setting.presets'),
 
-			// ─── Группы правил (генерируются из реестра) ────────────────
-			...RULE_GROUP_ORDER.map((group) =>
-				this.collapsibleGroup(group, RULE_GROUP_HEADING_KEY[group], ruleGroupItems(group))
+			// ─── Секции правил (из реестра, смешивают inline и структурные) ─
+			...SETTINGS_SECTION_ORDER.map((section) =>
+				this.collapsibleGroup(section, SECTION_HEADING_KEY[section], sectionItems(section))
 			),
 
 			// ─── Ёфикатор ───────────────────────────────────────────────
@@ -279,7 +278,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 				this.subTextArea('customProfilesJson', `${ad}.customProfiles.name`, `${ad}.customProfiles.desc`, 5, t(`${ad}.customProfiles.placeholder`), 'setting.advanced.customProfiles'),
 				this.subTextArea('folderProfilesJson', `${ad}.folderProfiles.name`, `${ad}.folderProfiles.desc`, 4, t(`${ad}.folderProfiles.placeholder`), 'setting.advanced.folderProfiles'),
 				this.subTextArea('nbHyphenList', `${ad}.nbHyphenList.name`, `${ad}.nbHyphenList.desc`, 4, t(`${ad}.nbHyphenList.placeholder`), 'setting.advanced.nbHyphenList'),
-				...ruleGroupItems('advanced'),
+				...sectionItems('advanced'),
 				this.subTextArea('customRulesText', `${ad}.rules.name`, `${ad}.rules.desc`, 6, t(`${ad}.rules.placeholder`), 'setting.advanced.rules'),
 				this.subTextArea('protectedPhrasesText', `${ad}.protected.name`, `${ad}.protected.desc`, 4, t(`${ad}.protected.placeholder`), 'setting.advanced.protected'),
 				this.subTextArea('yoWordsText', `${ad}.yoWords.name`, `${ad}.yoWords.desc`, 4, t(`${ad}.yoWords.placeholder`), 'setting.advanced.yoWords'),
@@ -301,80 +300,8 @@ export class RushyfenSettingTab extends PluginSettingTab {
 					}
 				}, 'setting.advanced.format'),
 				this.subToggle('showPreview', `${ad}.preview.name`, `${ad}.preview.desc`, 'setting.advanced.preview')
-			]),
-
-			// ─── Структура (релиз 3.0) ─────────────────────────────────
-			this.collapsibleGroup('structure', `${g}.structure`, this.structureGroupItems())
+			])
 		];
-	}
-
-	/** Элементы группы «Структура»: предупреждение о Linter, мастер-свитч и правила. */
-	private structureGroupItems(): SettingGroupItem[] {
-		const items: SettingGroupItem[] = [];
-
-		if (this.isLinterEnabled()) {
-			items.push({
-				name: t('settings.structure.linterTitle'),
-				desc: t('settings.structure.linterWarning')
-			});
-		}
-
-		items.push(this.withHelp({
-			name: t('settings.structure.master.name'),
-			desc: t('settings.structure.master.desc'),
-			render: (setting) => {
-				setting.addToggle((tg) => tg
-					.setValue(this.plugin.settings.enableStructuralRules)
-					.onChange((v) => {
-						this.plugin.settings.enableStructuralRules = v;
-						void this.plugin.saveSettings();
-						this.update();
-					}));
-			}
-		}, 'setting.structure.master'));
-
-		items.push(...this.structuralSubItems());
-		return items;
-	}
-
-	/** Подпункты структурных правил: подзаголовки подгрупп + визуальный отступ. */
-	private structuralSubItems(): SettingGroupItem[] {
-		const items: SettingGroupItem[] = [];
-		let currentSubgroup: string | undefined;
-
-		for (const rule of STRUCTURAL_RULES) {
-			if (rule.subgroup && rule.subgroup !== currentSubgroup) {
-				currentSubgroup = rule.subgroup;
-				items.push({
-					name: t(rule.subgroup),
-					render: (setting) => { setting.setHeading(); }
-				});
-			}
-			items.push(this.subToggle(
-				(rule.enabledKey ?? rule.toggleKey) as keyof RushyfenSettings,
-				rule.titleKey ?? rule.name,
-				rule.descriptionKey ?? rule.name,
-				rule.id
-			));
-		}
-		return items;
-	}
-
-	/**
-	 * Включён ли Obsidian Linter. Плагины — недокументированный API,
-	 * поэтому проверяем аккуратно и не бросаем.
-	 */
-	private isLinterEnabled(): boolean {
-		try {
-			const plugins = (this.app as {
-				plugins?: { enabledPlugins?: Set<string>; getPlugin?(id: string): unknown };
-			}).plugins;
-			if (!plugins) return false;
-			if (plugins.enabledPlugins?.has('obsidian-linter')) return true;
-			return Boolean(plugins.getPlugin?.('obsidian-linter'));
-		} catch {
-			return false;
-		}
 	}
 
 	/** Подпункт-переключатель: ручной рендер с визуальным отступом. */

@@ -59,9 +59,9 @@ export function processTypographText(
 	let result = restore(normalized);
 	let allStats = stats;
 
-	// Структурные правила (релиз 3.0): отдельный проход под общим выключателем.
-	// В режиме «только переносы» не выполняются.
-	if (options.mode !== 'hyphens-only' && ctx.settings.enableStructuralRules) {
+	// Структурные правила (релиз 3.0): отдельный проход; каждое включается своим
+	// тумблером. В режиме «только переносы» не выполняются.
+	if (options.mode !== 'hyphens-only') {
 		for (const rule of STRUCTURAL_RULES) {
 			if (rule.enabledKey && !ctx.settings[rule.enabledKey]) continue;
 			const r = rule.transform(result, {
