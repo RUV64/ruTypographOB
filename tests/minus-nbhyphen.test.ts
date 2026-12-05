@@ -51,6 +51,20 @@ describe('неразрывный дефис (U+2011)', () => {
 		expect(run(convertNonBreakingHyphen, 'А-1', { nbHyphenList: 'А-1' }).text).toBe(`А${NB}1`);
 	});
 
+	it('расширенный набор и шаблоны', () => {
+		expect(run(convertNonBreakingHyphen, 'Ил-76').text).toBe(`Ил${NB}76`);
+		expect(run(convertNonBreakingHyphen, 'COVID-19').text).toBe(`COVID${NB}19`);
+		expect(run(convertNonBreakingHyphen, 'B-12').text).toBe(`B${NB}12`);
+		expect(run(convertNonBreakingHyphen, '5-й').text).toBe(`5${NB}й`);
+		expect(run(convertNonBreakingHyphen, '100-летие').text).toBe(`100${NB}летие`);
+		expect(run(convertNonBreakingHyphen, 'web-сайт').text).toBe(`web${NB}сайт`);
+		expect(run(convertNonBreakingHyphen, 'IT-специалист').text).toBe(`IT${NB}специалист`);
+		expect(run(convertNonBreakingHyphen, 'по-русски').text).toBe(`по${NB}русски`);
+		expect(run(convertNonBreakingHyphen, 'в-третьих').text).toBe(`в${NB}третьих`);
+		expect(run(convertNonBreakingHyphen, 'точь-в-точь').text).toBe(`точь${NB}в${NB}точь`);
+		expect(run(convertNonBreakingHyphen, 'Санкт-Петербург').text).toBe(`Санкт${NB}Петербург`);
+	});
+
 	it('обычный дефис не трогает', () => {
 		expect(run(convertNonBreakingHyphen, 'научно-исследовательский').text).toBe('научно-исследовательский');
 	});
