@@ -37,6 +37,8 @@ import { extendedNbsp } from '../transforms/extended-nbsp';
 import { applyYo } from '../transforms/yo';
 import { applyYoContext } from '../transforms/yo-context';
 import { applyCustomReplacements } from '../transforms/custom';
+import { convertMinus } from '../transforms/minus';
+import { convertNonBreakingHyphen } from '../transforms/nb-hyphen';
 import {
 	structuralTrailingSpaces, structuralBlankLines,
 	structuralFinalNewline, structuralHeadingPunctuation,
@@ -98,6 +100,24 @@ export const RULES: readonly RuleDefinition[] = [
 		id: 'mathSymbols', name: 'Матем. символы', transform: convertMathSymbols,
 		group: 'symbols', risk: 'moderate', enabledKey: 'enableMathSymbols', defaultEnabled: false,
 		titleKey: `${SY}.mathSymbols.name`, descriptionKey: `${SY}.mathSymbols.desc`
+	},
+	{
+		id: 'minusSign', name: 'Знак минус', transform: convertMinus,
+		group: 'symbols', risk: 'moderate', enabledKey: 'enableMinusSign', defaultEnabled: false,
+		titleKey: `${SY}.minusSign.name`, descriptionKey: `${SY}.minusSign.desc`,
+		options: [{
+			key: 'minusMode',
+			nameKey: `${SY}.minusSign.mode.name`,
+			descriptionKey: `${SY}.minusSign.mode.desc`,
+			control: {
+				type: 'dropdown',
+				options: {
+					negative: `${SY}.minusSign.mode.negative`,
+					subtraction: `${SY}.minusSign.mode.subtraction`,
+					both: `${SY}.minusSign.mode.both`
+				}
+			}
+		}]
 	},
 	{
 		id: 'copyright', name: 'Копирайт', transform: convertCopyright,
@@ -214,6 +234,13 @@ export const RULES: readonly RuleDefinition[] = [
 				}
 			}
 		}]
+	},
+
+	// ─── Неразрывный дефис ─────────────────────────────────────────
+	{
+		id: 'nonBreakingHyphen', uiOrder: 4, name: 'Неразрывный дефис', transform: convertNonBreakingHyphen,
+		group: 'quotesAndDashes', risk: 'moderate', enabledKey: 'enableNonBreakingHyphen', defaultEnabled: false,
+		titleKey: `${QD}.nonBreakingHyphen.name`, descriptionKey: `${QD}.nonBreakingHyphen.desc`
 	},
 
 	// ─── Переносы ──────────────────────────────────────────────────

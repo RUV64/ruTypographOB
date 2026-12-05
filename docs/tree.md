@@ -98,6 +98,8 @@
 │   │   ├── fractions.ts — полный набор дробей Unicode (17), подключён в PIPELINE
 │   │   ├── headings.ts — удаление мягких переносов из заголовков
 │   │   ├── hyphens.ts — addSoftHyphens: расстановка SHY через Hypher
+│   │   ├── nb-hyphen.ts — неразрывный дефис (U+2011)
+│   │   ├── minus.ts — знак минус (U+2212)
 │   │   ├── index.ts — декларативный PIPELINE и applyPipeline со статистикой
 │   │   ├── joins.ts — склейки служебных слов, частиц, единиц и ссылок через NBSP
 │   │   ├── numbers.ts — числа, разряды, валюты, порядковые, ISO-даты, телефоны
@@ -143,6 +145,7 @@
 │   │   └── headings.test.ts — заголовки во всех режимах применения
 │   ├── integration.test.ts — связка protect + pipeline + format
 │   ├── live-invisible.test.ts — поиск невидимых символов для подсветки
+│   ├── minus-nbhyphen.test.ts — знак минус и неразрывный дефис
 │   ├── live-mode.test.ts — обработка одной строки в live-режиме
 │   ├── live-protect.test.ts — computeProtectedLines: fence, math, frontmatter
 │   ├── _mocks — моки внешних API
@@ -212,7 +215,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-28 directories, 224 files
+28 directories, 227 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

@@ -162,6 +162,16 @@ export interface RushyfenSettings {
 	/** JSON областей: папка → профиль. */
 	folderProfilesJson: string;
 
+	// ─── Знак минус и неразрывный дефис (релиз 3.0) ─────────────────────
+	/** Замена дефис-минуса на типографский минус (U+2212). */
+	enableMinusSign: boolean;
+	/** Контекст замены дефис-минуса на U+2212. */
+	minusMode: 'negative' | 'subtraction' | 'both';
+	/** Неразрывный дефис (U+2011) в словах и обозначениях. */
+	enableNonBreakingHyphen: boolean;
+	/** Пользовательский список слов для неразрывного дефиса (по строке). */
+	nbHyphenList: string;
+
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: boolean;
 
@@ -267,6 +277,7 @@ export type TransformToggleKey =
 	| 'enableNumberAnyWord' | 'enableSentenceEndNbsp' | 'enableCommaBeforeConj'
 	| 'enableNormalizeNbsp' | 'enableShortWordsJoin'
 	| 'enableYoContext'
+	| 'enableMinusSign' | 'enableNonBreakingHyphen'
 	// Структурные правила (релиз 3.0, отдельный проход)
 	| 'enableStructuralRules'
 	| 'enableStructTrailingSpaces' | 'enableStructBlankLines'

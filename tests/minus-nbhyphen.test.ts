@@ -1,0 +1,58 @@
+import { describe, it, expect } from 'vitest';
+import { run } from './_helpers';
+import { convertMinus } from '../src/transforms/minus';
+import { convertNonBreakingHyphen } from '../src/transforms/nb-hyphen';
+
+const NB = '\u2011'; // неразрывный дефис
+const MINUS = '\u2212'; // типографский минус
+
+describe('знак минус (U+2212)', () => {
+	it('по умолчанию — отрицательные числа', () => {
+		expect(run(convertMinus, '-5').text).toBe(`${MINUS}5`);
+		expect(run(convertMinus, 'x = -5').text).toBe(`x = ${MINUS}5`);
+		expect(run(convertMinus, '(-5)').text).toBe(`(${MINUS}5)`);
+	});
+
+	it('не трогает маркеры списка и дефисные слова', () => {
+		expect(run(convertMinus, '- 5 яблок').text).toBe('- 5 яблок');
+		expect(run(convertMinus, 'из-5').text).toBe('из-5');
+	});
+
+	it('режим вычитания', () => {
+		expect(run(convertMinus, '10 - 3', { minusMode: 'subtraction' }).text).toBe(`10 ${MINUS} 3`);
+	});
+
+	it('режим «отрицательные» не трогает вычитание', () => {
+		expect(run(convertMinus, '10 - 3', { minusMode: 'negative' }).text).toBe('10 - 3');
+	});
+
+	it('идемпотентна', () => {
+		const once = run(convertMinus, 'x = -5 и 10 - 3', { minusMode: 'both' }).text;
+		expect(run(convertMinus, once, { minusMode: 'both' }).text).toBe(once);
+	});
+});
+
+describe('неразрывный дефис (U+2011)', () => {
+	it('встроенные слова', () => {
+		expect(run(convertNonBreakingHyphen, 'из-за').text).toBe(`из${NB}за`);
+		expect(run(convertNonBreakingHyphen, 'кв.-м').text).toBe(`кв.${NB}м`);
+	});
+
+	it('приставки и суффиксы', () => {
+		expect(run(convertNonBreakingHyphen, 'кое-кто').text).toBe(`кое${NB}кто`);
+		expect(run(convertNonBreakingHyphen, 'кто-то').text).toBe(`кто${NB}то`);
+	});
+
+	it('пользовательский список', () => {
+		expect(run(convertNonBreakingHyphen, 'А-1', { nbHyphenList: 'А-1' }).text).toBe(`А${NB}1`);
+	});
+
+	it('обычный дефис не трогает', () => {
+		expect(run(convertNonBreakingHyphen, 'научно-исследовательский').text).toBe('научно-исследовательский');
+	});
+
+	it('идемпотентна', () => {
+		const once = run(convertNonBreakingHyphen, 'из-за кто-то').text;
+		expect(run(convertNonBreakingHyphen, once).text).toBe(once);
+	});
+});

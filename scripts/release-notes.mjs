@@ -24,7 +24,7 @@ if (start < 0) {
 	process.exit(1);
 }
 
-let end = lines.findIndex((line, index) => index > start && /^## \[/.test(line));
+let end = lines.findIndex((line, index) => index > start && line.startsWith('## ['));
 if (end < 0) end = lines.length;
 
 const body = lines.slice(start + 1, end).join('\n').trim();

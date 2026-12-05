@@ -49,6 +49,7 @@ export const RULE_HELP_RU: HelpMap = {
 	fractions: 'Обычные дроби → символы Unicode. Пример: «1/2» → «½».',
 	apostrophe: 'Прямой апостроф → типографский. Пример: «don\'t» → «don’t».',
 	symbolsMisc: 'Прочие символы: ™, ®, +−, × и т. п. Пример: «a+-b» → «a ± b».',
+	minusSign: 'Заменяет дефис-минус на типографский минус (−) в числах. Режим: отрицательные числа (−5) или вычитание (10 − 3). По умолчанию выключено.',
 	romanNumerals: 'Кириллические Х/І в римских числах → латиница. Пример: «ХХI» → «XXI».',
 	wordRepeats: 'Убирает повтор слова подряд. Пример: «и и» → «и». Агрессивно: проверьте текст.',
 	forceSpaces: 'Ставит пробел после знаков, если его забыли. Пример: «Да,конечно» → «Да, конечно».',
@@ -59,6 +60,7 @@ export const RULE_HELP_RU: HelpMap = {
 	phones: 'Форматирует телефоны. Пример: «+7 999 123-45-67» → «+7 (999) 123-45-67».',
 	millionsNbsp: 'Неразрывный пробел в «млн», «млрд», «тыс.». Пример: «5 млн» → «5\u00A0млн» (NBSP → ␣).',
 	extendedDashes: 'Дефис → тире в диапазонах и конструкциях. Пример: «10-20» → «10–20».',
+	nonBreakingHyphen: 'Делает дефис неразрывным (U+2011) в словах: из-за, кто-то, кое-кто, кв.-м и в вашем списке. По умолчанию выключено.',
 	softHyphens: 'Расставляет мягкие переносы (SHY) по алгоритму переносов. Пример: «типографика» → «ти\u00ADпо\u00ADгра\u00ADфи\u00ADка» (SHY → ¬).',
 	functionWords: 'Неразрывный пробел после коротких служебных слов. Пример: «в доме» → «в\u00A0доме» (NBSP → ␣).',
 	shortWordsJoin: 'Склейка коротких слов (1–2 буквы) со следующим. Агрессивно — включите с проверкой.',
@@ -102,6 +104,7 @@ export const RULE_HELP_EN: HelpMap = {
 	fractions: 'Plain fractions → Unicode symbols. Example: “1/2” → “½”.',
 	apostrophe: 'Straight apostrophe → typographic. Example: “don\'t” → “don’t”.',
 	symbolsMisc: 'Miscellaneous symbols: ™, ®, ±, × and more.',
+	minusSign: 'Replaces the hyphen-minus with a typographic minus (−) in numbers. Mode: negative numbers (−5) or subtraction (10 − 3). Off by default.',
 	romanNumerals: 'Cyrillic Х/І inside Roman numerals → Latin. Example: “ХХI” → “XXI”.',
 	wordRepeats: 'Removes a word repeated twice in a row. Example: “and and” → “and”. Aggressive.',
 	forceSpaces: 'Adds a space after punctuation when missing. Example: “Yes,of course” → “Yes, of course”.',
@@ -112,6 +115,7 @@ export const RULE_HELP_EN: HelpMap = {
 	phones: 'Formats phone numbers. Example: “+7 999 123-45-67” → “+7 (999) 123-45-67”.',
 	millionsNbsp: 'Non-breaking space in “million”, “billion”, “thousand”. Example: “5 million” → “5\u00A0million” (NBSP → ␣).',
 	extendedDashes: 'Hyphen → en dash in ranges. Example: “10-20” → “10–20”.',
+	nonBreakingHyphen: 'Makes the hyphen non-breaking (U+2011) in words: из-за, кто-то, кое-кто, кв.-м and in your list. Off by default.',
 	softHyphens: 'Inserts soft hyphens (SHY) using the hyphenation algorithm. “typography” → “ty\u00ADpog\u00ADra\u00ADphy” (SHY → ¬).',
 	functionWords: 'Non-breaking space after short function words (Russian). Example: “в доме” → “в\u00A0доме” (NBSP → ␣).',
 	shortWordsJoin: 'Joins short (1–2 letter) words with the next one. Aggressive.',
@@ -162,6 +166,7 @@ const SETTING_HELP_RU: HelpMap = {
 	'setting.advanced.frontmatterProfiles': 'Профиль заметки берётся из её frontmatter: rutypograph: strict|soft|publishing|hyphens-only (применить пресет) или off (не обрабатывать).',
 	'setting.advanced.customProfiles': 'Пользовательские профили в JSON: имя → переопределения настроек. frontmatter ссылается на них как rutypograph: имя.',
 	'setting.advanced.folderProfiles': 'Профили по папкам в JSON: путь папки → имя профиля. Применяется, если у заметки нет профиля в frontmatter.',
+	'setting.advanced.nbHyphenList': 'По одному слову в строке. Дефисы в этих словах станут неразрывными (U+2011).',
 	'setting.structure.master': 'Общий выключатель структурных правил ниже. Пока он выключен — ни одно из них не выполняется.'
 };
 
@@ -182,6 +187,7 @@ const SETTING_HELP_EN: HelpMap = {
 	'setting.advanced.frontmatterProfiles': 'The note profile is read from its frontmatter: rutypograph: strict|soft|publishing|hyphens-only (apply preset) or off (skip).',
 	'setting.advanced.customProfiles': 'Custom profiles as JSON: name → setting overrides. frontmatter references them as rutypograph: name.',
 	'setting.advanced.folderProfiles': 'Folder profiles as JSON: folder path → profile name. Used when a note has no frontmatter profile.',
+	'setting.advanced.nbHyphenList': 'One word per line. Their hyphens become non-breaking (U+2011).',
 	'setting.structure.master': 'Master switch for the structural rules below. While off, none of them run.'
 };
 

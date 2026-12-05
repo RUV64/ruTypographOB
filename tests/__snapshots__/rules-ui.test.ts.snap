@@ -21,6 +21,7 @@ exports[`rules ui (Фаза 2) > структура групп из реестр
     "Конвертация кавычек :: enableQuotes",
     "Диалоговые тире :: enableDialogueDashes",
     "Расширенные тире :: enableExtendedDashes",
+    "Неразрывный дефис :: enableNonBreakingHyphen",
     "Стиль кавычек :: quoteStyle",
     "Стиль тире :: dashStyle",
   ],
@@ -43,6 +44,7 @@ exports[`rules ui (Фаза 2) > структура групп из реестр
     "Повторяющаяся пунктуация :: enablePunctuation",
     "Стрелки :: enableArrows",
     "Математические символы :: enableMathSymbols",
+    "Знак минус (−) :: enableMinusSign",
     "Копирайт :: enableCopyright",
     "Дроби :: enableFractions",
     "Апостроф :: enableApostrophe",
@@ -51,6 +53,7 @@ exports[`rules ui (Фаза 2) > структура групп из реестр
     "Повторы слов :: enableWordRepeats",
     "Пробел после знаков :: enableForceSpaces",
     "Нормализация NBSP :: enableNormalizeNbsp",
+    "Контекст :: minusMode",
   ],
 }
 `;
