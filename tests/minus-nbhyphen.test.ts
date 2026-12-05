@@ -2,9 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { run } from './_helpers';
 import { convertMinus } from '../src/transforms/minus';
 import { convertNonBreakingHyphen } from '../src/transforms/nb-hyphen';
+import { convertHyphenU2010 } from '../src/transforms/hyphen-u2010';
+import { convertFigureDash } from '../src/transforms/figure-dash';
 
 const NB = '\u2011'; // неразрывный дефис
 const MINUS = '\u2212'; // типографский минус
+const H2010 = '\u2010'; // «настоящий» дефис
+const FIG = '\u2012'; // цифровое тире
 
 describe('знак минус (U+2212)', () => {
 	it('по умолчанию — отрицательные числа', () => {
@@ -54,5 +58,27 @@ describe('неразрывный дефис (U+2011)', () => {
 	it('идемпотентна', () => {
 		const once = run(convertNonBreakingHyphen, 'из-за кто-то').text;
 		expect(run(convertNonBreakingHyphen, once).text).toBe(once);
+	});
+});
+
+describe('дефис U+2010', () => {
+	it('заменяет дефис между буквами', () => {
+		expect(run(convertHyphenU2010, 'по-русски').text).toBe(`по${H2010}русски`);
+		expect(run(convertHyphenU2010, 'а-б-в').text).toBe(`а${H2010}б${H2010}в`);
+	});
+
+	it('не трогает цифры и края слов', () => {
+		expect(run(convertHyphenU2010, '10-20').text).toBe('10-20');
+		expect(run(convertHyphenU2010, '-слово').text).toBe('-слово');
+	});
+});
+
+describe('цифровое тире U+2012', () => {
+	it('заменяет дефис между цифрами', () => {
+		expect(run(convertFigureDash, '123-45-67').text).toBe(`123${FIG}45${FIG}67`);
+	});
+
+	it('буквы и одиночные дефисы не трогает', () => {
+		expect(run(convertFigureDash, 'a-b').text).toBe('a-b');
 	});
 });

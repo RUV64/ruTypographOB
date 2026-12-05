@@ -22,6 +22,8 @@ exports[`rules ui (Фаза 2) > структура групп из реестр
     "Диалоговые тире :: enableDialogueDashes",
     "Расширенные тире :: enableExtendedDashes",
     "Неразрывный дефис :: enableNonBreakingHyphen",
+    "Дефис U+2010 :: enableHyphenU2010",
+    "Цифровое тире :: enableFigureDash",
     "Стиль кавычек :: quoteStyle",
     "Стиль тире :: dashStyle",
   ],

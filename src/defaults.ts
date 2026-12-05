@@ -153,4 +153,6 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	minusMode: 'negative',
 	enableNonBreakingHyphen: false,
 	nbHyphenList: '',
+	enableHyphenU2010: false,
+	enableFigureDash: false,
 };

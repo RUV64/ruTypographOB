@@ -171,6 +171,10 @@ export interface RushyfenSettings {
 	enableNonBreakingHyphen: boolean;
 	/** Пользовательский список слов для неразрывного дефиса (по строке). */
 	nbHyphenList: string;
+	/** «Настоящий» дефис U+2010 внутри слов. */
+	enableHyphenU2010: boolean;
+	/** Цифровое тире U+2012 между цифрами. */
+	enableFigureDash: boolean;
 
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: boolean;
@@ -278,6 +282,7 @@ export type TransformToggleKey =
 	| 'enableNormalizeNbsp' | 'enableShortWordsJoin'
 	| 'enableYoContext'
 	| 'enableMinusSign' | 'enableNonBreakingHyphen'
+	| 'enableHyphenU2010' | 'enableFigureDash'
 	// Структурные правила (релиз 3.0, отдельный проход)
 	| 'enableStructuralRules'
 	| 'enableStructTrailingSpaces' | 'enableStructBlankLines'

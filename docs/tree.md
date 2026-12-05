@@ -215,7 +215,7 @@
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-28 directories, 227 files
+28 directories, 229 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

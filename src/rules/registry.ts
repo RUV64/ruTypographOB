@@ -39,6 +39,8 @@ import { applyYoContext } from '../transforms/yo-context';
 import { applyCustomReplacements } from '../transforms/custom';
 import { convertMinus } from '../transforms/minus';
 import { convertNonBreakingHyphen } from '../transforms/nb-hyphen';
+import { convertHyphenU2010 } from '../transforms/hyphen-u2010';
+import { convertFigureDash } from '../transforms/figure-dash';
 import {
 	structuralTrailingSpaces, structuralBlankLines,
 	structuralFinalNewline, structuralHeadingPunctuation,
@@ -241,6 +243,16 @@ export const RULES: readonly RuleDefinition[] = [
 		id: 'nonBreakingHyphen', uiOrder: 4, name: 'Неразрывный дефис', transform: convertNonBreakingHyphen,
 		group: 'quotesAndDashes', risk: 'moderate', enabledKey: 'enableNonBreakingHyphen', defaultEnabled: false,
 		titleKey: `${QD}.nonBreakingHyphen.name`, descriptionKey: `${QD}.nonBreakingHyphen.desc`
+	},
+	{
+		id: 'hyphenU2010', uiOrder: 5, name: 'Дефис U+2010', transform: convertHyphenU2010,
+		group: 'quotesAndDashes', risk: 'moderate', enabledKey: 'enableHyphenU2010', defaultEnabled: false,
+		titleKey: `${QD}.hyphenU2010.name`, descriptionKey: `${QD}.hyphenU2010.desc`
+	},
+	{
+		id: 'figureDash', uiOrder: 6, name: 'Цифровое тире', transform: convertFigureDash,
+		group: 'quotesAndDashes', risk: 'moderate', enabledKey: 'enableFigureDash', defaultEnabled: false,
+		titleKey: `${QD}.figureDash.name`, descriptionKey: `${QD}.figureDash.desc`
 	},
 
 	// ─── Переносы ──────────────────────────────────────────────────
