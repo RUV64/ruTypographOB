@@ -99,6 +99,8 @@
 │   │   ├── headings.ts — удаление мягких переносов из заголовков
 │   │   ├── hyphens.ts — addSoftHyphens: расстановка SHY через Hypher
 │   │   ├── nb-hyphen.ts — неразрывный дефис (U+2011)
+│   │   ├── hyphen-u2010.ts — «настоящий» дефис (U+2010)
+│   │   ├── figure-dash.ts — цифровое тире (U+2012)
 │   │   ├── minus.ts — знак минус (U+2212)
 │   │   ├── index.ts — декларативный PIPELINE и applyPipeline со статистикой
 │   │   ├── joins.ts — склейки служебных слов, частиц, единиц и ссылок через NBSP
