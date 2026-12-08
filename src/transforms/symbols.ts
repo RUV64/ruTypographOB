@@ -105,8 +105,10 @@ export const convertRomanNumerals: Transform = (text) => {
 		'І': 'I', 'і': 'i'
 	};
 	const result = text.replace(
-		/(?<![а-яёa-z])([IVXLCDMХхІі]{2,})(?![а-яёa-z])/g,
-		(word) => {
+		/([IVXLCDMХхІі]{2,})(?![а-яёa-z])/g,
+		(word: string, offset: number, str: string) => {
+			// Не часть слова слева (эмуляция `(?<![а-яёa-z])`).
+			if (offset > 0 && /[а-яёa-z]/.test(str[offset - 1])) return word;
 			if (!/[ХхІі]/.test(word)) return word;
 			count++;
 			return word.split('').map(c => map[c] ?? c).join('');
@@ -119,8 +121,8 @@ export const convertRomanNumerals: Transform = (text) => {
 export const removeWordRepeats: Transform = (text) => {
 	let count = 0;
 	const result = text.replace(
-		/(?<![а-яёa-z])([а-яёa-z]+)[ \t]+\1(?![а-яёa-z])/gi,
-		(_: string, w: string) => { count++; return w; }
+		/([^а-яёa-z]|^)([а-яёa-z]+)[ \t]+\2(?![а-яёa-z])/gi,
+		(_: string, prev: string, w: string) => { count++; return `${prev}${w}`; }
 	);
 	return { text: result, count };
 };

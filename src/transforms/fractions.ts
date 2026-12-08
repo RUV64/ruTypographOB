@@ -9,7 +9,7 @@
  *   ⅞ (7/8), ⅑ (1/9), ⅒ (1/10).
  *
  * Защита от ложных срабатываний:
- *   • (?<![\d/]) — перед дробью не цифра и не слэш (не часть числа
+ *   • слева — перед дробью не цифра и не слэш (не часть числа
  *     «21/2» или даты «01/02/2024»);
  *   • (?![\d/]) — после дроби не цифра и не слэш (не «1/23» и не «1/2/2024»).
  *
@@ -47,17 +47,17 @@ const PATTERN = Object.keys(FRACTIONS)
 	.map(s => s.replace('/', '\\/'))
 	.join('|');
 
-// (?<![\d/а-яёa-z]) и (?![\d/а-яёa-z]) — не часть числа, даты, дроби
+// `([^\d/а-яёa-z]|^)` и `(?![\d/а-яёa-z])` — не часть числа, даты, дроби
 // или идентификатора (a1/2b). Флаг i расширяет [а-яёa-z] до [а-яёА-ЯЁa-zA-Z].
-const RE = new RegExp(`(?<![\\d/а-яёa-z])(${PATTERN})(?![\\d/а-яёa-z])`, 'gi');
+const RE = new RegExp(`([^\\d/а-яёa-z]|^)(${PATTERN})(?![\\d/а-яёa-z])`, 'gi');
 
 export const convertFractions: Transform = (text) => {
 	let count = 0;
-	const result = text.replace(RE, (m) => {
+	const result = text.replace(RE, (_, prev: string, m: string) => {
 		const rep = FRACTIONS[m];
-		if (!rep) return m;
+		if (!rep) return prev + m;
 		count++;
-		return rep;
+		return prev + rep;
 	});
 	return { text: result, count };
 };

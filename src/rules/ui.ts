@@ -57,7 +57,7 @@ function optionItems(rule: RuleDefinition): RuleSettingDefinition[] {
 				desc: t(option.descriptionKey),
 				control: {
 					type: 'slider',
-					key: option.key as string,
+					key: option.key,
 					min: option.control.min,
 					max: option.control.max,
 					step: option.control.step
@@ -71,7 +71,7 @@ function optionItems(rule: RuleDefinition): RuleSettingDefinition[] {
 			items.push({
 				name: t(option.nameKey),
 				desc: t(option.descriptionKey),
-				control: { type: 'dropdown', key: option.key as string, options: labels },
+				control: { type: 'dropdown', key: option.key, options: labels },
 				helpId: rule.id
 			});
 		}

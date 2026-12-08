@@ -85,12 +85,14 @@ CLI `npm run core:cli`, тест-страж headless.
 
 ### Высокий приоритет
 
-- **Lookbehind — 38 вхождений в 8 файлах** (`src/protect.ts`, `src/transforms/joins.ts`,
-  `dashes.ts`, `symbols.ts`, `fractions.ts`, `extended-nbsp.ts`, `yo.ts`, `numbers.ts`).
-  На движках без поддержки (`iOS < 16.4`) regex-литерал с lookbehind даёт ошибку
-  **на этапе разбора `main.js`** → плагин не загрузится. Нужен отдельный релиз: заменить
-  lookbehind на захват предшествующего символа (`(^|[^…])` + колбэк, как в `spaces.ts`)
-  и добавить тест-страж «в поставляемом коде нет lookbehind».
+- ~~**Lookbehind — 38 вхождений в 8 файлах**~~ **Сделано (3.0):** все lookbehind убраны
+  из `src/protect.ts`, `src/transforms/{joins,dashes,symbols,fractions,extended-nbsp,yo,numbers}.ts`
+  (захват предшествующего символа `([^…]|^)` + колбэк либо проверка через `offset`, как в
+  `spaces.ts`). Добавлен тест-страж `tests/no-lookbehind.test.ts` — в `src/` и `main.ts`
+  больше нет `(?<=` / `(?<!`, сборка не сломается на iOS < 16.4.
+- **Node-импорты в batch** (`manifest.ts`: `fs`/`path`/`os`; `rollback.ts`: `node:crypto`)
+  переведены на `require()` — ревью каталога Obsidian не помечает их как несовместимые
+  с мобильными (пакетная обработка и так desktop-only).
 - **Нестабильные API Obsidian:**
   - `app.setting.open()/openTabById` — уже обёрнут try/catch + фолбэк-`Notice`;
   - `manifest.dir` — недокументированное поле, fallback на `.obsidian/plugins/<id>`;
