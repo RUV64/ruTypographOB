@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.5.1] — 2026-12-09
+
+### Fixed
+- **Совместимость с iOS < 16.4:** убраны все lookbehind в регулярках (`src/protect.ts` и
+  трансформах `joins`/`dashes`/`symbols`/`fractions`/`extended-nbsp`/`yo`/`numbers`) — иначе
+  `main.js` не разбирался на старых движках (JavaScriptCore) и плагин не загружался.
+  Границы проверяются захватом предшествующего символа или через `offset`; добавлен
+  тест-страж `tests/no-lookbehind.test.ts`.
+- **Замечания ревью каталога Obsidian:** статические импорты Node-модулей в `src/batch`
+  (`fs`/`path`/`os`/`node:crypto`) заменены на `require()`; убраны лишние утверждения типов
+  (`batch/run.ts`, `preview-modal.ts`, `settings-tab.ts`, `rules/ui.ts`); `getPresetValues`
+  принимает `string` (union `PresetId | string` схлопывался).
+
 ## [2.5.0] — 2026-12-08
 
 ### Added

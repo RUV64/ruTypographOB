@@ -14,6 +14,10 @@ import type { Locale } from './i18n';
 export const CHANGELOG_URL = 'https://github.com/RUV64/ruTypographOB/releases';
 
 const NOTES_RU: Record<string, string[]> = {
+	'2.5.1': [
+		'Совместимость с iOS < 16.4: плагин снова загружается на старых движках (убраны lookbehind)',
+		'Исправлены замечания ревью каталога Obsidian'
+	],
 	'2.5.0': [
 		'Реестр правил — единый источник истины для состава и настроек',
 		'Пользовательские замены стали понятнее: три раздела вместо одного поля',
@@ -25,6 +29,10 @@ const NOTES_RU: Record<string, string[]> = {
 };
 
 const NOTES_EN: Record<string, string[]> = {
+	'2.5.1': [
+		'Compatibility with iOS < 16.4: the plugin loads again on older engines (lookbehind removed)',
+		'Fixed Obsidian catalog review findings'
+	],
 	'2.5.0': [
 		'Rule registry — a single source of truth for rules and settings',
 		'Clearer custom replacements: three sections instead of one field',
