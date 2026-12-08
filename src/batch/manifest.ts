@@ -7,9 +7,14 @@
  *
  * Retention: N последних операций и лимит объёма; старые удаляются.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs';
-import { dirname, join } from 'path';
-import { tmpdir } from 'os';
+// Node.js-модули — через require(), а не статический import: ревью каталога
+// Obsidian помечает статические импорты встроенных модулей как несовместимые
+// с мобильными. Пакетная обработка — desktop-only; этот модуль подгружается
+// динамически под Platform.isDesktopApp (см. main.ts).
+const { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } =
+	require('fs') as typeof import('fs');
+const { dirname, join } = require('path') as typeof import('path');
+const { tmpdir } = require('os') as typeof import('os');
 import type { BatchManifest } from './types';
 
 export function defaultBackupRoot(): string {

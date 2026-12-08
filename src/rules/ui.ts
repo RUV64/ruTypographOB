@@ -78,7 +78,7 @@ export function ruleItemsForGroup(group: RuleGroup, _settings: RushyfenSettings)
 				desc: t(option.descriptionKey),
 				control: {
 					type: 'slider',
-					key: option.key as string,
+					key: option.key,
 					min: option.control.min,
 					max: option.control.max,
 					step: option.control.step

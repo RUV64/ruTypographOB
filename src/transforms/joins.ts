@@ -37,21 +37,23 @@ const FUNC_WORDS =
  * давало лишние аллокации.
  */
 const FUNC_WORD_RE = new RegExp(
-	`(?<![а-яё])(${FUNC_WORDS})[ \\t]+(?!(?:${FUNC_WORDS})(?:[ \\t\\u00A0]|$))(?=[а-яёa-z])`,
+	`([^а-яё]|^)(${FUNC_WORDS})[ \\t]+(?!(?:${FUNC_WORDS})(?:[ \\t\\u00A0]|$))(?=[а-яёa-z])`,
 	'gi'
 );
 const SHORT_WORD_RE = new RegExp(
-	`(?<![а-яё])([а-яё]{1,2})[ \\t]+(?!(?:${FUNC_WORDS})(?:[ \\t\\u00A0]|$))(?=[а-яёa-z])`,
+	`([^а-яё]|^)([а-яё]{1,2})[ \\t]+(?!(?:${FUNC_WORDS})(?:[ \\t\\u00A0]|$))(?=[а-яёa-z])`,
 	'gi'
 );
 const ADDRESS_KEYWORDS =
 	'дом|корпус|строение|квартира|офис|ул\\.?|улица|проспект\\.?|пр\\.?|переулок\\.?|пер\\.?|бульвар\\.?|б-р\\.?|наб\\.?|набережная|шоссе|пл\\.?|площадь|проезд|тупик|аллея';
 const ADDRESS_KEYWORD_RE = new RegExp(
-	`(?<![а-яё])(${ADDRESS_KEYWORDS})\\s+(\\d+[а-яёА-ЯЁ]?)(?![а-яёА-ЯЁ0-9])`,
+	`([^а-яё]|^)(${ADDRESS_KEYWORDS})\\s+(\\d+[а-яёА-ЯЁ]?)(?![а-яёА-ЯЁ0-9])`,
 	'gi'
 );
-const ADDRESS_PROPER_RE = /(?<!^)(?<![.!?;:…]\s)([А-ЯЁ][а-яё]{2,})\s+(\d+[а-яёА-ЯЁ]?)(?![а-яёА-ЯЁ0-9])/g;
-const REFERENCE_RE = /(?<![а-яё])(№|§|стр\.|рис\.|табл\.|г\.|в\.)[ \t]+(\d+)/gi;
+// Границы no-lookbehind: проверяем контекст через offset в колбэке
+// (не начало строки и не после конца предложения + пробел).
+const ADDRESS_PROPER_RE = /([А-ЯЁ][а-яё]{2,})\s+(\d+[а-яёА-ЯЁ]?)(?![а-яёА-ЯЁ0-9])/g;
+const REFERENCE_RE = /([^а-яё]|^)(№|§|стр\.|рис\.|табл\.|г\.|в\.)[ \t]+(\d+)/gi;
 const UNITS = 'процентов|кг|мл|мм|см|км\\/ч|м\\/с|байт|Мб|Гб|Тб|Кб|км|руб|г|т|л|м|°[CcСс]|°|%|₽|\\$|€';
 const UNIT_RE = new RegExp(`(\\d+)\\s*(${UNITS})(?![а-яёa-z])`, 'gi');
 const NUMBER_WORD_WORDS =
@@ -76,8 +78,8 @@ const PAREN_RE = /([а-яёa-z0-9]+)\s+\(([а-яёa-z0-9]+)\)/gi;
  *   «в и что» → «в и\u00A0что» (только «и что», потому что «в и» — два служебных)
  *
  * Регекс:
- *   (?<![а-яё])               — перед словом не буква (граница слова);
- *   (${FUNC_WORDS})           — группа 1: служебное слово;
+ *   ([^а-яё]|^)               — перед словом не буква (граница слова);
+ *   (${FUNC_WORDS})           — группа 2: служебное слово;
  *   [ \t]+                    — пробел(ы), НО не NBSP (идемпотентность);
  *   (?!(?:${FUNC_WORDS})(?:[ \t\u00A0]|$)) — negative lookahead: следующее
  *                                слово НЕ служебное (иначе «в и» → «в и»);
@@ -87,9 +89,9 @@ const PAREN_RE = /([а-яёa-z0-9]+)\s+\(([а-яёa-z0-9]+)\)/gi;
  */
 export const joinFunctionWords: Transform = (text) => {
 	let count = 0;
-	const result = text.replace(FUNC_WORD_RE, (_, p1: string) => {
+	const result = text.replace(FUNC_WORD_RE, (_, prev: string, p1: string) => {
 		count++;
-		return `${p1}${NBSP}`;
+		return `${prev}${p1}${NBSP}`;
 	});
 	return { text: result, count };
 };
@@ -110,9 +112,9 @@ export const joinFunctionWords: Transform = (text) => {
  */
 export const joinShortWords: Transform = (text) => {
 	let count = 0;
-	const result = text.replace(SHORT_WORD_RE, (_, p1: string) => {
+	const result = text.replace(SHORT_WORD_RE, (_, prev: string, p1: string) => {
 		count++;
-		return `${p1}${NBSP}`;
+		return `${prev}${p1}${NBSP}`;
 	});
 	return { text: result, count };
 };
@@ -154,9 +156,9 @@ export const joinParticles: Transform = (text) => {
  * Почему два прохода:
  *   i-флаг ломает проверку «с заглавной». «Вчера 5» с i-флагом
  *   превратилось бы в «Вчера\u00A05» — ложно. Поэтому для имён
- *   собственных i-флаг убран, но добавлены negative lookbehind
- *   `(?<!^)` и `(?<![.!?;:…]\s)` — не трогать первое слово
- *   в предложении (обычно это не адрес, а начало фразы).
+ *   собственных i-флаг убран, а контекст (не начало строки, не после
+ *   конца предложения) проверяется через offset в колбэке — вместо
+ *   lookbehind, который не поддерживается на iOS < 16.4.
  */
 export const joinAddressParts: Transform = (text) => {
 	let count = 0;
@@ -166,16 +168,20 @@ export const joinAddressParts: Transform = (text) => {
 	// `(?![а-яёА-ЯЁ0-9])` — после номера не буква/цифра (не «14аб»).
 	text = text.replace(
 		ADDRESS_KEYWORD_RE,
-		(_, p1: string, p2: string) => { count++; return `${p1}${NBSP}${p2}`; }
+		(_, prev: string, p1: string, p2: string) => { count++; return `${prev}${p1}${NBSP}${p2}`; }
 	);
 
 	// Проход 2: имена собственные (строго с заглавной).
 	// `[А-ЯЁ][а-яё]{2,}` — заглавная + 2+ строчных (Пушкин, Либихнехта).
-	// `(?<!^)` — не в начале строки.
-	// `(?<![.!?;:…]\s)` — не после точки/восклицания/etc. + пробел.
+	// Не в начале строки и не после конца предложения (offset-проверка в колбэке).
 	text = text.replace(
 		ADDRESS_PROPER_RE,
-		(_, p1: string, p2: string) => { count++; return `${p1}${NBSP}${p2}`; }
+		(match: string, p1: string, p2: string, offset: number, str: string) => {
+			if (offset === 0) return match;
+			if (/[.!?;:…]\s$/.test(str.slice(Math.max(0, offset - 2), offset))) return match;
+			count++;
+			return `${p1}${NBSP}${p2}`;
+		}
 	);
 
 	return { text, count };
@@ -189,9 +195,9 @@ export const joinAddressParts: Transform = (text) => {
  */
 export const joinReferences: Transform = (text) => {
 	let count = 0;
-	const result = text.replace(REFERENCE_RE, (_, p1: string, p2: string) => {
+	const result = text.replace(REFERENCE_RE, (_, prev: string, p1: string, p2: string) => {
 		count++;
-		return `${p1}${NBSP}${p2}`;
+		return `${prev}${p1}${NBSP}${p2}`;
 	});
 	return { text: result, count };
 };

@@ -27,6 +27,9 @@ import { parseYoWords, parseLegacyYoWords } from './custom-legacy';
 
 const transparentTail = String.raw`[${TRANSPARENT_CHARS}]*`;
 const wordChar = String.raw`[\p{L}\p{M}\p{N}]`;
+// Левая граница без lookbehind (iOS < 16.4): совпадение не должно быть
+// частью слова слева, т.е. перед ним нет `wordChar transparentTail`.
+const wordBeforeRe = new RegExp(`${wordChar}${transparentTail}$`, 'u');
 const transparentRe = new RegExp(String.raw`^[${TRANSPARENT_CHARS}]$`, 'u');
 const spaceRe = new RegExp(String.raw`^[${PHRASE_SPACE_CHARS}]$`, 'u');
 const wordOnlyRe = new RegExp(String.raw`^${wordChar}+$`, 'u');
@@ -66,8 +69,10 @@ function buildPattern(key: string): RegExp {
 		`${spaceRe.test(ch) ? `[${PHRASE_SPACE_CHARS}]` : escapeRegex(ch)}${transparentTail}`
 	).join('');
 
+	// Левая граница (`wordChar transparent*`) проверяется в applyYo через
+	// offset вместо lookbehind — не поддерживается на iOS < 16.4.
 	return new RegExp(
-		`(?<!${wordChar}${transparentTail})${body}(?!${transparentTail}${wordChar})`,
+		`${body}(?!${transparentTail}${wordChar})`,
 		'giu'
 	);
 }
@@ -251,7 +256,9 @@ export const applyYo: Transform = (text, ctx) => {
 
 	// ─── Редкие ключи с произвольными символами ──────────────────
 	for (const { regex, yoWord } of index.other) {
-		text = text.replace(regex, (match) => {
+		text = text.replace(regex, (match: string, offset: number, str: string) => {
+			// Не часть слова слева (эмуляция lookbehind `wordChar transparent*`).
+			if (offset > 0 && wordBeforeRe.test(str.slice(0, offset))) return match;
 			count++;
 			const capitalize = match[0] === match[0].toUpperCase()
 				&& match[0] !== match[0].toLowerCase();

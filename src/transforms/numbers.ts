@@ -9,8 +9,9 @@ import { NBSP } from '../constants';
 import type { Transform } from '../types';
 
 // Компилируется один раз при импорте (в теле трансформа — на каждый вызов).
+// `([^\d]|^)` вместо lookbehind — предшествующий символ возвращаем в колбэке.
 const MONTH_OR_WEEKDAY_RE = new RegExp(
-	'(?<!\\d)(\\d{1,2})\\s+(' +
+	'([^\\d]|^)(\\d{1,2})\\s+(' +
 	'Январ[ья]|Феврал[ья]|Марта?|Апрел[ья]|Ма[йя]|Июн[ья]|Июл[ья]|Августа?|Сентябр[ья]|Октябр[ья]|Ноябр[ья]|Декабр[ья]' +
 	'|Понедельник[а]?|Вторник[а]?|Сред[аыу]|Четверг[а]?|Пятниц[аыу]|Суббот[аыу]|Воскресень[яе]' +
 	')(?![а-яё])',
@@ -25,7 +26,7 @@ const MONTH_OR_WEEKDAY_RE = new RegExp(
  * 3. 4-значные — только если не год (1900–2100) и не часть даты.
  *
  * Защита от IP-адресов:
- *   `(?<![\d.])` — перед `\d` не цифра и не точка (не часть числа/IP);
+ *   lookbehind-проверка — перед `\d` не цифра и не точка (не часть числа/IP);
  *   `(?!\.\d)` — после `\b` не идёт `.` + цифра (не продолжение IP).
  *   Без этого `192.168.1.1` → `192.168,1.1`.
  *
@@ -42,10 +43,10 @@ export const formatNumbers: Transform = (text) => {
 	// ─── 1. Десятичная точка → запятая ──────────────────────────────
 	// `(\d)\.(\d{1,2})\b` — цифра, точка, 1–2 цифры, граница слова.
 	// `\b` — не «3.141» (3 знака, число π).
-	// `(?<![\d.])` / `(?!\.\d)` — не часть IP (192.168.1.1).
+	// lookbehind слева / `(?!\.\d)` справа — не часть IP (192.168.1.1).
 	text = text.replace(
-		/(?<![\d.])(\d)\.(\d{1,2})\b(?!\.\d)/g,
-		(_: string, a: string, b: string) => { count++; return `${a},${b}`; }
+		/([^\d.]|^)(\d)\.(\d{1,2})\b(?!\.\d)/g,
+		(_: string, prev: string, a: string, b: string) => { count++; return `${prev}${a},${b}`; }
 	);
 
 	// ─── 2. Разряды для 5+ значных ──────────────────────────────────
@@ -53,18 +54,22 @@ export const formatNumbers: Transform = (text) => {
 	// `\B(?=(\d{3})+(?!\d))` — позиция перед каждой группой из 3 цифр
 	// (справа). Классическая идиома: 2345123 → 2 345 123.
 	text = text.replace(
-		/(?<![\d.,])(\d{5,})(?:,(\d+))?(?![\d])/g,
-		(_: string, int: string, dec: string | undefined) => {
+		/([^\d.,]|^)(\d{5,})(?:,(\d+))?(?![\d])/g,
+		(_: string, prev: string, int: string, dec: string | undefined) => {
 			count++;
-			return int.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP) + (dec ? ',' + dec : '');
+			return prev + int.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP) + (dec ? ',' + dec : '');
 		}
 	);
 
 	// ─── 3. 4-значные — только если не год ──────────────────────────
 	// Callback нужен для проверки контекста (offset + str).
+	// Lookbehind заменён проверкой предыдущего символа через offset.
 	text = text.replace(
-		/(?<![\d.,])(\d{4})(?![\d.,])/g,
+		/(\d{4})(?![\d.,])/g,
 		(match: string, int: string, offset: number, str: string) => {
+			// Не часть числа/даты: перед числом не цифра, точка или запятая.
+			if (offset > 0 && /[\d.,]/.test(str[offset - 1])) return match;
+
 			const num = parseInt(int, 10);
 			const after = str.slice(offset + 4, offset + 14);   // 10 символов после
 			const before = str.slice(Math.max(0, offset - 3), offset);  // 3 до
@@ -184,16 +189,16 @@ export const fixOrdinals: Transform = (text) => {
 export const convertIsoDates: Transform = (text) => {
 	let count = 0;
 
-	// ISO → русский формат. `(?<!\d)` / `(?!\d)` — не часть большего числа.
-	text = text.replace(/(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/g, (_: string, y: string, m: string, d: string) => {
+	// ISO → русский формат. `([^\d]|^)` / `(?!\d)` — не часть большего числа.
+	text = text.replace(/([^\d]|^)(\d{4})-(\d{2})-(\d{2})(?!\d)/g, (_: string, prev: string, y: string, m: string, d: string) => {
 		count++;
-		return `${d}.${m}.${y}`;
+		return `${prev}${d}.${m}.${y}`;
 	});
 
 	// Месяцы/дни недели после числа → lowercase.
 	text = text.replace(
 		MONTH_OR_WEEKDAY_RE,
-		(_: string, num: string, w: string) => { count++; return `${num} ${w.toLowerCase()}`; }
+		(_: string, prev: string, num: string, w: string) => { count++; return `${prev}${num} ${w.toLowerCase()}`; }
 	);
 
 	return { text, count };

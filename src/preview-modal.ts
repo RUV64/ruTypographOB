@@ -168,7 +168,7 @@ export class PreviewModal extends Modal {
 				table.createDiv({ cls: 'rutypograph-diff-gap', text: t('preview.gap', { n: row.count }) });
 				continue;
 			}
-			this.renderRow(table, row as DiffRow);
+			this.renderRow(table, row);
 		}
 
 		if (!this.showAll && source.length > ROW_LIMIT) {

@@ -319,9 +319,9 @@ export class RushyfenSettingTab extends PluginSettingTab {
 	}
 
 	private wireCollapse(btn: ExtraButtonComponent, id: string): void {
-		const groupEl = btn.extraSettingsEl.closest('.setting-group') as HTMLElement | null;
-		const headerEl = groupEl?.querySelector('.setting-item-heading') as HTMLElement | null;
-		const nameEl = headerEl?.querySelector('.setting-item-name') as HTMLElement | null;
+		const groupEl = btn.extraSettingsEl.closest('.setting-group');
+		const headerEl = groupEl?.querySelector('.setting-item-heading');
+		const nameEl = headerEl?.querySelector('.setting-item-name');
 
 		const apply = (): void => {
 			const collapsed = !expandedGroups.has(id);
@@ -355,7 +355,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		if (!helpId) return def;
 		const desc = (def as { desc?: string | DocumentFragment }).desc;
 		const text = typeof desc === 'string' ? desc : desc?.textContent ?? '';
-		return { ...def, desc: this.helpDescription(text, helpId, def.name) } as SettingDefinition;
+		return { ...def, desc: this.helpDescription(text, helpId, def.name) };
 	}
 
 	private helpDescription(text: string, helpId: string, title: string): DocumentFragment {

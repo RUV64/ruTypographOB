@@ -30,7 +30,7 @@ function presetKeys(): (keyof RushyfenSettings)[] {
 }
 
 /** Возвращает частичные настройки для пресета (как раньше — вычислением). */
-export function getPresetValues(name: PresetId | string): Partial<RushyfenSettings> {
+export function getPresetValues(name: string): Partial<RushyfenSettings> {
 	const allKeys = presetKeys();
 	const setAll = (value: boolean): Partial<RushyfenSettings> =>
 		Object.fromEntries(allKeys.map((key) => [key, value]));

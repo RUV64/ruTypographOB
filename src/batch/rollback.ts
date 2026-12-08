@@ -7,7 +7,8 @@
  *
  * Модуль не зависит от Obsidian: чтение/запись передаются вызывающим кодом.
  */
-import { createHash } from 'node:crypto';
+// node:crypto — через require() вместо статического import (см. manifest.ts).
+const { createHash } = require('node:crypto') as typeof import('node:crypto');
 import type { BatchManifest } from './types';
 import { readBackup } from './manifest';
 

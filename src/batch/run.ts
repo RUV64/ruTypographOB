@@ -59,7 +59,8 @@ export async function runFolderBatch(
 
 		// Пропуск по frontmatter-флагу.
 		if (options.skipFrontmatterOff) {
-			const fm = app.metadataCache.getFileCache(file)?.frontmatter as Record<string, unknown> | undefined;
+			const fm: Record<string, unknown> | undefined =
+				app.metadataCache.getFileCache(file)?.frontmatter;
 			if (fm && fm.rutypograph === 'off') {
 				results.push({ path, changed: false, count: 0, skipped: 'frontmatter' });
 				continue;

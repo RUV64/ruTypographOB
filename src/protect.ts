@@ -209,13 +209,21 @@ export function protect(
 	// ─── 18–20. Inline math, теги, block-id ─────────────────────────────
 	masked = masked
 		// 18. Инлайн math $…$.
-		//   (?<![а-яёa-z0-9\\]) — перед $ не буква/цифра/экранирующий \.
-		//   (?!\$)             — не $$ (блочная уже съедена шагом 15).
+		//   \$(?!\$)           — открывающий $, не $$ (блочная уже съедена шагом 15).
 		//   ([^$\n]+?)         — лениво, без $ и \n. ПРОБЕЛЫ РАЗРЕШЕНЫ.
-		//   (?<!\\)            — перед закрывающим $ не \.
-		//   (?![а-яёa-z0-9])   — после закрывающего $ не буква/цифра.
+		//   \$(?![а-яёa-z0-9]) — закрывающий $, после него не буква/цифра.
 		//                        Отсекает «$5 и $10» (после второго $ цифра).
-		.replace(/(?<![а-яёa-z0-9\\])\$(?!\$)([^$\n]+?)(?<!\\)\$(?![а-яёa-z0-9])/gi, put)
+		// Границы без lookbehind (iOS < 16.4): перед открывающим $ не
+		// буква/цифра/экранирующий \, перед закрывающим $ не \ — проверяем
+		// через offset/match в колбэке.
+		.replace(
+			/\$(?!\$)([^$\n]+?)\$(?![а-яёa-z0-9])/gi,
+			(m: string, _: string, offset: number, str: string) => {
+				if (offset > 0 && /[а-яёa-z0-9\\]/i.test(str[offset - 1])) return m;
+				if (m.length >= 2 && m[m.length - 2] === '\\') return m;
+				return put(m);
+			}
+		)
 
 		// 19. Теги #тег.
 		// Unicode-буквы (\p{L}), цифры, _, /, -. Флаг u обязателен.
@@ -238,10 +246,12 @@ export function protect(
 			const escaped = escapeRegex(phrase);
 			// Фразы с пробелами: `все люди` → `все\s+люди`.
 			const pattern = patternWithFlexibleSpaces(escaped);
-			// Границы слова.
-			const re = new RegExp(`(?<![а-яёa-z])${pattern}(?![а-яёa-z])`, 'gi');
+			// Границы слова (без lookbehind: предшествующий символ — в колбэке).
+			const re = new RegExp(`([^а-яёa-z]|^)${pattern}(?![а-яёa-z])`, 'gi');
 
-			masked = masked.replace(re, (m) => put(replacement !== null ? replacement : m));
+			masked = masked.replace(re, (match: string, prev: string) =>
+				prev + put(replacement !== null ? replacement : match.slice(prev.length))
+			);
 		}
 	}
 
