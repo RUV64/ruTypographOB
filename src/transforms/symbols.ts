@@ -107,7 +107,7 @@ export const convertRomanNumerals: Transform = (text) => {
 	const result = text.replace(
 		/([IVXLCDMХхІі]{2,})(?![а-яёa-z])/g,
 		(word: string, offset: number, str: string) => {
-			// Не часть слова слева (эмуляция `(?<![а-яёa-z])`).
+			// Не часть слова слева (эмуляция lookbehind `[а-яёa-z]`).
 			if (offset > 0 && /[а-яёa-z]/.test(str[offset - 1])) return word;
 			if (!/[ХхІі]/.test(word)) return word;
 			count++;
