@@ -26,6 +26,12 @@ export interface ProcessingOptions {
 	 * Сейчас поддерживается только `ru`.
 	 */
 	locale?: string;
+	/**
+	 * Дополнительные диапазоны защиты: пары [start, end) в КОД-ПОИНТАХ
+	 * исходного текста. Для шаблонов (${…}, ICU, Django/Handlebars).
+	 * Диапазоны по возрастанию, непересекающиеся; неверный — ошибка.
+	 */
+	protect?: ReadonlyArray<readonly [number, number]>;
 }
 
 /**
@@ -45,7 +51,9 @@ export function processTypographText(
 
 	const { masked, restore } = protect(
 		text,
-		combineProtectedLines(ctx.settings.customReplacements || '', ctx.settings.protectedPhrasesText || '')
+		combineProtectedLines(ctx.settings.customReplacements || '', ctx.settings.protectedPhrasesText || ''),
+		true,
+		options.protect
 	);
 	let normalized = toUnicode(masked);
 

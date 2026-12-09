@@ -66,14 +66,52 @@
  * @param protectMathJax      защищать ли \(...\) и \[...\] (по умолчанию — да;
  *                            отключайте, только если уверены, что \( и \[ —
  *                            обычные экранированные скобки в ваших заметках)
+ * @param ranges              дополнительные диапазоны для защиты, заданные
+ *                            парами [start, end] в КОД-ПОИНТАХ исходного
+ *                            текста (полуинтервал [start, end)). Нужны для
+ *                            шаблонов (${…}, ICU, Django/Handlebars), которые
+ *                            не покрываются встроенными правилами protect.
+ *                            Правила видят диапазон как непрозрачное содержимое.
  */
 import { escapeRegex, patternWithFlexibleSpaces } from './utils/regex';
 import { parseProtectedLines } from './transforms/custom-legacy';
 
+/** Диапазон защиты: [start, end) в код-поинтах исходного текста. */
+export type ProtectRange = readonly [number, number];
+
+/**
+ * Маскирует пользовательские диапазоны через `put`.
+ * Требует: по возрастанию, непересекающиеся, в границах текста (код-поинты).
+ * Неверный диапазон — ошибка (без тихого игнорирования).
+ */
+function applyProtectRanges(
+	text: string,
+	ranges: ReadonlyArray<ProtectRange>,
+	put: (s: string) => string
+): string {
+	if (ranges.length === 0) return text;
+	const chars = Array.from(text);
+	let prevEnd = 0;
+	const parts: string[] = [];
+	for (const [start, end] of ranges) {
+		if (start < prevEnd || end < start || end > chars.length) {
+			throw new Error(
+				`Invalid protect range [${start}, ${end}) for text of ${chars.length} code points`
+			);
+		}
+		parts.push(chars.slice(prevEnd, start).join(''));
+		parts.push(put(chars.slice(start, end).join('')));
+		prevEnd = end;
+	}
+	parts.push(chars.slice(prevEnd).join(''));
+	return parts.join('');
+}
+
 export function protect(
 	text: string,
 	customReplacements: string = '',
-	protectMathJax: boolean = true
+	protectMathJax: boolean = true,
+	ranges: ReadonlyArray<ProtectRange> = []
 ): { masked: string; restore: (s: string) => string } {
 	// ─── Хранилище защищённых регионов ─────────────────────────────────
 	// Индекс в массиве = N в плейсхолдере \uE000N\uE001.
@@ -116,6 +154,11 @@ export function protect(
 	let masked = text
 		.replace(/\uE000/g, '\uE010')
 		.replace(/\uE001/g, '\uE011');
+
+	// ─── Пользовательские диапазоны защиты (код-поинты) ─────────────────
+	// Маскируются ПОСЛЕ PUA-санитизации (она не меняет число код-поинтов),
+	// но ДО regex-проходов: правила видят диапазон как непрозрачное содержимое.
+	masked = applyProtectRanges(masked, ranges, put);
 
 	// ─── 1. YAML frontmatter ────────────────────────────────────────────
 	// Только в самом начале файла (^ без m-флага). \r?\n — Windows-файлы.
