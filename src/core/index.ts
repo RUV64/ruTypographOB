@@ -15,5 +15,6 @@ export { DEFAULT_SETTINGS } from '../defaults';
 export { SUPPORTED_LOCALES, DEFAULT_LOCALE, resolveLocale } from './locale';
 export type { SupportedLocale } from './locale';
 export type { ProtectRange } from '../protect';
+export { transformHtml, transformYaml, HTML_SKIPPED_ELEMENTS } from './formats';
 
 export type { RushyfenSettings, Transform, TransformContext, StatEntry, YoDictionary } from '../types';

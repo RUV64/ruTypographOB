@@ -7,6 +7,7 @@ import { applyPipeline } from '../transforms';
 import { STRUCTURAL_RULES } from '../rules/registry';
 import { getEffectiveSettingsForMode, type TypographyMode } from './settings';
 import { resolveLocale, DEFAULT_LOCALE } from './locale';
+import { transformHtml, transformYaml } from './formats';
 
 export interface ProcessingContext {
 	settings: RushyfenSettings;
@@ -32,23 +33,28 @@ export interface ProcessingOptions {
 	 * Диапазоны по возрастанию, непересекающиеся; неверный — ошибка.
 	 */
 	protect?: ReadonlyArray<readonly [number, number]>;
+	/**
+	 * Формат входа: `text` (по умолчанию), `html` (только текстовые узлы),
+	 * `yaml` (только значения ключей `yamlKeys`). Правила применяются к «прозе»,
+	 * разметка возвращается байт-в-байт.
+	 */
+	format?: 'text' | 'html' | 'yaml';
+	/** Ключи YAML, значения которых обрабатываются (для `format: 'yaml'`). */
+	yamlKeys?: readonly string[];
 }
 
 /**
- * Единая точка выполнения типографского пайплайна:
- * protect → normalize → transforms → denormalize → restore.
+ * Ядро одного фрагмента текста:
+ * protect → normalize → transforms → denormalize → restore (+ структурные).
  *
  * - mode: hyphens-only / full / typography-only (приоритет над skipHyphens)
  * - skipHyphens: отключить мягкие переносы, сохранив остальные настройки
  */
-export function processTypographText(
+function runCore(
 	text: string,
 	ctx: ProcessingContext,
-	options: ProcessingOptions = {}
+	options: ProcessingOptions
 ): { text: string; stats: StatEntry[] } {
-	// Явная локаль: неизвестная — ошибка (без тихого фолбэка на дефолтную).
-	resolveLocale(options.locale ?? DEFAULT_LOCALE);
-
 	const { masked, restore } = protect(
 		text,
 		combineProtectedLines(ctx.settings.customReplacements || '', ctx.settings.protectedPhrasesText || ''),
@@ -95,4 +101,57 @@ export function processTypographText(
 	}
 
 	return { text: result, stats: allStats };
+}
+
+/** Складывает статистику по правилам из нескольких фрагментов (форматы html/yaml). */
+function mergeStats(results: Array<{ stats: StatEntry[] }>): StatEntry[] {
+	const byName = new Map<string, StatEntry>();
+	for (const r of results) {
+		for (const s of r.stats) {
+			const current = byName.get(s.name);
+			if (current) current.count += s.count;
+			else byName.set(s.name, { ...s });
+		}
+	}
+	return [...byName.values()];
+}
+
+/**
+ * Единая точка выполнения типографского пайплайна.
+ *
+ * `format: 'text'` (по умолчанию) обрабатывает строку целиком. `html` и `yaml`
+ * применяют те же правила к «прозе» (текстовым узлам / значениям ключей),
+ * оставляя разметку нетронутой.
+ */
+export function processTypographText(
+	text: string,
+	ctx: ProcessingContext,
+	options: ProcessingOptions = {}
+): { text: string; stats: StatEntry[] } {
+	// Явная локаль: неизвестная — ошибка (без тихого фолбэка на дефолтную).
+	resolveLocale(options.locale ?? DEFAULT_LOCALE);
+
+	const format = options.format ?? 'text';
+
+	if (format === 'html') {
+		const parts: Array<{ text: string; stats: StatEntry[] }> = [];
+		const result = transformHtml(text, (segment) => {
+			const r = runCore(segment, ctx, options);
+			parts.push(r);
+			return r.text;
+		});
+		return { text: result, stats: mergeStats(parts) };
+	}
+
+	if (format === 'yaml') {
+		const parts: Array<{ text: string; stats: StatEntry[] }> = [];
+		const result = transformYaml(text, options.yamlKeys ?? [], (segment) => {
+			const r = runCore(segment, ctx, options);
+			parts.push(r);
+			return r.text;
+		});
+		return { text: result, stats: mergeStats(parts) };
+	}
+
+	return runCore(text, ctx, options);
 }
