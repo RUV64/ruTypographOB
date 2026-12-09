@@ -217,7 +217,7 @@ export function nativeName(locale: Locale): string {
  * Замена \u00A0 → ␣ НЕ делается — это UI-специфика превью-модалки,
  * которая сама вызывает escapeVisible.
  */
-export function t(key: MessageKey | string, params?: Record<string, string | number>): string {
+export function t(key: string, params?: Record<string, string | number>): string {
 	const dict = messages[currentLocale] ?? messages.en;
 	// hasOwn важен для ключей вроде 'constructor': они не должны
 	// случайно вернуть метод Object.prototype вместо строки/фолбэка.

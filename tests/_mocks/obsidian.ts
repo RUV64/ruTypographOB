@@ -64,6 +64,14 @@ export const getLanguage = vi.fn(() => 'en');
 /** Мок сетевого запроса Obsidian: тесты подменяют реализацию. */
 export const requestUrl = vi.fn();
 
+/** Мок Platform: пакетная обработка тестируется в десктоп-режиме. */
+export const Platform = {
+	isDesktop: true,
+	isDesktopApp: true,
+	isMobile: false,
+	isMobileApp: false
+};
+
 export class TFile { path = ''; }
 export class TAbstractFile { path = ''; }
 
