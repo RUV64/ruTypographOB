@@ -5,7 +5,7 @@
 Russian typography plugin for [Obsidian](https://obsidian.md): soft hyphens, non-breaking spaces, guillemet quotes, dashes, number/date/currency formatting, a yoficator, live mode, and paste handling — with protection for Markdown, code, and math.
 
 [![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.0.0-7C3AED?logo=obsidian&logoColor=white)](https://obsidian.md)
-[![Version](https://img.shields.io/badge/version-2.5.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.5.2-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Locales](https://img.shields.io/badge/locales-7-blue)](locales)
 [![Node](https://img.shields.io/badge/node-%E2%89%A524-339933?logo=node.js&logoColor=white)](requirements.txt)
@@ -368,7 +368,7 @@ Please preserve public behavior and the settings format unless a change is expli
 Типографский плагин для русского текста в [Obsidian](https://obsidian.md): мягкие переносы, неразрывные пробелы, кавычки-«ёлочки», тире, форматирование чисел, дат и валют, ёфикатор, live-режим и обработка вставки — с защитой Markdown, кода и математики.
 
 [![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.0.0-7C3AED?logo=obsidian&logoColor=white)](https://obsidian.md)
-[![Version](https://img.shields.io/badge/version-2.5.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.5.2-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Locales](https://img.shields.io/badge/locales-7-blue)](locales)
 [![Node](https://img.shields.io/badge/node-%E2%89%A524-339933?logo=node.js&logoColor=white)](requirements.txt)

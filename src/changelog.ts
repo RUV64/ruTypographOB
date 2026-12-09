@@ -14,6 +14,10 @@ import type { Locale } from './i18n';
 export const CHANGELOG_URL = 'https://github.com/RUV64/ruTypographOB/releases';
 
 const NOTES_RU: Record<string, string[]> = {
+	'2.5.2': [
+		'Исправлены замечания автопроверки каталога: доступ к Node-модулям только на десктопе',
+		'Чистка типов (лишние утверждения, схлопнутые union)'
+	],
 	'2.5.1': [
 		'Совместимость с iOS < 16.4: плагин снова загружается на старых движках (убраны lookbehind)',
 		'Исправлены замечания ревью каталога Obsidian'
@@ -29,6 +33,10 @@ const NOTES_RU: Record<string, string[]> = {
 };
 
 const NOTES_EN: Record<string, string[]> = {
+	'2.5.2': [
+		'Fixed catalog review findings: Node modules are accessed on desktop only',
+		'Type cleanup (redundant assertions, collapsed unions)'
+	],
 	'2.5.1': [
 		'Compatibility with iOS < 16.4: the plugin loads again on older engines (lookbehind removed)',
 		'Fixed Obsidian catalog review findings'

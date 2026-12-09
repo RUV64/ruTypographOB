@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.5.2] — 2026-12-09
+
+### Fixed
+- **Доработка после 2.5.1 (замечания ревью каталога Obsidian):** доступ к встроенным
+  Node-модулям в `src/batch` (`fs`/`path`/`os`/`node:crypto`) теперь закрыт проверкой
+  `Platform.isDesktop` (`require` внутри guard) — соответствует правилу
+  `obsidianmd/no-nodejs-modules` и не вызывает `unbound-method`. Убран схлопнутый
+  union-тип в `i18n` (`t(key: string)`).
+
 ## [2.5.1] — 2026-12-09
 
 ### Fixed
