@@ -6,6 +6,7 @@ import { toUnicode, fromUnicode } from '../format';
 import { applyPipeline } from '../transforms';
 import { STRUCTURAL_RULES } from '../rules/registry';
 import { getEffectiveSettingsForMode, type TypographyMode } from './settings';
+import { resolveLocale, DEFAULT_LOCALE } from './locale';
 
 export interface ProcessingContext {
 	settings: RushyfenSettings;
@@ -20,6 +21,11 @@ export interface ProcessingOptions {
 	skipHyphens?: boolean;
 	/** Пропустить указанные правила (интерактивное превью). */
 	disabledRuleIds?: ReadonlySet<string>;
+	/**
+	 * Явная локаль типографики. Неизвестная — ошибка (без тихого фолбэка).
+	 * Сейчас поддерживается только `ru`.
+	 */
+	locale?: string;
 }
 
 /**
@@ -34,6 +40,9 @@ export function processTypographText(
 	ctx: ProcessingContext,
 	options: ProcessingOptions = {}
 ): { text: string; stats: StatEntry[] } {
+	// Явная локаль: неизвестная — ошибка (без тихого фолбэка на дефолтную).
+	resolveLocale(options.locale ?? DEFAULT_LOCALE);
+
 	const { masked, restore } = protect(
 		text,
 		combineProtectedLines(ctx.settings.customReplacements || '', ctx.settings.protectedPhrasesText || '')

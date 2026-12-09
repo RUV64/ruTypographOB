@@ -488,3 +488,14 @@ export const STRUCTURAL_RULES: readonly RuleDefinition[] = [
 		titleKey: `${ST}.footnotePunctuation.name`, descriptionKey: `${ST}.footnotePunctuation.desc`
 	}
 ];
+
+/**
+ * Публичные стабильные идентификаторы правил (инлайн + структурные).
+ *
+ * Это часть публичного контракта (как `rule_id` в polytypo): по ним
+ * отключают правила (`disabledRuleIds`), группируют статистику и строят
+ * фикстуры. Переименование id — ломающее изменение; список зафиксирован
+ * снапшотом в tests/rule-ids.test.ts.
+ */
+export const RULE_IDS: readonly string[] = [...RULES, ...STRUCTURAL_RULES].map((rule) => rule.id);
+

@@ -10,7 +10,9 @@ export { getEffectiveSettingsForMode, PIPELINE_TOGGLE_KEYS } from './settings';
 export type { TypographyMode } from './settings';
 
 export { PIPELINE, applyPipeline } from '../transforms';
-export { RULES, STRUCTURAL_RULES } from '../rules/registry';
+export { RULES, STRUCTURAL_RULES, RULE_IDS } from '../rules/registry';
 export { DEFAULT_SETTINGS } from '../defaults';
+export { SUPPORTED_LOCALES, DEFAULT_LOCALE, resolveLocale } from './locale';
+export type { SupportedLocale } from './locale';
 
 export type { RushyfenSettings, Transform, TransformContext, StatEntry, YoDictionary } from '../types';
