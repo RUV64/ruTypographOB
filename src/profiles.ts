@@ -19,7 +19,7 @@ export const PRESET_NAMES: readonly PresetId[] = ['strict', 'soft', 'publishing'
 /** Пользовательские профили: имя → частичные настройки. */
 export type ProfileMap = Record<string, Partial<RushyfenSettings>>;
 
-export type FrontmatterProfile = string | 'off' | null;
+export type FrontmatterProfile = string | null;
 
 /**
  * Разбирает JSON пользовательских профилей. Возвращает только объекты;
@@ -37,7 +37,7 @@ export function parseCustomProfiles(json: string): ProfileMap {
 	const out: ProfileMap = {};
 	for (const [name, value] of Object.entries(data as Record<string, unknown>)) {
 		if (value && typeof value === 'object' && !Array.isArray(value)) {
-			out[name] = value as Partial<RushyfenSettings>;
+			out[name] = value;
 		}
 	}
 	return out;

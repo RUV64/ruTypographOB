@@ -54,5 +54,5 @@ export function parseImportedSettings(json: string): ImportResult {
 		values[key] = value;
 	}
 
-	return { values: values as Partial<RushyfenSettings>, unknown, incompatible, error: null };
+	return { values, unknown, incompatible, error: null };
 }

@@ -81,7 +81,7 @@ function readFrontmatterProfile(host: TypographerHost, custom: ProfileMap): Fron
 	try {
 		const file = host.app.workspace.getActiveFile();
 		if (!file) return null;
-		const fm = host.app.metadataCache.getFileCache(file)?.frontmatter as Record<string, unknown> | undefined;
+		const fm: Record<string, unknown> | undefined = host.app.metadataCache.getFileCache(file)?.frontmatter;
 		const known = new Set<string>([...PRESET_NAMES, ...Object.keys(custom)]);
 		return parseFrontmatterProfile(fm?.rutypograph, known);
 	} catch {

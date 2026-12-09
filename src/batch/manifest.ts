@@ -6,27 +6,42 @@
  *   <tmp>/rutypograph-ob-backups/<id>/<path>    — копии «до»
  *
  * Retention: N последних операций и лимит объёма; старые удаляются.
+ *
+ * Node.js доступен только в десктоп-приложении Obsidian, поэтому к встроенным
+ * модулям обращаемся под `Platform.isDesktop` (пакетная обработка — desktop-only;
+ * сам модуль импортируется динамически под `Platform.isDesktopApp` в main.ts).
  */
-// Node.js-модули — через require(), а не статический import: ревью каталога
-// Obsidian помечает статические импорты встроенных модулей как несовместимые
-// с мобильными. Пакетная обработка — desktop-only; этот модуль подгружается
-// динамически под Platform.isDesktopApp (см. main.ts).
-const { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } =
-	require('fs') as typeof import('fs');
-const { dirname, join } = require('path') as typeof import('path');
-const { tmpdir } = require('os') as typeof import('os');
+import { Platform } from 'obsidian';
 import type { BatchManifest } from './types';
 
+type FsModule = typeof import('fs');
+type PathModule = typeof import('path');
+type OsModule = typeof import('os');
+
+let fs: FsModule;
+let path: PathModule;
+let os: OsModule;
+if (Platform.isDesktop) {
+	fs = require('fs') as FsModule;
+	path = require('path') as PathModule;
+	os = require('os') as OsModule;
+} else {
+	throw new Error('Batch processing is available on desktop only.');
+}
+
+const { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } = fs;
+const { tmpdir } = os;
+
 export function defaultBackupRoot(): string {
-	return join(tmpdir(), 'rutypograph-ob-backups');
+	return path.join(tmpdir(), 'rutypograph-ob-backups');
 }
 
 function manifestPath(root: string, id: string): string {
-	return join(root, `${id}.json`);
+	return path.join(root, `${id}.json`);
 }
 
 function backupDir(root: string, id: string): string {
-	return join(root, id);
+	return path.join(root, id);
 }
 
 export function writeManifest(manifest: BatchManifest, root = defaultBackupRoot()): void {
@@ -34,14 +49,14 @@ export function writeManifest(manifest: BatchManifest, root = defaultBackupRoot(
 	writeFileSync(manifestPath(root, manifest.id), JSON.stringify(manifest, null, 2), 'utf8');
 }
 
-export function writeBackup(id: string, path: string, content: string, root = defaultBackupRoot()): void {
-	const full = join(backupDir(root, id), path);
-	mkdirSync(dirname(full), { recursive: true });
+export function writeBackup(id: string, filePath: string, content: string, root = defaultBackupRoot()): void {
+	const full = path.join(backupDir(root, id), filePath);
+	mkdirSync(path.dirname(full), { recursive: true });
 	writeFileSync(full, content, 'utf8');
 }
 
-export function readBackup(id: string, path: string, root = defaultBackupRoot()): string | null {
-	const full = join(backupDir(root, id), path);
+export function readBackup(id: string, filePath: string, root = defaultBackupRoot()): string | null {
+	const full = path.join(backupDir(root, id), filePath);
 	if (!existsSync(full)) return null;
 	return readFileSync(full, 'utf8');
 }
@@ -53,7 +68,7 @@ export function listManifests(root = defaultBackupRoot()): BatchManifest[] {
 	for (const name of readdirSync(root)) {
 		if (!name.endsWith('.json')) continue;
 		try {
-			manifests.push(JSON.parse(readFileSync(join(root, name), 'utf8')) as BatchManifest);
+			manifests.push(JSON.parse(readFileSync(path.join(root, name), 'utf8')) as BatchManifest);
 		} catch {
 			/* повреждённый манифест игнорируем */
 		}
@@ -62,10 +77,10 @@ export function listManifests(root = defaultBackupRoot()): BatchManifest[] {
 }
 
 export function readManifest(id: string, root = defaultBackupRoot()): BatchManifest | null {
-	const path = manifestPath(root, id);
-	if (!existsSync(path)) return null;
+	const file = manifestPath(root, id);
+	if (!existsSync(file)) return null;
 	try {
-		return JSON.parse(readFileSync(path, 'utf8')) as BatchManifest;
+		return JSON.parse(readFileSync(file, 'utf8')) as BatchManifest;
 	} catch {
 		return null;
 	}
@@ -74,7 +89,7 @@ export function readManifest(id: string, root = defaultBackupRoot()): BatchManif
 function dirSize(dir: string): number {
 	let total = 0;
 	for (const name of readdirSync(dir)) {
-		const full = join(dir, name);
+		const full = path.join(dir, name);
 		const stat = statSync(full);
 		total += stat.isDirectory() ? dirSize(full) : stat.size;
 	}

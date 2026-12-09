@@ -5,12 +5,21 @@
  * после обработки (sha не совпадает с afterSha), пропускаются, если не
  * передан `force: true`.
  *
- * Модуль не зависит от Obsidian: чтение/запись передаются вызывающим кодом.
+ * Чтение/запись передаются вызывающим кодом. Node.js (crypto) доступен только
+ * в десктоп-приложении — обращаемся под `Platform.isDesktop` (см. manifest.ts).
  */
-// node:crypto — через require() вместо статического import (см. manifest.ts).
-const { createHash } = require('node:crypto') as typeof import('node:crypto');
+import { Platform } from 'obsidian';
 import type { BatchManifest } from './types';
 import { readBackup } from './manifest';
+
+type CryptoModule = typeof import('node:crypto');
+
+let crypto: CryptoModule;
+if (Platform.isDesktop) {
+	crypto = require('node:crypto') as CryptoModule;
+} else {
+	throw new Error('Batch processing is available on desktop only.');
+}
 
 export interface RollbackIO {
 	read(path: string): Promise<string>;
@@ -24,7 +33,7 @@ export interface RollbackResult {
 }
 
 export function sha256(text: string): string {
-	return createHash('sha256').update(text, 'utf8').digest('hex');
+	return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
 export async function rollbackManifest(
