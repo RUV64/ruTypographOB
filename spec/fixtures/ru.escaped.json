@@ -1,0 +1,99 @@
+{
+  "locale": "ru",
+  "specVersion": "1.0.0",
+  "cases": [
+    {
+      "id": "quotes-basic",
+      "rule": "quotes",
+      "in": "\"\u041f\u0440\u0438\u0432\u0435\u0442\"",
+      "out": "\u00ab\u041f\u0440\u0438\u0432\u0435\u0442\u00bb"
+    },
+    {
+      "id": "quotes-nested",
+      "rule": "quotes",
+      "in": "\"\u041e\u043d \u0441\u043a\u0430\u0437\u0430\u043b \"\u0434\u0430\".\"",
+      "out": "\u00ab\u041e\u043d \u0441\u043a\u0430\u0437\u0430\u043b \u201e\u0434\u0430\u201c.\u00bb"
+    },
+    {
+      "id": "ellipsis",
+      "rule": "ellipsis",
+      "in": "\u041d\u0443...",
+      "out": "\u041d\u0443\u2026"
+    },
+    {
+      "id": "apostrophe",
+      "rule": "apostrophe",
+      "in": "\u041e'\u041a\u043e\u043d\u043d\u043e\u0440",
+      "out": "\u041e\u2019\u041a\u043e\u043d\u043d\u043e\u0440"
+    },
+    {
+      "id": "fractions",
+      "rule": "fractions",
+      "in": "1/2 \u0447\u0430\u0448\u043a\u0438",
+      "out": "\u00bd \u0447\u0430\u0448\u043a\u0438"
+    },
+    {
+      "id": "symbols-misc",
+      "rule": "symbolsMisc",
+      "in": "\u2116\u2116 5",
+      "out": "\u2116\u00a05"
+    },
+    {
+      "id": "roman",
+      "rule": "romanNumerals",
+      "in": "\u0425\u0425I \u0432\u0435\u043a",
+      "out": "XXI \u0432\u0435\u043a"
+    },
+    {
+      "id": "extended-dashes",
+      "rule": "extendedDashes",
+      "in": "\u0421\u043b\u043e\u0432\u043e - \u0441\u043b\u043e\u0432\u043e",
+      "out": "\u0421\u043b\u043e\u0432\u043e \u2014 \u0441\u043b\u043e\u0432\u043e"
+    },
+    {
+      "id": "currency",
+      "rule": "currency",
+      "in": "100 \u0440\u0443\u0431.",
+      "out": "100\u00a0\u20bd"
+    },
+    {
+      "id": "minus",
+      "rule": "minusSign",
+      "settings": {
+        "enableMinusSign": true
+      },
+      "in": "x = -5",
+      "out": "x = \u22125"
+    },
+    {
+      "id": "nbsp-hyphen",
+      "rule": "nonBreakingHyphen",
+      "settings": {
+        "enableNonBreakingHyphen": true
+      },
+      "in": "\u0438\u0437-\u0437\u0430",
+      "out": "\u0438\u0437\u2011\u0437\u0430"
+    },
+    {
+      "id": "figure-dash",
+      "rule": "figureDash",
+      "settings": {
+        "enableFigureDash": true
+      },
+      "in": "\u043a\u043e\u0434 123-456",
+      "out": "\u043a\u043e\u0434 123\u2012456"
+    },
+    {
+      "id": "function-words",
+      "rule": "functionWords",
+      "in": "\u0432 \u0434\u043e\u043c\u0435",
+      "out": "\u0432\u00a0\u0434\u043e\u043c\u0435"
+    },
+    {
+      "id": "ellipsis-punct",
+      "rule": "punctuation",
+      "in": "\u0427\u0442\u043e?\u2026",
+      "out": "\u0427\u0442\u043e?.."
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "locale": "ru",
+  "specVersion": "1.0.0",
+  "cases": [
+    {
+      "id": "quotes-basic",
+      "rule": "quotes",
+      "in": "\"Привет\"",
+      "out": "«Привет»"
+    },
+    {
+      "id": "quotes-nested",
+      "rule": "quotes",
+      "in": "\"Он сказал \"да\".\"",
+      "out": "«Он сказал „да“.»"
+    },
+    {
+      "id": "ellipsis",
+      "rule": "ellipsis",
+      "in": "Ну...",
+      "out": "Ну…"
+    },
+    {
+      "id": "apostrophe",
+      "rule": "apostrophe",
+      "in": "О'Коннор",
+      "out": "О’Коннор"
+    },
+    {
+      "id": "fractions",
+      "rule": "fractions",
+      "in": "1/2 чашки",
+      "out": "½ чашки"
+    },
+    {
+      "id": "symbols-misc",
+      "rule": "symbolsMisc",
+      "in": "№№ 5",
+      "out": "№ 5"
+    },
+    {
+      "id": "roman",
+      "rule": "romanNumerals",
+      "in": "ХХI век",
+      "out": "XXI век"
+    },
+    {
+      "id": "extended-dashes",
+      "rule": "extendedDashes",
+      "in": "Слово - слово",
+      "out": "Слово — слово"
+    },
+    {
+      "id": "currency",
+      "rule": "currency",
+      "in": "100 руб.",
+      "out": "100 ₽"
+    },
+    {
+      "id": "minus",
+      "rule": "minusSign",
+      "settings": {
+        "enableMinusSign": true
+      },
+      "in": "x = -5",
+      "out": "x = −5"
+    },
+    {
+      "id": "nbsp-hyphen",
+      "rule": "nonBreakingHyphen",
+      "settings": {
+        "enableNonBreakingHyphen": true
+      },
+      "in": "из-за",
+      "out": "из‑за"
+    },
+    {
+      "id": "figure-dash",
+      "rule": "figureDash",
+      "settings": {
+        "enableFigureDash": true
+      },
+      "in": "код 123-456",
+      "out": "код 123‒456"
+    },
+    {
+      "id": "function-words",
+      "rule": "functionWords",
+      "in": "в доме",
+      "out": "в доме"
+    },
+    {
+      "id": "ellipsis-punct",
+      "rule": "punctuation",
+      "in": "Что?…",
+      "out": "Что?.."
+    }
+  ]
+}

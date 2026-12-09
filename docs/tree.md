@@ -53,6 +53,9 @@
 ├── requirements.txt — требования к окружению (Node/npm/утилиты), не pip
 ├── scripts — вспомогательные скрипты
 │   ├── deploy.mjs — деплой сборки в vault Obsidian
+│   ├── escape-fixtures.mjs — зеркала фикстур с \uXXXX (для ревью невидимых символов)
+│   ├── lib — общие модули скриптов
+│   │   └── escape.mjs — экранирование не-ASCII в \uXXXX
 │   ├── fuzz-protect.ts — fuzz-тесты roundtrip protect()
 │   ├── generate-patterns.mjs — генерация patterns/ru.json из TeX
 │   ├── generate-yo-bundle.mjs — генерация частотного ядра src/generated/yo-compact.ts
@@ -60,6 +63,11 @@
 │   ├── release-notes.mjs — тело релиза из CHANGELOG.md
 │   ├── i18n-template.mjs — генератор шаблона новой локали
 │   └── validate-submission.mjs — проверка готовности заявки в Community Plugins
+├── spec — спека и conformance-фикстуры (формат «in/out», по мотивам polytypo)
+│   ├── README.md — формат фикстур и инварианты
+│   └── fixtures — эталоны по локали
+│       ├── ru.json — кейсы (литеральные символы)
+│       └── ru.escaped.json — зеркало с \uXXXX (генерируется)
 ├── src — исходный код плагина
 │   ├── changelog.ts — заметки о выпусках для окна «Что нового»
 │   ├── confirm-modal.ts — модалка подтверждения деструктивных действий
