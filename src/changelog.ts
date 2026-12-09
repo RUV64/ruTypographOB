@@ -14,6 +14,12 @@ import type { Locale } from './i18n';
 export const CHANGELOG_URL = 'https://github.com/RUV64/ruTypographOB/releases';
 
 const NOTES_RU: Record<string, string[]> = {
+	'3.2.0': [
+		'Conformance-фикстуры (in/out) с проверкой идемпотентности и зеркалом \\uXXXX',
+		'protect диапазонами (код-поинты) для шаблонов ${…} и ICU',
+		'Режимы html/yaml: обработка только текста, разметка не трогается',
+		'Публичные стабильные rule_id и явная локаль ядра'
+	],
 	'2.5.0': [
 		'Реестр правил — единый источник истины для состава и настроек',
 		'Пользовательские замены стали понятнее: три раздела вместо одного поля',
@@ -25,6 +31,12 @@ const NOTES_RU: Record<string, string[]> = {
 };
 
 const NOTES_EN: Record<string, string[]> = {
+	'3.2.0': [
+		'Conformance fixtures (in/out) with idempotency checks and a \\uXXXX mirror',
+		'protect by ranges (code points) for ${…} and ICU templates',
+		'html/yaml modes: only prose is touched, markup is preserved',
+		'Public stable rule_id and an explicit core locale'
+	],
 	'2.5.0': [
 		'Rule registry — a single source of truth for rules and settings',
 		'Clearer custom replacements: three sections instead of one field',

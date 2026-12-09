@@ -75,6 +75,8 @@
 │   ├── core — ядро обработки без UI
 │   │   ├── index.ts — публичный headless-API (задел на @rutypograph/core)
 │   │   ├── processor.ts — processTypographText: protect → normalize → pipeline → restore
+│   │   ├── formats.ts — режимы html/yaml: правила только по «прозе»
+│   │   ├── locale.ts — явная локаль ядра (SUPPORTED_LOCALES/resolveLocale)
 │   │   └── settings.ts — эффективные настройки по режиму и ключи пайплайна
 │   ├── defaults.ts — DEFAULT_SETTINGS: значения по умолчанию для всех настроек
 │   ├── dictionaries.ts — загрузка yo.json через vault.adapter
