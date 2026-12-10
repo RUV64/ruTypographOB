@@ -5,12 +5,13 @@
 //
 // Differences from the stock "winkeys" layout:
 //
-//  1. Top row (AE01..AE12): the symbols normally produced with Shift are
-//     moved to the unshifted level, and the digits are moved to the Shift
+//  1. Top row digits (AE01..AE10): the symbols normally produced with Shift
+//     are moved to the unshifted level, and the digits are moved to the Shift
 //     level. This mirrors the number row of the French AZERTY layout and of
 //     the classic GOST typewriter layout (ГОСТ 6431-75 / ГОСТ 14289-88).
-//         unshifted:  ! " № ; % : ? * ( ) _ +
-//         Shift:      1 2 3 4 5 6 7 8 9 0 - =
+//     The `-` and `=` keys (AE11, AE12) keep the stock winkeys levels.
+//         unshifted:  ! " № ; % : ? * ( ) - =
+//         Shift:      1 2 3 4 5 6 7 8 9 0 _ +
 //         AltGr:      ₽ on the "8" key (as in stock winkeys)
 //
 //  2. Letters ю/Ю and б/Б are relocated, and the keys they used to occupy
@@ -33,7 +34,7 @@ xkb_symbols "basic" {
 
     name[Group1] = "Русская-ПМ";
 
-    // --- Top row: swap level 1 and level 2 (digits move to Shift) ---
+    // --- Top row digits: swap level 1 and level 2 (digits move to Shift) ---
     key <AE01> { [      exclam,       1 ] };   // was 1  !
     key <AE02> { [    quotedbl,       2 ] };   // was 2  "
     key <AE03> { [  numerosign,       3 ] };   // was 3  №
@@ -44,8 +45,8 @@ xkb_symbols "basic" {
     key <AE08> { [    asterisk,       8,   U20BD ] };   // was 8  *
     key <AE09> { [   parenleft,       9 ] };   // was 9  (
     key <AE10> { [  parenright,       0 ] };   // was 0  )
-    key <AE11> { [  underscore,   minus ] };   // was -  _
-    key <AE12> { [       plus,     equal ] };   // was =  +
+    key <AE11> { [       minus, underscore ] };   // kept stock: -  _
+    key <AE12> { [       equal,       plus ] };   // kept stock: =  +
 
     // --- Letter / punctuation moves ---
     key <TLDE> { [ Cyrillic_yu, Cyrillic_YU, Cyrillic_io, Cyrillic_IO ] }; // ю/Ю, AltGr: ё/Ё
