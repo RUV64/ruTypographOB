@@ -43,6 +43,15 @@ await esbuild.build({
 	outfile: join(outDir, 'rutypograph-core.cjs')
 });
 
+await esbuild.build({
+	...common,
+	entryPoints: [join(root, 'src', 'core', 'index.ts')],
+	format: 'iife',
+	globalName: 'RutypographCore',
+	platform: 'neutral',
+	outfile: join(outDir, 'rutypograph-core.iife.js')
+});
+
 const pkg = {
 	name: '@rutypograph/core',
 	version: manifest.version,
@@ -55,9 +64,10 @@ const pkg = {
 		'.': {
 			import: './rutypograph-core.mjs',
 			require: './rutypograph-core.cjs'
-		}
+		},
+		'./iife': './rutypograph-core.iife.js'
 	},
-	files: ['rutypograph-core.mjs', 'rutypograph-core.cjs', 'README.md', 'LICENSE'],
+	files: ['rutypograph-core.mjs', 'rutypograph-core.cjs', 'rutypograph-core.iife.js', 'README.md', 'LICENSE'],
 	sideEffects: false
 };
 writeFileSync(join(outDir, 'package.json'), JSON.stringify(pkg, null, 2) + '\n', 'utf8');
