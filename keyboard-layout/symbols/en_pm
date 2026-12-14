@@ -1,0 +1,41 @@
+// Keyboard layout "English-PM" (en_pm) for XKB.
+//
+// Based on the standard US layout, us(basic).
+//
+// Difference from the stock US layout:
+//
+//   Top row digits (AE01..AE10): the symbols normally produced with Shift are
+//   moved to the unshifted level, and the digits are moved to the Shift level.
+//   This mirrors the number row of the companion "Русская-ПМ" (ru_pm) layout,
+//   the French AZERTY layout and the classic GOST typewriter layout
+//   (ГОСТ 6431-75 / ГОСТ 14289-88).
+//       unshifted:  ! @ # $ % ^ & * ( ) - =
+//       Shift:      1 2 3 4 5 6 7 8 9 0 _ +
+//
+//   The `-` and `=` keys (AE11, AE12) keep the stock us levels.
+//
+// As with ru_pm, the digits stay easy to type on the numeric keypad (Numpad),
+// where no Shift is needed.
+//
+// See README.md for installation.
+
+default partial alphanumeric_keys
+xkb_symbols "basic" {
+    include "us(basic)"
+
+    name[Group1] = "English-PM";
+
+    // --- Number row: swap level 1 and level 2 (digits move to Shift) ---
+    key <AE01> { [      exclam,       1 ] };   // was 1  !
+    key <AE02> { [          at,       2 ] };   // was 2  @
+    key <AE03> { [  numbersign,       3 ] };   // was 3  #
+    key <AE04> { [      dollar,       4 ] };   // was 4  $
+    key <AE05> { [     percent,       5 ] };   // was 5  %
+    key <AE06> { [ asciicircum,       6 ] };   // was 6  ^
+    key <AE07> { [   ampersand,       7 ] };   // was 7  &
+    key <AE08> { [    asterisk,       8 ] };   // was 8  *
+    key <AE09> { [   parenleft,       9 ] };   // was 9  (
+    key <AE10> { [  parenright,       0 ] };   // was 0  )
+    key <AE11> { [       minus, underscore ] };   // kept stock: -  _
+    key <AE12> { [       equal,       plus ] };   // kept stock: =  +
+};

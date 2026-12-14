@@ -1,71 +1,77 @@
 #!/usr/bin/env bash
 #
-# Install the "Русская-ПМ" XKB keyboard layout system-wide.
+# Install the "Русская-ПМ" and "English-PM" XKB keyboard layouts system-wide.
 #
-# Usage:  ./install.sh          # will call sudo if needed
-#         XKB_DIR=/somewhere ./install.sh   # override target tree (testing)
+# Usage:  ./install.sh                       # will call sudo if needed
+#         XKB_DIR=/somewhere ./install.sh    # override target tree (testing)
+#         FLAGS_DIR=/somewhere ./install.sh  # override flag icon dir (testing)
 #
 set -euo pipefail
 
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 XKB_DIR="${XKB_DIR:-/usr/share/X11/xkb}"
-LAYOUT="ru_pm"
-DESC="Русская-ПМ"
+FLAGS_DIR="${FLAGS_DIR:-/usr/share/iso-flag-png}"
 
-if [[ ! -r "${SRC_DIR}/symbols/${LAYOUT}" ]]; then
-    echo "error: ${SRC_DIR}/symbols/${LAYOUT} not found" >&2
-    exit 1
-fi
-
-if [[ "${EUID}" -ne 0 ]]; then
-    echo "Root privileges are required; re-running with sudo..."
-    exec sudo -- "$0" "$@"
-fi
-
+LST="${XKB_DIR}/rules/evdev.lst"
+XML="${XKB_DIR}/rules/evdev.xml"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 
-# 1. Symbols file -----------------------------------------------------------
-install -Dm644 "${SRC_DIR}/symbols/${LAYOUT}" "${XKB_DIR}/symbols/${LAYOUT}"
-echo "installed: ${XKB_DIR}/symbols/${LAYOUT}"
+# One entry per layout:
+#   name | description | short description | ISO 3166 country | ISO 639 language | flag source
+LAYOUTS=(
+    "ru_pm|Русская-ПМ|ru|RU|rus|ru"
+    "en_pm|English-PM|en|US|eng|us"
+)
 
-# 1b. Flag icon -------------------------------------------------------------
-#    The Cinnamon / MATE panel applet looks for a flag named after the XKB
-#    layout at /usr/share/iso-flag-png/<layout>.png (keyboardManager.js).
-#    Without it the applet falls back to a text label ("RU"), so we provide
-#    the Russian flag under the new layout name.
-FLAGS_DIR="/usr/share/iso-flag-png"
-if [[ -d "${FLAGS_DIR}" && -f "${FLAGS_DIR}/ru.png" && ! -e "${FLAGS_DIR}/${LAYOUT}.png" ]]; then
-    install -Dm644 "${FLAGS_DIR}/ru.png" "${FLAGS_DIR}/${LAYOUT}.png"
-    echo "installed: ${FLAGS_DIR}/${LAYOUT}.png (flag)"
-fi
+# --- Helpers ---------------------------------------------------------------
 
-# 2. rules/evdev.lst — register inside the "! layout" section --------------
-#    (used by setxkbmap and the console tools)
-LST="${XKB_DIR}/rules/evdev.lst"
-if [[ -f "${LST}" ]] && ! grep -qE "^[[:space:]]+${LAYOUT}[[:space:]]" "${LST}"; then
-    cp -a "${LST}" "${LST}.bak-${STAMP}"
-    awk -v line="  ${LAYOUT}              ${DESC}" '
-        /^! layout/                { in_layout = 1 }
-        /^! / && !/^! layout/      { if (in_layout) { print line; in_layout = 0 } }
+# Copy a file to "<file>.bak-<stamp>", once per run (idempotent).
+backup_once() {
+    local f="$1"
+    if [[ ! -e "${f}.bak-${STAMP}" ]]; then
+        cp -a "${f}" "${f}.bak-${STAMP}"
+    fi
+}
+
+# Register "<name>  <desc>" in the "! layout" section of evdev.lst.
+register_lst() {
+    local name="$1" desc="$2"
+
+    [[ -f "${LST}" ]] || return 0
+    if grep -qE "^[[:space:]]+${name}[[:space:]]" "${LST}"; then
+        return 0
+    fi
+
+    backup_once "${LST}"
+    awk -v name="${name}" -v desc="${desc}" '
+        /^! layout/             { in_layout = 1 }
+        /^! / && !/^! layout/   { if (in_layout) { printf "  %-15s %s\n", name, desc; in_layout = 0 } }
         { print }
-        END                        { if (in_layout) print line }
+        END                     { if (in_layout) printf "  %-15s %s\n", name, desc }
     ' "${LST}" > "${LST}.tmp" && mv "${LST}.tmp" "${LST}"
     echo "patched:   ${LST} (backup: ${LST}.bak-${STAMP})"
-fi
+}
 
-# 3. rules/evdev.xml — register for GUI layout switchers (GNOME, KDE, ...) --
-XML="${XKB_DIR}/rules/evdev.xml"
-if [[ -f "${XML}" ]] && ! grep -q "<name>${LAYOUT}</name>" "${XML}"; then
-    cp -a "${XML}" "${XML}.bak-${STAMP}"
-    awk -v name="${LAYOUT}" -v desc="${DESC}" '
+# Append a <layout> block before </layoutList> in evdev.xml.
+register_xml() {
+    local name="$1" desc="$2" short="$3" country="$4" lang="$5"
+
+    [[ -f "${XML}" ]] || return 0
+    if grep -q "<name>${name}</name>" "${XML}"; then
+        return 0
+    fi
+
+    backup_once "${XML}"
+    awk -v name="${name}" -v desc="${desc}" -v short="${short}" \
+        -v country="${country}" -v lang="${lang}" '
         /<\/layoutList>/ && !done {
             print "    <layout>"
             print "      <configItem>"
             print "        <name>" name "</name>"
-            print "        <shortDescription>ru</shortDescription>"
+            print "        <shortDescription>" short "</shortDescription>"
             print "        <description>" desc "</description>"
-            print "        <countryList><iso3166Id>RU</iso3166Id></countryList>"
-            print "        <languageList><iso639Id>rus</iso639Id></languageList>"
+            print "        <countryList><iso3166Id>" country "</iso3166Id></countryList>"
+            print "        <languageList><iso639Id>" lang "</iso639Id></languageList>"
             print "      </configItem>"
             print "    </layout>"
             done = 1
@@ -73,7 +79,47 @@ if [[ -f "${XML}" ]] && ! grep -q "<name>${LAYOUT}</name>" "${XML}"; then
         { print }
     ' "${XML}" > "${XML}.tmp" && mv "${XML}.tmp" "${XML}"
     echo "patched:   ${XML} (backup: ${XML}.bak-${STAMP})"
+}
+
+# --- Sanity checks (before asking for root) --------------------------------
+
+for entry in "${LAYOUTS[@]}"; do
+    IFS='|' read -r name _ <<<"${entry}"
+    if [[ ! -r "${SRC_DIR}/symbols/${name}" ]]; then
+        echo "error: ${SRC_DIR}/symbols/${name} not found" >&2
+        exit 1
+    fi
+done
+
+if [[ "${EUID}" -ne 0 ]]; then
+    echo "Root privileges are required; re-running with sudo..."
+    # `env` (run as root) re-exports the overrides, so they survive sudo's
+    # env_reset without needing a SETENV rule in sudoers.
+    exec sudo -- env XKB_DIR="${XKB_DIR}" FLAGS_DIR="${FLAGS_DIR}" "$0" "$@"
 fi
+
+# --- Install every layout --------------------------------------------------
+
+for entry in "${LAYOUTS[@]}"; do
+    IFS='|' read -r name desc short country lang flag <<<"${entry}"
+
+    # 1. Symbols file --------------------------------------------------------
+    install -Dm644 "${SRC_DIR}/symbols/${name}" "${XKB_DIR}/symbols/${name}"
+    echo "installed: ${XKB_DIR}/symbols/${name}"
+
+    # 2. Flag icon -----------------------------------------------------------
+    #    The Cinnamon / MATE panel applet looks for a flag named after the XKB
+    #    layout at ${FLAGS_DIR}/<layout>.png (keyboardManager.js). Without it
+    #    the applet falls back to a text label ("RU" / "EN").
+    if [[ -d "${FLAGS_DIR}" && -f "${FLAGS_DIR}/${flag}.png" && ! -e "${FLAGS_DIR}/${name}.png" ]]; then
+        install -Dm644 "${FLAGS_DIR}/${flag}.png" "${FLAGS_DIR}/${name}.png"
+        echo "installed: ${FLAGS_DIR}/${name}.png (flag)"
+    fi
+
+    # 3. Register the layout for setxkbmap and the GUI switchers -------------
+    register_lst "${name}" "${desc}"
+    register_xml "${name}" "${desc}" "${short}" "${country}" "${lang}"
+done
 
 cat <<EOF
 
@@ -88,16 +134,13 @@ you must restart the panel so it notices it:
   Xfce:      xfce4-panel -r &
   ...or simply log out and log back in.
 
-(Your running Cinnamon was started before the install, which is why the
-layout is listed in the settings but does not appear on the panel.)
+Use a layout right now in the current session:
+  setxkbmap ru_pm          # or:  setxkbmap en_pm
 
-Use it right now in the current session:
-  setxkbmap ${LAYOUT}
+Both layouts together, toggled with Ctrl+Shift:
+  setxkbmap en_pm,ru_pm -option grp:ctrl_shift_toggle
 
-or alongside the US layout, toggled with Ctrl+Shift:
-  setxkbmap us,${LAYOUT} -option grp:ctrl_shift_toggle
-
-In GNOME/Cinnamon, add it as an input source:
-  gsettings set org.gnome.desktop.input-sources sources "[('xkb','us'),('xkb','${LAYOUT}')]"
-  gsettings set org.cinnamon.desktop.input-sources sources "[('xkb','us'),('xkb','${LAYOUT}')]"
+In GNOME/Cinnamon, add them as input sources:
+  gsettings set org.gnome.desktop.input-sources sources "[('xkb','en_pm'),('xkb','ru_pm')]"
+  gsettings set org.cinnamon.desktop.input-sources sources "[('xkb','en_pm'),('xkb','ru_pm')]"
 EOF
