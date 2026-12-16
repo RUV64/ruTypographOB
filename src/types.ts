@@ -77,6 +77,8 @@ export interface RushyfenSettings {
 
 	// ─── Ёфикатор (A11) ─────────────────────────────────────────────────
 	enableYo: boolean;
+	/** Контекстные фразы ёфикатора («все равно» → «всё равно»). */
+	enableYoContext: boolean;
 
 	// ─── Волна 2 ────────────────────────────────────────────────────────
 	enableRomanNumerals: boolean;
@@ -119,6 +121,8 @@ export interface RushyfenSettings {
 	 * Каждый символ строки — триггер. Пробел в начале — самый частый.
 	 */
 	liveTriggerChars: string;
+	/** Неразрушающая подсветка невидимых символов (NBSP/SHY) в редакторе. */
+	enableLiveDecorations: boolean;
 
 	// ─── Paste ──────────────────────────────────────────────────────────
 	enablePasteTypograph: boolean;
@@ -127,6 +131,49 @@ export interface RushyfenSettings {
 	welcomeShown: boolean;
 	/** Версия, для которой пользователю уже показали «Что нового». */
 	lastSeenVersion: string;
+
+	// ─── Структурные правила (релиз 3.0) ────────────────────────────────
+	enableStructTrailingSpaces: boolean;
+	enableStructBlankLines: boolean;
+	enableStructFinalNewline: boolean;
+	enableStructHeadingPunctuation: boolean;
+	enableStructBulletMarkers: boolean;
+	enableStructEmptyListMarkers: boolean;
+	enableStructFootnotePunctuation: boolean;
+	enableStructLinkSpacing: boolean;
+	enableStructUnorderedStyle: boolean;
+	enableStructHyphenatedLineBreaks: boolean;
+	enableStructBlockquoteStyle: boolean;
+
+	// ─── Опции правил (релиз 3.0, §2) ───────────────────────────────────
+	/** Разделитель разрядов в числах. */
+	numberSeparator: 'nbsp' | 'narrow' | 'space';
+	/** Десятичный знак в числах. */
+	decimalMark: 'comma' | 'point';
+	/** Стиль длинного тире. */
+	dashStyle: 'em' | 'en';
+	/** Стиль кавычек. */
+	quoteStyle: 'guillemets' | 'german' | 'english';
+	/** Профили заметок через frontmatter (`rutypograph: <preset|off>`). */
+	enableFrontmatterProfiles: boolean;
+	/** JSON пользовательских профилей: имя → частичные настройки. */
+	customProfilesJson: string;
+	/** JSON областей: папка → профиль. */
+	folderProfilesJson: string;
+
+	// ─── Знак минус и неразрывный дефис (релиз 3.0) ─────────────────────
+	/** Замена дефис-минуса на типографский минус (U+2212). */
+	enableMinusSign: boolean;
+	/** Контекст замены дефис-минуса на U+2212. */
+	minusMode: 'negative' | 'subtraction' | 'both';
+	/** Неразрывный дефис (U+2011) в словах и обозначениях. */
+	enableNonBreakingHyphen: boolean;
+	/** Пользовательский список слов для неразрывного дефиса (по строке). */
+	nbHyphenList: string;
+	/** «Настоящий» дефис U+2010 внутри слов. */
+	enableHyphenU2010: boolean;
+	/** Цифровое тире U+2012 между цифрами. */
+	enableFigureDash: boolean;
 
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: boolean;
@@ -231,4 +278,14 @@ export type TransformToggleKey =
 	| 'enableMillionsNbsp' | 'enablePhones'
 	| 'enableRomanNumerals' | 'enableWordRepeats' | 'enableForceSpaces'
 	| 'enableNumberAnyWord' | 'enableSentenceEndNbsp' | 'enableCommaBeforeConj'
-	| 'enableNormalizeNbsp' | 'enableShortWordsJoin';
+	| 'enableNormalizeNbsp' | 'enableShortWordsJoin'
+	| 'enableYoContext'
+	| 'enableMinusSign' | 'enableNonBreakingHyphen'
+	| 'enableHyphenU2010' | 'enableFigureDash'
+	// Структурные правила (релиз 3.0, отдельный проход)
+	| 'enableStructTrailingSpaces' | 'enableStructBlankLines'
+	| 'enableStructFinalNewline' | 'enableStructHeadingPunctuation'
+	| 'enableStructBulletMarkers' | 'enableStructEmptyListMarkers'
+	| 'enableStructFootnotePunctuation' | 'enableStructLinkSpacing'
+	| 'enableStructUnorderedStyle' | 'enableStructHyphenatedLineBreaks'
+	| 'enableStructBlockquoteStyle';

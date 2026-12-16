@@ -11,7 +11,12 @@
 ├── data.json — данные Obsidian: сохранённые настройки плагина (runtime)
 ├── docs — проектная документация и вспомогательные данные
 │   ├── community-plugins-submission.md — чек-лист и заявка в каталог Obsidian
+│   ├── ai_history.md — журнал сессии разработки релиза 3.0
 │   ├── omographs.txt — список омографов для проверки ёфикации
+│   ├── _config.yml — конфиг сайта документации (Jekyll)
+│   ├── distribution.md — дистрибуция и релизы
+│   ├── index.md — главная страница сайта документации
+│   ├── mobile-checklist.md — чек-лист мобильной совместимости
 │   ├── rfc-rule-registry.md — RFC 0001: реестр правил и план релиза 2.5.0
 │   ├── rules.md — каталог правил (генерируется из реестра)
 │   ├── rutypo-skill.md — проектный навык: архитектура, правила, тесты
@@ -19,6 +24,7 @@
 │   └── yo-small.json — компактный пример словаря ёфикатора
 ├── esbuild.config.mjs — сборка бандла, копирование статики и zip-релиза (fflate)
 ├── future-plans.md — планы развития, техдолг и открытые вопросы
+├── next_plans_after_3.0.md — что осталось после 3.0 (задачи и техдолг)
 ├── LICENSE — MIT-лицензия проекта
 ├── locales — исходники переводов интерфейса (плоские JSON-ключи; компилируются в main.js)
 │   ├── be.json — белорусский
@@ -50,12 +56,16 @@
 │   ├── fuzz-protect.ts — fuzz-тесты roundtrip protect()
 │   ├── generate-patterns.mjs — генерация patterns/ru.json из TeX
 │   ├── generate-yo-bundle.mjs — генерация частотного ядра src/generated/yo-compact.ts
+│   ├── i18n-report.mjs — отчёт по локалям (паритет ключей)
+│   ├── release-notes.mjs — тело релиза из CHANGELOG.md
+│   ├── i18n-template.mjs — генератор шаблона новой локали
 │   └── validate-submission.mjs — проверка готовности заявки в Community Plugins
 ├── src — исходный код плагина
 │   ├── changelog.ts — заметки о выпусках для окна «Что нового»
 │   ├── confirm-modal.ts — модалка подтверждения деструктивных действий
 │   ├── constants.ts — NBSP, SHY и другие общие символы пайплайна
 │   ├── core — ядро обработки без UI
+│   │   ├── index.ts — публичный headless-API (задел на @rutypograph/core)
 │   │   ├── processor.ts — processTypographText: protect → normalize → pipeline → restore
 │   │   └── settings.ts — эффективные настройки по режиму и ключи пайплайна
 │   ├── defaults.ts — DEFAULT_SETTINGS: значения по умолчанию для всех настроек
@@ -67,18 +77,21 @@
 │   ├── hyphenator.ts — создание Hypher с русскими паттернами
 │   ├── i18n — локализация
 │   │   └── index.ts — бандлы локалей (компилируются в main.js), detect/resolve/setLocale, t()
+│   ├── live — CM6-декорации: невидимые символы (invisible.ts, invisible-extension.ts)
 │   ├── live-protect.ts — computeProtectedLines для live-режима
 │   ├── patterns — паттерны переносов
 │   │   ├── index.ts — экспорт RUSSIAN_PATTERNS
 │   │   ├── LICENSE — MIT на паттерны hyphenation.ru
 │   │   └── ru.json — TeX-паттерны русского переноса
 │   ├── preview-modal.ts — превью: diff, статистика, «больше не показывать»
+│   ├── profiles.ts — профили заметок из frontmatter (preset/off)
 │   ├── protect.ts — маскирование защищённых Markdown/HTML/Obsidian/math-регионов
 │   ├── rules — реестр правил: types, registry, ui, presets, doc, help
 │   ├── preview — diff для превью (LCS, пословные сегменты)
 │   ├── batch — пакетная обработка папки: collect, run, manifest, rollback, модалки
-│   ├── modals — модальные окна (справка по параметрам)
+│   ├── modals — модальные окна (справка, импорт/экспорт настроек, диагностика)
 │   ├── settings-tab.ts — вкладка настроек: группы, пресеты, выбор языка
+│   ├── settings-transfer.ts — импорт/экспорт настроек (JSON)
 │   ├── transforms — правила типографики (чистые функции)
 │   │   ├── custom.ts — пользовательские замены (regex/plain, `->` и `|`)
 │   │   ├── dashes.ts — диалоговые тире и расширенные дефисные конструкции
@@ -86,13 +99,19 @@
 │   │   ├── fractions.ts — полный набор дробей Unicode (17), подключён в PIPELINE
 │   │   ├── headings.ts — удаление мягких переносов из заголовков
 │   │   ├── hyphens.ts — addSoftHyphens: расстановка SHY через Hypher
+│   │   ├── nb-hyphen.ts — неразрывный дефис (U+2011)
+│   │   ├── hyphen-u2010.ts — «настоящий» дефис (U+2010)
+│   │   ├── figure-dash.ts — цифровое тире (U+2012)
+│   │   ├── minus.ts — знак минус (U+2212)
 │   │   ├── index.ts — декларативный PIPELINE и applyPipeline со статистикой
 │   │   ├── joins.ts — склейки служебных слов, частиц, единиц и ссылок через NBSP
 │   │   ├── numbers.ts — числа, разряды, валюты, порядковые, ISO-даты, телефоны
 │   │   ├── quotes.ts — кавычки с вложенностью и поддержкой live-режима
 │   │   ├── spaces.ts — схлопывание пробелов с сохранением Markdown-структуры
+│   │   ├── structural.ts — структурные правила: пробелы, пустые строки, финальный \n, заголовки
 │   │   ├── symbols.ts — многоточие, пунктуация, стрелки, math, ©/™, римские, BOM
-│   │   └── yo.ts — ёфикатор по словарю
+│   │   ├── yo.ts — ёфикатор по словарю
+│   │   └── yo-context.ts — контекстные фразы ёфикатора (все → всё)
 │   ├── types.ts — общие типы и интерфейсы (только декларации)
 │   ├── typography.ts — оркестратор режимов: hyphens-only/full/typography-only
 │   ├── utils — общие утилиты
@@ -104,8 +123,10 @@
 │   │       └── LICENSE — MIT
 │   ├── visible.ts — отображение невидимых символов (NBSP/SHY → ␣/¬)
 │   ├── welcome-modal.ts — приветственная модалка первого запуска
+│   ├── yo-report-modal.ts — отчёт «что изменит ёфикатор»
 │   ├── whats-new-modal.ts — окно «Что нового» после обновления версии
 │   ├── yo-builtin.ts — разбор и ленивое кэширование встроенного словаря ёфикатора
+│   ├── yo-words.ts — пользовательский словарь ёфикатора (добавление слов)
 │   └── yo-download.ts — загрузка словаря из сети по кнопке в настройках
 ├── tests — unit, интеграционные, property-based и snapshot-тесты
 │   ├── bench — бенчмарки
@@ -126,6 +147,8 @@
 │   │   ├── apply_typography.test.ts — applyTypography/removeAllTypography с моками UI
 │   │   └── headings.test.ts — заголовки во всех режимах применения
 │   ├── integration.test.ts — связка protect + pipeline + format
+│   ├── live-invisible.test.ts — поиск невидимых символов для подсветки
+│   ├── minus-nbhyphen.test.ts — знак минус и неразрывный дефис
 │   ├── live-mode.test.ts — обработка одной строки в live-режиме
 │   ├── live-protect.test.ts — computeProtectedLines: fence, math, frontmatter
 │   ├── _mocks — моки внешних API
@@ -133,6 +156,7 @@
 │   ├── pipeline — сквозные тесты пайплайна
 │   │   └── protect_format_live.test.ts — совместная работа protect/format/live-protect
 │   ├── pipeline.test.ts — порядок правил и статистика applyPipeline
+│   ├── profiles.test.ts — профили заметок из frontmatter
 │   ├── property-pipeline.test.ts — property-based тесты пайплайна (fast-check)
 │   ├── property-protect.test.ts — property-based roundtrip protect/restore
 │   ├── property-transforms.test.ts — property-based инварианты трансформаций
@@ -157,6 +181,8 @@
 │   │   └── 15-links.md — ссылки
 │   ├── real-notes.test.ts — snapshot-тесты на реальных заметках
 │   ├── settings-file.test.ts — сериализация настроек и дефолтов
+│   ├── settings-transfer.test.ts — импорт/экспорт настроек
+│   ├── structural.test.ts — структурные правила и их интеграция с процессором
 │   ├── __snapshots__ — эталонные снапшоты
 │   │   ├── real-notes.test.ts.snap — снапшоты real-notes
 │   │   └── snapshots.test.ts.snap — снапшоты типовых примеров
@@ -178,17 +204,21 @@
 │   │   ├── symbols.test.ts — символы, дроби, римские, BOM и повторы
 │   │   └── yo.test.ts — ёфикатор: регистр, невидимые символы, NBSP
 │   ├── typography.test.ts — applyTypography/removeAllTypography, превью и undo
+│   ├── utils-helpers.test.ts — errorMessage и валидация настроек
 │   ├── wave1-extra.test.ts — остаточные тесты Wave 1
 │   ├── wave1.test.ts — правила Wave 1 (дроби и др.)
 │   ├── wave2.test.ts — правила Wave 2 (римские цифры и др.)
 │   ├── welcome-modal.test.ts — welcome-модалка и флаг welcomeShown
 │   ├── yo-builtin.test.ts — встроенный компактный словарь совпадает с data/yo.json
+│   ├── yo-context.test.ts — контекстные фразы ёфикатора
+│   ├── yo-report.test.ts — сбор пар для отчёта ёфикатора
+│   ├── yo-words.test.ts — добавление слов в свои ё-слова
 │   └── yo-download.test.ts — загрузка словаря из сети: успех, ошибки, валидация
 ├── tsconfig.json — конфигурация TypeScript
 ├── versions.json — совместимость версий плагина с версиями Obsidian
 └── vitest.config.ts — конфигурация Vitest: include, coverage, alias obsidian
 
-27 directories, 190 files
+28 directories, 229 files
 ```
 
 ## Служебные файлы (не показаны в дереве)

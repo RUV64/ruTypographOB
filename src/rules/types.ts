@@ -15,7 +15,8 @@ export type RuleGroup =
 	| 'numbers'          // числа и валюта
 	| 'quotesAndDashes'  // кавычки и тире
 	| 'yo'               // ёфикатор
-	| 'advanced';        // пользовательские замены и прочее
+	| 'advanced'         // пользовательские замены и прочее
+	| 'structure';       // структурные правила (релиз 3.0, отдельный проход)
 
 /** Риск ложных срабатываний — для UI и документации. */
 export type Risk = 'safe' | 'moderate' | 'aggressive';
@@ -47,6 +48,8 @@ export interface RuleDefinition {
 	name: string;
 	transform: Transform;
 	group: RuleGroup;
+	/** Вид правила: 'inline' (пайплайн, по умолчанию) или 'structural' (отдельный проход). */
+	kind?: 'inline' | 'structural';
 	risk: Risk;
 	/** Ключ флага, которым пайплайн гейтит правило (нет у alwaysOn). */
 	enabledKey?: TransformToggleKey;
@@ -65,6 +68,10 @@ export interface RuleDefinition {
 	descriptionKey?: string;
 	/** Ключ длинной справки (заполняется в Фазе 2b). */
 	helpKey?: string;
+	/** Подгруппа внутри группы «Структура» (ключ локализации подзаголовка). */
+	subgroup?: string;
+	/** Секция настроек, если отличается от `group` (перенос между разделами UI). */
+	uiSection?: string;
 	/** Параметры правила (Фаза 2). */
 	options?: RuleOption[];
 	/** Принадлежность пресетам (Фаза 4). */

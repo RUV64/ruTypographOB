@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`rules ui (Фаза 2) > структура групп из реестра 1`] = `
+exports[`rules ui > структура секций из реестра 1`] = `
 {
   "hyphens": [
     "Мягкие переносы :: enableSoftHyphens",
@@ -14,11 +14,18 @@ exports[`rules ui (Фаза 2) > структура групп из реестр
     "ISO-даты и месяцы :: enableIsoDates",
     "Млн/млрд NBSP :: enableMillionsNbsp",
     "Телефоны :: enablePhones",
+    "Разделитель разрядов :: numberSeparator",
+    "Десятичный знак :: decimalMark",
   ],
   "quotesAndDashes": [
     "Конвертация кавычек :: enableQuotes",
     "Диалоговые тире :: enableDialogueDashes",
     "Расширенные тире :: enableExtendedDashes",
+    "Неразрывный дефис :: enableNonBreakingHyphen",
+    "Дефис U+2010 :: enableHyphenU2010",
+    "Цифровое тире :: enableFigureDash",
+    "Стиль кавычек :: quoteStyle",
+    "Стиль тире :: dashStyle",
   ],
   "spacesAndJoins": [
     "Служебные слова :: enableFunctionWords",
@@ -32,21 +39,41 @@ exports[`rules ui (Фаза 2) > структура групп из реестр
     "NBSP после числа :: enableNumberAnyWord",
     "Расширенные NBSP :: enableExtendedNbsp",
     "NBSP в конце фразы :: enableSentenceEndNbsp",
+    "Склейка переносов :: enableStructHyphenatedLineBreaks",
+  ],
+  "spacesAndLines": [
     "Лишние пробелы :: enableSpaceCleanup",
+    "Убирать хвостовые пробелы :: enableStructTrailingSpaces",
+    "Схлопывать пустые строки :: enableStructBlankLines",
+    "Перевод строки в конце файла :: enableStructFinalNewline",
+    "Пробел после «>» :: enableStructBlockquoteStyle",
+    "Убирать пробелы в ссылках :: enableStructLinkSpacing",
+  ],
+  "structure": [
+    "Заголовки :: —",
+    "Убирать точку в заголовках :: enableStructHeadingPunctuation",
+    "Списки :: —",
+    "Маркеры списка → дефис :: enableStructBulletMarkers",
+    "Убирать пустые маркеры списка :: enableStructEmptyListMarkers",
+    "Единый маркер списка :: enableStructUnorderedStyle",
+    "Сноски :: —",
+    "Сноска после знака препинания :: enableStructFootnotePunctuation",
   ],
   "symbols": [
     "Многоточие :: enableEllipsis",
     "Повторяющаяся пунктуация :: enablePunctuation",
     "Стрелки :: enableArrows",
     "Математические символы :: enableMathSymbols",
+    "Знак минус (−) :: enableMinusSign",
     "Копирайт :: enableCopyright",
     "Дроби :: enableFractions",
     "Апостроф :: enableApostrophe",
-    "Спецсимволы :: enableSymbolsMisc",
+    "Двойной № :: enableSymbolsMisc",
     "Римские цифры :: enableRomanNumerals",
     "Повторы слов :: enableWordRepeats",
     "Пробел после знаков :: enableForceSpaces",
     "Нормализация NBSP :: enableNormalizeNbsp",
+    "Контекст :: minusMode",
   ],
 }
 `;

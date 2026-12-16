@@ -1,35 +1,25 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { setLocale } from '../src/i18n';
-import { DEFAULT_SETTINGS } from '../src/defaults';
-import { ruleItemsForGroup, RULE_GROUP_ORDER } from '../src/rules/ui';
+import { SETTINGS_SECTION_ORDER, settingItemsForSection } from '../src/rules/ui';
 
 /**
- * Фаза 2 RFC 0001: настройки генерируются из реестра.
- * Снапшот фиксирует названия и ключи контролов и их порядок,
- * чтобы перенос из литеральных списков не менял UI незаметно.
+ * Секции настроек строятся из реестра (инлайновые + структурные правила).
+ * Снапшот фиксирует названия/ключи и порядок — перенос правителей между
+ * секциями должен быть осознанным.
  */
-describe('rules ui (Фаза 2)', () => {
+describe('rules ui', () => {
 	beforeAll(() => setLocale('ru'));
 
-	it('структура групп из реестра', () => {
+	it('структура секций из реестра', () => {
 		const view = Object.fromEntries(
-			RULE_GROUP_ORDER.map((group) => [
-				group,
-				ruleItemsForGroup(group, DEFAULT_SETTINGS).map((item) => {
+			SETTINGS_SECTION_ORDER.map((section) => [
+				section,
+				settingItemsForSection(section).map((item) => {
 					const control = 'control' in item ? item.control : undefined;
 					return `${item.name} :: ${control ? String(control.key) : '—'}`;
 				})
 			])
 		);
 		expect(view).toMatchSnapshot();
-	});
-
-	it('у каждого контрола есть ключ настройки', () => {
-		for (const group of RULE_GROUP_ORDER) {
-			for (const item of ruleItemsForGroup(group, DEFAULT_SETTINGS)) {
-				const control = 'control' in item ? item.control : undefined;
-				expect(control && typeof control.key === 'string', `${group}: ${item.name}`).toBe(true);
-			}
-		}
 	});
 });

@@ -6,7 +6,14 @@
  * lookaround'ы.
  */
 import { NBSP } from '../constants';
-import type { Transform } from '../types';
+import type { Transform, RushyfenSettings } from '../types';
+
+/** Символ-разделитель разрядов в числах (по настройке). */
+function separatorFor(policy: RushyfenSettings['numberSeparator']): string {
+	if (policy === 'narrow') return '\u202F';
+	if (policy === 'space') return ' ';
+	return NBSP;
+}
 
 // Компилируется один раз при импорте (в теле трансформа — на каждый вызов).
 // `([^\d]|^)` вместо lookbehind — предшествующий символ возвращаем в колбэке.
@@ -37,17 +44,25 @@ const MONTH_OR_WEEKDAY_RE = new RegExp(
  *   Если после валюта (`₽`, `$`, `EUR`) — не год (это «2000 рублей»,
  *   не «2000-й год»), форматируем.
  */
-export const formatNumbers: Transform = (text) => {
+export const formatNumbers: Transform = (text, ctx) => {
 	let count = 0;
+	const sep = separatorFor(ctx.settings.numberSeparator);
 
-	// ─── 1. Десятичная точка → запятая ──────────────────────────────
-	// `(\d)\.(\d{1,2})\b` — цифра, точка, 1–2 цифры, граница слова.
-	// `\b` — не «3.141» (3 знака, число π).
-	// lookbehind слева / `(?!\.\d)` справа — не часть IP (192.168.1.1).
-	text = text.replace(
-		/([^\d.]|^)(\d)\.(\d{1,2})\b(?!\.\d)/g,
-		(_: string, prev: string, a: string, b: string) => { count++; return `${prev}${a},${b}`; }
-	);
+	// ─── 1. Десятичный знак ─────────────────────────────────────────
+	// 'comma' (по умолчанию): «3.14» → «3,14»; 'point': «3,14» → «3.14».
+	// `\b` — не «3.141» (3 знака, число π). lookbehind слева / `(?!\.\d)` —
+	// не часть IP и не разряды (1,000 — три цифры, не трогаем).
+	if (ctx.settings.decimalMark === 'point') {
+		text = text.replace(
+			/([^\d,]|^)(\d),(\d{1,2})\b(?!,\d)/g,
+			(_: string, prev: string, a: string, b: string) => { count++; return `${prev}${a}.${b}`; }
+		);
+	} else {
+		text = text.replace(
+			/([^\d.]|^)(\d)\.(\d{1,2})\b(?!\.\d)/g,
+			(_: string, prev: string, a: string, b: string) => { count++; return `${prev}${a},${b}`; }
+		);
+	}
 
 	// ─── 2. Разряды для 5+ значных ──────────────────────────────────
 	// `(\d{5,})` — 5 и более цифр. `(?:,(\d+))?` — опциональная дробная.
@@ -57,7 +72,7 @@ export const formatNumbers: Transform = (text) => {
 		/([^\d.,]|^)(\d{5,})(?:,(\d+))?(?![\d])/g,
 		(_: string, prev: string, int: string, dec: string | undefined) => {
 			count++;
-			return prev + int.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP) + (dec ? ',' + dec : '');
+			return prev + int.replace(/\B(?=(\d{3})+(?!\d))/g, sep) + (dec ? ',' + dec : '');
 		}
 	);
 
@@ -88,7 +103,7 @@ export const formatNumbers: Transform = (text) => {
 
 			// Иначе — обычное число, форматируем.
 			count++;
-			return int.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+			return int.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
 		}
 	);
 

@@ -69,6 +69,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	// Выключен: агрессивная замена «е» → «ё» может раздражать.
 	// Требует словаря yo.json — без него не работает.
 	enableYo: false,
+	enableYoContext: false,
 
 	// ─── Волна 2 ────────────────────────────────────────────────────────
 	enableRomanNumerals: true,
@@ -98,6 +99,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	// ─── Live-режим ─────────────────────────────────────────────────────
 	enableLiveMode: false,
 	liveTriggerChars: ' .,!?;:…—–"»)]}',
+	enableLiveDecorations: false,
 
 	// ─── Paste ──────────────────────────────────────────────────────────
 	enablePasteTypograph: false,
@@ -121,4 +123,34 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	// ─── Welcome ────────────────────────────────────────────────────────
 	welcomeShown: false,
 	lastSeenVersion: '',
+
+	// Структурные правила (релиз 3.0): независимые тумблеры, по умолчанию выключены.
+	enableStructTrailingSpaces: false,
+	enableStructBlankLines: false,
+	enableStructFinalNewline: false,
+	enableStructHeadingPunctuation: false,
+	enableStructBulletMarkers: false,
+	enableStructEmptyListMarkers: false,
+	enableStructFootnotePunctuation: false,
+	enableStructLinkSpacing: false,
+	enableStructUnorderedStyle: false,
+	enableStructHyphenatedLineBreaks: false,
+	enableStructBlockquoteStyle: false,
+
+	// Опции правил (релиз 3.0, §2)
+	numberSeparator: 'nbsp',
+	decimalMark: 'comma',
+	dashStyle: 'em',
+	quoteStyle: 'guillemets',
+	enableFrontmatterProfiles: false,
+	customProfilesJson: '{}',
+	folderProfilesJson: '{}',
+
+	// Знак минус и неразрывный дефис (релиз 3.0)
+	enableMinusSign: false,
+	minusMode: 'negative',
+	enableNonBreakingHyphen: false,
+	nbHyphenList: '',
+	enableHyphenU2010: false,
+	enableFigureDash: false,
 };

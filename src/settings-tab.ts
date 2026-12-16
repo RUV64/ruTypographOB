@@ -20,10 +20,10 @@ import type RuTypographOBPlugin from '../main';
 import type { RushyfenSettings } from './types';
 import { yoDictionaryUrl } from './constants';
 import { t, detectLocale, getLocale, nativeName } from './i18n';
-import { ruleItemsForGroup, RULE_GROUP_ORDER, RULE_GROUP_HEADING_KEY, type RuleSettingDefinition } from './rules/ui';
+import { SETTINGS_SECTION_ORDER, SECTION_HEADING_KEY, settingItemsForSection, type RuleSettingDefinition } from './rules/ui';
 import { HelpModal } from './modals/help';
 import { getHelpEntry } from './rules/help';
-import type { RuleGroup, PresetId } from './rules/types';
+import type { PresetId } from './rules/types';
 import { getPresetValues } from './rules/presets';
 import { isLanguageSetting } from './utils/validation';
 
@@ -73,9 +73,9 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		const toggle = (key: string, nameKey: string, descKey: string, helpId?: string): SettingDefinition =>
 			this.withHelp({ name: t(nameKey), desc: t(descKey), control: { type: 'toggle', key } }, helpId);
 
-		/** Группа правил из реестра со значками «?» у каждого параметра. */
-		const ruleGroupItems = (group: RuleGroup): SettingGroupItem[] =>
-			ruleItemsForGroup(group, this.plugin.settings).map(
+		/** Секция правил из реестра со значками «?» у каждого параметра. */
+		const sectionItems = (section: string): SettingGroupItem[] =>
+			settingItemsForSection(section).map(
 				(item: RuleSettingDefinition) => this.withHelp(item, item.helpId)
 			);
 
@@ -124,9 +124,9 @@ export class RushyfenSettingTab extends PluginSettingTab {
 				}
 			}, 'setting.presets'),
 
-			// ─── Группы правил (генерируются из реестра) ────────────────
-			...RULE_GROUP_ORDER.map((group) =>
-				this.collapsibleGroup(group, RULE_GROUP_HEADING_KEY[group], ruleGroupItems(group))
+			// ─── Секции правил (из реестра, смешивают inline и структурные) ─
+			...SETTINGS_SECTION_ORDER.map((section) =>
+				this.collapsibleGroup(section, SECTION_HEADING_KEY[section], sectionItems(section))
 			),
 
 			// ─── Ёфикатор ───────────────────────────────────────────────
@@ -145,6 +145,18 @@ export class RushyfenSettingTab extends PluginSettingTab {
 							}));
 					}
 				}, 'yo'),
+				this.withHelp({
+					name: t('settings.yo.context.name'),
+					desc: t('settings.yo.context.desc'),
+					render: (setting) => {
+						setting.addToggle(tog => tog
+							.setValue(this.plugin.settings.enableYoContext)
+							.onChange((v) => {
+								this.plugin.settings.enableYoContext = v;
+								void this.plugin.saveSettings();
+							}));
+					}
+				}, 'yoContext'),
 				this.withHelp({
 					name: t('settings.yo.download.name'),
 					desc: t('settings.yo.download.desc'),
@@ -228,7 +240,20 @@ export class RushyfenSettingTab extends PluginSettingTab {
 								void this.plugin.saveSettings();
 							}));
 					}
-				}, 'setting.live.triggers')
+				}, 'setting.live.triggers'),
+				this.withHelp({
+					name: t('settings.live.decorations.name'),
+					desc: t('settings.live.decorations.desc'),
+					render: (setting) => {
+						setting.addToggle(tog => tog
+							.setValue(this.plugin.settings.enableLiveDecorations)
+							.onChange((v) => {
+								this.plugin.settings.enableLiveDecorations = v;
+								void this.plugin.saveSettings();
+								this.plugin.applyLiveDecorations();
+							}));
+					}
+				}, 'setting.live.decorations')
 			]),
 
 			// ─── Вставка ────────────────────────────────────────────────
@@ -238,7 +263,22 @@ export class RushyfenSettingTab extends PluginSettingTab {
 
 			// ─── Дополнительно ──────────────────────────────────────────
 			this.collapsibleGroup('advanced', `${g}.advanced`, [
-				...ruleGroupItems('advanced'),
+				this.withHelp({
+					name: t(`${ad}.frontmatterProfiles.name`),
+					desc: t(`${ad}.frontmatterProfiles.desc`),
+					render: (setting) => {
+						setting.addToggle((tg) => tg
+							.setValue(this.plugin.settings.enableFrontmatterProfiles)
+							.onChange((v) => {
+								this.plugin.settings.enableFrontmatterProfiles = v;
+								void this.plugin.saveSettings();
+							}));
+					}
+				}, 'setting.advanced.frontmatterProfiles'),
+				this.subTextArea('customProfilesJson', `${ad}.customProfiles.name`, `${ad}.customProfiles.desc`, 5, t(`${ad}.customProfiles.placeholder`), 'setting.advanced.customProfiles'),
+				this.subTextArea('folderProfilesJson', `${ad}.folderProfiles.name`, `${ad}.folderProfiles.desc`, 4, t(`${ad}.folderProfiles.placeholder`), 'setting.advanced.folderProfiles'),
+				this.subTextArea('nbHyphenList', `${ad}.nbHyphenList.name`, `${ad}.nbHyphenList.desc`, 4, t(`${ad}.nbHyphenList.placeholder`), 'setting.advanced.nbHyphenList'),
+				...sectionItems('advanced'),
 				this.subTextArea('customRulesText', `${ad}.rules.name`, `${ad}.rules.desc`, 6, t(`${ad}.rules.placeholder`), 'setting.advanced.rules'),
 				this.subTextArea('protectedPhrasesText', `${ad}.protected.name`, `${ad}.protected.desc`, 4, t(`${ad}.protected.placeholder`), 'setting.advanced.protected'),
 				this.subTextArea('yoWordsText', `${ad}.yoWords.name`, `${ad}.yoWords.desc`, 4, t(`${ad}.yoWords.placeholder`), 'setting.advanced.yoWords'),

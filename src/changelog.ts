@@ -14,6 +14,15 @@ import type { Locale } from './i18n';
 export const CHANGELOG_URL = 'https://github.com/RUV64/ruTypographOB/releases';
 
 const NOTES_RU: Record<string, string[]> = {
+	'3.0.0': [
+		'Структурные правила: пробелы и строки, склейки, заголовки/списки/сноски',
+		'Опции правил: разряды, десятичный знак, стиль тире и кавычек',
+		'Профили заметок и папок через frontmatter и JSON',
+		'Ёфикатор 2.0: свои ё-слова, контекстные фразы, отчёты',
+		'Подсветка невидимых символов прямо в редакторе',
+		'Headless-ядро @rutypograph/core и CLI',
+		'Совместимость с iOS < 16.4 — без lookbehind'
+	],
 	'2.5.2': [
 		'Исправлены замечания автопроверки каталога: доступ к Node-модулям только на десктопе',
 		'Чистка типов (лишние утверждения, схлопнутые union)'
@@ -33,6 +42,15 @@ const NOTES_RU: Record<string, string[]> = {
 };
 
 const NOTES_EN: Record<string, string[]> = {
+	'3.0.0': [
+		'Structural rules: whitespace and lines, joins, headings/lists/footnotes',
+		'Per-rule options: digit grouping, decimal mark, dash and quote style',
+		'Note and folder profiles via frontmatter and JSON',
+		'Yoficator 2.0: custom ё-words, contextual phrases, reports',
+		'Invisible-character highlighting right in the editor',
+		'Headless core @rutypograph/core and CLI',
+		'iOS < 16.4 compatibility — no lookbehind'
+	],
 	'2.5.2': [
 		'Fixed catalog review findings: Node modules are accessed on desktop only',
 		'Type cleanup (redundant assertions, collapsed unions)'

@@ -35,7 +35,20 @@ import { convertQuotes } from '../transforms/quotes';
 import { cleanupSpaces } from '../transforms/spaces';
 import { extendedNbsp } from '../transforms/extended-nbsp';
 import { applyYo } from '../transforms/yo';
+import { applyYoContext } from '../transforms/yo-context';
 import { applyCustomReplacements } from '../transforms/custom';
+import { convertMinus } from '../transforms/minus';
+import { convertNonBreakingHyphen } from '../transforms/nb-hyphen';
+import { convertHyphenU2010 } from '../transforms/hyphen-u2010';
+import { convertFigureDash } from '../transforms/figure-dash';
+import {
+	structuralTrailingSpaces, structuralBlankLines,
+	structuralFinalNewline, structuralHeadingPunctuation,
+	structuralBulletMarkers, structuralEmptyListMarkers,
+	structuralFootnotePunctuation, structuralLinkSpacing,
+	structuralUnorderedStyle, structuralBlockquoteStyle,
+	structuralHyphenatedLineBreaks
+} from '../transforms/structural';
 
 // Префиксы ключей локализации (совпадают с display-группами настроек).
 const SY = 'settings.symbols';
@@ -91,6 +104,24 @@ export const RULES: readonly RuleDefinition[] = [
 		titleKey: `${SY}.mathSymbols.name`, descriptionKey: `${SY}.mathSymbols.desc`
 	},
 	{
+		id: 'minusSign', name: 'Знак минус', transform: convertMinus,
+		group: 'symbols', risk: 'moderate', enabledKey: 'enableMinusSign', defaultEnabled: false,
+		titleKey: `${SY}.minusSign.name`, descriptionKey: `${SY}.minusSign.desc`,
+		options: [{
+			key: 'minusMode',
+			nameKey: `${SY}.minusSign.mode.name`,
+			descriptionKey: `${SY}.minusSign.mode.desc`,
+			control: {
+				type: 'dropdown',
+				options: {
+					negative: `${SY}.minusSign.mode.negative`,
+					subtraction: `${SY}.minusSign.mode.subtraction`,
+					both: `${SY}.minusSign.mode.both`
+				}
+			}
+		}]
+	},
+	{
 		id: 'copyright', name: 'Копирайт', transform: convertCopyright,
 		group: 'symbols', risk: 'safe', enabledKey: 'enableCopyright', defaultEnabled: true,
 		titleKey: `${SY}.copyright.name`, descriptionKey: `${SY}.copyright.desc`
@@ -106,7 +137,7 @@ export const RULES: readonly RuleDefinition[] = [
 		titleKey: `${SY}.apostrophe.name`, descriptionKey: `${SY}.apostrophe.desc`
 	},
 	{
-		id: 'symbolsMisc', name: 'Спецсимволы', transform: convertSymbolsMisc,
+		id: 'symbolsMisc', name: 'Двойной №', transform: convertSymbolsMisc,
 		group: 'symbols', risk: 'moderate', enabledKey: 'enableSymbolsMisc', defaultEnabled: true,
 		titleKey: `${SY}.symbolsMisc.name`, descriptionKey: `${SY}.symbolsMisc.desc`
 	},
@@ -131,7 +162,31 @@ export const RULES: readonly RuleDefinition[] = [
 		id: 'numberFormatting',
 		uiOrder: 1, name: 'Формат чисел', transform: formatNumbers,
 		group: 'numbers', risk: 'safe', enabledKey: 'enableNumberFormatting', defaultEnabled: true,
-		titleKey: `${NM}.numberFormatting.name`, descriptionKey: `${NM}.numberFormatting.desc`
+		titleKey: `${NM}.numberFormatting.name`, descriptionKey: `${NM}.numberFormatting.desc`,
+		options: [{
+			key: 'numberSeparator',
+			nameKey: `${NM}.numberSeparator.name`,
+			descriptionKey: `${NM}.numberSeparator.desc`,
+			control: {
+				type: 'dropdown',
+				options: {
+					nbsp: `${NM}.numberSeparator.nbsp`,
+					narrow: `${NM}.numberSeparator.narrow`,
+					space: `${NM}.numberSeparator.space`
+				}
+			}
+		}, {
+			key: 'decimalMark',
+			nameKey: `${NM}.decimalMark.name`,
+			descriptionKey: `${NM}.decimalMark.desc`,
+			control: {
+				type: 'dropdown',
+				options: {
+					comma: `${NM}.decimalMark.comma`,
+					point: `${NM}.decimalMark.point`
+				}
+			}
+		}]
 	},
 	{
 		id: 'currency',
@@ -168,7 +223,36 @@ export const RULES: readonly RuleDefinition[] = [
 	{
 		id: 'extendedDashes', uiOrder: 3, name: 'Расширенные тире', transform: extendDashes,
 		group: 'quotesAndDashes', risk: 'safe', enabledKey: 'enableExtendedDashes', defaultEnabled: true,
-		titleKey: `${QD}.extendedDashes.name`, descriptionKey: `${QD}.extendedDashes.desc`
+		titleKey: `${QD}.extendedDashes.name`, descriptionKey: `${QD}.extendedDashes.desc`,
+		options: [{
+			key: 'dashStyle',
+			nameKey: `${QD}.dashStyle.name`,
+			descriptionKey: `${QD}.dashStyle.desc`,
+			control: {
+				type: 'dropdown',
+				options: {
+					em: `${QD}.dashStyle.em`,
+					en: `${QD}.dashStyle.en`
+				}
+			}
+		}]
+	},
+
+	// ─── Неразрывный дефис ─────────────────────────────────────────
+	{
+		id: 'nonBreakingHyphen', uiOrder: 4, name: 'Неразрывный дефис', transform: convertNonBreakingHyphen,
+		group: 'quotesAndDashes', risk: 'moderate', enabledKey: 'enableNonBreakingHyphen', defaultEnabled: false,
+		titleKey: `${QD}.nonBreakingHyphen.name`, descriptionKey: `${QD}.nonBreakingHyphen.desc`
+	},
+	{
+		id: 'hyphenU2010', uiOrder: 5, name: 'Дефис U+2010', transform: convertHyphenU2010,
+		group: 'quotesAndDashes', risk: 'moderate', enabledKey: 'enableHyphenU2010', defaultEnabled: false,
+		titleKey: `${QD}.hyphenU2010.name`, descriptionKey: `${QD}.hyphenU2010.desc`
+	},
+	{
+		id: 'figureDash', uiOrder: 6, name: 'Цифровое тире', transform: convertFigureDash,
+		group: 'quotesAndDashes', risk: 'moderate', enabledKey: 'enableFigureDash', defaultEnabled: false,
+		titleKey: `${QD}.figureDash.name`, descriptionKey: `${QD}.figureDash.desc`
 	},
 
 	// ─── Переносы ──────────────────────────────────────────────────
@@ -252,7 +336,20 @@ export const RULES: readonly RuleDefinition[] = [
 	{
 		id: 'quotes', uiOrder: 1, name: 'Кавычки', transform: convertQuotes,
 		group: 'quotesAndDashes', risk: 'safe', enabledKey: 'enableQuotes', defaultEnabled: true,
-		titleKey: `${QD}.quotes.name`, descriptionKey: `${QD}.quotes.desc`
+		titleKey: `${QD}.quotes.name`, descriptionKey: `${QD}.quotes.desc`,
+		options: [{
+			key: 'quoteStyle',
+			nameKey: `${QD}.quoteStyle.name`,
+			descriptionKey: `${QD}.quoteStyle.desc`,
+			control: {
+				type: 'dropdown',
+				options: {
+					guillemets: `${QD}.quoteStyle.guillemets`,
+					german: `${QD}.quoteStyle.german`,
+					english: `${QD}.quoteStyle.english`
+				}
+			}
+		}]
 	},
 
 	// ─── Ёфикатор ──────────────────────────────────────────────────
@@ -261,11 +358,17 @@ export const RULES: readonly RuleDefinition[] = [
 		group: 'yo', risk: 'aggressive', enabledKey: 'enableYo', defaultEnabled: false,
 		titleKey: 'settings.yo.enable.name', descriptionKey: 'settings.yo.enable.desc'
 	},
+	{
+		id: 'yoContext', name: 'Ёфикатор: контекст', transform: applyYoContext,
+		group: 'yo', risk: 'aggressive', enabledKey: 'enableYoContext', defaultEnabled: false,
+		titleKey: 'settings.yo.context.name', descriptionKey: 'settings.yo.context.desc'
+	},
 
 	// ─── Пробелы ───────────────────────────────────────────────────
 	{
 		id: 'spaceCleanup', name: 'Лишние пробелы', transform: cleanupSpaces,
-		group: 'spacesAndJoins', risk: 'safe', enabledKey: 'enableSpaceCleanup', defaultEnabled: true,
+		group: 'spacesAndJoins', uiSection: 'spacesAndLines', uiOrder: 400,
+		risk: 'safe', enabledKey: 'enableSpaceCleanup', defaultEnabled: true,
 		titleKey: `${SP}.spaceCleanup.name`, descriptionKey: `${SP}.spaceCleanup.desc`
 	},
 
@@ -289,5 +392,99 @@ export const RULES: readonly RuleDefinition[] = [
 		defaultEnabled: false,
 		titleKey: 'settings.hyphens.noHeadings.name',
 		descriptionKey: 'settings.hyphens.noHeadings.desc'
+	}
+];
+
+/** Ключи локализации группы «Структура». */
+const ST = 'settings.structure';
+
+/**
+ * Структурные правила (релиз 3.0): отдельный проход после типографики.
+ * В PIPELINE не входят — их запускает процессор (см. src/core/processor.ts).
+ * Каждое правило включается своим тумблером; в UI распределены по секциям
+ * (`uiSection`) и подгруппам (`subgroup`).
+ */
+export const STRUCTURAL_RULES: readonly RuleDefinition[] = [
+	// ─── Секция «Склейки» ───────────────────────────────────────────
+	{
+		id: 'structHyphenatedLineBreaks', name: 'Склейка переносов', kind: 'structural',
+		transform: structuralHyphenatedLineBreaks,
+		group: 'structure', uiSection: 'spacesAndJoins', uiOrder: 500,
+		risk: 'moderate', enabledKey: 'enableStructHyphenatedLineBreaks', defaultEnabled: false,
+		titleKey: `${ST}.hyphenatedLineBreaks.name`, descriptionKey: `${ST}.hyphenatedLineBreaks.desc`
+	},
+
+	// ─── Секция «Пробелы и строки» ──────────────────────────────────
+	{
+		id: 'structTrailingSpaces', name: 'Хвостовые пробелы', kind: 'structural',
+		transform: structuralTrailingSpaces,
+		group: 'structure', uiSection: 'spacesAndLines', uiOrder: 500,
+		risk: 'safe', enabledKey: 'enableStructTrailingSpaces', defaultEnabled: false,
+		titleKey: `${ST}.trailingSpaces.name`, descriptionKey: `${ST}.trailingSpaces.desc`
+	},
+	{
+		id: 'structBlankLines', name: 'Пустые строки', kind: 'structural',
+		transform: structuralBlankLines,
+		group: 'structure', uiSection: 'spacesAndLines', uiOrder: 510,
+		risk: 'moderate', enabledKey: 'enableStructBlankLines', defaultEnabled: false,
+		titleKey: `${ST}.blankLines.name`, descriptionKey: `${ST}.blankLines.desc`
+	},
+	{
+		id: 'structFinalNewline', name: 'Перевод строки в конце', kind: 'structural',
+		transform: structuralFinalNewline,
+		group: 'structure', uiSection: 'spacesAndLines', uiOrder: 520,
+		risk: 'safe', enabledKey: 'enableStructFinalNewline', defaultEnabled: false,
+		titleKey: `${ST}.finalNewline.name`, descriptionKey: `${ST}.finalNewline.desc`
+	},
+	{
+		id: 'structBlockquoteStyle', name: 'Пробел в цитате', kind: 'structural',
+		transform: structuralBlockquoteStyle,
+		group: 'structure', uiSection: 'spacesAndLines', uiOrder: 530,
+		risk: 'safe', enabledKey: 'enableStructBlockquoteStyle', defaultEnabled: false,
+		titleKey: `${ST}.blockquoteStyle.name`, descriptionKey: `${ST}.blockquoteStyle.desc`
+	},
+	{
+		id: 'structLinkSpacing', name: 'Пробелы в ссылках', kind: 'structural',
+		transform: structuralLinkSpacing,
+		group: 'structure', uiSection: 'spacesAndLines', uiOrder: 540,
+		risk: 'safe', enabledKey: 'enableStructLinkSpacing', defaultEnabled: false,
+		titleKey: `${ST}.linkSpacing.name`, descriptionKey: `${ST}.linkSpacing.desc`
+	},
+
+	// ─── Секция «Структура»: Заголовки / Списки / Сноски ────────────
+	{
+		id: 'structHeadingPunctuation', name: 'Пунктуация в заголовке', kind: 'structural',
+		transform: structuralHeadingPunctuation, subgroup: `${ST}.group.headings`,
+		group: 'structure', uiSection: 'structure', uiOrder: 500,
+		risk: 'safe', enabledKey: 'enableStructHeadingPunctuation', defaultEnabled: false,
+		titleKey: `${ST}.headingPunctuation.name`, descriptionKey: `${ST}.headingPunctuation.desc`
+	},
+	{
+		id: 'structBulletMarkers', name: 'Маркеры списка', kind: 'structural',
+		transform: structuralBulletMarkers, subgroup: `${ST}.group.lists`,
+		group: 'structure', uiSection: 'structure', uiOrder: 510,
+		risk: 'safe', enabledKey: 'enableStructBulletMarkers', defaultEnabled: false,
+		titleKey: `${ST}.bulletMarkers.name`, descriptionKey: `${ST}.bulletMarkers.desc`
+	},
+	{
+		id: 'structEmptyListMarkers', name: 'Пустые маркеры списка', kind: 'structural',
+		transform: structuralEmptyListMarkers, subgroup: `${ST}.group.lists`,
+		group: 'structure', uiSection: 'structure', uiOrder: 511,
+		risk: 'moderate', enabledKey: 'enableStructEmptyListMarkers', defaultEnabled: false,
+		titleKey: `${ST}.emptyListMarkers.name`, descriptionKey: `${ST}.emptyListMarkers.desc`
+	},
+	{
+		id: 'structUnorderedStyle', name: 'Единый маркер списка', kind: 'structural',
+		transform: structuralUnorderedStyle, subgroup: `${ST}.group.lists`,
+		group: 'structure', uiSection: 'structure', uiOrder: 512,
+		risk: 'moderate', enabledKey: 'enableStructUnorderedStyle', defaultEnabled: false,
+		titleKey: `${ST}.unorderedStyle.name`, descriptionKey: `${ST}.unorderedStyle.desc`
+	},
+	{
+		id: 'structFootnotePunctuation', name: 'Сноска после пунктуации', kind: 'structural',
+		transform: structuralFootnotePunctuation, subgroup: `${ST}.group.footnotes`,
+		group: 'structure', uiSection: 'structure', uiOrder: 520,
+		risk: 'safe', enabledKey: 'enableStructFootnotePunctuation', defaultEnabled: false,
+		titleKey: `${ST}.footnotePunctuation.name`, descriptionKey: `${ST}.footnotePunctuation.desc`
 	}
 ];

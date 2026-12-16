@@ -48,7 +48,8 @@ export const RULE_HELP_RU: HelpMap = {
 	copyright: 'Заменяет (c), (tm), (r) на символы. Пример: «(c) 2026» → «© 2026».',
 	fractions: 'Обычные дроби → символы Unicode. Пример: «1/2» → «½».',
 	apostrophe: 'Прямой апостроф → типографский. Пример: «don\'t» → «don’t».',
-	symbolsMisc: 'Прочие символы: ™, ®, +−, × и т. п. Пример: «a+-b» → «a ± b».',
+	symbolsMisc: 'Схлопывает двойной знак номера. Пример: «№ №» → «№».',
+	minusSign: 'Заменяет дефис-минус на типографский минус (−) в числах. Режим: отрицательные числа (−5) или вычитание (10 − 3). По умолчанию выключено.',
 	romanNumerals: 'Кириллические Х/І в римских числах → латиница. Пример: «ХХI» → «XXI».',
 	wordRepeats: 'Убирает повтор слова подряд. Пример: «и и» → «и». Агрессивно: проверьте текст.',
 	forceSpaces: 'Ставит пробел после знаков, если его забыли. Пример: «Да,конечно» → «Да, конечно».',
@@ -59,6 +60,9 @@ export const RULE_HELP_RU: HelpMap = {
 	phones: 'Форматирует телефоны. Пример: «+7 999 123-45-67» → «+7 (999) 123-45-67».',
 	millionsNbsp: 'Неразрывный пробел в «млн», «млрд», «тыс.». Пример: «5 млн» → «5\u00A0млн» (NBSP → ␣).',
 	extendedDashes: 'Дефис → тире в диапазонах и конструкциях. Пример: «10-20» → «10–20».',
+	nonBreakingHyphen: 'Делает дефис неразрывным (U+2011): частицы (кто-то, где-нибудь, всё-таки), наречия (по-русски, во-первых), пары (из-за, точь-в-точь), аббревиатуры (ж.-д., р-н), модели и индексы (Ил-76, COVID-19, B-12), наращения (5-й, 100-летие), латиница+слово (web-сайт) и ваш список. По умолчанию выключено.',
+	hyphenU2010: 'Заменяет дефис-минус на типографский дефис U+2010 внутри слов (научно-исследовательский, по-русски). По умолчанию выключено: часть шрифтов и поиск работают с U+002D.',
+	figureDash: 'Заменяет дефис между цифрами на цифровое тире U+2012 (равно по ширине цифре). Пример: «123-45-67» → «123‒45‒67». По умолчанию выключено: может задеть числовые диапазоны.',
 	softHyphens: 'Расставляет мягкие переносы (SHY) по алгоритму переносов. Пример: «типографика» → «ти\u00ADпо\u00ADгра\u00ADфи\u00ADка» (SHY → ¬).',
 	functionWords: 'Неразрывный пробел после коротких служебных слов. Пример: «в доме» → «в\u00A0доме» (NBSP → ␣).',
 	shortWordsJoin: 'Склейка коротких слов (1–2 буквы) со следующим. Агрессивно — включите с проверкой.',
@@ -74,9 +78,21 @@ export const RULE_HELP_RU: HelpMap = {
 	dialogueDashes: 'Оформляет реплики диалога длинным тире. Агрессивно: может задеть markdown-списки.',
 	quotes: 'Прямые кавычки → «ёлочки» с вложенностью. Пример: «"слово"» → ««слово»».',
 	yo: 'Заменяет «е» на «ё» по словарю. Агрессивно: зависит от контекста. Пример: «еще» → «ещё».',
+	yoContext: 'Контекстные фразы ёфикатора: «все равно» → «всё равно», «все же» → «всё же», «он берет» → «он берёт». Агрессивно.',
 	spaceCleanup: 'Убирает лишние пробелы, пробелы перед пунктуацией и после скобок.',
 	customReplacements: 'Ваши собственные правила замен и защит. Настраиваются тремя списками ниже.',
-	noHyphensInHeadings: 'Удаляет мягкие переносы из заголовков Markdown (ATX и Setext).'
+	noHyphensInHeadings: 'Удаляет мягкие переносы из заголовков Markdown (ATX и Setext).',
+	structTrailingSpaces: 'Удаляет пробелы и табы в конце строк — файлы остаются чистыми.',
+	structBlankLines: 'Заменяет идущие подряд пустые строки одной. Внутри блоков кода не трогает.',
+	structFinalNewline: 'Оставляет ровно один перевод строки в конце файла (частая норма git). Пример: текст без «\\n» в конце → текст с одним «\\n».',
+	structHeadingPunctuation: 'Убирает точку и подобную пунктуацию в конце заголовка. Пример: «Заголовок.» → «Заголовок».',
+	structBulletMarkers: 'Заменяет типографские маркеры списка (•, ·, ‣, ◦, ▪) на markdown-дефис. Пример: «• пункт» → «- пункт».',
+	structEmptyListMarkers: 'Удаляет строки, состоящие только из маркера списка (одинокий «-», «*», «1.»).',
+	structFootnotePunctuation: 'Ставит знак сноски после знака препинания (русская норма). Пример: «слово[^1].» → «слово.[^1]».',
+	structLinkSpacing: 'Убирает пробелы внутри ссылок. Пример: «[ текст ]( url )» → «[текст](url)».',
+	structUnorderedStyle: 'Приводит маркеры неупорядоченного списка «*» и «+» к единому «-». Пример: «* пункт» → «- пункт».',
+	structHyphenatedLineBreaks: 'Соединяет строки, разорванные переносом с дефисом в конце строки.',
+	structBlockquoteStyle: 'Добавляет пробел после «>» в цитатах. Пример: «>текст» → «> текст».'
 };
 
 export const RULE_HELP_EN: HelpMap = {
@@ -89,7 +105,8 @@ export const RULE_HELP_EN: HelpMap = {
 	copyright: 'Replaces (c), (tm), (r) with symbols. Example: “(c) 2026” → “© 2026”.',
 	fractions: 'Plain fractions → Unicode symbols. Example: “1/2” → “½”.',
 	apostrophe: 'Straight apostrophe → typographic. Example: “don\'t” → “don’t”.',
-	symbolsMisc: 'Miscellaneous symbols: ™, ®, ±, × and more.',
+	symbolsMisc: 'Collapses a doubled number sign. Example: “№ №” → “№”.',
+	minusSign: 'Replaces the hyphen-minus with a typographic minus (−) in numbers. Mode: negative numbers (−5) or subtraction (10 − 3). Off by default.',
 	romanNumerals: 'Cyrillic Х/І inside Roman numerals → Latin. Example: “ХХI” → “XXI”.',
 	wordRepeats: 'Removes a word repeated twice in a row. Example: “and and” → “and”. Aggressive.',
 	forceSpaces: 'Adds a space after punctuation when missing. Example: “Yes,of course” → “Yes, of course”.',
@@ -100,6 +117,9 @@ export const RULE_HELP_EN: HelpMap = {
 	phones: 'Formats phone numbers. Example: “+7 999 123-45-67” → “+7 (999) 123-45-67”.',
 	millionsNbsp: 'Non-breaking space in “million”, “billion”, “thousand”. Example: “5 million” → “5\u00A0million” (NBSP → ␣).',
 	extendedDashes: 'Hyphen → en dash in ranges. Example: “10-20” → “10–20”.',
+	nonBreakingHyphen: 'Makes the hyphen non-breaking (U+2011): particles (кто-то, где-нибудь, всё-таки), adverbs (по-русски, во-первых), pairs (из-за, точь-в-точь), abbreviations (ж.-д., р-н), models/indexes (Ил-76, COVID-19, B-12), numerals (5-й, 100-летие), Latin+word (web-сайт) and your list. Off by default.',
+	hyphenU2010: 'Replaces the hyphen-minus with the typographic hyphen U+2010 inside words. Off by default: some fonts and search use U+002D.',
+	figureDash: 'Replaces the hyphen between digits with the figure dash U+2012 (one digit wide). Example: “123-45-67” → “123‒45‒67”. Off by default: may affect numeric ranges.',
 	softHyphens: 'Inserts soft hyphens (SHY) using the hyphenation algorithm. “typography” → “ty\u00ADpog\u00ADra\u00ADphy” (SHY → ¬).',
 	functionWords: 'Non-breaking space after short function words (Russian). Example: “в доме” → “в\u00A0доме” (NBSP → ␣).',
 	shortWordsJoin: 'Joins short (1–2 letter) words with the next one. Aggressive.',
@@ -115,9 +135,21 @@ export const RULE_HELP_EN: HelpMap = {
 	dialogueDashes: 'Formats dialogue lines with an em dash. Aggressive for Markdown lists.',
 	quotes: 'Straight quotes → guillemets with nesting. Example: “"word"” → “«word»”.',
 	yo: 'Replaces “е” with “ё” using the dictionary. Aggressive: context-dependent.',
+	yoContext: 'Yoficator context phrases: “все равно” → “всё равно”, “все же” → “всё же”, “он берет” → “он берёт”. Aggressive.',
 	spaceCleanup: 'Removes extra spaces, spaces before punctuation and after brackets.',
 	customReplacements: 'Your own replacement and protection rules. Configured in the three lists below.',
-	noHyphensInHeadings: 'Removes soft hyphens from Markdown headings (ATX and Setext).'
+	noHyphensInHeadings: 'Removes soft hyphens from Markdown headings (ATX and Setext).',
+	structTrailingSpaces: 'Removes spaces and tabs at the end of lines — keeps files clean.',
+	structBlankLines: 'Collapses consecutive blank lines into one. Never touches code blocks.',
+	structFinalNewline: 'Keeps exactly one newline at the end of the file (a common git norm).',
+	structHeadingPunctuation: 'Removes a trailing period and similar punctuation from headings. Example: “Heading.” → “Heading”.',
+	structBulletMarkers: 'Replaces typographic list markers (•, ·, ‣, ◦, ▪) with a markdown hyphen. Example: “• item” → “- item”.',
+	structEmptyListMarkers: 'Removes lines that consist only of a list marker (a lone “-”, “*”, “1.”).',
+	structFootnotePunctuation: 'Places the footnote reference after punctuation (Russian norm). Example: “word[^1].” → “word.[^1]”.',
+	structLinkSpacing: 'Removes spaces inside links. Example: “[ text ]( url )” → “[text](url)”.',
+	structUnorderedStyle: 'Normalizes unordered list markers “*” and “+” to “-”. Example: “* item” → “- item”.',
+	structHyphenatedLineBreaks: 'Joins lines broken with a trailing hyphen.',
+	structBlockquoteStyle: 'Adds a space after “>” in blockquotes. Example: “>text” → “> text”.'
 };
 
 /** Короткая справка по настройкам, которые не являются правилами. */
@@ -131,9 +163,14 @@ const SETTING_HELP_RU: HelpMap = {
 	'setting.yo.status': 'Текущий источник словаря и число слов в нём.',
 	'setting.live.enable': 'Автоматически применять типографику при вводе. Переключается командой «Вкл/выкл live-режим» или индикатором в статус-баре (на мобильных статус-бара нет — используйте палитру команд или этот переключатель).',
 	'setting.live.triggers': 'Символы, после которых запускается обработка строки (пробел, знаки, скобки).',
+	'setting.live.decorations': 'Подсвечивает невидимые символы (NBSP, мягкие переносы) в редакторе. Текст при этом не изменяется.',
 	'setting.paste.enable': 'Типографировать текст, вставленный из буфера обмена.',
 	'setting.advanced.format': 'Формат вставляемых символов: Unicode (\\u00A0, \\u00AD) или HTML (&nbsp;, &shy;). Для обычной работы — Unicode.',
-	'setting.advanced.preview': 'Показывать окно предпросмотра перед применением изменений.'
+	'setting.advanced.preview': 'Показывать окно предпросмотра перед применением изменений.',
+	'setting.advanced.frontmatterProfiles': 'Профиль заметки берётся из её frontmatter: rutypograph: strict|soft|publishing|hyphens-only (применить пресет) или off (не обрабатывать).',
+	'setting.advanced.customProfiles': 'Пользовательские профили в JSON: имя → переопределения настроек. frontmatter ссылается на них как rutypograph: имя.',
+	'setting.advanced.folderProfiles': 'Профили по папкам в JSON: путь папки → имя профиля. Применяется, если у заметки нет профиля в frontmatter.',
+	'setting.advanced.nbHyphenList': 'По одному слову в строке. Дефисы в этих словах станут неразрывными (U+2011).',
 };
 
 const SETTING_HELP_EN: HelpMap = {
@@ -146,9 +183,14 @@ const SETTING_HELP_EN: HelpMap = {
 	'setting.yo.status': 'Current dictionary source and word count.',
 	'setting.live.enable': 'Automatically apply typography while typing. Toggle it with the “Toggle live mode” command or the status bar indicator (mobile has no status bar — use the command palette or this switch).',
 	'setting.live.triggers': 'Characters that trigger line processing (space, punctuation, brackets).',
+	'setting.live.decorations': 'Highlights invisible characters (NBSP, soft hyphens) in the editor. The text is not modified.',
 	'setting.paste.enable': 'Typograph text pasted from the clipboard.',
 	'setting.advanced.format': 'Format of inserted characters: Unicode (\\u00A0, \\u00AD) or HTML (&nbsp;, &shy;). Use Unicode for normal work.',
-	'setting.advanced.preview': 'Show the preview window before applying changes.'
+	'setting.advanced.preview': 'Show the preview window before applying changes.',
+	'setting.advanced.frontmatterProfiles': 'The note profile is read from its frontmatter: rutypograph: strict|soft|publishing|hyphens-only (apply preset) or off (skip).',
+	'setting.advanced.customProfiles': 'Custom profiles as JSON: name → setting overrides. frontmatter references them as rutypograph: name.',
+	'setting.advanced.folderProfiles': 'Folder profiles as JSON: folder path → profile name. Used when a note has no frontmatter profile.',
+	'setting.advanced.nbHyphenList': 'One word per line. Their hyphens become non-breaking (U+2011).',
 };
 
 const MDN_RU = 'https://developer.mozilla.org/ru/docs/Web/JavaScript/Guide/Regular_expressions';

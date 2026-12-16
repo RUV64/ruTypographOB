@@ -223,3 +223,54 @@
 .rutypograph-subsetting.setting-item {
 	margin-inline-start: 1.5em;
 }
+
+/* ─── Импорт/экспорт настроек ───────────────────────────────────────── */
+.rutypograph-settings-json-area {
+	width: 100%;
+	font-family: var(--font-monospace);
+	font-size: 0.85em;
+	resize: vertical;
+}
+
+.rutypograph-settings-json-error {
+	color: var(--text-error);
+	margin: 4px 0;
+}
+
+/* ─── Редактор: подсветка невидимых символов (CM6) ─────────────────── */
+.rutypograph-invisible-nbsp {
+	background: var(--text-selection);
+	border-radius: 2px;
+}
+
+.rutypograph-invisible-shy {
+	border-bottom: 1px dashed var(--text-faint);
+}
+
+/* ─── Менеджер «своих ё-слов» ──────────────────────────────────────── */
+.rutypograph-yo-words-list {
+	max-height: 40vh;
+	overflow: auto;
+}
+
+.rutypograph-yo-words-list li {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+}
+
+.rutypograph-yo-words-del {
+	padding: 0 6px;
+	line-height: 1.4;
+}
+
+.rutypograph-yo-words-add {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.rutypograph-yo-words-add input {
+	flex: 1;
+}

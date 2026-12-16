@@ -1,6 +1,6 @@
 /**
  * Точка входа плагина.
- * релиз 2.5.0
+ * релиз 3.0.0
  * Отвечает за:
  *   • загрузку настроек, локалей, словаря ёфикатора;
  *   • регистрацию команд и обработчиков событий;
@@ -33,6 +33,14 @@ import { processTypographText } from './src/core/processor';
 import { computeProtectedLines } from './src/live-protect';
 import { WelcomeModal } from './src/welcome-modal';
 import { WhatsNewModal } from './src/whats-new-modal';
+import { YoReportModal } from './src/yo-report-modal';
+import { SettingsJsonModal } from './src/modals/settings-json';
+import { YoWordsModal } from './src/modals/yo-words';
+import { DiagnosticsModal } from './src/modals/diagnostics';
+import { exportSettings } from './src/settings-transfer';
+import { addYoWord, mergeYoWords } from './src/yo-words';
+import { effectiveYoDictionary, collectYoChanges } from './src/transforms/yo';
+import { invisibleCharsExtension, setInvisibleEnabled } from './src/live/invisible-extension';
 import { errorMessage } from './src/utils/errors';
 import { resolveLocale, setLocale, t } from './src/i18n';
 
@@ -86,6 +94,8 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	private introTimer: number | null = null;
 	/** Токен поколения перезагрузки словаря (защита от гонки). */
 	private yoReloadSeq = 0;
+	/** Вкладка настроек (для обновления после импорта). */
+	private settingTab: RushyfenSettingTab | null = null;
 	/** Флаг рекурсии — наш replaceRange снова вызывает editor-change. */
 	private liveApplying = false;
 	/** Элемент статус-бара (live ON/OFF). */
@@ -149,6 +159,51 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			name: t('commands.whatsNew'),
 			callback: () => this.openWhatsNew()
 		});
+		this.addCommand({
+			id: 'yoficator-report',
+			name: t('commands.yoficatorReport'),
+			editorCallback: (editor) => this.showYoReport(editor)
+		});
+		this.addCommand({
+			id: 'add-yo-word',
+			name: t('commands.addYoWord'),
+			editorCallback: (editor) => this.addYoWordCommand(editor)
+		});
+		this.addCommand({
+			id: 'export-yo-words',
+			name: t('commands.exportYoWords'),
+			callback: () => { void this.exportYoWordsCommand(); }
+		});
+		this.addCommand({
+			id: 'import-yo-words',
+			name: t('commands.importYoWords'),
+			callback: () => { void this.importYoWordsCommand(); }
+		});
+		this.addCommand({
+			id: 'manage-yo-words',
+			name: t('commands.manageYoWords'),
+			callback: () => this.openYoWordsManager()
+		});
+		this.addCommand({
+			id: 'toggle-invisible-chars',
+			name: t('commands.toggleInvisible'),
+			callback: () => this.toggleInvisibleCommand()
+		});
+		this.addCommand({
+			id: 'typograph-check',
+			name: t('commands.typographCheck'),
+			editorCallback: (editor) => this.typographCheckCommand(editor)
+		});
+		this.addCommand({
+			id: 'export-settings',
+			name: t('commands.exportSettings'),
+			callback: () => this.exportSettingsCommand()
+		});
+		this.addCommand({
+			id: 'import-settings',
+			name: t('commands.importSettings'),
+			callback: () => this.importSettingsCommand()
+		});
 
 		// ─── 4. Статус-бар ──────────────────────────────────────────────
 		this.statusBarEl = this.addStatusBarItem();
@@ -162,6 +217,10 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		this.registerEvent(this.app.workspace.on('editor-change', (editor: Editor) => {
 			this.onEditorChange(editor);
 		}));
+
+		// ─── 5b. Подсветка невидимых символов (CM6, §5) ─────────────────
+		this.registerEditorExtension(invisibleCharsExtension);
+		setInvisibleEnabled(this.settings.enableLiveDecorations);
 
 		// ─── 6. Paste-обработка ─────────────────────────────────────────
 		// capture=true — перехватываем до Obsidian. registerDomEvent
@@ -184,7 +243,8 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		this.registerEvent(this.app.vault.on('delete', onDictChanged));
 
 		// ─── 8. Вкладка настроек ────────────────────────────────────────
-		this.addSettingTab(new RushyfenSettingTab(this.app, this));
+		this.settingTab = new RushyfenSettingTab(this.app, this);
+		this.addSettingTab(this.settingTab);
 
 		// ─── 9. Welcome / «Что нового» ──────────────────────────────────
 		// Первый запуск — приветствие. После обновления — окно «Что нового»
@@ -320,6 +380,147 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 				void this.saveSettings();
 			}
 		}).open();
+	}
+
+	/**
+	 * Отчёт «что изменит ёфикатор» для выделения или всей заметки (§4).
+	 * Текст не изменяется — только диагностика.
+	 */
+	showYoReport(editor: Editor): void {
+		const text = editor.getSelection() || editor.getValue();
+		const dict = effectiveYoDictionary({
+			settings: this.settings,
+			hypher: this.hypher,
+			yoDictionary: this.yoDictionary
+		});
+		new YoReportModal(this.app, collectYoChanges(text, dict)).open();
+	}
+
+	/**
+	 * Добавляет слово (из выделения или под курсором) в «Свои ё-слова» (§4).
+	 * Слово должно содержать «ё» — из него строится пара `е-форма -> ё-форма`.
+	 */
+	addYoWordCommand(editor: Editor): void {
+		const cursor = editor.getCursor();
+		let word = editor.getSelection().trim();
+		if (!word) {
+			const range = editor.wordAt(cursor);
+			if (range) word = editor.getRange(range.from, range.to);
+		}
+
+		const result = addYoWord(this.settings.yoWordsText || '', word);
+		if (!result.added) {
+			const key = result.reason === 'exists'
+				? 'notices.yoWordExists'
+				: result.reason === 'no-yo' ? 'notices.yoWordNoYo' : 'notices.yoWordEmpty';
+			new Notice(t(key));
+			return;
+		}
+
+		this.settings.yoWordsText = result.text;
+		void this.saveSettings().then(() => {
+			new Notice(t('notices.yoWordAdded', { word: word.trim() }));
+			this.settingTab?.update();
+		});
+	}
+
+	/** Копирует «свои ё-слова» в буфер обмена (§4). */
+	async exportYoWordsCommand(): Promise<void> {
+		try {
+			await navigator.clipboard.writeText(this.settings.yoWordsText || '');
+			new Notice(t('notices.yoWordsExported'), 4000);
+		} catch {
+			new Notice(t('notices.yoWordsExportFailed'), 5000);
+		}
+	}
+
+	/** Дополняет «свои ё-слова» из буфера обмена (без дубликатов, §4). */
+	async importYoWordsCommand(): Promise<void> {
+		let text: string;
+		try {
+			text = await navigator.clipboard.readText();
+		} catch {
+			new Notice(t('notices.yoWordsImportFailed'), 5000);
+			return;
+		}
+
+		const merged = mergeYoWords(this.settings.yoWordsText || '', text);
+		if (merged.added === 0) {
+			new Notice(t('notices.yoWordsNoneAdded'), 4000);
+			return;
+		}
+
+		this.settings.yoWordsText = merged.text;
+		await this.saveSettings();
+		new Notice(t('notices.yoWordsImported', { count: merged.added }), 5000);
+		this.settingTab?.update();
+	}
+
+	/** Открывает менеджер «своих ё-слов» (§4). */
+	openYoWordsManager(): void {
+		new YoWordsModal(
+			this.app,
+			() => this.settings.yoWordsText || '',
+			(text) => {
+				this.settings.yoWordsText = text;
+				void this.saveSettings();
+			}
+		).open();
+	}
+
+	/** Экспорт настроек в JSON (модалка с копированием). */
+	exportSettingsCommand(): void {
+		new SettingsJsonModal(this.app, 'export', exportSettings(this.settings), null).open();
+	}
+
+	/** Импорт настроек из JSON (модалка). Применяет только известные ключи. */
+	importSettingsCommand(): void {
+		new SettingsJsonModal(this.app, 'import', exportSettings(this.settings), (values) => {
+			Object.assign(this.settings, values);
+			void this.saveSettings().then(() => {
+				this.settingTab?.update();
+				this.updateStatusBar();
+			});
+		}).open();
+	}
+
+	/**
+	 * Применяет настройку подсветки невидимых символов (§5): переключает флаг
+	 * и шлёт пустую транзакцию в открытые редакторы, чтобы декорации пересобрались.
+	 */
+	applyLiveDecorations(): void {
+		setInvisibleEnabled(this.settings.enableLiveDecorations);
+		this.app.workspace.iterateAllLeaves((leaf) => {
+			const cm = (leaf.view as { editor?: { cm?: { dispatch?: (spec: unknown) => void } } })?.editor?.cm;
+			cm?.dispatch?.({});
+		});
+	}
+
+	/** Команда-переключатель подсветки невидимых символов (§5). */
+	toggleInvisibleCommand(): void {
+		this.settings.enableLiveDecorations = !this.settings.enableLiveDecorations;
+		void this.saveSettings();
+		this.applyLiveDecorations();
+		new Notice(this.settings.enableLiveDecorations ? t('notices.invisibleOn') : t('notices.invisibleOff'));
+	}
+
+	/**
+	 * Диагностика: показывает, сколько замен сделало бы каждое правило (§7),
+	 * не изменяя текст (выделение или вся заметка).
+	 */
+	typographCheckCommand(editor: Editor): void {
+		const text = editor.getSelection() || editor.getValue();
+		const { stats } = processTypographText(
+			text,
+			{
+				settings: this.settings,
+				hypher: this.hypher,
+				yoDictionary: this.yoDictionary,
+				onError: (detail) => new Notice(t('errors.regexError', { regex: detail }))
+			},
+			{ mode: 'full' }
+		);
+		new DiagnosticsModal(this.app, stats).open();
 	}
 
 	// ─── Live-режим ─────────────────────────────────────────────────────

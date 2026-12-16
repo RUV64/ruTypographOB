@@ -18,7 +18,8 @@ const GROUP_LABELS: Record<RuleGroup, string> = {
 	numbers: 'Числа и валюта',
 	quotesAndDashes: 'Кавычки и тире',
 	yo: 'Ёфикатор',
-	advanced: 'Дополнительно'
+	advanced: 'Дополнительно',
+	structure: 'Структура'
 };
 
 const RISK_LABELS = {

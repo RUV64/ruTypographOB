@@ -1,6 +1,6 @@
 /**
  * Замены символов: многоточие, пунктуация, стрелки, math, копирайт,
- * апостроф, спецсимволы, римские цифры, повторы, пробелы после знаков.
+ * апостроф, двойной «№», римские цифры, повторы, пробелы после знаков.
  *
  * ВАЖНО: convertFractions вынесен в отдельный ./fractions (полный
  * набор из 17 дробей вместо 3).
@@ -17,20 +17,23 @@ export const convertEllipsis: Transform = (text) => {
 /** Схлопывание повторяющейся пунктуации + #103 (?… → ?.., …,) */
 export const fixPunctuation: Transform = (text) => {
 	let count = 0;
-	const repl = (re: RegExp, to: string) => {
-		const before = text;
-		text = text.replace(re, to);
-		if (text !== before) count++;
-	};
-	repl(/\?{2,}/g, '?');
-	repl(/!{2,}/g, '!');
-	repl(/,{2,}/g, ',');
-	repl(/;{2,}/g, ';');
-	repl(/:{2,}/g, ':');
-	repl(/!\?/g, '?!');
-	repl(/\?…/g, '?..');
-	repl(/!…/g, '!..');
-	repl(/…,/g, '…');
+	// Приводим к фиксированной точке: некоторые комбинации («?!?») требуют
+	// нескольких проходов, иначе f(f(x)) !== f(x) (ловилось property-тестом).
+	let prev: string;
+	do {
+		prev = text;
+		text = text
+			.replace(/\?{2,}/g, '?')
+			.replace(/!{2,}/g, '!')
+			.replace(/,{2,}/g, ',')
+			.replace(/;{2,}/g, ';')
+			.replace(/:{2,}/g, ':')
+			.replace(/!\?/g, '?!')
+			.replace(/\?…/g, '?..')
+			.replace(/!…/g, '!..')
+			.replace(/…,/g, '…');
+		if (text !== prev) count++;
+	} while (text !== prev);
 	return { text, count };
 };
 
@@ -76,12 +79,10 @@ export const convertApostrophe: Transform = (text) => {
 	return { text: result, count };
 };
 
-/** Спецсимволы: №№ → №, пробел после …, …,. */
+/** Двойной знак номера: «№ №» → «№». */
 export const convertSymbolsMisc: Transform = (text) => {
 	let count = 0;
 	text = text.replace(/№\s*№/g, () => { count++; return '№'; });
-	text = text.replace(/…,/g, () => { count++; return '…'; });
-	text = text.replace(/…(?=[А-ЯЁа-яё])/g, () => { count++; return '… '; });
 	return { text, count };
 };
 
