@@ -81,6 +81,12 @@ exclude_patterns = [
     "env",
     ".tox",
     "node_modules",
+    "_ignore",
+    "keyboard-layout",
+    "release",
+    "spec",
+    ".git",
+    ".github",
 ]
 
 # ─── Расширения ──────────────────────────────────────────────────────────
