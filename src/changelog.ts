@@ -20,6 +20,23 @@ const NOTES_RU: Record<string, string[]> = {
 		'Режимы html/yaml: обработка только текста, разметка не трогается',
 		'Публичные стабильные rule_id и явная локаль ядра'
 	],
+	'3.0.0': [
+		'Структурные правила: пробелы и строки, склейки, заголовки/списки/сноски',
+		'Опции правил: разряды, десятичный знак, стиль тире и кавычек',
+		'Профили заметок и папок через frontmatter и JSON',
+		'Ёфикатор 2.0: свои ё-слова, контекстные фразы, отчёты',
+		'Подсветка невидимых символов прямо в редакторе',
+		'Headless-ядро @rutypograph/core и CLI',
+		'Совместимость с iOS < 16.4 — без lookbehind'
+	],
+	'2.5.2': [
+		'Исправлены замечания автопроверки каталога: доступ к Node-модулям только на десктопе',
+		'Чистка типов (лишние утверждения, схлопнутые union)'
+	],
+	'2.5.1': [
+		'Совместимость с iOS < 16.4: плагин снова загружается на старых движках (убраны lookbehind)',
+		'Исправлены замечания ревью каталога Obsidian'
+	],
 	'2.5.0': [
 		'Реестр правил — единый источник истины для состава и настроек',
 		'Пользовательские замены стали понятнее: три раздела вместо одного поля',
@@ -36,6 +53,23 @@ const NOTES_EN: Record<string, string[]> = {
 		'protect by ranges (code points) for ${…} and ICU templates',
 		'html/yaml modes: only prose is touched, markup is preserved',
 		'Public stable rule_id and an explicit core locale'
+	],
+	'3.0.0': [
+		'Structural rules: whitespace and lines, joins, headings/lists/footnotes',
+		'Per-rule options: digit grouping, decimal mark, dash and quote style',
+		'Note and folder profiles via frontmatter and JSON',
+		'Yoficator 2.0: custom ё-words, contextual phrases, reports',
+		'Invisible-character highlighting right in the editor',
+		'Headless core @rutypograph/core and CLI',
+		'iOS < 16.4 compatibility — no lookbehind'
+	],
+	'2.5.2': [
+		'Fixed catalog review findings: Node modules are accessed on desktop only',
+		'Type cleanup (redundant assertions, collapsed unions)'
+	],
+	'2.5.1': [
+		'Compatibility with iOS < 16.4: the plugin loads again on older engines (lookbehind removed)',
+		'Fixed Obsidian catalog review findings'
 	],
 	'2.5.0': [
 		'Rule registry — a single source of truth for rules and settings',

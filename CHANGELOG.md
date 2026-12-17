@@ -1,6 +1,6 @@
 # Changelog
 
-## [3.2.0] — в разработке (ветка `release/3.2.0`)
+## [3.2.0] — 2026-12-17
 
 Взято по мотивам [polytypo](https://github.com/polytypo/polytypo) — единая спека,
 портируемость и явные контракты.
@@ -21,7 +21,7 @@
 - **Публичные стабильные `rule_id`** (`RULE_IDS`, снапшот-страж) и **явная локаль ядра**
   (`resolveLocale`/`SUPPORTED_LOCALES`, неизвестная локаль — ошибка, без тихого фолбэка).
 
-## [3.0.0] — в разработке (ветка `release/3.0`)
+## [3.0.0] — 2026-12-16
 
 ### Added
 - **Структурные правила** (отдельный проход; независимые тумблеры, по умолчанию выключены):
@@ -76,9 +76,27 @@
   `require()`; убраны лишние утверждения типов (`batch/run.ts`, `preview-modal.ts`,
   `settings-tab.ts`, `rules/ui.ts`); `getPresetValues` принимает `string`.
 
-### Планируется в 3.0
-- Опции правил (кавычки/тире/NBSP/числа), профили и области, ёфикатор 2.0, CM6-декорации,
-  headless-ядро. См. `future-plans.md`.
+## [2.5.2] — 2026-12-09
+
+### Fixed
+- **Доработка после 2.5.1 (замечания ревью каталога Obsidian):** доступ к встроенным
+  Node-модулям в `src/batch` (`fs`/`path`/`os`/`node:crypto`) теперь закрыт проверкой
+  `Platform.isDesktop` (`require` внутри guard) — соответствует правилу
+  `obsidianmd/no-nodejs-modules` и не вызывает `unbound-method`. Убран схлопнутый
+  union-тип в `i18n` (`t(key: string)`).
+
+## [2.5.1] — 2026-12-09
+
+### Fixed
+- **Совместимость с iOS < 16.4:** убраны все lookbehind в регулярках (`src/protect.ts` и
+  трансформах `joins`/`dashes`/`symbols`/`fractions`/`extended-nbsp`/`yo`/`numbers`) — иначе
+  `main.js` не разбирался на старых движках (JavaScriptCore) и плагин не загружался.
+  Границы проверяются захватом предшествующего символа или через `offset`; добавлен
+  тест-страж `tests/no-lookbehind.test.ts`.
+- **Замечания ревью каталога Obsidian:** статические импорты Node-модулей в `src/batch`
+  (`fs`/`path`/`os`/`node:crypto`) заменены на `require()`; убраны лишние утверждения типов
+  (`batch/run.ts`, `preview-modal.ts`, `settings-tab.ts`, `rules/ui.ts`); `getPresetValues`
+  принимает `string` (union `PresetId | string` схлопывался).
 
 ## [2.5.0] — 2026-12-08
 

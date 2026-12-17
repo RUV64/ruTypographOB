@@ -70,4 +70,3 @@ describe('профили по папкам', () => {
 		expect(resolveFolderProfile('Other', map)).toBeNull();
 	});
 });
-
