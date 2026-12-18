@@ -6,7 +6,7 @@
  *
  * Режимы: `dryRun` — только подсчёт (для предпросмотра), без записи.
  */
-import { App, TFile } from 'obsidian';
+import { App, TFile, TFolder } from 'obsidian';
 import type { TypographyMode } from '../core/settings';
 import { collectMarkdownPaths, parseExcludes } from './collect';
 import { pruneManifests, writeBackup, writeManifest } from './manifest';
@@ -34,6 +34,32 @@ function manifestId(now: Date): string {
 	return now.toISOString().replace(/[:.]/g, '-');
 }
 
+/**
+ * Markdown-файлы внутри папки — обход дерева от самой папки.
+ *
+ * Не перебираем весь vault (`vault.getMarkdownFiles()`/`getFiles()`), чтобы
+ * не запрашивать доступ ко всем путям vault (рекомендация ревью каталога
+ * Obsidian). Достаём только выбранную папку и, если включена рекурсия, —
+ * её подпапки.
+ */
+function markdownPathsInFolder(app: App, folder: string, recursive: boolean): string[] {
+	const start = folder ? app.vault.getAbstractFileByPath(folder) : app.vault.getRoot();
+	if (!(start instanceof TFolder)) return [];
+
+	const paths: string[] = [];
+	const walk = (dir: TFolder): void => {
+		for (const child of dir.children) {
+			if (child instanceof TFile) {
+				if (child.extension === 'md') paths.push(child.path);
+			} else if (recursive && child instanceof TFolder) {
+				walk(child);
+			}
+		}
+	};
+	walk(start);
+	return paths;
+}
+
 export async function runFolderBatch(
 	app: App,
 	folder: string,
@@ -41,7 +67,7 @@ export async function runFolderBatch(
 	processor: BatchProcessor,
 	hooks: BatchRunHooks = {}
 ): Promise<{ report: BatchReport; manifest: BatchManifest | null }> {
-	const allPaths = app.vault.getMarkdownFiles().map((file) => file.path);
+	const allPaths = markdownPathsInFolder(app, folder, options.recursive);
 	const paths = collectMarkdownPaths(allPaths, folder, options.recursive, parseExcludes(options.exclude));
 
 	const results: BatchFileResult[] = [];

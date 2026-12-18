@@ -72,8 +72,12 @@ export const Platform = {
 	isMobileApp: false
 };
 
-export class TFile { path = ''; }
 export class TAbstractFile { path = ''; }
+export class TFile extends TAbstractFile { extension = ''; }
+export class TFolder extends TAbstractFile {
+	name = '';
+	children: TAbstractFile[] = [];
+}
 
 /**
  * Мок HTMLElement с достаточной эмуляцией для модалок.

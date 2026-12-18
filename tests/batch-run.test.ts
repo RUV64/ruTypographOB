@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { TFile } from 'obsidian';
+import { TFile, TFolder } from 'obsidian';
 import { runFolderBatch, type BatchProcessor } from '../src/batch/run';
 import { listManifests, readBackup } from '../src/batch/manifest';
 import { rollbackManifest } from '../src/batch/rollback';
@@ -12,18 +12,41 @@ import type { FolderBatchOptions } from '../src/batch/types';
  * Фаза 7 RFC 0001: прогон пакетной обработки, бэкапы и откат.
  */
 function makeApp(files: Record<string, string>, frontmatterOff: string[] = []) {
-	const tfiles = Object.keys(files).map((path) => {
+	const root = new TFolder();
+	const folders = new Map<string, TFolder>([['', root]]);
+	const tfiles: TFile[] = [];
+
+	const folderFor = (path: string): TFolder => {
+		const found = folders.get(path);
+		if (found) return found;
+		const folder = new TFolder();
+		folder.path = path;
+		folder.name = path.slice(path.lastIndexOf('/') + 1);
+		folders.set(path, folder);
+		const slash = path.lastIndexOf('/');
+		folderFor(slash < 0 ? '' : path.slice(0, slash)).children.push(folder);
+		return folder;
+	};
+
+	for (const path of Object.keys(files)) {
 		const file = new TFile();
 		file.path = path;
-		return file;
-	});
+		file.extension = path.slice(path.lastIndexOf('.') + 1);
+		tfiles.push(file);
+		const slash = path.lastIndexOf('/');
+		folderFor(slash < 0 ? '' : path.slice(0, slash)).children.push(file);
+	}
+
 	const written: Record<string, string> = {};
 
 	return {
 		written,
 		vault: {
-			getMarkdownFiles: () => tfiles,
-			getAbstractFileByPath: (path: string) => tfiles.find((f) => f.path === path) ?? null,
+			getRoot: () => root,
+			getAbstractFileByPath: (path: string): TFile | TFolder | null => {
+				if (path === '') return root;
+				return folders.get(path) ?? tfiles.find((file) => file.path === path) ?? null;
+			},
 			read: async (file: TFile) => files[file.path],
 			modify: async (file: TFile, content: string) => {
 				files[file.path] = content;
@@ -80,6 +103,12 @@ describe('batch run', () => {
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}
+	});
+
+	it('без рекурсии обрабатывает только файлы выбранной папки', async () => {
+		const app = makeApp({ 'Notes/a.md': '~1', 'Notes/Sub/b.md': '~2' });
+		const { report } = await runFolderBatch(app, 'Notes', options({ recursive: false }), processor, { dryRun: true });
+		expect(report.files.map((f) => f.path)).toEqual(['Notes/a.md']);
 	});
 
 	it('пропускает файлы с rutypograph: off', async () => {
