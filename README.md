@@ -83,16 +83,16 @@ The plugin folder only needs `main.js`, `manifest.json`, and `styles.css`: trans
 ```bash
 git clone https://github.com/RUV64/ruTypographOB.git
 cd ruTypographOB
-npm ci
-npm run build
+pnpm install --frozen-lockfile
+pnpm run build
 ```
 
-The build output appears in `release/rutypograph-ob-v.<version>/rutypograph-ob/`. Copy it into `<vault>/.obsidian/plugins/rutypograph-ob/`. If `scripts/deploy.mjs` is configured, use `npm run deploy` or `npm run build:deploy`.
+The build output appears in `release/rutypograph-ob-v.<version>/rutypograph-ob/`. Copy it into `<vault>/.obsidian/plugins/rutypograph-ob/`. If `scripts/deploy.mjs` is configured, use `pnpm run deploy` or `pnpm run build:deploy`.
 
 ### Build requirements
 
 - Node.js ≥ 24
-- npm ≥ 9
+- pnpm ≥ 9
 - no external tools: the release zip is created in pure JS (`fflate`)
 
 ## Usage
@@ -255,18 +255,18 @@ A detailed layer diagram and invariants are in [`docs/rutypo-skill.md`](docs/rut
 ## Development
 
 ```bash
-npm ci                   # install dependencies
-npm run lint             # oxlint
-npm run build            # tsc --noEmit + production build into release/
-npm run dev              # watch build
-npm run deploy           # copy the build into a local vault (if configured)
-npm test                 # unit, integration, and snapshot tests
-npm run test:watch       # tests in watch mode
-npm run test:coverage    # coverage
-npm run bench            # benchmarks
-npm run generate:yo      # regenerate the built-in basic (frequency-core) dictionary
-npm run fuzz             # fuzz check of protect()
-npm run submission:check # Community Plugins readiness check
+pnpm install              # install dependencies
+pnpm run lint             # oxlint
+pnpm run build            # tsc --noEmit + production build into release/
+pnpm run dev              # watch build
+pnpm run deploy           # copy the build into a local vault (if configured)
+pnpm test                 # unit, integration, and snapshot tests
+pnpm run test:watch       # tests in watch mode
+pnpm run test:coverage    # coverage
+pnpm run bench            # benchmarks
+pnpm run generate:yo      # regenerate the built-in basic (frequency-core) dictionary
+pnpm run fuzz             # fuzz check of protect()
+pnpm run submission:check # Community Plugins readiness check
 ```
 
 ### Release build artifacts
@@ -339,9 +339,9 @@ Settings are stored in the plugin's `data.json`; new fields automatically receiv
 ## Contributing
 
 1. Fork the repository and create a branch: `git checkout -b feature/my-feature`.
-2. Install dependencies: `npm ci`.
+2. Install dependencies: `pnpm install --frozen-lockfile`.
 3. Make your changes and add tests.
-4. Verify: `npm run lint && npm test && npm run build`.
+4. Verify: `pnpm run lint && pnpm test && pnpm run build`.
 5. Open a pull request describing the changes and the motivation.
 
 Please preserve public behavior and the settings format unless a change is explicitly intended. For new rules and locales, include tests.
@@ -446,16 +446,16 @@ Please preserve public behavior and the settings format unless a change is expli
 ```bash
 git clone https://github.com/RUV64/ruTypographOB.git
 cd ruTypographOB
-npm ci
-npm run build
+pnpm install --frozen-lockfile
+pnpm run build
 ```
 
-Готовая сборка появится в `release/rutypograph-ob-v.<version>/rutypograph-ob/`. Скопируйте её в `<vault>/.obsidian/plugins/rutypograph-ob/`. Если настроен `scripts/deploy.mjs`, используйте `npm run deploy` или `npm run build:deploy`.
+Готовая сборка появится в `release/rutypograph-ob-v.<version>/rutypograph-ob/`. Скопируйте её в `<vault>/.obsidian/plugins/rutypograph-ob/`. Если настроен `scripts/deploy.mjs`, используйте `pnpm run deploy` или `pnpm run build:deploy`.
 
 ### Требования для сборки
 
 - Node.js ≥ 24
-- npm ≥ 9
+- pnpm ≥ 9
 - внешние утилиты не нужны: релизный zip собирается на чистом JS (`fflate`)
 
 ## Использование
@@ -618,18 +618,18 @@ flowchart LR
 ## Разработка
 
 ```bash
-npm ci                   # установка зависимостей
-npm run lint             # oxlint
-npm run build            # tsc --noEmit + production-сборка в release/
-npm run dev              # watch-сборка
-npm run deploy           # копирование сборки в локальный vault (если настроено)
-npm test                 # unit, интеграционные и snapshot-тесты
-npm run test:watch       # тесты в watch-режиме
-npm run test:coverage    # покрытие
-npm run bench            # бенчмарки
-npm run fuzz             # fuzz-проверка protect()
-npm run generate:yo      # пересобрать встроенный базовый словарь (частотное ядро)
-npm run submission:check # проверка готовности к заявке в Community Plugins
+pnpm install              # установка зависимостей
+pnpm run lint             # oxlint
+pnpm run build            # tsc --noEmit + production-сборка в release/
+pnpm run dev              # watch-сборка
+pnpm run deploy           # копирование сборки в локальный vault (если настроено)
+pnpm test                 # unit, интеграционные и snapshot-тесты
+pnpm run test:watch       # тесты в watch-режиме
+pnpm run test:coverage    # покрытие
+pnpm run bench            # бенчмарки
+pnpm run fuzz             # fuzz-проверка protect()
+pnpm run generate:yo      # пересобрать встроенный базовый словарь (частотное ядро)
+pnpm run submission:check # проверка готовности к заявке в Community Plugins
 ```
 
 ### Артефакты релизной сборки
@@ -702,9 +702,9 @@ Production-сборка создаёт:
 ## Участие в разработке
 
 1. Форкните репозиторий и создайте ветку: `git checkout -b feature/my-feature`.
-2. Установите зависимости: `npm ci`.
+2. Установите зависимости: `pnpm install --frozen-lockfile`.
 3. Внесите изменения и добавьте тесты.
-4. Проверьте: `npm run lint && npm test && npm run build`.
+4. Проверьте: `pnpm run lint && pnpm test && pnpm run build`.
 5. Откройте pull request с описанием изменений и мотивацией.
 
 Пожалуйста, сохраняйте публичное поведение и формат настроек, если изменение не заявлено явно. Для новых правил и локалей прилагайте тесты.

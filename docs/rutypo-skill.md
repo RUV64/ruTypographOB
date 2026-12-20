@@ -104,15 +104,15 @@ description: Навык для разработки, рефакторинга и
 
 ## Команды разработки и проверки
 ```bash
-npm install
-npm run lint         # oxlint
-npm run dev          # watch build
-npm run build        # tsc + production bundle
-npm test             # vitest run (tests)
-npm run test:watch
-npm run test:coverage
-npm run bench        # benchmarks
-npm run fuzz         # fuzz protect/invariants
+pnpm install
+pnpm run lint         # oxlint
+pnpm run dev          # watch build
+pnpm run build        # tsc + production bundle
+pnpm test             # vitest run (tests)
+pnpm run test:watch
+pnpm run test:coverage
+pnpm run bench        # benchmarks
+pnpm run fuzz         # fuzz protect/invariants
 ```
 
 Полезные проверки перед завершением изменений:

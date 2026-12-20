@@ -5,8 +5,8 @@
 ## Установка
 
 ```bash
-npm install
-npm run build
+pnpm install
+pnpm run build
 ```
 
 ## Возможности

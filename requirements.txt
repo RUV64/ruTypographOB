@@ -2,21 +2,21 @@
 # ruTypographOB — требования к окружению для разработки
 #
 # ВАЖНО: это НЕ Python requirements.txt (pip). Проект — TypeScript/Node.js.
-# Реальные npm-зависимости см. в package.json + package-lock.json.
+# Реальные pnpm-зависимости см. в package.json + pnpm-lock.yaml.
 #
 # Этот файл документирует:
-#   • версии Node.js / npm, необходимые для сборки и запуска;
+#   • версии Node.js / pnpm, необходимые для сборки и запуска;
 #   • системные утилиты, которые нужны в CI или локально;
 #   • порядок установки и проверки.
 #
 # Проверка окружения:
 #   node --version   # должно быть >= 24.0.0 (рекомендуется 24 LTS)
-#   npm --version    # должно быть >= 9.0.0
+#   pnpm --version   # должно быть >= 9.0.0
 # ─────────────────────────────────────────────────────────────────────────
 
 # ─── Среда выполнения ────────────────────────────────────────────────────
 node >= 24.0.0
-npm >= 9.0.0
+pnpm >= 9.0.0
 
 # ─── ОС ──────────────────────────────────────────────────────────────────
 # Плагин кросс-платформенный. Сборка проверена на:
@@ -28,15 +28,15 @@ npm >= 9.0.0
 # ─── Системные утилиты ───────────────────────────────────────────────────
 # git — для клонирования и CI
 # внешние утилиты архивации не нужны: релизный zip собирается на чистом JS (fflate)
-# Не требуется: Python для сборки, pip, make, gcc (всё через npm)
+# Не требуется: Python для сборки, pip, make, gcc (всё через pnpm)
 git >= 2.30
 
-# ─── Основные зависимости (устанавливаются через npm) ────────────────────
-# Перечислены для справки — npm install подтянет точные версии из
-# package-lock.json. Здесь — минимальные совместимые.
+# ─── Основные зависимости (устанавливаются через pnpm) ────────────────────
+# Перечислены для справки — pnpm install подтянет точные версии из
+# pnpm-lock.yaml. Здесь — минимальные совместимые.
 #
 # runtime:
-#   нет npm-зависимостей. Hypher и русские паттерны переносов вендорены
+#   нет pnpm-зависимостей. Hypher и русские паттерны переносов вендорены
 #   в src/vendor/hypher и src/patterns; словари лежат в data/.
 #
 # devDependencies:
@@ -55,19 +55,19 @@ git >= 2.30
 #   oxlint ^1.96.0              — линтер
 
 # ─── Установка ───────────────────────────────────────────────────────────
-# npm install
+# pnpm install
 #
 # Проверка окружения после установки:
-#   npm run lint        # oxlint
-#   npm run build       # tsc --noEmit && esbuild production
-#   npm test            # unit + snapshot тесты (на 2.5.0 — 791 тест)
-#   npm run test:coverage
-#   npm run fuzz        # 1000 fuzz-проверок, большой текст 100 КБ
-#   npm run bench       # performance benchmarks
+#   pnpm run lint        # oxlint
+#   pnpm run build       # tsc --noEmit && esbuild production
+#   pnpm test            # unit + snapshot тесты (на 2.5.0 — 791 тест)
+#   pnpm run test:coverage
+#   pnpm run fuzz        # 1000 fuzz-проверок, большой текст 100 КБ
+#   pnpm run bench       # performance benchmarks
 
 # ─── CI / GitHub Actions ─────────────────────────────────────────────────
-# GitHub Actions использует actions/setup-node@v4 с node-version-file: '.nvmrc'
-# (сейчас Node 24).
+# GitHub Actions: pnpm/action-setup@v4 + actions/setup-node@v4
+# (node-version-file: '.nvmrc', сейчас Node 24; кэш pnpm).
 # Файлы:
 #   .github/workflows/ci.yml      — push/PR: lint + build + test + fuzz(200)
 #   .github/workflows/fuzz.yml    — еженедельно + workflow_dispatch: fuzz(5000)
@@ -77,13 +77,13 @@ git >= 2.30
 # • Пакеты @types/hypher и @types/hyphenation.ru НЕ требуются —
 #   типы объявлены локально в src/vendor/hypher.
 # • Для запуска fuzz нужен tsx (включён в devDependencies).
-# • Для сборки релиза требуется tsc (TypeScript) — устанавливается через npm.
+# • Для сборки релиза требуется tsc (TypeScript) — устанавливается через pnpm.
 
 # ─── Windows-специфика ───────────────────────────────────────────────────
-# При npm install на Windows без WSL может потребоваться:
-#   • Git Bash или PowerShell 7+ (для npm-скриптов с & и \n)
+# При pnpm install на Windows без WSL может потребоваться:
+#   • Git Bash или PowerShell 7+ (для pnpm-скриптов с & и \n)
 #   • Установленный Windows Subsystem for Linux (WSL2) — рекомендуется
-#   • Включённый «Режим разработчика» для npm link (если используете)
+#   • Включённый «Режим разработчика» для pnpm link (если используете)
 
 # ─── Проверка версий ─────────────────────────────────────────────────────
 # Быстрая проверка, что окружение соответствует:

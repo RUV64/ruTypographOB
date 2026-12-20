@@ -7,9 +7,9 @@
 2. Обновите `CHANGELOG.md` (перенесите изменения из `Unreleased` в секцию версии).
 3. Проверьте сборку и тесты локально:
    ```bash
-   npm ci
-   npm test
-   npm run build
+   pnpm install --frozen-lockfile
+   pnpm test
+   pnpm run build
    ```
 4. Закоммитьте и отправьте изменения:
    ```bash
@@ -25,7 +25,7 @@
 
 ## Артефакты релиза
 
-После `npm run build` (production) формируются:
+После `pnpm run build` (production) формируются:
 - `release/rutypograph-ob-v.X.Y.Z/rutypograph-ob/` — папка плагина (`main.js`, `manifest.json`, `data/`, `locales/`, `styles.css` при наличии)
 - `release/rutypograph-ob-v.X.Y.Z.zip` — архив, внутри которого находится папка `rutypograph-ob`
 
