@@ -164,7 +164,7 @@ export function profileSnapshot(settings: RushyfenSettings): Partial<RushyfenSet
 		if (PROFILE_KEYS.has(k)) continue;
 		if (defaults[k] !== v) out[k] = v;
 	}
-	return out as Partial<RushyfenSettings>;
+	return out;
 }
 
 /** Имена профилей из JSON (в порядке появления). */
