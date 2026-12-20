@@ -8,18 +8,13 @@
  * Чтение/запись передаются вызывающим кодом. Node.js (crypto) доступен только
  * в десктоп-приложении — обращаемся под `Platform.isDesktop` (см. manifest.ts).
  */
-import { Platform } from 'obsidian';
 import type { BatchManifest } from './types';
 import { readBackup } from './manifest';
+import { nodeRequire } from './node';
 
 type CryptoModule = typeof import('node:crypto');
 
-let crypto: CryptoModule;
-if (Platform.isDesktop) {
-	crypto = require('node:crypto') as CryptoModule;
-} else {
-	throw new Error('Batch processing is available on desktop only.');
-}
+const crypto = nodeRequire<CryptoModule>('node:crypto');
 
 export interface RollbackIO {
 	read(path: string): Promise<string>;
