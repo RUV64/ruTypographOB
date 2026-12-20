@@ -1,5 +1,35 @@
 # Changelog
 
+## [3.3.0] — 2026-12-20
+
+Технический долг, качество и неразрушающие подсказки.
+
+### Added
+- **Неразрушающие подсказки типографики (CM6, §5):** подсветка мест, которые
+  изменила бы типографика, — **без правки текста**. Настройка `enableLiveHints`
+  (по умолчанию выключено) и команда «Неразрушающие подсказки: вкл/выкл».
+- **Инструмент ревью снапшотов:** `npm run snapshots:review` — построчный diff
+  изменённых снапшотов относительно `git HEAD` с аннотацией невидимых символов.
+- **Ночной fuzz:** расписание в CI — weekly → daily (`cron '0 3 * * *'`).
+
+### Changed
+- **Производительность live-режима:** кэш защищённых строк по тексту документа;
+  полный разбор (fence/math/frontmatter) перенесён из hot-path в debounce.
+- **Сворачивание групп настроек** больше не зависит от внутреннего класса
+  Obsidian `.setting-group` — используется собственный `.rutypograph-collapsible`.
+- **Единая фабрика `ProcessingContext`** (`createProcessingContext`).
+- **Сборка на pnpm:** `packageManager`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`
+  (allowBuilds для esbuild); CI (GitHub/GitLab) и документация переведены на pnpm.
+
+### Fixed
+- `saveSettings` не бросает — нет unhandled rejection при fire-and-forget вызовах.
+
+### Removed
+- Мёртвый код vendor-Hypher: строковый TeX-формат паттернов, опции
+  `minPrefix`/`minSuffix`, метод `hyphenateText` и поле `hyphenChar`.
+- Test-only экспорты `folderOf`, `clearManifests`, `parseProtectedPhrases`.
+- `Doxyfile` (генератор документации не используется).
+
 ## [3.2.0] — 2026-12-17
 
 Взято по мотивам [polytypo](https://github.com/polytypo/polytypo) — единая спека,

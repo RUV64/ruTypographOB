@@ -14,6 +14,12 @@ import type { Locale } from './i18n';
 export const CHANGELOG_URL = 'https://github.com/RUV64/ruTypographOB/releases';
 
 const NOTES_RU: Record<string, string[]> = {
+	'3.3.0': [
+		'Неразрушающие подсказки типографики прямо в редакторе — без правки текста',
+		'Инструмент ревью снапшотов и ежедневный fuzz',
+		'Кэш защищённых строк: live-режим быстрее на больших файлах',
+		'Сборка на pnpm и чистка мёртвого кода'
+	],
 	'3.2.0': [
 		'Conformance-фикстуры (in/out) с проверкой идемпотентности и зеркалом \\uXXXX',
 		'protect диапазонами (код-поинты) для шаблонов ${…} и ICU',
@@ -48,6 +54,12 @@ const NOTES_RU: Record<string, string[]> = {
 };
 
 const NOTES_EN: Record<string, string[]> = {
+	'3.3.0': [
+		'Non-destructive typography hints right in the editor — without editing',
+		'Snapshot review tool and daily fuzz',
+		'Protected-lines cache: live mode is faster on large files',
+		'pnpm build and dead-code cleanup'
+	],
 	'3.2.0': [
 		'Conformance fixtures (in/out) with idempotency checks and a \\uXXXX mirror',
 		'protect by ranges (code points) for ${…} and ICU templates',
