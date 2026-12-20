@@ -95,6 +95,7 @@ export const RULE_HELP_RU: HelpMap = {
 	structConsecutiveListMarkers: 'Схлопывает повторяющиеся маркеры списка одного вида. Пример: «- - пункт» → «- пункт».',
 	structListBlankLines: 'Убирает пустые строки между элементами списка (в т.ч. чек-листа). Пример: «- a», пустая строка, «- b» → «- a», «- b».',
 	structSpaceAroundChars: 'Убирает пробелы вокруг указанных символов. Пример (набор «/»): «а / б» → «а/б».',
+	nbspStyle: 'Каким символом заменяются неразрывные пробелы, расставленные правилами: NBSP (U+00A0), узкий U+202F или обычный пробел.',
 	structHyphenatedLineBreaks: 'Соединяет строки, разорванные переносом с дефисом в конце строки.',
 	structBlockquoteStyle: 'Добавляет пробел после «>» в цитатах. Пример: «>текст» → «> текст».'
 };
@@ -156,6 +157,7 @@ export const RULE_HELP_EN: HelpMap = {
 	structConsecutiveListMarkers: 'Collapses repeated list markers of the same kind. Example: “- - item” → “- item”.',
 	structListBlankLines: 'Removes blank lines between list items (incl. checklists). Example: “- a”, blank line, “- b” → “- a”, “- b”.',
 	structSpaceAroundChars: 'Removes spaces around the given characters. Example (set “/”): “a / b” → “a/b”.',
+	nbspStyle: 'Which character non-breaking spaces placed by rules are replaced with: NBSP (U+00A0), narrow U+202F or a plain space.',
 	structHyphenatedLineBreaks: 'Joins lines broken with a trailing hyphen.',
 	structBlockquoteStyle: 'Adds a space after “>” in blockquotes. Example: “>text” → “> text”.'
 };

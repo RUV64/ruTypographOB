@@ -32,7 +32,7 @@ import {
 } from '../transforms/joins';
 import { convertDialogueDashes, extendDashes } from '../transforms/dashes';
 import { convertQuotes } from '../transforms/quotes';
-import { cleanupSpaces } from '../transforms/spaces';
+import { cleanupSpaces, applyNbspStyle } from '../transforms/spaces';
 import { extendedNbsp } from '../transforms/extended-nbsp';
 import { applyYo } from '../transforms/yo';
 import { applyYoContext } from '../transforms/yo-context';
@@ -394,6 +394,33 @@ export const RULES: readonly RuleDefinition[] = [
 		defaultEnabled: false,
 		titleKey: 'settings.hyphens.noHeadings.name',
 		descriptionKey: 'settings.hyphens.noHeadings.desc'
+	},
+
+	// ─── Форма неразрывных пробелов (политика, alwaysOn) ───────────
+	{
+		id: 'nbspStyle',
+		name: 'Форма неразрывных пробелов',
+		transform: applyNbspStyle,
+		group: 'spacesAndJoins',
+		risk: 'aggressive',
+		alwaysOn: true,
+		defaultEnabled: true,
+		uiOrder: 200,
+		titleKey: `${SP}.nbspStyle.name`,
+		descriptionKey: `${SP}.nbspStyle.desc`,
+		options: [{
+			key: 'nbspSymbol',
+			nameKey: `${SP}.nbspStyle.symbol.name`,
+			descriptionKey: `${SP}.nbspStyle.symbol.desc`,
+			control: {
+				type: 'dropdown',
+				options: {
+					nbsp: `${SP}.nbspStyle.symbol.nbsp`,
+					narrow: `${SP}.nbspStyle.symbol.narrow`,
+					space: `${SP}.nbspStyle.symbol.space`
+				}
+			}
+		}]
 	}
 ];
 

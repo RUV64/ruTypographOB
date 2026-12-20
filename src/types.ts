@@ -176,6 +176,8 @@ export interface RushyfenSettings {
 	enableMinusSign: boolean;
 	/** Контекст замены дефис-минуса на U+2212. */
 	minusMode: 'negative' | 'subtraction' | 'both';
+	/** Форма неразрывного пробела, расставляемого правилами склеек. */
+	nbspSymbol: 'nbsp' | 'narrow' | 'space';
 	/** Неразрывный дефис (U+2011) в словах и обозначениях. */
 	enableNonBreakingHyphen: boolean;
 	/** Пользовательский список слов для неразрывного дефиса (по строке). */

@@ -45,6 +45,7 @@ exports[`публичный контракт ядра > rule_id стабильн
   "spaceCleanup",
   "customReplacements",
   "noHyphensInHeadings",
+  "nbspStyle",
   "structHyphenatedLineBreaks",
   "structTrailingSpaces",
   "structBlankLines",

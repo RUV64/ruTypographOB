@@ -155,6 +155,7 @@ exports[`freeze: DEFAULT_SETTINGS > полный набор ключей 1`] = `
   "minWordLength",
   "minusMode",
   "nbHyphenList",
+  "nbspSymbol",
   "numberSeparator",
   "protectedPhrasesText",
   "quoteStyle",
@@ -260,5 +261,6 @@ exports[`freeze: PIPELINE > состав и порядок записей 1`] = 
   "Лишние пробелы (enableSpaceCleanup)",
   "Пользовательские замены (enableCustomReplacements)",
   "Заголовки без переносов [alwaysOn]",
+  "Форма неразрывных пробелов [alwaysOn]",
 ]
 `;

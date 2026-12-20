@@ -156,6 +156,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	// Знак минус и неразрывный дефис (релиз 3.0)
 	enableMinusSign: false,
 	minusMode: 'negative',
+	nbspSymbol: 'nbsp',
 	enableNonBreakingHyphen: false,
 	nbHyphenList: '',
 	enableHyphenU2010: false,
