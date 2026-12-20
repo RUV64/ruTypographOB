@@ -104,6 +104,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 
 	// ─── Paste ──────────────────────────────────────────────────────────
 	enablePasteTypograph: false,
+	enablePasteCleanup: false,
 
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: false,

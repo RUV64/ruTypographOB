@@ -128,6 +128,8 @@ export interface RushyfenSettings {
 
 	// ─── Paste ──────────────────────────────────────────────────────────
 	enablePasteTypograph: boolean;
+	/** Paste-правила: обрезка пробелов, схлопывание пустых строк, дедуп маркера. */
+	enablePasteCleanup: boolean;
 
 	// ─── Welcome ────────────────────────────────────────────────────────
 	welcomeShown: boolean;

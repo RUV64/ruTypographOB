@@ -309,6 +309,8 @@
 
 	"settings.paste.enable.name": "处理粘贴的文本",
 	"settings.paste.enable.desc": "粘贴时应用规则。在代码/公式/frontmatter 中不生效。",
+	"settings.paste.cleanup.name": "清理粘贴的文本",
+	"settings.paste.cleanup.desc": "去除首尾空白、合并空行并避免重复列表标记。",
 
 	"settings.advanced.nbHyphenList.name": "使用不换行连字符的词",
 	"settings.advanced.nbHyphenList.desc": "每行一个词——它们的连字符将变为不换行（U+2011）。",

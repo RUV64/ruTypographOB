@@ -309,6 +309,8 @@
 
 	"settings.paste.enable.name": "Eingefügten Text verarbeiten",
 	"settings.paste.enable.desc": "Regeln beim Einfügen anwenden. In code/math/frontmatter deaktiviert.",
+	"settings.paste.cleanup.name": "Eingefügten Text bereinigen",
+	"settings.paste.cleanup.desc": "Umgebende Leerzeichen kürzen, Leerzeilen zusammenfassen und doppelte Listenmarkierung vermeiden.",
 
 	"settings.advanced.nbHyphenList.name": "Wörter mit geschütztem Bindestrich",
 	"settings.advanced.nbHyphenList.desc": "Ein Wort pro Zeile — ihre Bindestriche werden geschützt (U+2011).",

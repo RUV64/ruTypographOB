@@ -309,6 +309,8 @@
 
 	"settings.paste.enable.name": "Обрабатывать вставляемый текст",
 	"settings.paste.enable.desc": "При вставке применять правила. Не работает в code/math/frontmatter.",
+	"settings.paste.cleanup.name": "Чистить вставляемый текст",
+	"settings.paste.cleanup.desc": "Обрезать пробелы по краям, схлопывать пустые строки и не дублировать маркер списка.",
 
 	"settings.advanced.nbHyphenList.name": "Слова с неразрывным дефисом",
 	"settings.advanced.nbHyphenList.desc": "По одному слову в строке — их дефисы станут неразрывными (U+2011).",

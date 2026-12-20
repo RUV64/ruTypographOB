@@ -309,6 +309,8 @@
 
 	"settings.paste.enable.name": "Process pasted text",
 	"settings.paste.enable.desc": "Apply rules on paste. Skipped inside code/math/frontmatter.",
+	"settings.paste.cleanup.name": "Clean pasted text",
+	"settings.paste.cleanup.desc": "Trim surrounding whitespace, collapse blank lines, and avoid a duplicated list marker.",
 
 	"settings.advanced.nbHyphenList.name": "Words with a non-breaking hyphen",
 	"settings.advanced.nbHyphenList.desc": "One word per line — their hyphens become non-breaking (U+2011).",

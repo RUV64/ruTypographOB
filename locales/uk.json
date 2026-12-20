@@ -309,6 +309,8 @@
 
 	"settings.paste.enable.name": "Обробляти вставлений текст",
 	"settings.paste.enable.desc": "Під час вставки застосовувати правила. Не працює в code/math/frontmatter.",
+	"settings.paste.cleanup.name": "Чистити вставлений текст",
+	"settings.paste.cleanup.desc": "Обрізати пробіли по краях, згортати порожні рядки й не дублювати маркер списку.",
 
 	"settings.advanced.nbHyphenList.name": "Слова з нерозривним дефісом",
 	"settings.advanced.nbHyphenList.desc": "По одному слову в рядку — їхні дефіси стануть нерозривними (U+2011).",
