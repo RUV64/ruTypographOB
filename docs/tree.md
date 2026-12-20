@@ -54,6 +54,7 @@
 ├── scripts — вспомогательные скрипты
 │   ├── deploy.mjs — деплой сборки в vault Obsidian
 │   ├── escape-fixtures.mjs — зеркала фикстур с \uXXXX (для ревью невидимых символов)
+│   ├── review-snapshots.mjs — ревью изменений снапшотов (построчный diff)
 │   ├── lib — общие модули скриптов
 │   │   └── escape.mjs — экранирование не-ASCII в \uXXXX
 │   ├── fuzz-protect.ts — fuzz-тесты roundtrip protect()

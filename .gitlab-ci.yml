@@ -44,8 +44,8 @@ ci:
     - if: '$CI_COMMIT_BRANCH == "master" && $CI_PIPELINE_SOURCE == "push"'
 
 # === Fuzz (source: .github/workflows/fuzz.yml) ===
-# В GitHub: schedule (еженедельно, вс 03:00 UTC) + workflow_dispatch с inputs.
-# В GitLab: настройте Pipeline Schedule в UI (cron: 0 3 * * 0, TZ UTC) и/или запускайте вручную (Run pipeline),
+# В GitHub: schedule (ежедневно, 03:00 UTC) + workflow_dispatch с inputs.
+# В GitLab: настройте Pipeline Schedule в UI (cron: 0 3 * * *, TZ UTC) и/или запускайте вручную (Run pipeline),
 # при необходимости переопределив переменные FUZZ_ITERATIONS / FUZZ_BIG_SIZE.
 fuzz:
   stage: fuzz

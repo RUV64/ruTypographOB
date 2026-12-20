@@ -1,9 +1,9 @@
 name: Fuzz
 
 on:
-  # Еженедельно по воскресеньям в 03:00 UTC.
+  # Ежедневно в 03:00 UTC.
   schedule:
-    - cron: '0 3 * * 0'
+    - cron: '0 3 * * *'
   # Возможность запустить вручную.
   workflow_dispatch:
     inputs:
