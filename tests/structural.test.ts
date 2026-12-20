@@ -5,7 +5,8 @@ import {
 	structuralBulletMarkers, structuralEmptyListMarkers,
 	structuralFootnotePunctuation, structuralLinkSpacing,
 	structuralUnorderedStyle, structuralBlockquoteStyle,
-	structuralHyphenatedLineBreaks
+	structuralHyphenatedLineBreaks,
+	structuralListMarkerSpace, structuralConsecutiveListMarkers
 } from '../src/transforms/structural';
 import { processTypographText } from '../src/core/processor';
 import type { TransformContext } from '../src/types';
@@ -155,5 +156,38 @@ describe('structural: интеграция с процессором', () => {
 			yoDictionary: new Map()
 		}, { mode: 'hyphens-only' });
 		expect(out.text).toBe(input);
+	});
+});
+
+describe('structural: пробел после маркера списка', () => {
+	it('-пункт → - пункт, 1.пункт → 1. пункт', () => {
+		expect(structuralListMarkerSpace('-пункт', ctx()).text).toBe('- пункт');
+		expect(structuralListMarkerSpace('1.пункт', ctx()).text).toBe('1. пункт');
+		expect(structuralListMarkerSpace('*пункт', ctx()).text).toBe('* пункт');
+	});
+
+	it('не трогает -5, --, уже корректные списки и код', () => {
+		expect(structuralListMarkerSpace('-5', ctx()).text).toBe('-5');
+		expect(structuralListMarkerSpace('--', ctx()).text).toBe('--');
+		expect(structuralListMarkerSpace('- пункт', ctx()).text).toBe('- пункт');
+		expect(structuralListMarkerSpace('```\n-код\n```', ctx()).text).toBe('```\n-код\n```');
+	});
+});
+
+describe('structural: повторяющиеся маркеры списка', () => {
+	it('- - пункт → - пункт', () => {
+		expect(structuralConsecutiveListMarkers('- - пункт', ctx()).text).toBe('- пункт');
+	});
+
+	it('* * * пункт → * пункт', () => {
+		expect(structuralConsecutiveListMarkers('* * * пункт', ctx()).text).toBe('* пункт');
+	});
+
+	it('разные маркеры не склеиваются', () => {
+		expect(structuralConsecutiveListMarkers('- * пункт', ctx()).text).toBe('- * пункт');
+	});
+
+	it('не трогает код-блок', () => {
+		expect(structuralConsecutiveListMarkers('```\n- - x\n```', ctx()).text).toBe('```\n- - x\n```');
 	});
 });

@@ -154,3 +154,24 @@ export const structuralHyphenatedLineBreaks: Transform = (text) => {
 	}
 	return { text: out.join('\n'), count };
 };
+
+/**
+ * Пробел после маркера списка: `-пункт` → `- пункт` (и `1.пункт` → `1. пункт`).
+ * Маркер — в начале строки (после отступа/цитаты) и сразу переходит в букву,
+ * поэтому `-5`, `--`, `- -` не задеваются.
+ */
+export const structuralListMarkerSpace: Transform = (text) =>
+	mapUnprotected(text, (line) =>
+		line
+			.replace(/^(\s*(?:>[ \t]*)*)([*+-])(?=\p{L})/u, '$1$2 ')
+			.replace(/^(\s*(?:>[ \t]*)*)(\d+[.)])(?=\p{L})/u, '$1$2 ')
+	);
+
+/**
+ * Схлопывает повторяющиеся маркеры одного вида: `- - пункт` → `- пункт`
+ * (то же для `*`/`+`). Разные маркеры (`- * …`) не склеиваются.
+ */
+export const structuralConsecutiveListMarkers: Transform = (text) =>
+	mapUnprotected(text, (line) =>
+		line.replace(/^(\s*(?:>[ \t]*)*)([-*+])(?:[ \t]+\2)+(?=[ \t]+\S)/, '$1$2')
+	);

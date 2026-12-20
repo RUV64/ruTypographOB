@@ -91,6 +91,8 @@ export const RULE_HELP_RU: HelpMap = {
 	structFootnotePunctuation: 'Ставит знак сноски после знака препинания (русская норма). Пример: «слово[^1].» → «слово.[^1]».',
 	structLinkSpacing: 'Убирает пробелы внутри ссылок. Пример: «[ текст ]( url )» → «[текст](url)».',
 	structUnorderedStyle: 'Приводит маркеры неупорядоченного списка «*» и «+» к единому «-». Пример: «* пункт» → «- пункт».',
+	structListMarkerSpace: 'Вставляет пробел после маркера списка, если его нет. Пример: «-пункт» → «- пункт»; «1.пункт» → «1. пункт».',
+	structConsecutiveListMarkers: 'Схлопывает повторяющиеся маркеры списка одного вида. Пример: «- - пункт» → «- пункт».',
 	structHyphenatedLineBreaks: 'Соединяет строки, разорванные переносом с дефисом в конце строки.',
 	structBlockquoteStyle: 'Добавляет пробел после «>» в цитатах. Пример: «>текст» → «> текст».'
 };
@@ -148,6 +150,8 @@ export const RULE_HELP_EN: HelpMap = {
 	structFootnotePunctuation: 'Places the footnote reference after punctuation (Russian norm). Example: “word[^1].” → “word.[^1]”.',
 	structLinkSpacing: 'Removes spaces inside links. Example: “[ text ]( url )” → “[text](url)”.',
 	structUnorderedStyle: 'Normalizes unordered list markers “*” and “+” to “-”. Example: “* item” → “- item”.',
+	structListMarkerSpace: 'Inserts a space after a list marker when missing. Example: “-item” → “- item”; “1.item” → “1. item”.',
+	structConsecutiveListMarkers: 'Collapses repeated list markers of the same kind. Example: “- - item” → “- item”.',
 	structHyphenatedLineBreaks: 'Joins lines broken with a trailing hyphen.',
 	structBlockquoteStyle: 'Adds a space after “>” in blockquotes. Example: “>text” → “> text”.'
 };

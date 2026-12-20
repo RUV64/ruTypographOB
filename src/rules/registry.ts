@@ -47,7 +47,8 @@ import {
 	structuralBulletMarkers, structuralEmptyListMarkers,
 	structuralFootnotePunctuation, structuralLinkSpacing,
 	structuralUnorderedStyle, structuralBlockquoteStyle,
-	structuralHyphenatedLineBreaks
+	structuralHyphenatedLineBreaks,
+	structuralListMarkerSpace, structuralConsecutiveListMarkers
 } from '../transforms/structural';
 
 // Префиксы ключей локализации (совпадают с display-группами настроек).
@@ -479,6 +480,20 @@ export const STRUCTURAL_RULES: readonly RuleDefinition[] = [
 		group: 'structure', uiSection: 'structure', uiOrder: 512,
 		risk: 'moderate', enabledKey: 'enableStructUnorderedStyle', defaultEnabled: false,
 		titleKey: `${ST}.unorderedStyle.name`, descriptionKey: `${ST}.unorderedStyle.desc`
+	},
+	{
+		id: 'structListMarkerSpace', name: 'Пробел после маркера', kind: 'structural',
+		transform: structuralListMarkerSpace, subgroup: `${ST}.group.lists`,
+		group: 'structure', uiSection: 'structure', uiOrder: 513,
+		risk: 'safe', enabledKey: 'enableStructListMarkerSpace', defaultEnabled: false,
+		titleKey: `${ST}.listMarkerSpace.name`, descriptionKey: `${ST}.listMarkerSpace.desc`
+	},
+	{
+		id: 'structConsecutiveListMarkers', name: 'Повторяющиеся маркеры', kind: 'structural',
+		transform: structuralConsecutiveListMarkers, subgroup: `${ST}.group.lists`,
+		group: 'structure', uiSection: 'structure', uiOrder: 514,
+		risk: 'moderate', enabledKey: 'enableStructConsecutiveListMarkers', defaultEnabled: false,
+		titleKey: `${ST}.consecutiveListMarkers.name`, descriptionKey: `${ST}.consecutiveListMarkers.desc`
 	},
 	{
 		id: 'structFootnotePunctuation', name: 'Сноска после пунктуации', kind: 'structural',

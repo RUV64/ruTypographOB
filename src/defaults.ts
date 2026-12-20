@@ -135,6 +135,8 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableStructFootnotePunctuation: false,
 	enableStructLinkSpacing: false,
 	enableStructUnorderedStyle: false,
+	enableStructListMarkerSpace: false,
+	enableStructConsecutiveListMarkers: false,
 	enableStructHyphenatedLineBreaks: false,
 	enableStructBlockquoteStyle: false,
 
