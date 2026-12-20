@@ -10,6 +10,7 @@
  * Модуль headless: не импортирует `obsidian`, легко тестируется.
  */
 import type { RushyfenSettings } from './types';
+import { DEFAULT_SETTINGS } from './defaults';
 import { getPresetValues } from './rules/presets';
 import type { PresetId } from './rules/types';
 
@@ -146,4 +147,51 @@ export function resolveTagProfile(tags: readonly string[], map: Record<string, s
 		if (name) return name;
 	}
 	return null;
+}
+
+/** Ключи-настройки самих профилей — не попадают в снимок профиля. */
+const PROFILE_KEYS = new Set(['customProfilesJson', 'folderProfilesJson', 'tagProfilesJson']);
+
+/**
+ * Снимок текущих настроек для профиля: только ключи, отличающиеся от значений
+ * по умолчанию (компактно и не «залипает» на старых дефолтах).
+ */
+export function profileSnapshot(settings: RushyfenSettings): Partial<RushyfenSettings> {
+	const src = settings as unknown as Record<string, unknown>;
+	const defaults = DEFAULT_SETTINGS as unknown as Record<string, unknown>;
+	const out: Record<string, unknown> = {};
+	for (const [k, v] of Object.entries(src)) {
+		if (PROFILE_KEYS.has(k)) continue;
+		if (defaults[k] !== v) out[k] = v;
+	}
+	return out as Partial<RushyfenSettings>;
+}
+
+/** Имена профилей из JSON (в порядке появления). */
+export function listProfileNames(json: string): string[] {
+	return Object.keys(parseCustomProfiles(json));
+}
+
+/** Удаляет профиль по имени; возвращает новый JSON. */
+export function removeProfile(json: string, name: string): string {
+	const map = parseCustomProfiles(json);
+	delete map[name];
+	return JSON.stringify(map, null, 2);
+}
+
+/**
+ * Добавляет профиль `name` со снимком настроек; возвращает новый JSON.
+ * Возвращает null, если имя пустое или уже занято.
+ */
+export function addProfile(
+	json: string,
+	name: string,
+	snapshot: Partial<RushyfenSettings>
+): string | null {
+	const trimmed = name.trim();
+	if (!trimmed) return null;
+	const map = parseCustomProfiles(json);
+	if (trimmed in map) return null;
+	map[trimmed] = snapshot;
+	return JSON.stringify(map, null, 2);
 }
