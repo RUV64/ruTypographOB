@@ -30,6 +30,7 @@ import { getBuiltinYoDictionary, BUILTIN_YO_COUNT, BUILTIN_YO_SHA256 } from './s
 import { downloadYoDictionary as fetchYoDictionary } from './src/yo-download';
 import { yoDictionaryUrl } from './src/constants';
 import { processTypographText } from './src/core/processor';
+import { createProcessingContext } from './src/core/context';
 import { computeProtectedLines } from './src/live-protect';
 import { WelcomeModal } from './src/welcome-modal';
 import { WhatsNewModal } from './src/whats-new-modal';
@@ -388,11 +389,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	 */
 	showYoReport(editor: Editor): void {
 		const text = editor.getSelection() || editor.getValue();
-		const dict = effectiveYoDictionary({
-			settings: this.settings,
-			hypher: this.hypher,
-			yoDictionary: this.yoDictionary
-		});
+		const dict = effectiveYoDictionary(createProcessingContext(this));
 		new YoReportModal(this.app, collectYoChanges(text, dict)).open();
 	}
 
@@ -512,12 +509,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		const text = editor.getSelection() || editor.getValue();
 		const { stats } = processTypographText(
 			text,
-			{
-				settings: this.settings,
-				hypher: this.hypher,
-				yoDictionary: this.yoDictionary,
-				onError: (detail) => new Notice(t('errors.regexError', { regex: detail }))
-			},
+			createProcessingContext(this, (detail) => new Notice(t('errors.regexError', { regex: detail }))),
 			{ mode: 'full' }
 		);
 		new DiagnosticsModal(this.app, stats).open();
@@ -694,11 +686,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	private processText(text: string, opts: { skipHyphens?: boolean } = {}): string {
 		const { text: processed } = processTypographText(
 			text,
-			{
-				settings: this.settings,
-				hypher: this.hypher,
-				yoDictionary: this.yoDictionary
-			},
+			createProcessingContext(this),
 			{ skipHyphens: opts.skipHyphens }
 		);
 		return processed;
@@ -817,12 +805,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	private batchProcessor(): BatchProcessor {
 		return {
 			process: (text, mode) => {
-				const res = processTypographText(text, {
-					settings: this.settings,
-					hypher: this.hypher,
-					yoDictionary: this.yoDictionary,
-					onError: (detail) => new Notice(t('errors.regexError', { regex: detail }))
-				}, { mode });
+				const res = processTypographText(text, createProcessingContext(this, (detail) => new Notice(t('errors.regexError', { regex: detail }))), { mode });
 				return { text: res.text, count: res.stats.reduce((sum, entry) => sum + entry.count, 0) };
 			}
 		};

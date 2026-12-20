@@ -25,6 +25,7 @@ import { ConfirmModal } from './confirm-modal';
 import { addSoftHyphens } from './transforms/hyphens';
 import { t } from './i18n';
 import { processTypographText } from './core/processor';
+import { createProcessingContext } from './core/context';
 import { RULES } from './rules/registry';
 import { parseFrontmatterProfile, parseCustomProfiles, parseFolderProfiles, resolveFolderProfile, applyProfile, PRESET_NAMES, type FrontmatterProfile, type ProfileMap } from './profiles';
 import type { TypographyMode } from './core/settings';
@@ -62,12 +63,10 @@ function runPipeline(
 ): { text: string; stats: import('./types').StatEntry[] } {
 	return processTypographText(
 		targetText,
-		{
-			settings,
-			hypher: host.hypher,
-			yoDictionary: host.yoDictionary,
-			onError: (detail: string) => new Notice(t('errors.regexError', { regex: detail }))
-		},
+		createProcessingContext(
+			{ settings, hypher: host.hypher, yoDictionary: host.yoDictionary },
+			(detail: string) => new Notice(t('errors.regexError', { regex: detail }))
+		),
 		{ mode, disabledRuleIds }
 	);
 }

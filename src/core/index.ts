@@ -6,6 +6,8 @@
  */
 export { processTypographText } from './processor';
 export type { ProcessingContext, ProcessingOptions } from './processor';
+export { createProcessingContext } from './context';
+export type { ProcessingDeps } from './context';
 export { getEffectiveSettingsForMode, PIPELINE_TOGGLE_KEYS } from './settings';
 export type { TypographyMode } from './settings';
 
