@@ -48,6 +48,8 @@ exports[`rules ui > структура секций из реестра 1`] = `
     "Перевод строки в конце файла :: enableStructFinalNewline",
     "Пробел после «>» :: enableStructBlockquoteStyle",
     "Убирать пробелы в ссылках :: enableStructLinkSpacing",
+    "Пробелы вокруг символов :: enableStructSpaceAroundChars",
+    "Символы :: spaceAroundChars",
   ],
   "structure": [
     "Заголовки :: —",

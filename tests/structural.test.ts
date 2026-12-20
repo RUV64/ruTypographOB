@@ -6,7 +6,8 @@ import {
 	structuralFootnotePunctuation, structuralLinkSpacing,
 	structuralUnorderedStyle, structuralBlockquoteStyle,
 	structuralHyphenatedLineBreaks,
-	structuralListMarkerSpace, structuralConsecutiveListMarkers, structuralListBlankLines
+	structuralListMarkerSpace, structuralConsecutiveListMarkers, structuralListBlankLines,
+	structuralSpaceAroundChars
 } from '../src/transforms/structural';
 import { processTypographText } from '../src/core/processor';
 import type { TransformContext } from '../src/types';
@@ -204,5 +205,25 @@ describe('structural: пустые строки в списке', () => {
 
 	it('работает и для чек-листа', () => {
 		expect(structuralListBlankLines('- [ ] a\n\n- [x] b', ctx()).text).toBe('- [ ] a\n- [x] b');
+	});
+});
+
+describe('structural: пробелы вокруг символов', () => {
+	it('убирает пробелы вокруг символов набора', () => {
+		expect(structuralSpaceAroundChars('а / б', ctx({ spaceAroundChars: '/' })).text).toBe('а/б');
+	});
+
+	it('несколько символов и цепочки', () => {
+		expect(structuralSpaceAroundChars('а / б / в', ctx({ spaceAroundChars: '/' })).text).toBe('а/б/в');
+		expect(structuralSpaceAroundChars('а | б', ctx({ spaceAroundChars: '/|' })).text).toBe('а|б');
+	});
+
+	it('пустой набор — без изменений', () => {
+		expect(structuralSpaceAroundChars('а / б', ctx({ spaceAroundChars: '' })).text).toBe('а / б');
+	});
+
+	it('не трогает код и отступ в начале строки', () => {
+		expect(structuralSpaceAroundChars('```\nа / б\n```', ctx({ spaceAroundChars: '/' })).text).toBe('```\nа / б\n```');
+		expect(structuralSpaceAroundChars('    / путь', ctx({ spaceAroundChars: '/' })).text).toBe('    / путь');
 	});
 });

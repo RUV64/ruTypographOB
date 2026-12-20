@@ -147,6 +147,9 @@ export interface RushyfenSettings {
 	enableStructListMarkerSpace: boolean;
 	enableStructConsecutiveListMarkers: boolean;
 	enableStructListBlankLines: boolean;
+	enableStructSpaceAroundChars: boolean;
+	/** Набор символов для правила «Пробелы вокруг символов». */
+	spaceAroundChars: string;
 	enableStructHyphenatedLineBreaks: boolean;
 	enableStructBlockquoteStyle: boolean;
 
@@ -295,4 +298,5 @@ export type TransformToggleKey =
 	| 'enableStructUnorderedStyle' | 'enableStructHyphenatedLineBreaks'
 	| 'enableStructListMarkerSpace' | 'enableStructConsecutiveListMarkers'
 	| 'enableStructListBlankLines'
+	| 'enableStructSpaceAroundChars'
 	| 'enableStructBlockquoteStyle';

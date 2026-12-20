@@ -48,7 +48,8 @@ import {
 	structuralFootnotePunctuation, structuralLinkSpacing,
 	structuralUnorderedStyle, structuralBlockquoteStyle,
 	structuralHyphenatedLineBreaks,
-	structuralListMarkerSpace, structuralConsecutiveListMarkers, structuralListBlankLines
+	structuralListMarkerSpace, structuralConsecutiveListMarkers, structuralListBlankLines,
+	structuralSpaceAroundChars
 } from '../transforms/structural';
 
 // Префиксы ключей локализации (совпадают с display-группами настроек).
@@ -501,6 +502,19 @@ export const STRUCTURAL_RULES: readonly RuleDefinition[] = [
 		group: 'structure', uiSection: 'structure', uiOrder: 515,
 		risk: 'moderate', enabledKey: 'enableStructListBlankLines', defaultEnabled: false,
 		titleKey: `${ST}.listBlankLines.name`, descriptionKey: `${ST}.listBlankLines.desc`
+	},
+	{
+		id: 'structSpaceAroundChars', name: 'Пробелы вокруг символов', kind: 'structural',
+		transform: structuralSpaceAroundChars,
+		group: 'structure', uiSection: 'spacesAndLines', uiOrder: 545,
+		risk: 'moderate', enabledKey: 'enableStructSpaceAroundChars', defaultEnabled: false,
+		titleKey: `${ST}.spaceAroundChars.name`, descriptionKey: `${ST}.spaceAroundChars.desc`,
+		options: [{
+			key: 'spaceAroundChars',
+			nameKey: `${ST}.spaceAroundChars.set.name`,
+			descriptionKey: `${ST}.spaceAroundChars.set.desc`,
+			control: { type: 'text', placeholder: '/ | :' }
+		}]
 	},
 	{
 		id: 'structFootnotePunctuation', name: 'Сноска после пунктуации', kind: 'structural',

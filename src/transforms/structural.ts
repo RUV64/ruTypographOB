@@ -205,3 +205,16 @@ export const structuralListBlankLines: Transform = (text) => {
 	}
 	return { text: out.join('\n'), count };
 };
+
+/**
+ * Убирает пробелы вокруг символов из настраиваемого набора
+ * (`ctx.settings.spaceAroundChars`): «а / б» → «а/б». Пустой набор —
+ * правило ничего не делает.
+ */
+export const structuralSpaceAroundChars: Transform = (text, ctx) => {
+	const chars = (ctx.settings.spaceAroundChars || '').replace(/[\s[\]]/g, '');
+	if (!chars) return { text, count: 0 };
+	const cls = chars.replace(/[\\\]^-]/g, '\\$&');
+	const re = new RegExp(`(\\S)[ \\t]+([${cls}])[ \\t]+`, 'g');
+	return mapUnprotected(text, (line) => line.replace(re, '$1$2'));
+};

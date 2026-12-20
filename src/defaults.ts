@@ -138,6 +138,8 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableStructListMarkerSpace: false,
 	enableStructConsecutiveListMarkers: false,
 	enableStructListBlankLines: false,
+	enableStructSpaceAroundChars: false,
+	spaceAroundChars: '',
 	enableStructHyphenatedLineBreaks: false,
 	enableStructBlockquoteStyle: false,
 
