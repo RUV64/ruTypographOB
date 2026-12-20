@@ -257,6 +257,7 @@ A detailed layer diagram and invariants are in [`docs/rutypo-skill.md`](docs/rut
 ```bash
 pnpm install              # install dependencies
 pnpm run lint             # oxlint
+pnpm run lint:obsidian    # official Obsidian review linter (eslint-plugin-obsidianmd)
 pnpm run build            # tsc --noEmit + production build into release/
 pnpm run dev              # watch build
 pnpm run deploy           # copy the build into a local vault (if configured)
@@ -620,6 +621,7 @@ flowchart LR
 ```bash
 pnpm install              # установка зависимостей
 pnpm run lint             # oxlint
+pnpm run lint:obsidian    # официальный линтер ревью Obsidian (eslint-plugin-obsidianmd)
 pnpm run build            # tsc --noEmit + production-сборка в release/
 pnpm run dev              # watch-сборка
 pnpm run deploy           # копирование сборки в локальный vault (если настроено)

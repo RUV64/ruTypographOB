@@ -106,6 +106,7 @@ description: Навык для разработки, рефакторинга и
 ```bash
 pnpm install
 pnpm run lint         # oxlint
+pnpm run lint:obsidian # официальный линтер ревью Obsidian (eslint-plugin-obsidianmd)
 pnpm run dev          # watch build
 pnpm run build        # tsc + production bundle
 pnpm test             # vitest run (tests)
