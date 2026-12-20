@@ -285,6 +285,11 @@ export const RULES: readonly RuleDefinition[] = [
 			nameKey: 'settings.hyphens.minWordLength.name',
 			descriptionKey: 'settings.hyphens.minWordLength.desc',
 			control: { type: 'slider', min: 3, max: 8, step: 1 }
+		}, {
+			key: 'hyphenExceptions',
+			nameKey: 'settings.hyphens.exceptions.name',
+			descriptionKey: 'settings.hyphens.exceptions.desc',
+			control: { type: 'text', placeholder: 'слово, ещё' }
 		}]
 	},
 

@@ -37,6 +37,8 @@ export interface RushyfenSettings {
 	 * дополнительно проверяет для экономии циклов).
 	 */
 	minWordLength: number;
+	/** Исключения переносов: слова (через запятую/пробел), которые не переносятся. */
+	hyphenExceptions: string;
 
 	// ─── Пробелы и склейки ──────────────────────────────────────────────
 	enableFunctionWords: boolean;

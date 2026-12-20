@@ -6,6 +6,7 @@ exports[`rules ui > структура секций из реестра 1`] = `
     "Мягкие переносы :: enableSoftHyphens",
     "Не переносить слова в заголовках :: enableNoHyphensInHeadings",
     "Минимальная длина слова для переноса :: minWordLength",
+    "Исключения переносов :: hyphenExceptions",
   ],
   "numbers": [
     "Формат чисел :: enableNumberFormatting",

@@ -69,3 +69,37 @@ describe('addSoftHyphens', () => {
 		expect(r.count).toBe(1);
 	});
 });
+
+describe('addSoftHyphens: исключения (§2)', () => {
+	const hypher = fakeHypher({
+		'программирование': ['про', 'грам', 'ми', 'ро', 'ва', 'ние'],
+		'какой': ['ка', 'кой'],
+		'то': ['то']
+	});
+
+	it('слово из списка исключений не переносится', () => {
+		const r = addSoftHyphens('программирование', {
+			settings: settings({ hyphenExceptions: 'программирование, тест' }),
+			hypher, yoDictionary: new Map()
+		});
+		expect(r.text).toBe('программирование');
+		expect(r.count).toBe(0);
+	});
+
+	it('исключение для части составного слова', () => {
+		const r = addSoftHyphens('какой-то', {
+			settings: settings({ hyphenExceptions: 'какой' }),
+			hypher, yoDictionary: new Map()
+		});
+		expect(r.text).toBe('какой-то');
+		expect(r.count).toBe(0);
+	});
+
+	it('без исключений слово переносится', () => {
+		const r = addSoftHyphens('программирование', {
+			settings: settings({ hyphenExceptions: '' }),
+			hypher, yoDictionary: new Map()
+		});
+		expect(r.count).toBe(1);
+	});
+});

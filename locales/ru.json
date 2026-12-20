@@ -174,6 +174,8 @@
 	"settings.hyphens.noHeadings.desc": "Не ставить мягкие переносы в заголовках h1–h6 (ATX и Setext) и удалять уже имеющиеся в них переносы.",
 	"settings.hyphens.minWordLength.name": "Минимальная длина слова для переноса",
 	"settings.hyphens.minWordLength.desc": "Слова короче не разбиваются. Стандарт — 5.",
+	"settings.hyphens.exceptions.name": "Исключения переносов",
+	"settings.hyphens.exceptions.desc": "Слова, которые не разбиваются переносами (через запятую или пробел).",
 
 	"settings.spacesAndJoins.functionWords.name": "Служебные слова",
 	"settings.spacesAndJoins.functionWords.desc": "Склеивать предлоги и союзы со следующим словом.",

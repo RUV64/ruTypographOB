@@ -174,6 +174,8 @@
 	"settings.hyphens.noHeadings.desc": "Не ставити м'які переноси в заголовках h1–h6 (ATX і Setext) і видаляти вже наявні в них переноси.",
 	"settings.hyphens.minWordLength.name": "Мінімальна довжина слова для переносу",
 	"settings.hyphens.minWordLength.desc": "Коротші слова не розбиваються. Стандарт — 5.",
+	"settings.hyphens.exceptions.name": "Винятки переносів",
+	"settings.hyphens.exceptions.desc": "Слова, які не розбиваються переносами (через кому або пробіл).",
 
 	"settings.spacesAndJoins.functionWords.name": "Службові слова",
 	"settings.spacesAndJoins.functionWords.desc": "Зливати прийменники та сполучники з наступним словом.",

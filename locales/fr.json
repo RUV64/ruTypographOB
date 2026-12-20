@@ -174,6 +174,8 @@
 	"settings.hyphens.noHeadings.desc": "Ne pas insérer de traits d'union conditionnels dans les titres h1 à h6 (ATX et Setext) et supprimer ceux déjà présents.",
 	"settings.hyphens.minWordLength.name": "Longueur minimale du mot",
 	"settings.hyphens.minWordLength.desc": "Les mots plus courts ne sont pas coupés. Valeur standard : 5.",
+	"settings.hyphens.exceptions.name": "Exceptions de césure",
+	"settings.hyphens.exceptions.desc": "Mots jamais coupés (séparés par une virgule ou un espace).",
 
 	"settings.spacesAndJoins.functionWords.name": "Mots outils",
 	"settings.spacesAndJoins.functionWords.desc": "Lier les prépositions et les conjunctions au mot suivant.",

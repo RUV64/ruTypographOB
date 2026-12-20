@@ -150,6 +150,7 @@ exports[`freeze: DEFAULT_SETTINGS > полный набор ключей 1`] = `
   "folderBatchRecursive",
   "folderBatchSkipFrontmatterOff",
   "folderProfilesJson",
+  "hyphenExceptions",
   "language",
   "lastSeenVersion",
   "liveTriggerChars",

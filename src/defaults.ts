@@ -24,6 +24,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	// поэтому правило opt-in (как и другие правила с риском потери).
 	enableNoHyphensInHeadings: false,
 	minWordLength: 5,
+	hyphenExceptions: '',
 
 	// ─── Пробелы и склейки ──────────────────────────────────────────────
 	enableFunctionWords: true,
