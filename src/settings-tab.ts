@@ -43,6 +43,16 @@ const PRESETS: ReadonlyArray<{ id: PresetId; nameKey: string; tooltipKey: string
  */
 const expandedGroups = new Set<string>();
 
+/**
+ * Внутренние DOM-классы Obsidian (НЕ публичный API — могут переименоваться).
+ * Держим их в одном месте, чтобы правка при смене разметки была точечной.
+ * Сворачивание опирается на собственный класс группы `.rutypograph-collapsible`
+ * (задаётся через `cls` в collapsibleGroup), а к внутренним классам обращается
+ * только для заголовка группы.
+ */
+const OBSIDIAN_SETTING_HEADING = '.setting-item-heading';
+const OBSIDIAN_SETTING_NAME = '.setting-item-name';
+
 export class RushyfenSettingTab extends PluginSettingTab {
 	plugin: RuTypographOBPlugin;
 	private helpWired = false;
@@ -359,9 +369,17 @@ export class RushyfenSettingTab extends PluginSettingTab {
 	}
 
 	private wireCollapse(btn: ExtraButtonComponent, id: string): void {
-		const groupEl = btn.extraSettingsEl.closest('.setting-group');
-		const headerEl = groupEl?.querySelector('.setting-item-heading');
-		const nameEl = headerEl?.querySelector('.setting-item-name');
+		// Группа — по своему классу (`cls` из collapsibleGroup), а не по
+		// `.setting-group`: так сворачивание не зависит от того, как Obsidian
+		// называет контейнеры групп.
+		const groupEl = btn.extraSettingsEl.closest('.rutypograph-collapsible');
+		// Заголовок — по внутреннему классу Obsidian; если разметку изменят,
+		// берём прямой дочерний элемент группы, содержащий кнопку.
+		let headerEl: Element | null = groupEl?.querySelector(OBSIDIAN_SETTING_HEADING) ?? null;
+		if (!headerEl && groupEl) {
+			headerEl = Array.from(groupEl.children).find((c) => c.contains(btn.extraSettingsEl)) ?? null;
+		}
+		const nameEl = headerEl?.querySelector(OBSIDIAN_SETTING_NAME) ?? null;
 
 		const apply = (): void => {
 			const collapsed = !expandedGroups.has(id);

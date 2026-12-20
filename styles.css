@@ -206,6 +206,7 @@
 	cursor: pointer;
 }
 
+/* .setting-items — внутренний класс Obsidian (не публичный API). */
 .rutypograph-collapsible.is-collapsed .setting-items {
 	display: none;
 }
