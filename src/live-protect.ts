@@ -104,3 +104,39 @@ export function computeProtectedLines(lines: string[]): Set<number> {
 
 	return result;
 }
+
+/** Пустой результат защиты (когда маркеров в тексте нет). */
+export const EMPTY_PROTECTED: ReadonlySet<number> = new Set();
+
+/**
+ * Быстрая проверка, есть ли в тексте вообще повод для разбора:
+ * нет ``` / ~~~ и `$$`, файл не начинается с `---` (frontmatter).
+ */
+function hasNoProtectedMarkers(text: string): boolean {
+	return !text.includes('```') && !text.includes('~~~') && !text.includes('$$') && !text.startsWith('---');
+}
+
+/** Защищённые строки по тексту документа (fast-path без маркеров — пустой Set). */
+export function protectedLinesForText(text: string): ReadonlySet<number> {
+	if (hasNoProtectedMarkers(text)) return EMPTY_PROTECTED;
+	return computeProtectedLines(text.split('\n'));
+}
+
+/**
+ * Кэш защищённых строк по тексту документа.
+ *
+ * live-режим вызывает проверку многократно (правки, движение курсора),
+ * а полный разбор документа дешёвым не назвать. Пока текст не изменился,
+ * возвращаем прошлый результат — тяжёлый разбор пропускается.
+ */
+export class ProtectedLinesCache {
+	private lastText: string | null = null;
+	private lastLines: ReadonlySet<number> = EMPTY_PROTECTED;
+
+	get(text: string): ReadonlySet<number> {
+		if (this.lastText === text) return this.lastLines;
+		this.lastText = text;
+		this.lastLines = protectedLinesForText(text);
+		return this.lastLines;
+	}
+}

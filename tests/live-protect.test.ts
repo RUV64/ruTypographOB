@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeProtectedLines } from '../src/live-protect';
+import { computeProtectedLines, protectedLinesForText, ProtectedLinesCache } from '../src/live-protect';
 
 describe('computeProtectedLines', () => {
 	it('пустой файл — пустой Set', () => {
@@ -74,5 +74,35 @@ describe('computeProtectedLines', () => {
 		const r = computeProtectedLines(lines);
 		expect(r.has(3)).toBe(false);
 		expect(r.has(7)).toBe(false);
+	});
+});
+
+describe('protectedLinesForText', () => {
+	it('без маркеров — пустой Set', () => {
+		expect(protectedLinesForText('обычный текст\nещё строка').size).toBe(0);
+	});
+
+	it('с fence — находит защищённые строки', () => {
+		expect(protectedLinesForText('a\n```\nx\n```')).toEqual(new Set([1, 2, 3]));
+	});
+
+	it('frontmatter в начале файла', () => {
+		expect(protectedLinesForText('---\ntitle: x\n---\nтекст')).toEqual(new Set([0, 1, 2]));
+	});
+});
+
+describe('ProtectedLinesCache', () => {
+	it('на неизменном тексте не пересчитывает (возвращает ту же ссылку)', () => {
+		const cache = new ProtectedLinesCache();
+		const text = 'a\n```\nx\n```';
+		const first = cache.get(text);
+		expect(cache.get(text)).toBe(first);
+	});
+
+	it('при изменении текста пересчитывает', () => {
+		const cache = new ProtectedLinesCache();
+		expect(cache.get('обычный текст').size).toBe(0);
+		expect(cache.get('```\nx\n```')).toEqual(new Set([0, 1, 2]));
+		expect(cache.get('обычный текст').size).toBe(0);
 	});
 });

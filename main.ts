@@ -31,7 +31,7 @@ import { downloadYoDictionary as fetchYoDictionary } from './src/yo-download';
 import { yoDictionaryUrl } from './src/constants';
 import { processTypographText } from './src/core/processor';
 import { createProcessingContext } from './src/core/context';
-import { computeProtectedLines } from './src/live-protect';
+import { ProtectedLinesCache } from './src/live-protect';
 import { WelcomeModal } from './src/welcome-modal';
 import { WhatsNewModal } from './src/whats-new-modal';
 import { YoReportModal } from './src/yo-report-modal';
@@ -44,12 +44,6 @@ import { effectiveYoDictionary, collectYoChanges } from './src/transforms/yo';
 import { invisibleCharsExtension, setInvisibleEnabled } from './src/live/invisible-extension';
 import { errorMessage } from './src/utils/errors';
 import { resolveLocale, setLocale, t } from './src/i18n';
-
-/**
- * Пустой Set — константа, чтобы не создавать каждый раз при fast-path
- * в getProtectedLines().
- */
-const EMPTY_SET: ReadonlySet<number> = new Set();
 
 /**
  * Возвращает папку, в которой лежит main.js плагина.
@@ -579,9 +573,10 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	}
 
 	/**
-	 * Быстрая проверка, можно ли обрабатывать строку.
-	 *   1. Быстрые эвристики (маркеры fence, frontmatter-разделитель).
-	 *   2. Multi-line защита через getProtectedLines().
+	 * Быстрая проверка в hot-path live-режима: только дешёвые эвристики
+	 * (маркеры fence, frontmatter-разделитель). Полный разбор защищённых
+	 * строк выполняется в applyLiveLine — после debounce, а не на каждое
+	 * событие ввода/движения курсора.
 	 * Возвращает false при любой ошибке доступа к редактору.
 	 */
 	private canProcessLine(editor: Editor, lineNum: number): boolean {
@@ -590,25 +585,23 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			if (!line) return false;
 			if (line.startsWith('```') || line.startsWith('~~~')) return false;
 			if (line.trim() === '---') return false;
-			return !this.getProtectedLines(editor).has(lineNum);
+			return true;
 		} catch {
 			return false;
 		}
 	}
 
+	private readonly protectedCache = new ProtectedLinesCache();
+
 	/**
-	 * Возвращает Set защищённых multi-line строк.
+	 * Set защищённых multi-line строк, с кэшем по тексту документа.
 	 *
-	 * Fast-path: если в файле нет ```, ~~~, $$ и --- в начале —
-	 * возвращаем пустой Set без прохода по строкам. На типичной
-	 * заметке без кода/формул это спасает ~1–5 мс на каждый keystroke.
+	 * Разбор (fast-path без маркеров + проход по строкам) выполняется
+	 * только при изменении текста; курсорные события и повторные вызовы
+	 * на неизменном документе берут готовый результат из кэша.
 	 */
 	private getProtectedLines(editor: Editor): ReadonlySet<number> {
-		const text = editor.getValue();
-		if (!text.includes('```') && !text.includes('~~~') && !text.includes('$$') && !text.startsWith('---')) {
-			return EMPTY_SET;
-		}
-		return computeProtectedLines(text.split('\n'));
+		return this.protectedCache.get(editor.getValue());
 	}
 
 	/**
@@ -629,6 +622,10 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		try {
 			const line = editor.getLine(lineNum);
 			if (!line) return;
+
+			// Multi-line защита (fence/math/frontmatter) — здесь, после
+			// debounce, а не на каждое событие ввода.
+			if (this.getProtectedLines(editor).has(lineNum)) return;
 
 			const processed = this.processText(line, { skipHyphens: true });
 			if (processed === line) return;
