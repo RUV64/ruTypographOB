@@ -37,3 +37,21 @@ describe('applyYoContext', () => {
 		expect(run(applyYoContext, 'красный берет').text).toBe('красный берет');
 	});
 });
+
+describe('applyYoContext: расширение (§4)', () => {
+	it('дополнительные хвосты «все»', () => {
+		expect(run(applyYoContext, 'все время').text).toBe('всё время');
+		expect(run(applyYoContext, 'все бы').text).toBe('всё бы');
+		expect(run(applyYoContext, 'все лучшее').text).toBe('всё лучшее');
+	});
+
+	it('«мы шлем» → «мы шлём»', () => {
+		expect(run(applyYoContext, 'мы шлем письмо').text).toBe('мы шлём письмо');
+		expect(run(applyYoContext, 'Мы шлем').text).toBe('Мы шлём');
+	});
+
+	it('не трогает «все новости» и «шлем солдата»', () => {
+		expect(run(applyYoContext, 'все новости').text).toBe('все новости');
+		expect(run(applyYoContext, 'шлем солдата').text).toBe('шлем солдата');
+	});
+});
