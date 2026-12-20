@@ -59,9 +59,3 @@ export function collectMarkdownPaths(
 		})
 		.sort();
 }
-
-/** Папка для файла («a/b/c.md» → «a/b»), либо '' для корня vault. */
-export function folderOf(path: string): string {
-	const index = path.lastIndexOf('/');
-	return index < 0 ? '' : path.slice(0, index);
-}

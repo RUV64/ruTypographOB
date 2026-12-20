@@ -2,10 +2,10 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { collectMarkdownPaths, parseExcludes, isExcluded, folderOf, maskToRegExp } from '../src/batch/collect';
+import { collectMarkdownPaths, parseExcludes, isExcluded, maskToRegExp } from '../src/batch/collect';
 import {
 	writeManifest, writeBackup, readBackup, listManifests, pruneManifests,
-	clearManifests, backupRootSize
+	backupRootSize
 } from '../src/batch/manifest';
 import { rollbackManifest, sha256 } from '../src/batch/rollback';
 import type { BatchManifest } from '../src/batch/types';
@@ -38,11 +38,6 @@ describe('batch collect', () => {
 		expect(maskToRegExp('a/*.md').test('a/x.md')).toBe(true);
 		expect(maskToRegExp('a/*.md').test('a/b/x.md')).toBe(false);
 		expect(maskToRegExp('a/**').test('a/b/x.md')).toBe(true);
-	});
-
-	it('folderOf', () => {
-		expect(folderOf('a/b/c.md')).toBe('a/b');
-		expect(folderOf('c.md')).toBe('');
 	});
 });
 
@@ -86,13 +81,6 @@ describe('batch manifest + rollback', () => {
 		pruneManifests(10, 3000, r);
 		expect(listManifests(r).map((m) => m.id)).toEqual(['new']);
 		expect(backupRootSize(r)).toBeLessThanOrEqual(3000);
-	});
-
-	it('clearManifests', () => {
-		const r = makeRoot();
-		writeManifest(manifest('m1', '2026-12-03T10:00:00Z'), r);
-		clearManifests(r);
-		expect(listManifests(r)).toEqual([]);
 	});
 
 	it('rollback: восстанавливает неизменённые файлы', async () => {

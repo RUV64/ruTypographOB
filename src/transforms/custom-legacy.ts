@@ -79,24 +79,6 @@ export function parseLegacyYoWords(text: string): Array<{ wrong: string; right: 
 	return out;
 }
 
-/** Разбор секции «Защита»: `фраза` или `фраза -> замена`. */
-export function parseProtectedPhrases(text: string): Array<{ phrase: string; replacement: string | null }> {
-	const out: Array<{ phrase: string; replacement: string | null }> = [];
-	for (const raw of text.split('\n')) {
-		const line = raw.trim();
-		if (!line || line.startsWith('#')) continue;
-		const arrow = line.indexOf('->');
-		if (arrow < 0) {
-			out.push({ phrase: line, replacement: null });
-		} else {
-			const phrase = line.slice(0, arrow).trim();
-			const replacement = line.slice(arrow + 2).trim();
-			if (phrase) out.push({ phrase, replacement: replacement || null });
-		}
-	}
-	return out;
-}
-
 /**
  * Разбирает строки защит, начинающиеся с «!»: `!фраза` или `!фраза -> замена`.
  * Возвращает фразы в порядке следования; используется в protect().

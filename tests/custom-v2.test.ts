@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import {
 	migrateLegacy,
 	parseRulesText,
-	parseProtectedPhrases,
 	parseYoWords,
 	combineProtectedLines
 } from '../src/transforms/custom-legacy';
@@ -16,13 +15,6 @@ describe('Фаза 2c: новый формат пользовательских 
 		expect(rules).toEqual([
 			{ kind: 'plain', source: 'слово', flags: 'g', replacement: 'замена' },
 			{ kind: 'regex', source: 'т\\.е\\.', flags: 'gi', replacement: 'то есть' }
-		]);
-	});
-
-	it('parseProtectedPhrases: фраза и фраза с заменой', () => {
-		expect(parseProtectedPhrases('все люди\nГОСТ -> ГОСТ 123')).toEqual([
-			{ phrase: 'все люди', replacement: null },
-			{ phrase: 'ГОСТ', replacement: 'ГОСТ 123' }
 		]);
 	});
 

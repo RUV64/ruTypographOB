@@ -127,7 +127,3 @@ export function pruneManifests(
 		size = backupRootSize(root);
 	}
 }
-
-export function clearManifests(root = defaultBackupRoot()): void {
-	rmSync(root, { recursive: true, force: true });
-}
