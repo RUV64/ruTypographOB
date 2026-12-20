@@ -157,6 +157,8 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableMinusSign: false,
 	minusMode: 'negative',
 	nbspSymbol: 'nbsp',
+	dateFormat: 'local',
+	phoneFormat: 'plus7',
 	enableNonBreakingHyphen: false,
 	nbHyphenList: '',
 	enableHyphenU2010: false,

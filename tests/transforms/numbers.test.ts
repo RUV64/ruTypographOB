@@ -3,7 +3,8 @@ import {
 	formatNumbers,
 	convertCurrency,
 	fixOrdinals,
-	convertIsoDates
+	convertIsoDates,
+	convertPhones
 } from '../../src/transforms/numbers';
 import { run, NBSP } from '../_helpers';
 
@@ -122,5 +123,20 @@ describe('convertIsoDates', () => {
 	it('несколько дат — все заменены', () => {
 		expect(run(convertIsoDates, '2023-01-01 и 2024-12-31').text)
 			.toBe('01.01.2023 и 31.12.2024');
+	});
+});
+
+describe('форматы дат и телефонов (§2)', () => {
+	it('dateFormat: iso — 25.10.2023 → 2023-10-25', () => {
+		expect(run(convertIsoDates, '25.10.2023', { dateFormat: 'iso' }).text).toBe('2023-10-25');
+	});
+	it('dateFormat по умолчанию — ISO → локальный', () => {
+		expect(run(convertIsoDates, '2023-10-25').text).toBe('25.10.2023');
+	});
+	it('phoneFormat: eight — +7 → 8', () => {
+		expect(run(convertPhones, '+7 (800) 555-55-50', { phoneFormat: 'eight' }).text).toBe('8 (800) 555-55-50');
+	});
+	it('phoneFormat по умолчанию — 8 → +7', () => {
+		expect(run(convertPhones, '8 (800) 555-55-50').text).toBe('+7 (800) 555-55-50');
 	});
 });

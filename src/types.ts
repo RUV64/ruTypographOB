@@ -178,6 +178,10 @@ export interface RushyfenSettings {
 	minusMode: 'negative' | 'subtraction' | 'both';
 	/** Форма неразрывного пробела, расставляемого правилами склеек. */
 	nbspSymbol: 'nbsp' | 'narrow' | 'space';
+	/** Целевой формат дат: локальный «дд.мм.гггг» или ISO «гггг-мм-дд». */
+	dateFormat: 'local' | 'iso';
+	/** Целевая форма кода телефона: «+7» или «8». */
+	phoneFormat: 'plus7' | 'eight';
 	/** Неразрывный дефис (U+2011) в словах и обозначениях. */
 	enableNonBreakingHyphen: boolean;
 	/** Пользовательский список слов для неразрывного дефиса (по строке). */

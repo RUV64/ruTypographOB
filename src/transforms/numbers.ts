@@ -201,14 +201,22 @@ export const fixOrdinals: Transform = (text) => {
  * Для месяцев: `\d{1,2}\s+(месяц)` → lowercase месяц.
  * Только после числа — чтобы не трогать «Мая» в начале предложения.
  */
-export const convertIsoDates: Transform = (text) => {
+export const convertIsoDates: Transform = (text, ctx) => {
 	let count = 0;
 
-	// ISO → русский формат. `([^\d]|^)` / `(?!\d)` — не часть большего числа.
-	text = text.replace(/([^\d]|^)(\d{4})-(\d{2})-(\d{2})(?!\d)/g, (_: string, prev: string, y: string, m: string, d: string) => {
-		count++;
-		return `${prev}${d}.${m}.${y}`;
-	});
+	if (ctx.settings.dateFormat === 'iso') {
+		// Локальные даты → ISO: 25.10.2023 → 2023-10-25.
+		text = text.replace(/([^\d]|^)(\d{2})\.(\d{2})\.(\d{4})(?!\d)/g, (_: string, prev: string, d: string, m: string, y: string) => {
+			count++;
+			return `${prev}${y}-${m}-${d}`;
+		});
+	} else {
+		// ISO → локальный формат: 2023-10-25 → 25.10.2023 (по умолчанию).
+		text = text.replace(/([^\d]|^)(\d{4})-(\d{2})-(\d{2})(?!\d)/g, (_: string, prev: string, y: string, m: string, d: string) => {
+			count++;
+			return `${prev}${d}.${m}.${y}`;
+		});
+	}
 
 	// Месяцы/дни недели после числа → lowercase.
 	text = text.replace(
@@ -243,15 +251,16 @@ export const joinMillionsNbsp: Transform = (text) => {
  * Если код уже `+7` с 3-значным городом — считаем «уже нормализован»,
  * не увеличиваем count (хотя результат всё равно нормализуем).
  */
-export const convertPhones: Transform = (text) => {
+export const convertPhones: Transform = (text, ctx) => {
+	const target = ctx.settings.phoneFormat === 'eight' ? '8' : '+7';
 	let count = 0;
 	const result = text.replace(
 		/(\+7|8)[\s-]*\(?(\d{3,4})\)?\s*-?\s*(\d{3})\s*-?\s*(\d{2})\s*-?\s*(\d{2})/g,
 		(_: string, code: string, area: string, a: string, b: string, c: string) => {
-			// Уже нормализованный +7 (XXX) — не считаем.
-			if (code === '+7' && area.length === 3) return `+7 (${area}) ${a}-${b}-${c}`;
+			// Уже нормализованный код с 3-значным городом — не считаем.
+			if (code === target && area.length === 3) return `${target} (${area}) ${a}-${b}-${c}`;
 			count++;
-			return `+7 (${area}) ${a}-${b}-${c}`;
+			return `${target} (${area}) ${a}-${b}-${c}`;
 		}
 	);
 	return { text: result, count };

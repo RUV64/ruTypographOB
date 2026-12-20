@@ -206,13 +206,31 @@ export const RULES: readonly RuleDefinition[] = [
 		id: 'isoDates',
 		uiOrder: 4, name: 'ISO-даты', transform: convertIsoDates,
 		group: 'numbers', risk: 'safe', enabledKey: 'enableIsoDates', defaultEnabled: true,
-		titleKey: `${NM}.isoDates.name`, descriptionKey: `${NM}.isoDates.desc`
+		titleKey: `${NM}.isoDates.name`, descriptionKey: `${NM}.isoDates.desc`,
+		options: [{
+			key: 'dateFormat',
+			nameKey: `${NM}.isoDates.format.name`,
+			descriptionKey: `${NM}.isoDates.format.desc`,
+			control: { type: 'dropdown', options: {
+				local: `${NM}.isoDates.format.local`,
+				iso: `${NM}.isoDates.format.iso`
+			} }
+		}]
 	},
 	{
 		id: 'phones',
 		uiOrder: 6, name: 'Телефоны', transform: convertPhones,
 		group: 'numbers', risk: 'moderate', enabledKey: 'enablePhones', defaultEnabled: true,
-		titleKey: `${NM}.phones.name`, descriptionKey: `${NM}.phones.desc`
+		titleKey: `${NM}.phones.name`, descriptionKey: `${NM}.phones.desc`,
+		options: [{
+			key: 'phoneFormat',
+			nameKey: `${NM}.phones.format.name`,
+			descriptionKey: `${NM}.phones.format.desc`,
+			control: { type: 'dropdown', options: {
+				plus7: `${NM}.phones.format.plus7`,
+				eight: `${NM}.phones.format.eight`
+			} }
+		}]
 	},
 	{
 		id: 'millionsNbsp',

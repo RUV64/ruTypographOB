@@ -16,6 +16,8 @@ exports[`rules ui > структура секций из реестра 1`] = `
     "Телефоны :: enablePhones",
     "Разделитель разрядов :: numberSeparator",
     "Десятичный знак :: decimalMark",
+    "Формат даты :: dateFormat",
+    "Код телефона :: phoneFormat",
   ],
   "quotesAndDashes": [
     "Конвертация кавычек :: enableQuotes",
