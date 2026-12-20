@@ -123,6 +123,8 @@ export interface RushyfenSettings {
 	liveTriggerChars: string;
 	/** Неразрушающая подсветка невидимых символов (NBSP/SHY) в редакторе. */
 	enableLiveDecorations: boolean;
+	/** Неразрушающие подсказки: подсветка мест, которые изменила бы типографика. */
+	enableLiveHints: boolean;
 
 	// ─── Paste ──────────────────────────────────────────────────────────
 	enablePasteTypograph: boolean;

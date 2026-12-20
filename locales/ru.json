@@ -1,6 +1,7 @@
 {
 	"commands.typographCheck": "Проверить типографику (отчёт, без правок)",
 	"commands.toggleInvisible": "Невидимые символы: вкл/выкл",
+	"commands.toggleHints": "Неразрушающие подсказки: вкл/выкл",
 	"commands.manageYoWords": "Управление своими ё-словами",
 	"commands.exportYoWords": "Экспорт своих ё-слов (в буфер)",
 	"commands.importYoWords": "Импорт своих ё-слов (из буфера)",
@@ -19,6 +20,8 @@
 
 	"notices.invisibleOn": "ruTypographOB: подсветка невидимых символов включена.",
 	"notices.invisibleOff": "ruTypographOB: подсветка невидимых символов выключена.",
+	"notices.hintsOn": "ruTypographOB: неразрушающие подсказки включены.",
+	"notices.hintsOff": "ruTypographOB: неразрушающие подсказки выключены.",
 	"notices.yoWordsExported": "ruTypographOB: свои ё-слова скопированы в буфер обмена.",
 	"notices.yoWordsExportFailed": "ruTypographOB: не удалось скопировать ё-слова.",
 	"notices.yoWordsImported": "ruTypographOB: добавлено ё-слов — {count}.",
@@ -287,6 +290,8 @@
 
 	"settings.live.decorations.name": "Подсвечивать невидимые символы",
 	"settings.live.decorations.desc": "Показывать NBSP и мягкие переносы прямо в редакторе, не изменяя текст.",
+	"settings.live.hints.name": "Неразрушающие подсказки",
+	"settings.live.hints.desc": "Подсвечивать места, которые типографика изменила бы, — без изменения текста.",
 	"settings.live.enable.name": "Живой режим (без переносов)",
 	"settings.live.enable.desc": "Автоприменение при вводе. Undo откатывает всю строку.",
 	"settings.live.triggers.name": "Триггерные символы",

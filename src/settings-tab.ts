@@ -263,7 +263,20 @@ export class RushyfenSettingTab extends PluginSettingTab {
 								this.plugin.applyLiveDecorations();
 							}));
 					}
-				}, 'setting.live.decorations')
+				}, 'setting.live.decorations'),
+				this.withHelp({
+					name: t('settings.live.hints.name'),
+					desc: t('settings.live.hints.desc'),
+					render: (setting) => {
+						setting.addToggle(tog => tog
+							.setValue(this.plugin.settings.enableLiveHints)
+							.onChange((v) => {
+								this.plugin.settings.enableLiveHints = v;
+								void this.plugin.saveSettings();
+								this.plugin.applyLiveHints();
+							}));
+					}
+				}, 'setting.live.hints')
 			]),
 
 			// ─── Вставка ────────────────────────────────────────────────

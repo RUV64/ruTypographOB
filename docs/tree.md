@@ -88,7 +88,7 @@
 │   ├── hyphenator.ts — создание Hypher с русскими паттернами
 │   ├── i18n — локализация
 │   │   └── index.ts — бандлы локалей (компилируются в main.js), detect/resolve/setLocale, t()
-│   ├── live — CM6-декорации: невидимые символы (invisible.ts, invisible-extension.ts)
+│   ├── live — CM6-декорации: невидимые символы и подсказки (invisible*, hints*)
 │   ├── live-protect.ts — computeProtectedLines для live-режима
 │   ├── patterns — паттерны переносов
 │   │   ├── index.ts — экспорт RUSSIAN_PATTERNS
@@ -159,6 +159,7 @@
 │   │   └── headings.test.ts — заголовки во всех режимах применения
 │   ├── integration.test.ts — связка protect + pipeline + format
 │   ├── live-invisible.test.ts — поиск невидимых символов для подсветки
+│   ├── hints.test.ts — findChangedSpan: диапазон различий для неразрушающих подсказок
 │   ├── minus-nbhyphen.test.ts — знак минус и неразрывный дефис
 │   ├── live-mode.test.ts — обработка одной строки в live-режиме
 │   ├── live-protect.test.ts — computeProtectedLines: fence, math, frontmatter

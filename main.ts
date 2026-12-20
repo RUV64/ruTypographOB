@@ -42,6 +42,7 @@ import { exportSettings } from './src/settings-transfer';
 import { addYoWord, mergeYoWords } from './src/yo-words';
 import { effectiveYoDictionary, collectYoChanges } from './src/transforms/yo';
 import { invisibleCharsExtension, setInvisibleEnabled } from './src/live/invisible-extension';
+import { typographyHintsExtension, setHintsEnabled, setHintsTransformer } from './src/live/hints-extension';
 import { errorMessage } from './src/utils/errors';
 import { resolveLocale, setLocale, t } from './src/i18n';
 
@@ -185,6 +186,11 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			callback: () => this.toggleInvisibleCommand()
 		});
 		this.addCommand({
+			id: 'toggle-hints',
+			name: t('commands.toggleHints'),
+			callback: () => this.toggleHintsCommand()
+		});
+		this.addCommand({
 			id: 'typograph-check',
 			name: t('commands.typographCheck'),
 			editorCallback: (editor) => this.typographCheckCommand(editor)
@@ -216,6 +222,11 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		// ─── 5b. Подсветка невидимых символов (CM6, §5) ─────────────────
 		this.registerEditorExtension(invisibleCharsExtension);
 		setInvisibleEnabled(this.settings.enableLiveDecorations);
+
+		// ─── 5c. Неразрушающие подсказки типографики (CM6, §5) ──────────
+		this.registerEditorExtension(typographyHintsExtension);
+		setHintsTransformer((line) => this.processText(line, { skipHyphens: true }));
+		setHintsEnabled(this.settings.enableLiveHints);
 
 		// ─── 6. Paste-обработка ─────────────────────────────────────────
 		// capture=true — перехватываем до Obsidian. registerDomEvent
@@ -477,14 +488,36 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 
 	/**
 	 * Применяет настройку подсветки невидимых символов (§5): переключает флаг
-	 * и шлёт пустую транзакцию в открытые редакторы, чтобы декорации пересобрались.
+	 * и пересобирает декорации в открытых редакторах.
 	 */
 	applyLiveDecorations(): void {
 		setInvisibleEnabled(this.settings.enableLiveDecorations);
+		this.redrawEditors();
+	}
+
+	/** Форсирует пересборку CM6-декораций в открытых редакторах (§5). */
+	private redrawEditors(): void {
 		this.app.workspace.iterateAllLeaves((leaf) => {
 			const cm = (leaf.view as { editor?: { cm?: { dispatch?: (spec: unknown) => void } } })?.editor?.cm;
 			cm?.dispatch?.({});
 		});
+	}
+
+	/**
+	 * Применяет настройку неразрушающих подсказок (§5): переключает флаг
+	 * и пересобирает декорации.
+	 */
+	applyLiveHints(): void {
+		setHintsEnabled(this.settings.enableLiveHints);
+		this.redrawEditors();
+	}
+
+	/** Команда-переключатель неразрушающих подсказок (§5). */
+	toggleHintsCommand(): void {
+		this.settings.enableLiveHints = !this.settings.enableLiveHints;
+		void this.saveSettings();
+		this.applyLiveHints();
+		new Notice(this.settings.enableLiveHints ? t('notices.hintsOn') : t('notices.hintsOff'));
 	}
 
 	/** Команда-переключатель подсветки невидимых символов (§5). */

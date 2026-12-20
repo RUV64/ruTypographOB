@@ -248,6 +248,11 @@
 	border-bottom: 1px dashed var(--text-faint);
 }
 
+/* Неразрушающие подсказки типографики (§5): кандидаты на изменение. */
+.rutypograph-hint {
+	border-bottom: 1px dashed var(--interactive-accent);
+}
+
 /* ─── Менеджер «своих ё-слов» ──────────────────────────────────────── */
 .rutypograph-yo-words-list {
 	max-height: 40vh;

@@ -100,6 +100,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableLiveMode: false,
 	liveTriggerChars: ' .,!?;:…—–"»)]}',
 	enableLiveDecorations: false,
+	enableLiveHints: false,
 
 	// ─── Paste ──────────────────────────────────────────────────────────
 	enablePasteTypograph: false,

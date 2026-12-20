@@ -1,6 +1,7 @@
 {
 	"commands.typographCheck": "Vérifier la typographie (rapport)",
 	"commands.toggleInvisible": "Caractères invisibles : on/off",
+	"commands.toggleHints": "Indices non destructifs : on/off",
 	"commands.manageYoWords": "Gérer les mots ё personnalisés",
 	"commands.exportYoWords": "Exporter les mots ё personnalisés (presse-papiers)",
 	"commands.importYoWords": "Importer les mots ё personnalisés (presse-papiers)",
@@ -19,6 +20,8 @@
 
 	"notices.invisibleOn": "ruTypographOB : surlignage des caractères invisibles activé.",
 	"notices.invisibleOff": "ruTypographOB : surlignage des caractères invisibles désactivé.",
+	"notices.hintsOn": "ruTypographOB : indices non destructifs activés.",
+	"notices.hintsOff": "ruTypographOB : indices non destructifs désactivés.",
 	"notices.yoWordsExported": "ruTypographOB : mots ё personnalisés copiés dans le presse-papiers.",
 	"notices.yoWordsExportFailed": "ruTypographOB : échec de la copie des mots ё.",
 	"notices.yoWordsImported": "ruTypographOB : mots ё ajoutés — {count}.",
@@ -287,6 +290,8 @@
 
 	"settings.live.decorations.name": "Surligner les caractères invisibles",
 	"settings.live.decorations.desc": "Afficher les NBSP et traits d’union conditionnels dans l’éditeur, sans modifier le texte.",
+	"settings.live.hints.name": "Indices non destructifs",
+	"settings.live.hints.desc": "Surligner ce que la typographie modifierait — sans changer le texte.",
 	"settings.live.enable.name": "Mode live (sans césures)",
 	"settings.live.enable.desc": "Application automatique à la saisie. Ctrl+Z annule toute la ligne.",
 	"settings.live.triggers.name": "Caractères déclencheurs",

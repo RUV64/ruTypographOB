@@ -1,6 +1,7 @@
 {
 	"commands.typographCheck": "Typografie prüfen (Bericht)",
 	"commands.toggleInvisible": "Unsichtbare Zeichen: ein/aus",
+	"commands.toggleHints": "Nicht-destruktive Hinweise: ein/aus",
 	"commands.manageYoWords": "Eigene ё-Wörter verwalten",
 	"commands.exportYoWords": "Eigene ё-Wörter exportieren (in Zwischenablage)",
 	"commands.importYoWords": "Eigene ё-Wörter importieren (aus Zwischenablage)",
@@ -19,6 +20,8 @@
 
 	"notices.invisibleOn": "ruTypographOB: Hervorhebung unsichtbarer Zeichen ist an.",
 	"notices.invisibleOff": "ruTypographOB: Hervorhebung unsichtbarer Zeichen ist aus.",
+	"notices.hintsOn": "ruTypographOB: nicht-destruktive Hinweise sind an.",
+	"notices.hintsOff": "ruTypographOB: nicht-destruktive Hinweise sind aus.",
 	"notices.yoWordsExported": "ruTypographOB: eigene ё-Wörter in die Zwischenablage kopiert.",
 	"notices.yoWordsExportFailed": "ruTypographOB: Kopieren der ё-Wörter fehlgeschlagen.",
 	"notices.yoWordsImported": "ruTypographOB: ё-Wörter hinzugefügt — {count}.",
@@ -287,6 +290,8 @@
 
 	"settings.live.decorations.name": "Unsichtbare Zeichen hervorheben",
 	"settings.live.decorations.desc": "NBSP und weiche Trennzeichen direkt im Editor anzeigen, ohne den Text zu ändern.",
+	"settings.live.hints.name": "Nicht-destruktive Hinweise",
+	"settings.live.hints.desc": "Markieren, was die Typografie ändern würde — ohne den Text zu bearbeiten.",
 	"settings.live.enable.name": "Live-Modus (ohne Trennzeichen)",
 	"settings.live.enable.desc": "Automatische Anwendung bei Eingabe. Undo macht die ganze Zeile rückgängig.",
 	"settings.live.triggers.name": "Auslösezeichen",

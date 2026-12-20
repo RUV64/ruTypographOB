@@ -1,6 +1,7 @@
 {
 	"commands.typographCheck": "Праверыць тыпаграфіку (справаздача)",
 	"commands.toggleInvisible": "Нябачныя сімвалы: укл/выкл",
+	"commands.toggleHints": "Неразбуральныя падказкі: укл/выкл",
 	"commands.manageYoWords": "Кіраванне сваімі ё-словамі",
 	"commands.exportYoWords": "Экспарт сваіх ё-слоў (у буфер)",
 	"commands.importYoWords": "Імпарт сваіх ё-слоў (з буфера)",
@@ -19,6 +20,8 @@
 
 	"notices.invisibleOn": "ruTypographOB: падсветка нябачных сімвалаў уключана.",
 	"notices.invisibleOff": "ruTypographOB: падсветка нябачных сімвалаў выключана.",
+	"notices.hintsOn": "ruTypographOB: неразбуральныя падказкі ўключаны.",
+	"notices.hintsOff": "ruTypographOB: неразбуральныя падказкі выключаны.",
 	"notices.yoWordsExported": "ruTypographOB: свае ё-словы скапіраваны ў буфер абмену.",
 	"notices.yoWordsExportFailed": "ruTypographOB: не ўдалося скапіраваць ё-словы.",
 	"notices.yoWordsImported": "ruTypographOB: дададзена ё-слоў — {count}.",
@@ -287,6 +290,8 @@
 
 	"settings.live.decorations.name": "Падсвечваць нябачныя сімвалы",
 	"settings.live.decorations.desc": "Паказваць NBSP і мягкія пераносы прама ў рэдактары, не змяняючы тэкст.",
+	"settings.live.hints.name": "Неразбуральныя падказкі",
+	"settings.live.hints.desc": "Падсвечваць месцы, якія тыпаграфіка змяніла б, — без змянення тэксту.",
 	"settings.live.enable.name": "Жывы рэжым (без пераносаў)",
 	"settings.live.enable.desc": "Аўтапрымяненне пры ўводзе. Undo адкочвае ўвесь радок.",
 	"settings.live.triggers.name": "Трыгерныя сімвалы",
