@@ -3,9 +3,9 @@
  * CLI: типографика текста через headless-ядро (релиз 3.0, §6).
  *
  * Использование:
- *   npm run core:cli -- file.md                 # обработать файл
- *   cat file.md | npm run core:cli              # читать из stdin
- *   npm run core:cli -- --mode=full file.md     # режим: full | typography-only | hyphens-only
+ *   pnpm run core:cli file.md                        # обработать файл
+ *   cat file.md | pnpm run core:cli                  # читать из stdin
+ *   pnpm run core:cli -- --mode=full file.md         # режим: full | typography-only | hyphens-only
  *
  * Мягкие переносы в этом CLI не расставляются (нужен словарь переносов) —
  * по умолчанию режим `typography-only`.

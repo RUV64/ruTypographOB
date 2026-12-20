@@ -5,14 +5,16 @@
  * Берёт секцию `## [<version>]` и пишет `release/notes.md`, который
  * release-workflow подставляет в тело GitHub/GitLab-релиза.
  *
- * Запуск: npm run release:notes [-- <version>]
+ * Запуск: pnpm run release:notes [<version>]
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const version = (process.argv[2] || JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8')).version).trim();
+// pnpm передаёт `--` как обычный аргумент (npm его отбрасывает) — пропускаем его.
+const arg = process.argv.slice(2).find((a) => a !== '--');
+const version = (arg || JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8')).version).trim();
 
 const lines = readFileSync(join(root, 'CHANGELOG.md'), 'utf8').split('\n');
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

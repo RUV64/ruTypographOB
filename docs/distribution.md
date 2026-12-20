@@ -17,7 +17,7 @@
 поэтому `data/` в релиз не кладётся.
 
 - Провенанс сборки: GitHub Actions **attestations** (см. `.github/workflows/release.yml`).
-- Тело релиза генерируется из `CHANGELOG.md`: `pnpm run release:notes [-- <version>]` → `release/notes.md`.
+- Тело релиза генерируется из `CHANGELOG.md`: `pnpm run release:notes [<version>]` → `release/notes.md`.
 
 ## Каталог Obsidian (Community Plugins)
 
