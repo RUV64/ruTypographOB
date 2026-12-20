@@ -301,6 +301,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 				}, 'setting.advanced.frontmatterProfiles'),
 				this.subTextArea('customProfilesJson', `${ad}.customProfiles.name`, `${ad}.customProfiles.desc`, 5, t(`${ad}.customProfiles.placeholder`), 'setting.advanced.customProfiles'),
 				this.subTextArea('folderProfilesJson', `${ad}.folderProfiles.name`, `${ad}.folderProfiles.desc`, 4, t(`${ad}.folderProfiles.placeholder`), 'setting.advanced.folderProfiles'),
+				this.subTextArea('tagProfilesJson', `${ad}.tagProfiles.name`, `${ad}.tagProfiles.desc`, 4, t(`${ad}.tagProfiles.placeholder`), 'setting.advanced.tagProfiles'),
 				this.subTextArea('nbHyphenList', `${ad}.nbHyphenList.name`, `${ad}.nbHyphenList.desc`, 4, t(`${ad}.nbHyphenList.placeholder`), 'setting.advanced.nbHyphenList'),
 				...sectionItems('advanced'),
 				this.subTextArea('customRulesText', `${ad}.rules.name`, `${ad}.rules.desc`, 6, t(`${ad}.rules.placeholder`), 'setting.advanced.rules'),

@@ -104,3 +104,46 @@ export function resolveFolderProfile(folder: string, map: Record<string, string>
 	}
 	return best;
 }
+
+/**
+ * Разбирает JSON соответствия «тег → профиль». Теги нормализуются без `#`
+ * и в нижнем регистре; пустые значения отбрасываются.
+ */
+export function parseTagProfiles(json: string): Record<string, string> {
+	let data: unknown;
+	try {
+		data = JSON.parse(json || '{}');
+	} catch {
+		return {};
+	}
+	if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+
+	const out: Record<string, string> = {};
+	for (const [tag, name] of Object.entries(data as Record<string, unknown>)) {
+		if (typeof name === 'string' && name) out[tag.replace(/^#/, '').toLowerCase()] = name;
+	}
+	return out;
+}
+
+/** Собирает теги заметки (frontmatter `tags`/`tag` + инлайновые) без `#`, нижний регистр. */
+export function collectNoteTags(frontmatterTags: unknown, inlineTags: readonly string[] = []): string[] {
+	const out = new Set<string>();
+	const add = (t: unknown): void => {
+		if (typeof t !== 'string') return;
+		const v = t.replace(/^#/, '').trim().toLowerCase();
+		if (v) out.add(v);
+	};
+	if (Array.isArray(frontmatterTags)) for (const t of frontmatterTags) add(t);
+	else add(frontmatterTags);
+	for (const t of inlineTags) add(t);
+	return [...out];
+}
+
+/** Профиль по тегам: первый тег (по порядку), для которого есть запись. */
+export function resolveTagProfile(tags: readonly string[], map: Record<string, string>): string | null {
+	for (const tag of tags) {
+		const name = map[tag.replace(/^#/, '').toLowerCase()];
+		if (name) return name;
+	}
+	return null;
+}

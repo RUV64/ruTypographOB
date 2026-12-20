@@ -166,6 +166,7 @@ exports[`freeze: DEFAULT_SETTINGS > полный набор ключей 1`] = `
   "quoteStyle",
   "showPreview",
   "spaceAroundChars",
+  "tagProfilesJson",
   "useUnicodeEntities",
   "welcomeShown",
   "yoDictionaryDownloadedAt",

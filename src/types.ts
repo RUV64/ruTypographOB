@@ -172,6 +172,8 @@ export interface RushyfenSettings {
 	customProfilesJson: string;
 	/** JSON областей: папка → профиль. */
 	folderProfilesJson: string;
+	/** Области по тегам: JSON «тег → профиль». */
+	tagProfilesJson: string;
 
 	// ─── Знак минус и неразрывный дефис (релиз 3.0) ─────────────────────
 	/** Замена дефис-минуса на типографский минус (U+2212). */

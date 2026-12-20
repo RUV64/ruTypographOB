@@ -153,6 +153,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableFrontmatterProfiles: false,
 	customProfilesJson: '{}',
 	folderProfilesJson: '{}',
+	tagProfilesJson: '{}',
 
 	// Знак минус и неразрывный дефис (релиз 3.0)
 	enableMinusSign: false,
