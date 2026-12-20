@@ -175,3 +175,33 @@ export const structuralConsecutiveListMarkers: Transform = (text) =>
 	mapUnprotected(text, (line) =>
 		line.replace(/^(\s*(?:>[ \t]*)*)([-*+])(?:[ \t]+\2)+(?=[ \t]+\S)/, '$1$2')
 	);
+
+/**
+ * Убирает пустые строки между элементами списка (в т.ч. чек-листа) — список
+ * остаётся «плотным». Пустая строка сохраняется, если она не между двумя
+ * элементами списка (перед списком, после него, между абзацами).
+ */
+export const structuralListBlankLines: Transform = (text) => {
+	const lines = text.split('\n');
+	const protectedLines = computeProtectedLines(lines);
+	const isItem = (l: string): boolean => /^\s*(?:>[ \t]*)*(?:[-*+]|\d+[.)])[ \t]+\S/.test(l);
+	const out: string[] = [];
+	let count = 0;
+	for (let i = 0; i < lines.length; i++) {
+		const blank = lines[i].trim() === '' && !protectedLines.has(i);
+		if (blank) {
+			let p = i - 1;
+			while (p >= 0 && lines[p].trim() === '') p--;
+			let n = i + 1;
+			while (n < lines.length && lines[n].trim() === '') n++;
+			const prevItem = p >= 0 && !protectedLines.has(p) && isItem(lines[p]);
+			const nextItem = n < lines.length && !protectedLines.has(n) && isItem(lines[n]);
+			if (prevItem && nextItem) {
+				count++;
+				continue;
+			}
+		}
+		out.push(lines[i]);
+	}
+	return { text: out.join('\n'), count };
+};

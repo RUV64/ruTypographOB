@@ -139,6 +139,8 @@
 	"settings.structure.listMarkerSpace.desc": "Устаўляе прабел пасля маркера спісу: «-пункт» → «- пункт».",
 	"settings.structure.consecutiveListMarkers.name": "Паўторныя маркеры спісу",
 	"settings.structure.consecutiveListMarkers.desc": "Згортвае паўторныя маркеры: «- - пункт» → «- пункт».",
+	"settings.structure.listBlankLines.name": "Пустыя радкі ў спісе",
+	"settings.structure.listBlankLines.desc": "Выдаляе пустыя радкі паміж элементамі спісу — спіс застаецца шчыльным.",
 	"settings.structure.hyphenatedLineBreaks.name": "Склейка пераносаў",
 	"settings.structure.hyphenatedLineBreaks.desc": "Злучае радкі, разарваныя пераносам з дэфісам у канцы радка.",
 	"settings.structure.blockquoteStyle.name": "Прабел пасля «>»",

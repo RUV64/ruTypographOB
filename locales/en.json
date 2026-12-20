@@ -139,6 +139,8 @@
 	"settings.structure.listMarkerSpace.desc": "Inserts a space after a list marker: “-item” → “- item”.",
 	"settings.structure.consecutiveListMarkers.name": "Repeated list markers",
 	"settings.structure.consecutiveListMarkers.desc": "Collapses repeated markers: “- - item” → “- item”.",
+	"settings.structure.listBlankLines.name": "Blank lines in a list",
+	"settings.structure.listBlankLines.desc": "Removes blank lines between list items, keeping the list tight.",
 	"settings.structure.hyphenatedLineBreaks.name": "Join hyphenated line breaks",
 	"settings.structure.hyphenatedLineBreaks.desc": "Joins lines broken with a trailing hyphen.",
 	"settings.structure.blockquoteStyle.name": "Space after “>”",

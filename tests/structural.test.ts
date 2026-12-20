@@ -6,7 +6,7 @@ import {
 	structuralFootnotePunctuation, structuralLinkSpacing,
 	structuralUnorderedStyle, structuralBlockquoteStyle,
 	structuralHyphenatedLineBreaks,
-	structuralListMarkerSpace, structuralConsecutiveListMarkers
+	structuralListMarkerSpace, structuralConsecutiveListMarkers, structuralListBlankLines
 } from '../src/transforms/structural';
 import { processTypographText } from '../src/core/processor';
 import type { TransformContext } from '../src/types';
@@ -189,5 +189,20 @@ describe('structural: повторяющиеся маркеры списка', (
 
 	it('не трогает код-блок', () => {
 		expect(structuralConsecutiveListMarkers('```\n- - x\n```', ctx()).text).toBe('```\n- - x\n```');
+	});
+});
+
+describe('structural: пустые строки в списке', () => {
+	it('убирает пустую строку между элементами', () => {
+		expect(structuralListBlankLines('- a\n\n- b', ctx()).text).toBe('- a\n- b');
+	});
+
+	it('сохраняет пустую строку перед списком и после него', () => {
+		expect(structuralListBlankLines('текст\n\n- a', ctx()).text).toBe('текст\n\n- a');
+		expect(structuralListBlankLines('- a\n\nтекст', ctx()).text).toBe('- a\n\nтекст');
+	});
+
+	it('работает и для чек-листа', () => {
+		expect(structuralListBlankLines('- [ ] a\n\n- [x] b', ctx()).text).toBe('- [ ] a\n- [x] b');
 	});
 });

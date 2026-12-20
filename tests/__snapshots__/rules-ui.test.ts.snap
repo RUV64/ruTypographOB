@@ -58,6 +58,7 @@ exports[`rules ui > структура секций из реестра 1`] = `
     "Единый маркер списка :: enableStructUnorderedStyle",
     "Пробел после маркера списка :: enableStructListMarkerSpace",
     "Повторяющиеся маркеры списка :: enableStructConsecutiveListMarkers",
+    "Пустые строки в списке :: enableStructListBlankLines",
     "Сноски :: —",
     "Сноска после знака препинания :: enableStructFootnotePunctuation",
   ],

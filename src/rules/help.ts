@@ -93,6 +93,7 @@ export const RULE_HELP_RU: HelpMap = {
 	structUnorderedStyle: 'Приводит маркеры неупорядоченного списка «*» и «+» к единому «-». Пример: «* пункт» → «- пункт».',
 	structListMarkerSpace: 'Вставляет пробел после маркера списка, если его нет. Пример: «-пункт» → «- пункт»; «1.пункт» → «1. пункт».',
 	structConsecutiveListMarkers: 'Схлопывает повторяющиеся маркеры списка одного вида. Пример: «- - пункт» → «- пункт».',
+	structListBlankLines: 'Убирает пустые строки между элементами списка (в т.ч. чек-листа). Пример: «- a», пустая строка, «- b» → «- a», «- b».',
 	structHyphenatedLineBreaks: 'Соединяет строки, разорванные переносом с дефисом в конце строки.',
 	structBlockquoteStyle: 'Добавляет пробел после «>» в цитатах. Пример: «>текст» → «> текст».'
 };
@@ -152,6 +153,7 @@ export const RULE_HELP_EN: HelpMap = {
 	structUnorderedStyle: 'Normalizes unordered list markers “*” and “+” to “-”. Example: “* item” → “- item”.',
 	structListMarkerSpace: 'Inserts a space after a list marker when missing. Example: “-item” → “- item”; “1.item” → “1. item”.',
 	structConsecutiveListMarkers: 'Collapses repeated list markers of the same kind. Example: “- - item” → “- item”.',
+	structListBlankLines: 'Removes blank lines between list items (incl. checklists). Example: “- a”, blank line, “- b” → “- a”, “- b”.',
 	structHyphenatedLineBreaks: 'Joins lines broken with a trailing hyphen.',
 	structBlockquoteStyle: 'Adds a space after “>” in blockquotes. Example: “>text” → “> text”.'
 };

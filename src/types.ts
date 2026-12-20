@@ -146,6 +146,7 @@ export interface RushyfenSettings {
 	enableStructUnorderedStyle: boolean;
 	enableStructListMarkerSpace: boolean;
 	enableStructConsecutiveListMarkers: boolean;
+	enableStructListBlankLines: boolean;
 	enableStructHyphenatedLineBreaks: boolean;
 	enableStructBlockquoteStyle: boolean;
 
@@ -293,4 +294,5 @@ export type TransformToggleKey =
 	| 'enableStructFootnotePunctuation' | 'enableStructLinkSpacing'
 	| 'enableStructUnorderedStyle' | 'enableStructHyphenatedLineBreaks'
 	| 'enableStructListMarkerSpace' | 'enableStructConsecutiveListMarkers'
+	| 'enableStructListBlankLines'
 	| 'enableStructBlockquoteStyle';

@@ -139,6 +139,8 @@
 	"settings.structure.listMarkerSpace.desc": "在列表标记后插入空格：「-项」→「- 项」。",
 	"settings.structure.consecutiveListMarkers.name": "重复的列表标记",
 	"settings.structure.consecutiveListMarkers.desc": "合并重复的标记：「- - 项」→「- 项」。",
+	"settings.structure.listBlankLines.name": "列表中的空行",
+	"settings.structure.listBlankLines.desc": "删除列表项之间的空行，保持列表紧凑。",
 	"settings.structure.hyphenatedLineBreaks.name": "合并连字符断行",
 	"settings.structure.hyphenatedLineBreaks.desc": "合并以连字符断开的行。",
 	"settings.structure.blockquoteStyle.name": "“>”后的空格",

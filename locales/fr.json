@@ -139,6 +139,8 @@
 	"settings.structure.listMarkerSpace.desc": "Insère un espace après un marqueur de liste : « -élément » → « - élément ».",
 	"settings.structure.consecutiveListMarkers.name": "Marqueurs de liste répétés",
 	"settings.structure.consecutiveListMarkers.desc": "Fusionne les marqueurs répétés : « - - élément » → « - élément ».",
+	"settings.structure.listBlankLines.name": "Lignes vides dans une liste",
+	"settings.structure.listBlankLines.desc": "Supprime les lignes vides entre les éléments de liste : la liste reste compacte.",
 	"settings.structure.hyphenatedLineBreaks.name": "Fusionner les coupures avec trait d’union",
 	"settings.structure.hyphenatedLineBreaks.desc": "Réunit les lignes coupées par un trait d’union.",
 	"settings.structure.blockquoteStyle.name": "Espace après « > »",

@@ -48,7 +48,7 @@ import {
 	structuralFootnotePunctuation, structuralLinkSpacing,
 	structuralUnorderedStyle, structuralBlockquoteStyle,
 	structuralHyphenatedLineBreaks,
-	structuralListMarkerSpace, structuralConsecutiveListMarkers
+	structuralListMarkerSpace, structuralConsecutiveListMarkers, structuralListBlankLines
 } from '../transforms/structural';
 
 // Префиксы ключей локализации (совпадают с display-группами настроек).
@@ -494,6 +494,13 @@ export const STRUCTURAL_RULES: readonly RuleDefinition[] = [
 		group: 'structure', uiSection: 'structure', uiOrder: 514,
 		risk: 'moderate', enabledKey: 'enableStructConsecutiveListMarkers', defaultEnabled: false,
 		titleKey: `${ST}.consecutiveListMarkers.name`, descriptionKey: `${ST}.consecutiveListMarkers.desc`
+	},
+	{
+		id: 'structListBlankLines', name: 'Пустые строки в списке', kind: 'structural',
+		transform: structuralListBlankLines, subgroup: `${ST}.group.lists`,
+		group: 'structure', uiSection: 'structure', uiOrder: 515,
+		risk: 'moderate', enabledKey: 'enableStructListBlankLines', defaultEnabled: false,
+		titleKey: `${ST}.listBlankLines.name`, descriptionKey: `${ST}.listBlankLines.desc`
 	},
 	{
 		id: 'structFootnotePunctuation', name: 'Сноска после пунктуации', kind: 'structural',

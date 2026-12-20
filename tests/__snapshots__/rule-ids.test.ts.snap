@@ -57,6 +57,7 @@ exports[`публичный контракт ядра > rule_id стабильн
   "structUnorderedStyle",
   "structListMarkerSpace",
   "structConsecutiveListMarkers",
+  "structListBlankLines",
   "structFootnotePunctuation",
 ]
 `;

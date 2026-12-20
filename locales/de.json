@@ -139,6 +139,8 @@
 	"settings.structure.listMarkerSpace.desc": "Fügt ein Leerzeichen nach einer Listenmarkierung ein: „-punkt“ → „- punkt“.",
 	"settings.structure.consecutiveListMarkers.name": "Wiederholte Listenmarkierungen",
 	"settings.structure.consecutiveListMarkers.desc": "Fasst wiederholte Markierungen zusammen: „- - punkt“ → „- punkt“.",
+	"settings.structure.listBlankLines.name": "Leerzeilen in einer Liste",
+	"settings.structure.listBlankLines.desc": "Entfernt Leerzeilen zwischen Listeneinträgen – die Liste bleibt kompakt.",
 	"settings.structure.hyphenatedLineBreaks.name": "Trennbedingte Zeilenumbrüche zusammenführen",
 	"settings.structure.hyphenatedLineBreaks.desc": "Fügt Zeilen zusammen, die mit einem Bindestrich enden.",
 	"settings.structure.blockquoteStyle.name": "Leerzeichen nach „>“",
