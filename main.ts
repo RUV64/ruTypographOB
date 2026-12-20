@@ -970,7 +970,13 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	}
 
 	async saveSettings() {
-		await this.saveData(this.settings);
+		try {
+			await this.saveData(this.settings);
+		} catch (e) {
+			// Вызывается как «void this.saveSettings()» из многих мест — гасим
+			// ошибку, чтобы не было unhandled rejection.
+			console.error('[ruTypographOB] saveSettings error:', e);
+		}
 	}
 
 	/**
