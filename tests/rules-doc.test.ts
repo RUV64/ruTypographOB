@@ -4,7 +4,7 @@ import { buildRulesDoc } from '../src/rules/doc';
 
 /**
  * Фаза 5 RFC 0001: docs/rules.md генерируется из реестра.
- * Обновление файла: `npm run rules:doc`.
+ * Обновление файла: `pnpm run rules:doc`.
  */
 describe('rules doc', () => {
 	it('docs/rules.md актуален', () => {

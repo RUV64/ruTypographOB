@@ -3,7 +3,7 @@
  *
  * Данные берутся из реестра правил, поэтому таблица всегда соответствует
  * реальному составу пайплайна. Актуальность проверяется тестом
- * tests/rules-doc.test.ts (обновление: npm run rules:doc).
+ * tests/rules-doc.test.ts (обновление: pnpm run rules:doc).
  */
 import { RULES } from './registry';
 import { RULE_HELP_RU } from './help';
@@ -33,7 +33,7 @@ export function buildRulesDoc(): string {
 		'# Правила типографики',
 		'',
 		'Каталог правил плагина. Файл генерируется из `src/rules/registry.ts`',
-		'(реестр — единый источник истины). Обновить: `npm run rules:doc`.',
+		'(реестр — единый источник истины). Обновить: `pnpm run rules:doc`.',
 		'',
 		'Порядок в таблице совпадает с порядком применения (пайплайн).',
 		'',
