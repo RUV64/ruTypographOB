@@ -58,11 +58,6 @@ htmlcov/
 *.lcov
 .pytest_cache/
 
-# Sphinx-документация
-docs/_build/
-docs/api/
-.venv-docs/
-
 # OpenCode runtime
 .opencode/
 

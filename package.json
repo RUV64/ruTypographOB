@@ -30,7 +30,6 @@
     "i18n:template": "node scripts/i18n-template.mjs",
     "build:core": "node scripts/build-core.mjs",
     "core:cli": "tsx scripts/typograph-cli.ts",
-    "docs:typedoc": "typedoc",
     "release:notes": "node scripts/release-notes.mjs"
   },
   "keywords": [],
@@ -47,8 +46,6 @@
     "oxlint": "^1.96.0",
     "tslib": "2.4.0",
     "tsx": "^4.19.0",
-    "typedoc": "^0.26.11",
-    "typedoc-plugin-markdown": "^4.2.10",
     "typescript": "4.7.4",
     "vite": "^7.3.8",
     "vitest": "^5.1.2"
