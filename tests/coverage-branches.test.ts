@@ -6,7 +6,7 @@
  *
  * Здесь нет «тестов ради цифры»: каждая ветвь соответствует реальному
  * сценарию (невалидная пользовательская замена, ключ с невидимыми
- * символами, альтернативный формат паттернов Hypher и т. д.).
+ * символами и т. д.).
  */
 import { getLanguage } from './_mocks/obsidian';
 import { describe, it, expect, vi } from 'vitest';
@@ -113,11 +113,6 @@ describe('редкие ветви: Hypher', () => {
 		expect(h.hyphenate('абв').length).toBeGreaterThan(1);
 	});
 
-	it('пустой TeX-паттерн пропускается', () => {
-		const h = new Hypher({ '2': '1' } as any);
-		expect(h.hyphenate('аб').length).toBeGreaterThan(0);
-	});
-
 	it('числовое значение паттерна игнорируется', () => {
 		const h = new Hypher({ 'аб': 5 } as any);
 		expect(h.hyphenate('аб').length).toBeGreaterThan(0);
@@ -125,11 +120,6 @@ describe('редкие ветви: Hypher', () => {
 
 	it('опции без patterns: options не заданы', () => {
 		const h = new Hypher({ 'аб': [0, 1, 0] });
-		expect(h.hyphenate('аб').length).toBeGreaterThan(0);
-	});
-
-	it('minPrefix/minSuffix как запасные опции', () => {
-		const h = new Hypher({ 'аб': [0, 1, 0] }, { minPrefix: 1, minSuffix: 1 });
 		expect(h.hyphenate('аб').length).toBeGreaterThan(0);
 	});
 
@@ -148,10 +138,5 @@ describe('редкие ветви: Hypher', () => {
 			{ leftmin: 1, rightmin: 1 }
 		);
 		expect(h.hyphenate('аб').length).toBeGreaterThan(0);
-	});
-
-	it('hyphenateText: слово без точек переноса остаётся целым', () => {
-		const h = new Hypher({});
-		expect(h.hyphenateText('абвгд')).toBe('абвгд');
 	});
 });

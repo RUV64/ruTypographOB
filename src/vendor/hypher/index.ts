@@ -24,23 +24,17 @@
  *   4. Нечётные points внутри [leftmin, length - rightmin] — места разрыва.
  */
 
-/** Формат «сырых» паттернов после парсинга TeX-нотации. 
- *
- * Принимает оба формата паттернов:
- *   1. { 'а1б': [0, 1, 0], 'аб1в': [0, 0, 1, 0] } — «сырые» паттерны;
- *   2. { "2": "а1б б1в", "3": "аб1в", ... } — группы по длине из
- *      пакетов hyphenation.* (space-separated строки);
- *   3. Обёртка { patterns, leftmin, rightmin } над любым из вариантов.
- *
- * Все три нормализуются в формат (1) в конструкторе → createTrie.
+/**
+ * Формат паттернов: { 'аб': [0, 1, 0], 'абв': [1, 0, 0], ... }.
+ * Числа — приоритеты точек переноса (нечётные — место разрыва слога).
  */
-
 export interface Pattern {
 	[key: string]: number[];
 }
 
+/** Обёртка из hyphenation.*: { patterns, leftmin, rightmin }. */
 export interface PatternBundle {
-	patterns: Pattern | Record<string, string | number[]>;
+	patterns: Pattern;
 	leftmin?: number;
 	rightmin?: number;
 	exceptions?: Record<string, number[]>;
@@ -48,9 +42,6 @@ export interface PatternBundle {
 }
 
 export interface HypherOptions {
-	minPrefix?: number;
-	minSuffix?: number;
-	hyphenChar?: string;
 	leftmin?: number;
 	rightmin?: number;
 	exceptions?: Record<string, number[]>;
@@ -62,44 +53,14 @@ interface TrieNode {
 }
 
 /**
- * Парсит TeX-паттерн: "а1б" → { letters: 'аб', points: [0, 1, 0] }.
- *
- * Алгоритм:
- *   • digit N → points[last] = N (заменяет предыдущий 0 на приоритет);
- *   • letter L → letters += L, points.push(0) (между буквами новый 0).
+ * Оставляет только валидные (массивные) значения паттернов — отбрасывает
+ * мусорные ключи, если они попали в исходные данные.
  */
-function parseTeXPattern(p: string): { letters: string; points: number[] } {
-	const letters: string[] = [];
-	const points: number[] = [0];
-	for (const c of p) {
-		if (/[0-9]/.test(c)) {
-			points[points.length - 1] = parseInt(c, 10);
-		} else {
-			letters.push(c);
-			points.push(0);
-		}
-	}
-	return { letters: letters.join(''), points };
-}
-
-/**
- * Нормализует любой поддерживаемый формат в Pattern ({ 'а1б': [0,1,0] }).
- */
-function normalizeToPattern(patterns: Pattern | Record<string, string | number[]>): Pattern {
+function normalizeToPattern(patterns: Pattern): Pattern {
 	const result: Pattern = {};
-	for (const key in patterns) {
-		if (!Object.prototype.hasOwnProperty.call(patterns, key)) continue;
+	for (const key of Object.keys(patterns)) {
 		const value = patterns[key];
-		if (typeof value === 'string') {
-			// Формат hyphenation.*: { "2": "а1б б1в в1г" }
-			for (const p of value.split(/\s+/).filter(Boolean)) {
-				const { letters, points } = parseTeXPattern(p);
-				if (letters.length > 0) result[letters] = points;
-			}
-		} else if (Array.isArray(value)) {
-			// Уже нормализованный: { "а1б": [0, 1, 0] }
-			result[key] = value;
-		}
+		if (Array.isArray(value)) result[key] = value;
 	}
 	return result;
 }
@@ -127,7 +88,6 @@ export class Hypher {
 	private trie: TrieNode;
 	private leftmin: number;
 	private rightmin: number;
-	private hyphenChar: string;
 	private exceptions: Record<string, number[]>;
 
 	constructor(patterns: Pattern | PatternBundle, options?: HypherOptions) {
@@ -149,9 +109,8 @@ export class Hypher {
 		}
 
 		this.trie = createTrie(pats);
-		this.leftmin = opts.leftmin ?? opts.minPrefix ?? 2;
-		this.rightmin = opts.rightmin ?? opts.minSuffix ?? 2;
-		this.hyphenChar = opts.hyphenChar ?? '\u00AD';
+		this.leftmin = opts.leftmin ?? 2;
+		this.rightmin = opts.rightmin ?? 2;
 		this.exceptions = opts.exceptions ?? {};
 	}
 
@@ -208,14 +167,6 @@ export class Hypher {
 		parts.push(word.slice(start));
 
 		return parts.length > 1 ? parts : [word];
-	}
-
-	hyphenateText(text: string, minLength: number = this.leftmin + this.rightmin): string {
-		return text.replace(/([а-яёa-z]+)/gi, (word) => {
-			if (word.length < minLength) return word;
-			const parts = this.hyphenate(word);
-			return parts.length === 1 ? word : parts.join(this.hyphenChar);
-		});
 	}
 }
 

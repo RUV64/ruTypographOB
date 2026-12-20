@@ -162,13 +162,6 @@ describe('coverage gaps: i18n', () => {
 });
 
 describe('coverage gaps: vendor hypher', () => {
-	it('поддерживает строковый формат паттернов (TeX) в bundle и hyphenateText', () => {
-		const h = new Hypher({ patterns: { '2': 'а1б' } as any, leftmin: 1, rightmin: 1 });
-		expect(Array.isArray(h.hyphenate('аб'))).toBe(true);
-		const out = h.hyphenateText('аб абв', 1);
-		expect(typeof out).toBe('string');
-	});
-
 	it('поддерживает plain-формат, exceptions и короткие слова', () => {
 		const h = new Hypher({ 'аб': [0, 1, 0] } as any, {
 			leftmin: 1,
@@ -177,11 +170,9 @@ describe('coverage gaps: vendor hypher', () => {
 		});
 		expect(h.hyphenate('аб').length).toBeGreaterThanOrEqual(1);
 		expect(h.hyphenate('исключение')).toEqual(['ис', 'клю', 'чение']);
+		expect(h.hyphenate('я')).toEqual(['я']); // короткое слово не переносится
 
 		const h2 = new Hypher({ 'абвг': [0, 0, 1, 0] } as any, { leftmin: 1, rightmin: 1, exceptions: { 'абвг': [0, 10] } });
 		expect(h2.hyphenate('абвг')).toEqual(['абвг']);
-
-		const short = h.hyphenateText('я', 5);
-		expect(short).toBe('я');
 	});
 });
