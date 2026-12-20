@@ -14,6 +14,9 @@ import type { Locale } from './i18n';
 export const CHANGELOG_URL = 'https://github.com/RUV64/ruTypographOB/releases';
 
 const NOTES_RU: Record<string, string[]> = {
+	'3.4.1': [
+		'Устранено предупреждение ревью каталога: доступ к Node-модулям через window.require'
+	],
 	'3.4.0': [
 		'Опции правил: форма NBSP, форматы дат/телефонов, исключения переносов',
 		'Гранулярный выбор замен стрелок и математики',
@@ -60,6 +63,9 @@ const NOTES_RU: Record<string, string[]> = {
 };
 
 const NOTES_EN: Record<string, string[]> = {
+	'3.4.1': [
+		'Fixed a directory review warning: Node module access via window.require'
+	],
 	'3.4.0': [
 		'Rule options: NBSP form, date/phone formats, hyphenation exceptions',
 		'Granular selection of arrow and math replacements',
