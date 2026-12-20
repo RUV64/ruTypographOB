@@ -37,24 +37,40 @@ export const fixPunctuation: Transform = (text) => {
 	return { text, count };
 };
 
+/**
+ * Активна ли замена: пустой список = включены все; иначе — только перечисленные
+ * (через запятую/пробел).
+ */
+export function enabledInList(list: string, key: string): boolean {
+	const items = (list || '').split(/[\s,]+/).filter(Boolean);
+	return items.length === 0 || items.includes(key);
+}
+
 /** Стрелки. Порядок: длинные раньше коротких. */
-export const convertArrows: Transform = (text) => {
+export const convertArrows: Transform = (text, ctx) => {
 	let count = 0;
 	const inc = (r: string): (() => string) => () => { count++; return r; };
-	const result = text
-		.replace(/<=>/g, inc('⇔')).replace(/<->/g, inc('↔'))
-		.replace(/-->/g, inc('⟶')).replace(/=>/g, inc('⇒'))
-		.replace(/->/g, inc('→')).replace(/<-/g, inc('←'));
+	const set = ctx.settings.arrowsEnabled;
+	let result = text;
+	if (enabledInList(set, '<=>')) result = result.replace(/<=>/g, inc('⇔'));
+	if (enabledInList(set, '<->')) result = result.replace(/<->/g, inc('↔'));
+	if (enabledInList(set, '-->')) result = result.replace(/-->/g, inc('⟶'));
+	if (enabledInList(set, '=>')) result = result.replace(/=>/g, inc('⇒'));
+	if (enabledInList(set, '->')) result = result.replace(/->/g, inc('→'));
+	if (enabledInList(set, '<-')) result = result.replace(/<-/g, inc('←'));
 	return { text: result, count };
 };
 
 /** Математические символы. Порядок: `!=` до `!` и т.д. */
-export const convertMathSymbols: Transform = (text) => {
+export const convertMathSymbols: Transform = (text, ctx) => {
 	let count = 0;
 	const inc = (r: string): (() => string) => () => { count++; return r; };
-	const result = text
-		.replace(/!=/g, inc('≠')).replace(/<=/g, inc('≤'))
-		.replace(/>=/g, inc('≥')).replace(/\+-/g, inc('±'));
+	const set = ctx.settings.mathEnabled;
+	let result = text;
+	if (enabledInList(set, '!=')) result = result.replace(/!=/g, inc('≠'));
+	if (enabledInList(set, '<=')) result = result.replace(/<=/g, inc('≤'));
+	if (enabledInList(set, '>=')) result = result.replace(/>=/g, inc('≥'));
+	if (enabledInList(set, '+-')) result = result.replace(/\+-/g, inc('±'));
 	return { text: result, count };
 };
 

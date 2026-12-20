@@ -82,6 +82,8 @@ exports[`rules ui > структура секций из реестра 1`] = `
     "Повторы слов :: enableWordRepeats",
     "Пробел после знаков :: enableForceSpaces",
     "Нормализация NBSP :: enableNormalizeNbsp",
+    "Включённые стрелки :: arrowsEnabled",
+    "Включённые замены :: mathEnabled",
     "Контекст :: minusMode",
   ],
 }

@@ -98,12 +98,24 @@ export const RULES: readonly RuleDefinition[] = [
 	{
 		id: 'arrows', name: 'Стрелки', transform: convertArrows,
 		group: 'symbols', risk: 'moderate', enabledKey: 'enableArrows', defaultEnabled: false,
-		titleKey: `${SY}.arrows.name`, descriptionKey: `${SY}.arrows.desc`
+		titleKey: `${SY}.arrows.name`, descriptionKey: `${SY}.arrows.desc`,
+		options: [{
+			key: 'arrowsEnabled',
+			nameKey: `${SY}.arrows.set.name`,
+			descriptionKey: `${SY}.arrows.set.desc`,
+			control: { type: 'text', placeholder: '->, =>, <-' }
+		}]
 	},
 	{
 		id: 'mathSymbols', name: 'Матем. символы', transform: convertMathSymbols,
 		group: 'symbols', risk: 'moderate', enabledKey: 'enableMathSymbols', defaultEnabled: false,
-		titleKey: `${SY}.mathSymbols.name`, descriptionKey: `${SY}.mathSymbols.desc`
+		titleKey: `${SY}.mathSymbols.name`, descriptionKey: `${SY}.mathSymbols.desc`,
+		options: [{
+			key: 'mathEnabled',
+			nameKey: `${SY}.mathSymbols.set.name`,
+			descriptionKey: `${SY}.mathSymbols.set.desc`,
+			control: { type: 'text', placeholder: '!=, <=, >=, +-' }
+		}]
 	},
 	{
 		id: 'minusSign', name: 'Знак минус', transform: convertMinus,

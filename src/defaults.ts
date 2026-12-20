@@ -160,6 +160,8 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	nbspSymbol: 'nbsp',
 	dateFormat: 'local',
 	phoneFormat: 'plus7',
+	arrowsEnabled: '',
+	mathEnabled: '',
 	enableNonBreakingHyphen: false,
 	nbHyphenList: '',
 	enableHyphenU2010: false,

@@ -71,6 +71,7 @@ exports[`freeze: DEFAULT_SETTINGS > значения enable-флагов 1`] = `
 
 exports[`freeze: DEFAULT_SETTINGS > полный набор ключей 1`] = `
 [
+  "arrowsEnabled",
   "customProfilesJson",
   "customReplacements",
   "customRulesText",
@@ -154,6 +155,7 @@ exports[`freeze: DEFAULT_SETTINGS > полный набор ключей 1`] = `
   "language",
   "lastSeenVersion",
   "liveTriggerChars",
+  "mathEnabled",
   "minWordLength",
   "minusMode",
   "nbHyphenList",

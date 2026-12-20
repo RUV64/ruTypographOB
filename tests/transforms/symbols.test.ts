@@ -40,3 +40,15 @@ describe('transforms/symbols', () => {
 		expect(r.count).toBe(4);
 	});
 });
+
+describe('гранулярные замены стрелок и математики (§2)', () => {
+	it('arrows: только указанные (arrowsEnabled)', () => {
+		expect(run(convertArrows, 'a -> b и c => d', { arrowsEnabled: '->' }).text).toBe('a → b и c => d');
+	});
+	it('arrows: пустой список — все замены', () => {
+		expect(run(convertArrows, '-> => <->').text).toBe('→ ⇒ ↔');
+	});
+	it('mathSymbols: только указанные (mathEnabled)', () => {
+		expect(run(convertMathSymbols, 'a != b и c >= d', { mathEnabled: '!=' }).text).toBe('a ≠ b и c >= d');
+	});
+});
