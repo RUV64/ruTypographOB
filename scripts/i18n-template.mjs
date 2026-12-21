@@ -6,7 +6,7 @@
  * берутся из `en.json` как заготовка (паритет плейсхолдеров сохраняется).
  * Дальше остаётся перевести строки и подключить локаль в коде.
  *
- * Запуск: npm run i18n:template -- pl
+ * Запуск: pnpm run i18n:template -- pl
  */
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { dirname, join } from 'path';
@@ -16,7 +16,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const locale = (process.argv[2] || '').trim();
 
 if (!locale) {
-	console.error('Использование: npm run i18n:template -- <locale>   (например, pl)');
+	console.error('Использование: pnpm run i18n:template -- <locale>   (например, pl)');
 	process.exit(2);
 }
 if (!/^[a-z]{2}(-[A-Z]{2})?$/.test(locale)) {
@@ -46,4 +46,4 @@ console.log(`  1) import ${ident}Bundled from '../../locales/${locale}.json';`);
 console.log(`  2) добавьте '${locale}' в тип Locale и в объект bundled;`);
 console.log(`  3) добавьте нативное имя в nativeName();`);
 console.log(`  4) при необходимости — в STORED_LOCALE_MAP и NAV_LOCALE_PREFIXES;`);
-console.log('  5) добавьте локаль в tests (rules-i18n.test.ts, i18n.test.ts) и `npm run i18n:report`.');
+console.log('  5) добавьте локаль в tests (rules-i18n.test.ts, i18n.test.ts) и `pnpm run i18n:report`.');

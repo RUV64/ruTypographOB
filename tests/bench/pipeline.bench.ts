@@ -1,7 +1,7 @@
 /**
  * Performance benchmarks для пайплайна.
  *
- * Запуск: `npm run bench` (vitest 5: `test` + фикстура `bench` из контекста).
+ * Запуск: `pnpm run bench` (vitest 5: `test` + фикстура `bench` из контекста).
  *
  * Что измеряется:
  *   • applyFull — полный пайплайн (protect → pipeline → restore)
@@ -13,7 +13,7 @@
  *   • отслеживать регрессии при добавлении правил;
  *   • понимать, где узкое место (protect / transforms / restore).
  *
- * Не входит в `npm test` — это отдельная команда.
+ * Не входит в `pnpm test` — это отдельная команда.
  */
 import { test } from 'vitest';
 import { protect } from '../../src/protect';

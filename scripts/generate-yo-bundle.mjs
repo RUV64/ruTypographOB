@@ -21,10 +21,10 @@
  *   • секция C — исключения, где замен несколько: `ключ<TAB>значение`.
  *
  * Запуск:
- *   npm run generate:yo                         # ядро 1500 слов, частоты скачаются
- *   npm run generate:yo -- --core=1000          # другой размер ядра
- *   npm run generate:yo -- --freq=/path/ru.txt  # локальный частотный список
- *   npm run generate:yo -- --all                # встроить весь словарь (как раньше)
+ *   pnpm run generate:yo                         # ядро 1500 слов, частоты скачаются
+ *   pnpm run generate:yo -- --core=1000          # другой размер ядра
+ *   pnpm run generate:yo -- --freq=/path/ru.txt  # локальный частотный список
+ *   pnpm run generate:yo -- --all                # встроить весь словарь (как раньше)
  *
  * Файл src/generated/yo-compact.ts коммитится (чтобы не ломать tsc/IDE).
  */

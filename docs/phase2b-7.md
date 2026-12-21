@@ -18,7 +18,7 @@
 | 4 | `3304f63` | пресеты из реестра (`src/rules/presets.ts`) |
 | 5+3 | `9550697` | `docs/rules.md` из реестра; проверка локалей правил |
 
-Состояние: `tsc` чисто, `oxlint` чисто, **53 файла / 814 тестов**, `npm run build` ОК.
+Состояние: `tsc` чисто, `oxlint` чисто, **53 файла / 814 тестов**, `pnpm run build` ОК.
 Поведение и формат `data.json` не менялись (снапшоты это подтверждают).
 
 Осталось: **2b, 2c, 3b, 6, 7**. Порядок и зависимости: `2b → 2c → 3b → 6 → 7`
@@ -383,11 +383,11 @@ CHANGELOG, обновление README и `docs/tree.md`, проверка ка�
 
 ## Чек-лист приёмки 2.5.0
 
-- [ ] `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run build`,
-      `npm run submission:check` — зелёные.
+- [ ] `pnpm run lint`, `pnpm exec tsc --noEmit`, `pnpm test`, `pnpm run build`,
+      `pnpm run submission:check` — зелёные.
 - [ ] Снапшоты `PIPELINE`, пресетов, `DEFAULT_SETTINGS` — без изменений
       (либо изменения осознанно задокументированы).
-- [ ] `npm run rules:doc` — `docs/rules.md` актуален.
+- [ ] `pnpm run rules:doc` — `docs/rules.md` актуален.
 - [ ] Help-тексты есть в `ru`/`en`; ключи `name/desc` — во всех 7 локалях.
 - [ ] Пользовательские замены: миграция без потерь, форма с валидацией и превью.
 - [ ] Превью: diff, навигация, атрибуция, a11y.

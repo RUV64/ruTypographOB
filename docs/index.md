@@ -29,9 +29,9 @@ title: ruTypographOB
 ## Разработка
 
 ```bash
-npm ci
-npm test              # тесты
-npm run build         # сборка плагина
-npm run build:core    # headless-пакет
-npm run i18n:report   # проверка локалей
+pnpm install --frozen-lockfile
+pnpm test              # тесты
+pnpm run build         # сборка плагина
+pnpm run build:core    # headless-пакет
+pnpm run i18n:report   # проверка локалей
 ```

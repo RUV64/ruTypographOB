@@ -65,7 +65,7 @@
 ### §6. Headless-ядро
 
 Сделано: публичный вход `src/core/index.ts`, сборка пакета `dist/core` (ESM/CJS + `package.json`/README),
-CLI `npm run core:cli`, тест-страж headless.
+CLI `pnpm run core:cli`, тест-страж headless.
 
 Осталось: **публикация `@rutypograph/core` в npm** — `exports`/`files` в корневом `package.json`,
 версионирование и процесс публикации пакета.

@@ -7,7 +7,7 @@
  * невидимые U+00A0 (NBSP), U+2011 (неразрывный дефис), U+2012 (цифровое тире)
  * и т.п. не видны глазом в диффе — а в зеркале видны.
  *
- * Запуск: node scripts/escape-fixtures.mjs  (или npm run fixtures:escape)
+ * Запуск: node scripts/escape-fixtures.mjs  (или pnpm run fixtures:escape)
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

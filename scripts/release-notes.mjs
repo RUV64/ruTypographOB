@@ -5,7 +5,7 @@
  * Берёт секцию `## [<version>]` и пишет `release/notes.md`, который
  * release-workflow подставляет в тело GitHub/GitLab-релиза.
  *
- * Запуск: npm run release:notes [-- <version>]
+ * Запуск: pnpm run release:notes [-- <version>]
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { dirname, join } from 'path';

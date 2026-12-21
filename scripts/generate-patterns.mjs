@@ -18,7 +18,7 @@
  *   node scripts/generate-patterns.mjs /tmp/hyph-ru.tex
  *
  * Или одной командой:
- *   npm run patterns:generate
+ *   pnpm run patterns:generate
  */
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';

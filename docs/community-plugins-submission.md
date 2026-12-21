@@ -19,7 +19,7 @@
 - [x] `description` короче 250 символов, заканчивается точкой и не содержит слово «Obsidian» (сейчас 200).
 - [x] Версия в `manifest.json` совпадает с тегом GitHub Release (`2.5.0`).
 - [x] В Release приложены `main.js` и `manifest.json` (`styles.css` опционален).
-- [x] `npm run lint`, `npm test`, `npm run build`, `npm run submission:check` проходят.
+- [x] `pnpm run lint`, `pnpm test`, `pnpm run build`, `pnpm run submission:check` проходят.
 - [x] CI (GitHub Actions) на Node 24 зелёный.
 - [ ] Аккаунт Obsidian и подключённый GitHub-аккаунт на community.obsidian.md.
 - [ ] `minAppVersion` соответствует реально требуемой версии Obsidian.
@@ -81,10 +81,10 @@ Dashboard показывает конкретные замечания с фай
 ## Локальная проверка
 
 ```bash
-npm run lint
-npm test
-npm run build
-npm run submission:check
+pnpm run lint
+pnpm test
+pnpm run build
+pnpm run submission:check
 
 node -e "
 const m = require('./manifest.json');

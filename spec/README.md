@@ -50,6 +50,6 @@ U+202F узкий NBSP) не видны в диффе. В зеркале они 
 ## Команды
 
 ```bash
-npm run fixtures:escape   # перегенерировать зеркала после правки фикстур
-npx vitest run tests/conformance.test.ts
+pnpm run fixtures:escape   # перегенерировать зеркала после правки фикстур
+pnpm exec vitest run tests/conformance.test.ts
 ```

@@ -24,7 +24,7 @@ CM6-декорации, headless-ядро, документация), **не т�
 - Ноль новых рантайм-зависимостей; без телеметрии.
 - Headless-ядро (`src/core`) не должно импортировать `obsidian` / `@codemirror` /
   `fflate` / `node:`.
-- Никогда не делать массовых замен версий в `package-lock.json`.
+- Никогда не делать массовых замен версий в `pnpm-lock.yaml`.
 - Коммит после каждого завершённого подпункта.
 
 ---
@@ -142,7 +142,7 @@ Obsidian Linter **убраны полностью** (выбор «Убрать �
 - `src/transforms/{symbols,nb-hyphen,minus,hyphen-u2010,figure-dash,structural}.ts`.
 - `src/defaults.ts` / `src/types.ts` — ключи настроек.
 - `locales/*.json` — 7 языков, паритет ключей проверяется `tests/i18n.test.ts`.
-- `docs/rules.md` — генерируется (`npm run rules:doc`, `UPDATE_RULES_DOC=1`).
+- `docs/rules.md` — генерируется (`pnpm run rules:doc`, `UPDATE_RULES_DOC=1`).
 
 ---
 
@@ -150,17 +150,17 @@ Obsidian Linter **убраны полностью** (выбор «Убрать �
 
 Итоговое состояние (зелёное):
 
-- `npx tsc --noEmit` — чисто;
-- `npm run lint` (oxlint) — чисто;
-- `npm test` — **74 файла / 969 тестов**;
-- `npm run build`, `npm run build:core` — OK;
-- `npm run i18n:report` — OK (7×367 ключей).
+- `pnpm exec tsc --noEmit` — чисто;
+- `pnpm run lint` (oxlint) — чисто;
+- `pnpm test` — **74 файла / 969 тестов**;
+- `pnpm run build`, `pnpm run build:core` — OK;
+- `pnpm run i18n:report` — OK (7×367 ключей).
 
 Заметки по окружению:
 
-- `jsdom` не ставится (сломан npm-lock) → у CM6-декораций нет DOM-автотеста,
+- `jsdom` не ставится (сломан lockfile) → у CM6-декораций нет DOM-автотеста,
   есть только юнит-тест `findInvisibleRanges`.
-- Не запускать `npm install`.
+- Не запускать `pnpm install` без необходимости.
 - `data/yo.json.{7z,lzma,xz}` — локальные gitignored артефакты.
 
 ---

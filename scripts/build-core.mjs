@@ -6,7 +6,7 @@
  * (Obsidian и CodeMirror в ядро не входят) и генерирует `dist/core/package.json`,
  * README и копию лицензии — чтобы пакет можно было публиковать в npm как есть.
  *
- * Запуск: npm run build:core
+ * Запуск: pnpm run build:core
  */
 import esbuild from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from 'fs';

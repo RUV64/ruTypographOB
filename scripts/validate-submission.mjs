@@ -8,7 +8,7 @@
  *   • согласованность manifest.json и versions.json;
  *   • наличие собранных артефактов текущей версии в release/.
  *
- * Запуск: npm run submission:check (после npm run build)
+ * Запуск: pnpm run submission:check (после pnpm run build)
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -95,7 +95,7 @@ if (!existsSync(yoPath)) {
 	}
 }
 if (!existsSync(join(root, 'src', 'generated', 'yo-compact.ts'))) {
-	fail('нет src/generated/yo-compact.ts — запустите npm run generate:yo');
+	fail('нет src/generated/yo-compact.ts — запустите pnpm run generate:yo');
 }
 
 console.log('Проверка заявки в Community Plugins');
