@@ -44,7 +44,7 @@ Russian typography plugin for [Obsidian](https://obsidian.md): soft hyphens, non
 - **Quotes and dashes** — nested `«… „…“ …»`, dialogue dashes, ranges, and hyphenated constructions.
 - **Yoficator** — `е → ё` replacement using the `yo.json` dictionary (off by default).
 - **Application modes** — whole document or selection, hyphens only, typography without hyphens, live mode, paste handling.
-- **Markdown protection** — frontmatter, fenced/inline code, links, wiki links and embeds, HTML, tags, math/KaTeX/MathJax, callout markers, tables, block IDs, and Templater constructs.
+- **Markdown protection** — frontmatter, fenced/inline code, MyST colon fences and directive options, links, wiki links and embeds, HTML, tags, math/KaTeX/MathJax, callout markers, tables, block IDs, and Templater constructs.
 - **Extensibility** — custom replacements and protections, settings presets, a custom yoficator dictionary.
 - **Localization** — UI in `ru`, `en`, `be`, `uk`, `de`, `zh-CN`, `fr` with automatic detection of the Obsidian language.
 
@@ -211,6 +211,7 @@ The plugin does not modify the contents of protected regions:
 
 - frontmatter (`--- … ---`);
 - fenced code (```` ``` ````, `~~~`) and inline code (`` `…` ``);
+- MyST colon fences (`:::`) and directive options (`:alt:`);
 - links, wiki links `[[…]]`, and embeds `![[…]]`;
 - HTML tags and HTML blocks;
 - math/KaTeX/MathJax (`$…$`, `$$…$$`);
@@ -407,7 +408,7 @@ Please preserve public behavior and the settings format unless a change is expli
 - **Кавычки и тире** — вложенные `«… „…“ …»`, диалоговые тире, диапазоны и дефисные конструкции.
 - **Ёфикатор** — замена `е → ё` по словарю `yo.json` (по умолчанию выключен).
 - **Режимы применения** — весь документ или выделение, только переносы, типографика без переносов, live-режим, обработка вставки.
-- **Защита разметки** — frontmatter, fenced/inline code, ссылки, wiki-ссылки и embeds, HTML, теги, math/KaTeX/MathJax, callout-маркеры, таблицы, block-id, Templater.
+- **Защита разметки** — frontmatter, fenced/inline code, MyST-фенсы и опции директив, ссылки, wiki-ссылки и embeds, HTML, теги, math/KaTeX/MathJax, callout-маркеры, таблицы, block-id, Templater.
 - **Расширяемость** — пользовательские замены и защиты, пресеты настроек, собственный словарь ёфикатора.
 - **Локализация** — интерфейс на `ru`, `en`, `be`, `uk`, `de`, `zh-CN`, `fr` с автоопределением языка Obsidian.
 
@@ -574,6 +575,7 @@ Live-режим применяет типографику по мере ввод
 
 - frontmatter (`--- … ---`);
 - fenced code (```` ``` ````, `~~~`) и inline code (`` `…` ``);
+- MyST-фенсы (`:::`) и опции директив (`:alt:`);
 - ссылки, wiki-ссылки `[[…]]` и embeds `![[…]]`;
 - HTML-теги и HTML-блоки;
 - math/KaTeX/MathJax (`$…$`, `$$…$$`);

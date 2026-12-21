@@ -52,7 +52,7 @@ description: Навык для разработки, рефакторинга и
 - `src/transforms/*.ts` — отдельные трансформации: `(text, ctx) => { text, count }`.
   - `ctx`: `{ settings, hypher, yoDictionary }`.
   - Примеры: `quotes`, `dashes`, `spaces`, `joins`, `numbers`, `symbols`, `extended-nbsp`, `hyphens`, `yo`, `custom`, `fractions`.
-- `src/protect.ts` — маскирование защищённых регионов (frontmatter, fenced/inline code, ссылки/wiki/embeds, HTML, теги, block-id/callout/таблицы, math при включении, пользовательские `!`-фразы и `!фраза -> замена`, санитизация пользовательских PUA) и безопасный `restore`.
+- `src/protect.ts` — маскирование защищённых регионов (frontmatter, fenced/inline code, MyST-фенсы `:::` и опции директив `:alt:`, ссылки/wiki/embeds, HTML, теги, block-id/callout/таблицы, math при включении, пользовательские `!`-фразы и `!фраза -> замена`, санитизация пользовательских PUA) и безопасный `restore`.
 - `src/format.ts` — нормализация `&nbsp;/&shy;/&NBSP;` ↔ `\u00A0/\u00AD`.
 - `src/live-protect.ts` — вычисление multi-line защищённых строк (frontmatter, fenced code, block math) для live-режима.
 - `src/constants.ts` — `NBSP`, `SHY`.

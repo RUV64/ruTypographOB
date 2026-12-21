@@ -16,6 +16,9 @@ describe('protect — восстановление', () => {
 		['frontmatter CRLF', '---\r\ntitle: t\r\n---'],
 		['fenced code ```', '```js\nconst x = 1;\n```'],
 		['fenced code ~~~', '~~~python\nx = 1\n~~~'],
+		['MyST colon fence :::', ':::'],
+		['MyST colon fence ::::{warning}', '::::{warning}'],
+		['MyST directive option :alt:', ':alt: Схема'],
 		['inline code `x`', '`code`'],
 		['inline code ``x``', '``code with ` inside``'],
 		['HTML comment', '<!-- comment "quoted" -->'],
@@ -114,6 +117,35 @@ describe('protect — точность матчинга', () => {
 	    expect(restore(masked)).not.toContain('\uE010');
 	    expect(restore(masked)).not.toContain('\uE011');
     });
+});
+
+describe('protect — MyST colon fence и опции', () => {
+	it('маркер ::: защищён (не схлопывается)', () => {
+		const masked = unchangedAfterProtect(':::');
+		expect(masked).not.toContain(':::');
+		expect(masked).toContain('\uE000');
+	});
+
+	it('открывающий :::{note} — защищён только маркер, содержимое обрабатывается', () => {
+		const masked = unchangedAfterProtect(':::{note} "текст"');
+		expect(masked).not.toContain(':::');
+		expect(masked).toContain('"текст"');
+	});
+
+	it('опция :alt: защищена, значение — нет', () => {
+		const masked = unchangedAfterProtect(':alt: "Схема"');
+		expect(masked).not.toContain(':alt:');
+		expect(masked).toContain('"Схема"');
+	});
+
+	it(':: (два двоеточия) — не маркер, не защищено', () => {
+		expect(unchangedAfterProtect('a:: b')).toBe('a:: b');
+	});
+
+	it('::: внутри fenced code — часть кода, не отдельный маркер', () => {
+		const masked = unchangedAfterProtect('```\n:::\n```');
+		expect(masked).not.toContain(':::');
+	});
 });
 
 describe('protect — A10 «!»-фразы', () => {
