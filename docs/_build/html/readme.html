@@ -1,0 +1,1617 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="ru" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>README проекта &mdash; ruTypographOB 3.2.0</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d75fae25" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=216bf988"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/translations.js?v=cd1d70c9"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Алфавитный указатель" href="genindex.html" />
+    <link rel="search" title="Поиск" href="search.html" />
+    <link rel="next" title="История изменений" href="changelog.html" />
+    <link rel="prev" title="ruTypographOB — документация" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            ruTypographOB
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Поиск в документации" aria-label="Поиск в документации" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Меню навигации">
+              <p class="caption" role="heading"><span class="caption-text">Обзор</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">README проекта</a></li>
+<li class="toctree-l1"><a class="reference internal" href="#rutypographob">ruTypographOB</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#table-of-contents">Table of contents</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#features">Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#quick-example">Quick example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#installation">Installation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#via-brat-beta-channel">Via BRAT (beta channel)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#manually">Manually</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#from-source">From source</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#build-requirements">Build requirements</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#usage">Usage</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#commands">Commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#presets">Presets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#live-mode">Live mode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#paste-handling">Paste handling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#custom-replacements-and-protections">Custom replacements and protections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#symbol-format">Symbol format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#yoficator">Yoficator</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#settings-reference">Settings reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#markdown-protection">Markdown protection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#compatibility-and-limitations">Compatibility and limitations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#architecture">Architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#development">Development</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#release-build-artifacts">Release build artifacts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ci">CI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#adding-a-rule">Adding a rule</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#project-structure">Project structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#contributing">Contributing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#license">License</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#acknowledgments">Acknowledgments</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#id1">Русская версия</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#id2">Содержание</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id3">Возможности</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id4">Быстрый пример</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id5">Установка</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#brat-beta">Через BRAT (beta-канал)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id6">Вручную</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id7">Из исходников</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id8">Требования для сборки</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#id9">Использование</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id10">Команды</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id12">Пресеты</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#live">Live-режим</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id13">Обработка вставки</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id14">Пользовательские замены и защиты</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id15">Формат символов</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id16">Ёфикатор</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#id17">Справочник настроек</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#markdown">Защита Markdown</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id18">Совместимость и ограничения</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id19">Архитектура</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id20">Разработка</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id21">Артефакты релизной сборки</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id22">CI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id23">Как добавить правило</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#id24">Структура проекта</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id25">Решение проблем</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id26">Участие в разработке</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id27">Лицензия</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#id28">Благодарности</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">История изменений</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html#changelog">Changelog</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#release-3-2-0">[3.2.0] — в разработке (ветка <code class="docutils literal notranslate"><span class="pre">release/3.2.0</span></code>)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#added">Added</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#release-3-0">[3.0.0] — в разработке (ветка <code class="docutils literal notranslate"><span class="pre">release/3.0</span></code>)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id2">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#changed">Changed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#fixed">Fixed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id3">Планируется в 3.0</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id4">[2.5.0] — 2026-12-08</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id5">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id6">Changed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id7">[2.4.3] — 2026-12-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id8">Fixed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id9">[2.4.2] — 2026-12-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id10">Fixed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id11">[2.4.1] — 2026-12-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id12">Changed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id13">[2.4.0] — 2026-12-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id14">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id15">Changed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id16">[2.3.10] — 2026-12-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id17">Changed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id18">[2.3.9] — 2026-12-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id19">Changed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id20">[2.3.8] — 2026-12-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id21">Fixed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id22">Changed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id23">[2.3.7] — 2026-12-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id24">Fixed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id25">Changed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id26">[2.3.6] — 2026-12-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id27">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id28">Changed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#removed">Removed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id29">Fixed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id30">[2.3.3] — 2026-11-30</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id31">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id32">Fixed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id33">[2.3.1] — 2026-11-24</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id34">[2.3.0] — 2026-11-20</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id35">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id36">Changed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id37">[2.2.0] — 2026-11-14</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id38">Changed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id39">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id40">Removed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id41">Fixed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#known-limitations">Known limitations</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id42">[2.1.2] — 2026-11-14</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id43">Added — тестирование</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#devdependencies">Изменения в devDependencies</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id44">[2.1.1] — 2026-11-14</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id45">Fixed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id46">[2.1.0] — 2026-11-14</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id47">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id48">Changed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id49">Fixed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id50">Known limitations</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id51">[2.0.0] — 2026-11-14</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#added-2-12">Added — Волна 2 (12 правил)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#added-ux">Added — UX и интеграции</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id52">Changed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id53">Fixed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id54">Известные ограничения</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id55">[1.8.0] — 2026-11-13</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#added-1">Added — правила (Волна 1)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id56">[1.7.0] — 2026-11-13</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id57">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id58">Fixed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id59">Changed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id60">[1.6.1] — 2026-11-13</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id61">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id62">Changed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id63">Known limitations</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id64">[1.6.0] — 2026-11-12</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id65">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id66">Known limitations</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id67">[1.5.0] — 2026-11-03</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id68">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id69">Changed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#migration">Migration</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id70">[1.4.0] — 2026-11-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id71">Added</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id72">[1.3.0] — 2026-11-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id73">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id74">Fixed</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id75">[1.2.0] — 2026-11-02</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id76">Added</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#id77">[1.0.0] — 2026-11-01</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="changelog.html#id78">Added</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API-справочник (TypeScript)</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/batch-collect.html"><code class="docutils literal notranslate"><span class="pre">batch/collect</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/batch-collect.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/batch-manifest.html"><code class="docutils literal notranslate"><span class="pre">batch/manifest</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/batch-manifest.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/batch-options-modal.html"><code class="docutils literal notranslate"><span class="pre">batch/options-modal</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/batch-options-modal.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/batch-progress-modal.html"><code class="docutils literal notranslate"><span class="pre">batch/progress-modal</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/batch-progress-modal.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/batch-report-modal.html"><code class="docutils literal notranslate"><span class="pre">batch/report-modal</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/batch-report-modal.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/batch-rollback.html"><code class="docutils literal notranslate"><span class="pre">batch/rollback</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/batch-rollback.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/batch-run.html"><code class="docutils literal notranslate"><span class="pre">batch/run</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/batch-run.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/batch-types.html"><code class="docutils literal notranslate"><span class="pre">batch/types</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/batch-types.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/changelog.html"><code class="docutils literal notranslate"><span class="pre">changelog</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/changelog.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/confirm-modal.html"><code class="docutils literal notranslate"><span class="pre">confirm-modal</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/confirm-modal.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/constants.html"><code class="docutils literal notranslate"><span class="pre">constants</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/constants.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/core-formats.html"><code class="docutils literal notranslate"><span class="pre">core/formats</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/core-formats.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/core-index.html"><code class="docutils literal notranslate"><span class="pre">core/index</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/core-index.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/core-locale.html"><code class="docutils literal notranslate"><span class="pre">core/locale</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/core-locale.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/core-processor.html"><code class="docutils literal notranslate"><span class="pre">core/processor</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/core-processor.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/core-settings.html"><code class="docutils literal notranslate"><span class="pre">core/settings</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/core-settings.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/defaults.html"><code class="docutils literal notranslate"><span class="pre">defaults</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/defaults.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/dictionaries.html"><code class="docutils literal notranslate"><span class="pre">dictionaries</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/dictionaries.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/editor.html"><code class="docutils literal notranslate"><span class="pre">editor</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/editor.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/format.html"><code class="docutils literal notranslate"><span class="pre">format</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/format.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/hyphenator.html"><code class="docutils literal notranslate"><span class="pre">hyphenator</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/hyphenator.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/i18n-index.html"><code class="docutils literal notranslate"><span class="pre">i18n/index</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/i18n-index.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/live-invisible.html"><code class="docutils literal notranslate"><span class="pre">live/invisible</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/live-invisible.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/live-invisible-extension.html"><code class="docutils literal notranslate"><span class="pre">live/invisible-extension</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/live-invisible-extension.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/live-protect.html"><code class="docutils literal notranslate"><span class="pre">live-protect</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/live-protect.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/modals-diagnostics.html"><code class="docutils literal notranslate"><span class="pre">modals/diagnostics</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/modals-diagnostics.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/modals-help.html"><code class="docutils literal notranslate"><span class="pre">modals/help</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/modals-help.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/modals-settings-json.html"><code class="docutils literal notranslate"><span class="pre">modals/settings-json</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/modals-settings-json.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/modals-yo-words.html"><code class="docutils literal notranslate"><span class="pre">modals/yo-words</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/modals-yo-words.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/patterns-index.html"><code class="docutils literal notranslate"><span class="pre">patterns/index</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/patterns-index.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/preview-diff.html"><code class="docutils literal notranslate"><span class="pre">preview/diff</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/preview-diff.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/preview-modal.html"><code class="docutils literal notranslate"><span class="pre">preview-modal</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/preview-modal.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/profiles.html"><code class="docutils literal notranslate"><span class="pre">profiles</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/profiles.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/protect.html"><code class="docutils literal notranslate"><span class="pre">protect</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/protect.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/rules-doc.html"><code class="docutils literal notranslate"><span class="pre">rules/doc</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/rules-doc.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/rules-help.html"><code class="docutils literal notranslate"><span class="pre">rules/help</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/rules-help.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/rules-presets.html"><code class="docutils literal notranslate"><span class="pre">rules/presets</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/rules-presets.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/rules-registry.html"><code class="docutils literal notranslate"><span class="pre">rules/registry</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/rules-registry.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/rules-types.html"><code class="docutils literal notranslate"><span class="pre">rules/types</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/rules-types.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/rules-ui.html"><code class="docutils literal notranslate"><span class="pre">rules/ui</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/rules-ui.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/settings-tab.html"><code class="docutils literal notranslate"><span class="pre">settings-tab</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/settings-tab.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/settings-transfer.html"><code class="docutils literal notranslate"><span class="pre">settings-transfer</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/settings-transfer.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-custom.html"><code class="docutils literal notranslate"><span class="pre">transforms/custom</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-custom.html#id2">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-custom-legacy.html"><code class="docutils literal notranslate"><span class="pre">transforms/custom-legacy</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-custom-legacy.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-dashes.html"><code class="docutils literal notranslate"><span class="pre">transforms/dashes</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-dashes.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-extended-nbsp.html"><code class="docutils literal notranslate"><span class="pre">transforms/extended-nbsp</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-extended-nbsp.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-figure-dash.html"><code class="docutils literal notranslate"><span class="pre">transforms/figure-dash</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-figure-dash.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-fractions.html"><code class="docutils literal notranslate"><span class="pre">transforms/fractions</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-fractions.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-headings.html"><code class="docutils literal notranslate"><span class="pre">transforms/headings</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-headings.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-hyphen-u2010.html"><code class="docutils literal notranslate"><span class="pre">transforms/hyphen-u2010</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-hyphen-u2010.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-hyphens.html"><code class="docutils literal notranslate"><span class="pre">transforms/hyphens</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-hyphens.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-index.html"><code class="docutils literal notranslate"><span class="pre">transforms/index</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-index.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-joins.html"><code class="docutils literal notranslate"><span class="pre">transforms/joins</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-joins.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-minus.html"><code class="docutils literal notranslate"><span class="pre">transforms/minus</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-minus.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-nb-hyphen.html"><code class="docutils literal notranslate"><span class="pre">transforms/nb-hyphen</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-nb-hyphen.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-numbers.html"><code class="docutils literal notranslate"><span class="pre">transforms/numbers</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-numbers.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-quotes.html"><code class="docutils literal notranslate"><span class="pre">transforms/quotes</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-quotes.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-spaces.html"><code class="docutils literal notranslate"><span class="pre">transforms/spaces</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-spaces.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-structural.html"><code class="docutils literal notranslate"><span class="pre">transforms/structural</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-structural.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-symbols.html"><code class="docutils literal notranslate"><span class="pre">transforms/symbols</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-symbols.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-yo.html"><code class="docutils literal notranslate"><span class="pre">transforms/yo</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-yo.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/transforms-yo-context.html"><code class="docutils literal notranslate"><span class="pre">transforms/yo-context</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/transforms-yo-context.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/types.html"><code class="docutils literal notranslate"><span class="pre">types</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/types.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/typography.html"><code class="docutils literal notranslate"><span class="pre">typography</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/typography.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/utils-errors.html"><code class="docutils literal notranslate"><span class="pre">utils/errors</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/utils-errors.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/utils-headings.html"><code class="docutils literal notranslate"><span class="pre">utils/headings</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/utils-headings.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/utils-regex.html"><code class="docutils literal notranslate"><span class="pre">utils/regex</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/utils-regex.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/utils-validation.html"><code class="docutils literal notranslate"><span class="pre">utils/validation</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/utils-validation.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/visible.html"><code class="docutils literal notranslate"><span class="pre">visible</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/visible.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/welcome-modal.html"><code class="docutils literal notranslate"><span class="pre">welcome-modal</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/welcome-modal.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/whats-new-modal.html"><code class="docutils literal notranslate"><span class="pre">whats-new-modal</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/whats-new-modal.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/yo-builtin.html"><code class="docutils literal notranslate"><span class="pre">yo-builtin</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/yo-builtin.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/yo-download.html"><code class="docutils literal notranslate"><span class="pre">yo-download</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/yo-download.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/yo-report-modal.html"><code class="docutils literal notranslate"><span class="pre">yo-report-modal</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/yo-report-modal.html#id1">Экспорт</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/yo-words.html"><code class="docutils literal notranslate"><span class="pre">yo-words</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/yo-words.html#id1">Экспорт</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Спецификация и раскладки</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="spec.html">Спецификация и conformance-набор</a></li>
+<li class="toctree-l1"><a class="reference internal" href="spec.html#id1">Спека и conformance-набор</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="spec.html#id2">Структура</a></li>
+<li class="toctree-l2"><a class="reference internal" href="spec.html#id3">Формат фикстуры</a></li>
+<li class="toctree-l2"><a class="reference internal" href="spec.html#tests-conformance-test-ts">Инварианты (проверяет <code class="docutils literal notranslate"><span class="pre">tests/conformance.test.ts</span></code>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="spec.html#id4">Почему зеркало</a></li>
+<li class="toctree-l2"><a class="reference internal" href="spec.html#id5">Команды</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Меню навигации для мобильных устройств" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">ruTypographOB</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Навигация по страницам">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">README проекта</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul><div class="rst-breadcrumbs-buttons" role="navigation" aria-label="Навигация по соседним страницам">
+        <a href="index.html" class="btn btn-neutral float-left" title="ruTypographOB — документация" accesskey="p"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="changelog.html" class="btn btn-neutral float-right" title="История изменений" accesskey="n">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+  </div>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="readme">
+<span id="readme-проекта"></span><h1>README проекта<a class="headerlink" href="#readme" title="Ссылка на этот заголовок"></a></h1>
+<p>Полный текст корневого <code class="docutils literal notranslate"><span class="pre">README.md</span></code> (англо-русский).</p>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="rutypographob">
+<h1>ruTypographOB<a class="headerlink" href="#rutypographob" title="Ссылка на этот заголовок"></a></h1>
+<p><strong>English</strong> · <a class="reference internal" href="#id1">Русский</a></p>
+<p>Russian typography plugin for <a class="reference external" href="https://obsidian.md">Obsidian</a>: soft hyphens, non-breaking spaces, guillemet quotes, dashes, number/date/currency formatting, a yoficator, live mode, and paste handling — with protection for Markdown, code, and math.</p>
+<p><a class="reference external" href="https://obsidian.md"><img alt="Obsidian" src="https://img.shields.io/badge/Obsidian-%E2%89%A51.0.0-7C3AED?logo=obsidian&amp;logoColor=white" /></a>
+<a class="reference internal" href="#CHANGELOG.md"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-3.2.0-blue" /></span></a>
+<a class="reference internal" href="#LICENSE"><span class="xref myst"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green" /></span></a>
+<a class="reference internal" href="#locales"><span class="xref myst"><img alt="Locales" src="https://img.shields.io/badge/locales-7-blue" /></span></a>
+<a class="reference download internal" download="" href="_downloads/b4ef698db8ca845e5845c4618278f29a/requirements.txt"><span class="xref download myst"><img alt="Node" src="https://img.shields.io/badge/node-%E2%89%A524-339933?logo=node.js&amp;logoColor=white" /></span></a>
+<a class="reference internal" href="#package.json"><span class="xref myst"><img alt="Runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-0-success" /></span></a></p>
+<section id="table-of-contents">
+<h2>Table of contents<a class="headerlink" href="#table-of-contents" title="Ссылка на этот заголовок"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="#features">Features</a></p></li>
+<li><p><a class="reference internal" href="#quick-example">Quick example</a></p></li>
+<li><p><a class="reference internal" href="#installation">Installation</a></p></li>
+<li><p><a class="reference internal" href="#usage">Usage</a></p>
+<ul>
+<li><p><a class="reference internal" href="#commands">Commands</a></p></li>
+<li><p><a class="reference internal" href="#presets">Presets</a></p></li>
+<li><p><a class="reference internal" href="#live-mode">Live mode</a></p></li>
+<li><p><a class="reference internal" href="#paste-handling">Paste handling</a></p></li>
+<li><p><a class="reference internal" href="#custom-replacements-and-protections">Custom replacements and protections</a></p></li>
+<li><p><a class="reference internal" href="#symbol-format">Symbol format</a></p></li>
+<li><p><a class="reference internal" href="#yoficator">Yoficator</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#settings-reference">Settings reference</a></p></li>
+<li><p><a class="reference internal" href="#markdown-protection">Markdown protection</a></p></li>
+<li><p><a class="reference internal" href="#compatibility-and-limitations">Compatibility and limitations</a></p></li>
+<li><p><a class="reference internal" href="#architecture">Architecture</a></p></li>
+<li><p><a class="reference internal" href="#development">Development</a></p></li>
+<li><p><a class="reference internal" href="#project-structure">Project structure</a></p></li>
+<li><p><a class="reference internal" href="#troubleshooting">Troubleshooting</a></p></li>
+<li><p><a class="reference internal" href="#contributing">Contributing</a></p></li>
+<li><p><a class="reference internal" href="#license">License</a></p></li>
+<li><p><a class="reference internal" href="#acknowledgments">Acknowledgments</a></p></li>
+</ul>
+</section>
+<section id="features">
+<h2>Features<a class="headerlink" href="#features" title="Ссылка на этот заголовок"></a></h2>
+<ul class="simple">
+<li><p><strong>Soft hyphens</strong> — placement of <code class="docutils literal notranslate"><span class="pre">U+00AD</span></code> based on Hypher and Russian hyphenation patterns; an option to skip headings (ATX and Setext) and remove hyphens already present there.</p></li>
+<li><p><strong>Spaces and joins</strong> — non-breaking spaces between function words, particles, numbers and units, initials, abbreviations (<code class="docutils literal notranslate"><span class="pre">№</span></code>, <code class="docutils literal notranslate"><span class="pre">§</span></code>, <code class="docutils literal notranslate"><span class="pre">p.</span></code>), and address parts.</p></li>
+<li><p><strong>Symbols</strong> — ellipsis, repeated punctuation, arrows, math symbols, <code class="docutils literal notranslate"><span class="pre">©</span></code>/<code class="docutils literal notranslate"><span class="pre">™</span></code>/<code class="docutils literal notranslate"><span class="pre">®</span></code>, fractions, apostrophe, Roman numerals, word repetitions, and spacing after punctuation.</p></li>
+<li><p><strong>Numbers and currency</strong> — digit grouping, decimal comma, currencies, ordinals, ISO dates and months, phone numbers, <code class="docutils literal notranslate"><span class="pre">million</span></code>/<code class="docutils literal notranslate"><span class="pre">billion</span></code>.</p></li>
+<li><p><strong>Quotes and dashes</strong> — nested <code class="docutils literal notranslate"><span class="pre">«…</span> <span class="pre">„…“</span> <span class="pre">…»</span></code>, dialogue dashes, ranges, and hyphenated constructions.</p></li>
+<li><p><strong>Yoficator</strong> — <code class="docutils literal notranslate"><span class="pre">е</span> <span class="pre">→</span> <span class="pre">ё</span></code> replacement using the <code class="docutils literal notranslate"><span class="pre">yo.json</span></code> dictionary (off by default).</p></li>
+<li><p><strong>Application modes</strong> — whole document or selection, hyphens only, typography without hyphens, live mode, paste handling.</p></li>
+<li><p><strong>Markdown protection</strong> — frontmatter, fenced/inline code, links, wiki links and embeds, HTML, tags, math/KaTeX/MathJax, callout markers, tables, block IDs, and Templater constructs.</p></li>
+<li><p><strong>Extensibility</strong> — custom replacements and protections, settings presets, a custom yoficator dictionary.</p></li>
+<li><p><strong>Localization</strong> — UI in <code class="docutils literal notranslate"><span class="pre">ru</span></code>, <code class="docutils literal notranslate"><span class="pre">en</span></code>, <code class="docutils literal notranslate"><span class="pre">be</span></code>, <code class="docutils literal notranslate"><span class="pre">uk</span></code>, <code class="docutils literal notranslate"><span class="pre">de</span></code>, <code class="docutils literal notranslate"><span class="pre">zh-CN</span></code>, <code class="docutils literal notranslate"><span class="pre">fr</span></code> with automatic detection of the Obsidian language.</p></li>
+</ul>
+</section>
+<section id="quick-example">
+<h2>Quick example<a class="headerlink" href="#quick-example" title="Ссылка на этот заголовок"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Before</p></th>
+<th class="head"><p>After</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Он</span> <span class="pre">сказал:</span> <span class="pre">&quot;Привет,</span> <span class="pre">мир&quot;...</span> <span class="pre">5</span> <span class="pre">кг,</span> <span class="pre">100</span> <span class="pre">руб.,</span> <span class="pre">25-ый</span> <span class="pre">этаж.</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Он</span> <span class="pre">сказал:</span> <span class="pre">«Привет,</span> <span class="pre">мир»…</span> <span class="pre">5</span> <span class="pre">кг,</span> <span class="pre">100</span> <span class="pre">₽,</span> <span class="pre">25-й</span> <span class="pre">этаж.</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">2023-10-25,</span> <span class="pre">2345123.14</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">25.10.2023,</span> <span class="pre">2</span> <span class="pre">345</span> <span class="pre">123,14</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-</span> <span class="pre">Привет</span></code> (at the start of a line)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">—</span> <span class="pre">Привет</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Part of the result is invisible in plain text: non-breaking spaces (<code class="docutils literal notranslate"><span class="pre">U+00A0</span></code>) and soft hyphens (<code class="docutils literal notranslate"><span class="pre">U+00AD</span></code>) render as a regular space and as a possible line-break point.</p>
+</section>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Ссылка на этот заголовок"></a></h2>
+<p>The plugin is not yet published in the Obsidian Community Plugins directory (submission is being prepared, see <a class="reference internal" href="#docs/community-plugins-submission.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/community-plugins-submission.md</span></code></span></a>). Until then, use one of the options below.</p>
+<section id="via-brat-beta-channel">
+<h3>Via BRAT (beta channel)<a class="headerlink" href="#via-brat-beta-channel" title="Ссылка на этот заголовок"></a></h3>
+<ol class="arabic simple">
+<li><p>Install the <a class="reference external" href="https://github.com/TfTHacker/obsidian42-brat">BRAT</a> plugin.</p></li>
+<li><p>In BRAT settings, choose <strong>Add Beta plugin</strong> and enter the repository: <code class="docutils literal notranslate"><span class="pre">https://github.com/RUV64/ruTypographOB.git</span></code>.</p></li>
+<li><p>Enable <code class="docutils literal notranslate"><span class="pre">ruTypographOB</span></code> in the list of installed plugins.</p></li>
+</ol>
+<p>Once the submission is approved, the plugin can be installed from the Community Plugins directory.</p>
+</section>
+<section id="manually">
+<h3>Manually<a class="headerlink" href="#manually" title="Ссылка на этот заголовок"></a></h3>
+<ol class="arabic simple">
+<li><p>From the <a class="reference external" href="https://github.com/RUV64/ruTypographOB/releases">GitHub Release</a> download <code class="docutils literal notranslate"><span class="pre">main.js</span></code>, <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>, and <code class="docutils literal notranslate"><span class="pre">styles.css</span></code> (or build the project from source, see <a class="reference internal" href="#development">Development</a>).</p></li>
+<li><p>Put them into <code class="docutils literal notranslate"><span class="pre">&lt;vault&gt;/.obsidian/plugins/rutypographob/</span></code> (the folder name must match the plugin <code class="docutils literal notranslate"><span class="pre">id</span></code>, <code class="docutils literal notranslate"><span class="pre">rutypograph-ob</span></code>).</p></li>
+<li><p>In Obsidian, open <strong>Settings → Community plugins</strong>, refresh the list, and enable <strong>ruTypographOB</strong>.</p></li>
+</ol>
+<p>The plugin folder only needs <code class="docutils literal notranslate"><span class="pre">main.js</span></code>, <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>, and <code class="docutils literal notranslate"><span class="pre">styles.css</span></code>: translations and the built-in yoficator dictionary are compiled into <code class="docutils literal notranslate"><span class="pre">main.js</span></code>. A <code class="docutils literal notranslate"><span class="pre">data/yo.json</span></code> file appears only if you update the dictionary from settings.</p>
+</section>
+<section id="from-source">
+<h3>From source<a class="headerlink" href="#from-source" title="Ссылка на этот заголовок"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/RUV64/ruTypographOB.git
+<span class="nb">cd</span><span class="w"> </span>ruTypographOB
+npm<span class="w"> </span>ci
+npm<span class="w"> </span>run<span class="w"> </span>build
+</pre></div>
+</div>
+<p>The build output appears in <code class="docutils literal notranslate"><span class="pre">release/rutypograph-ob-v.&lt;version&gt;/rutypograph-ob/</span></code>. Copy it into <code class="docutils literal notranslate"><span class="pre">&lt;vault&gt;/.obsidian/plugins/rutypograph-ob/</span></code>. If <code class="docutils literal notranslate"><span class="pre">scripts/deploy.mjs</span></code> is configured, use <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">run</span> <span class="pre">deploy</span></code> or <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">run</span> <span class="pre">build:deploy</span></code>.</p>
+</section>
+<section id="build-requirements">
+<h3>Build requirements<a class="headerlink" href="#build-requirements" title="Ссылка на этот заголовок"></a></h3>
+<ul class="simple">
+<li><p>Node.js ≥ 24</p></li>
+<li><p>npm ≥ 9</p></li>
+<li><p>no external tools: the release zip is created in pure JS (<code class="docutils literal notranslate"><span class="pre">fflate</span></code>)</p></li>
+</ul>
+</section>
+</section>
+<section id="usage">
+<h2>Usage<a class="headerlink" href="#usage" title="Ссылка на этот заголовок"></a></h2>
+<section id="commands">
+<h3>Commands<a class="headerlink" href="#commands" title="Ссылка на этот заголовок"></a></h3>
+<p>All commands are available through the Obsidian command palette (<code class="docutils literal notranslate"><span class="pre">Ctrl/Cmd+P</span></code>).</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Command</p></th>
+<th class="head"><p>Action</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Apply hyphens</strong></p></td>
+<td><p>Soft hyphens only, across the whole document or the selection.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Apply hyphens and typography</strong></p></td>
+<td><p>Full pipeline: hyphens plus all enabled rules.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Apply typography</strong></p></td>
+<td><p>All enabled rules without soft hyphens.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Remove all typographic characters</strong></p></td>
+<td><p>Removes non-breaking spaces and soft hyphens.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Toggle live mode</strong></p></td>
+<td><p>Switches automatic processing while typing.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Typograph folder…</strong></p></td>
+<td><p>Processes the current note’s folder (preview, backups, rollback).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Roll back last folder run</strong></p></td>
+<td><p>Restores files from the latest folder run.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The live-mode state is shown in the status bar; clicking it also toggles the mode.</p>
+<section id="folder-processing">
+<h4>Folder processing<a class="headerlink" href="#folder-processing" title="Ссылка на этот заголовок"></a></h4>
+<p><strong>Typograph folder…</strong> works on the folder of the active note (the vault root is not supported). It always shows a preview first, writes backups to the system temp folder (5 runs / 50 MB retention) and lets you roll back from the report or with <strong>Roll back last folder run</strong>. Files changed manually after a run are not overwritten. Desktop only.</p>
+</section>
+</section>
+<section id="presets">
+<h3>Presets<a class="headerlink" href="#presets" title="Ссылка на этот заголовок"></a></h3>
+<p>Presets set a group of rules at once (settings → presets block).</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Preset</p></th>
+<th class="head"><p>What it enables</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Strict</strong></p></td>
+<td><p>All rules except the yoficator and risky transformations.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Soft</strong></p></td>
+<td><p>Safe rules only: hyphens, function words, particles, units, ellipsis, quotes, ISO dates, and more.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Publishing</strong></p></td>
+<td><p>Typographic style without soft hyphens, dialogue dashes, yoficator, or repetitions — for layout work.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Hyphens only</strong></p></td>
+<td><p>All rules off; only soft-hyphen placement is active.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="live-mode">
+<h3>Live mode<a class="headerlink" href="#live-mode" title="Ссылка на этот заголовок"></a></h3>
+<p>Live mode applies typography as you type. It is <strong>off</strong> by default.</p>
+<ul class="simple">
+<li><p>Triggered after typing a trigger character (configurable) and after <code class="docutils literal notranslate"><span class="pre">Enter</span></code>.</p></li>
+<li><p>Deliberately does <strong>not</strong> place soft hyphens, to avoid getting in the way of editing.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Undo</span></code> reverts changes to the whole processed line.</p></li>
+<li><p>No processing happens inside protected blocks (code, math, frontmatter).</p></li>
+</ul>
+</section>
+<section id="paste-handling">
+<h3>Paste handling<a class="headerlink" href="#paste-handling" title="Ссылка на этот заголовок"></a></h3>
+<p>When enabled, pasted text goes through the pipeline. Processing is not applied inside code, math, or frontmatter. Off by default.</p>
+</section>
+<section id="custom-replacements-and-protections">
+<h3>Custom replacements and protections<a class="headerlink" href="#custom-replacements-and-protections" title="Ссылка на этот заголовок"></a></h3>
+<p>The <strong>Advanced</strong> group has three separate lists (one entry per line):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Section</p></th>
+<th class="head"><p>Syntax</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Custom replacements</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">text</span> <span class="pre">-&gt;</span> <span class="pre">replacement</span></code></p></td>
+<td><p>Literal replacement.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Custom replacements</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">~pattern/flags</span> <span class="pre">-&gt;</span> <span class="pre">replacement</span></code></p></td>
+<td><p>Regular-expression replacement (<code class="docutils literal notranslate"><span class="pre">flags</span></code> after the last <code class="docutils literal notranslate"><span class="pre">/</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">~т\.е\./gi</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Custom replacements</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">#comment</span></code></p></td>
+<td><p>Ignored.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Do not typograph (protection)</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">phrase</span></code></p></td>
+<td><p>The phrase is excluded from processing.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Do not typograph (protection)</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">phrase</span> <span class="pre">-&gt;</span> <span class="pre">replacement</span></code></p></td>
+<td><p>Forced replacement.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Custom ё words</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">елка</span> <span class="pre">-&gt;</span> <span class="pre">ёлка</span></code></p></td>
+<td><p>Adds a pair to the yoficator dictionary.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># Custom replacements
+т.е. -&gt; то есть
+~\b(США|ОАЭ)\b/gi -&gt; $1
+# Protected phrases
+все люди
+ГОСТ Р
+# Custom ё words
+елка -&gt; ёлка
+</pre></div>
+</div>
+<blockquote>
+<div><p>Rules written in the old single-field format are migrated automatically on the first launch; the old value stays in <code class="docutils literal notranslate"><span class="pre">data.json</span></code> for rollback.</p>
+</div></blockquote>
+</section>
+<section id="symbol-format">
+<h3>Symbol format<a class="headerlink" href="#symbol-format" title="Ссылка на этот заголовок"></a></h3>
+<p>The <strong>Advanced → Format of hyphen and non-breaking-space characters</strong> switch:</p>
+<ul class="simple">
+<li><p><strong>Unicode</strong> (<code class="docutils literal notranslate"><span class="pre">\u00A0</span></code>, <code class="docutils literal notranslate"><span class="pre">\u00AD</span></code>) — recommended, used by default.</p></li>
+<li><p><strong>HTML</strong> (<code class="docutils literal notranslate"><span class="pre">&amp;nbsp;</span></code>, <code class="docutils literal notranslate"><span class="pre">&amp;shy;</span></code>) — only for export to formats that need HTML entities.</p></li>
+</ul>
+</section>
+<section id="yoficator">
+<h3>Yoficator<a class="headerlink" href="#yoficator" title="Ссылка на этот заголовок"></a></h3>
+<ul class="simple">
+<li><p>Enabled in settings (<strong>Yoficator → Yoficator (е → ё)</strong>), off by default.</p></li>
+<li><p><strong>Works right after installation:</strong> a compact <strong>basic</strong> dictionary (a frequency-based core of ~1,500 most common ё-words) is gzip-compressed and compiled into <code class="docutils literal notranslate"><span class="pre">main.js</span></code>, so no separate file is needed. This matters for the Obsidian directory, which only installs <code class="docutils literal notranslate"><span class="pre">main.js</span></code>, <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>, and <code class="docutils literal notranslate"><span class="pre">styles.css</span></code>.</p></li>
+<li><p><strong>Updating the dictionary:</strong> in the Yoficator settings group click <strong>Download</strong> — the plugin fetches the <strong>full</strong> <code class="docutils literal notranslate"><span class="pre">data/yo.json</span></code> (~58,000 words) from the repository at the version tag (<code class="docutils literal notranslate"><span class="pre">raw.githubusercontent.com</span></code>) and saves it to <code class="docutils literal notranslate"><span class="pre">&lt;plugin&gt;/data/yo.json</span></code>, which overrides the built-in dictionary; the download is verified by sha256. You can set the URL manually (the “Dictionary URL” field; <code class="docutils literal notranslate"><span class="pre">https</span></code> only).</p></li>
+<li><p><strong>Remove dictionary</strong> resets to the built-in one.</p></li>
+<li><p>A custom dictionary path is relative to the plugin folder (default <code class="docutils literal notranslate"><span class="pre">data/</span></code>); after editing the file click <strong>Reload</strong> — no Obsidian restart required.</p></li>
+<li><p>Settings show the source and word count: built-in dictionary or downloaded file.</p></li>
+</ul>
+</section>
+</section>
+<section id="settings-reference">
+<h2>Settings reference<a class="headerlink" href="#settings-reference" title="Ссылка на этот заголовок"></a></h2>
+<p>Settings are grouped by purpose. Risky rules (those that change the meaning of symbols or break markup) are off by default.</p>
+<p>Every setting has a small <strong>?</strong> icon — click it for a plain-language explanation and an example. Groups can be collapsed by clicking their heading or the chevron in the header.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Group</p></th>
+<th class="head"><p>Purpose</p></th>
+<th class="head"><p>Examples</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Hyphens</strong></p></td>
+<td><p>Soft hyphens, minimum word length, heading exclusion.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ти-по-гра-фи-ка</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Spaces and joins</strong></p></td>
+<td><p>NBSP for function words, particles, units, numbers, initials.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">5</span> <span class="pre">кг</span></code>, <code class="docutils literal notranslate"><span class="pre">стр.</span> <span class="pre">12</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Symbols</strong></p></td>
+<td><p>Ellipsis, punctuation, arrows, <code class="docutils literal notranslate"><span class="pre">©</span></code>, fractions, apostrophe, Roman numerals.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">...</span></code> → <code class="docutils literal notranslate"><span class="pre">…</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Numbers and currency</strong></p></td>
+<td><p>Digit grouping, decimal comma, currencies, ordinals, dates, phones.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">100</span> <span class="pre">руб.</span></code> → <code class="docutils literal notranslate"><span class="pre">100</span> <span class="pre">₽</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Quotes and dashes</strong></p></td>
+<td><p>Guillemets, nested quotes, dialogue dashes, ranges.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;a&quot;</span></code> → <code class="docutils literal notranslate"><span class="pre">«a»</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Yoficator</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">е</span> <span class="pre">→</span> <span class="pre">ё</span></code> replacement using the dictionary.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ещё</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Live mode</strong></p></td>
+<td><p>Automatic processing while typing and trigger characters.</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Paste</strong></p></td>
+<td><p>Processing of pasted text.</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Advanced</strong></p></td>
+<td><p>Custom replacements, symbol format, preview.</p></td>
+<td><p>—</p></td>
+</tr>
+</tbody>
+</table>
+<p>The full list of rules and defaults is in <a class="reference internal" href="#src/defaults.ts"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">src/defaults.ts</span></code></span></a> and <a class="reference internal" href="#src/settings-tab.ts"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">src/settings-tab.ts</span></code></span></a>.</p>
+</section>
+<section id="markdown-protection">
+<h2>Markdown protection<a class="headerlink" href="#markdown-protection" title="Ссылка на этот заголовок"></a></h2>
+<p>The plugin does not modify the contents of protected regions:</p>
+<ul class="simple">
+<li><p>frontmatter (<code class="docutils literal notranslate"><span class="pre">---</span> <span class="pre">…</span> <span class="pre">---</span></code>);</p></li>
+<li><p>fenced code (<code class="docutils literal notranslate"><span class="pre">```</span></code>, <code class="docutils literal notranslate"><span class="pre">~~~</span></code>) and inline code (<code class="docutils literal notranslate"><span class="pre">`…`</span></code>);</p></li>
+<li><p>links, wiki links <code class="docutils literal notranslate"><span class="pre">[[…]]</span></code>, and embeds <code class="docutils literal notranslate"><span class="pre">![[…]]</span></code>;</p></li>
+<li><p>HTML tags and HTML blocks;</p></li>
+<li><p>math/KaTeX/MathJax (<code class="docutils literal notranslate"><span class="pre">$…$</span></code>, <code class="docutils literal notranslate"><span class="pre">$$…$$</span></code>);</p></li>
+<li><p>callout markers (<code class="docutils literal notranslate"><span class="pre">&gt;</span> <span class="pre">[!note]</span></code>);</p></li>
+<li><p>tables, block IDs (<code class="docutils literal notranslate"><span class="pre">^id</span></code>), Templater constructs;</p></li>
+<li><p>user-defined <code class="docutils literal notranslate"><span class="pre">!</span></code> protections.</p></li>
+</ul>
+</section>
+<section id="compatibility-and-limitations">
+<h2>Compatibility and limitations<a class="headerlink" href="#compatibility-and-limitations" title="Ссылка на этот заголовок"></a></h2>
+<ul class="simple">
+<li><p><strong>Obsidian</strong> ≥ 1.0.0 (<code class="docutils literal notranslate"><span class="pre">minAppVersion</span></code>), desktop and mobile (<code class="docutils literal notranslate"><span class="pre">isDesktopOnly:</span> <span class="pre">false</span></code>).</p></li>
+<li><p><strong>Node.js</strong> ≥ 24 is required only for development and building; at runtime the plugin runs inside Obsidian.</p></li>
+<li><p><strong>Zero runtime dependencies</strong>: Hypher and the hyphenation patterns are bundled into the build.</p></li>
+<li><p>The order of rules in the pipeline matters (especially for NBSP, SHY, quotes, and dashes).</p></li>
+<li><p>Live mode deliberately does not place soft hyphens.</p></li>
+<li><p>Some rules (arrows, math symbols, dialogue dashes, repetitions, yoficator) are off by default due to the risk of false positives.</p></li>
+</ul>
+</section>
+<section id="architecture">
+<h2>Architecture<a class="headerlink" href="#architecture" title="Ссылка на этот заголовок"></a></h2>
+<p>The single text-processing entry point is <code class="docutils literal notranslate"><span class="pre">processTypographText</span></code> in <code class="docutils literal notranslate"><span class="pre">src/core/processor.ts</span></code>. The same pipeline is used by commands, live mode, and paste handling.</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
+    A[Text] --&gt; B[protect]
+    B --&gt; C[toUnicode]
+    C --&gt; D[applyPipeline]
+    D --&gt; E[fromUnicode]
+    E --&gt; F[restore]
+    F --&gt; G[Result]
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">main.ts</span></code> — plugin lifecycle, commands, live/paste, status bar, loading settings and locales.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/typography.ts</span></code> — command scenarios: scope selection, warnings, preview, application.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/core/processor.ts</span></code> — the <code class="docutils literal notranslate"><span class="pre">protect</span> <span class="pre">→</span> <span class="pre">toUnicode</span> <span class="pre">→</span> <span class="pre">applyPipeline</span> <span class="pre">→</span> <span class="pre">fromUnicode</span> <span class="pre">→</span> <span class="pre">restore</span></code> pipeline.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/core/settings.ts</span></code> — effective settings for the <code class="docutils literal notranslate"><span class="pre">full</span></code>, <code class="docutils literal notranslate"><span class="pre">hyphens-only</span></code>, <code class="docutils literal notranslate"><span class="pre">typography-only</span></code> modes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/protect.ts</span></code> — masking of protected Markdown/HTML/Math regions and <code class="docutils literal notranslate"><span class="pre">!</span></code> phrases.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/transforms/*</span></code> — independent rules <code class="docutils literal notranslate"><span class="pre">(text,</span> <span class="pre">ctx)</span> <span class="pre">=&gt;</span> <span class="pre">{</span> <span class="pre">text,</span> <span class="pre">count</span> <span class="pre">}</span></code> and the declarative <code class="docutils literal notranslate"><span class="pre">PIPELINE</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/live-protect.ts</span></code> — detection of multi-line protected constructs for live mode.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/i18n/*</span></code>, <code class="docutils literal notranslate"><span class="pre">locales/*</span></code> — localization.</p></li>
+</ul>
+<p>A detailed layer diagram and invariants are in <a class="reference internal" href="#docs/rutypo-skill.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/rutypo-skill.md</span></code></span></a>, the full file tree is in <a class="reference internal" href="#docs/tree.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/tree.md</span></code></span></a>, and the plan for a rule registry is in <a class="reference internal" href="#docs/rfc-rule-registry.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/rfc-rule-registry.md</span></code></span></a>.</p>
+</section>
+<section id="development">
+<h2>Development<a class="headerlink" href="#development" title="Ссылка на этот заголовок"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>npm<span class="w"> </span>ci<span class="w">                   </span><span class="c1"># install dependencies</span>
+npm<span class="w"> </span>run<span class="w"> </span>lint<span class="w">             </span><span class="c1"># oxlint</span>
+npm<span class="w"> </span>run<span class="w"> </span>build<span class="w">            </span><span class="c1"># tsc --noEmit + production build into release/</span>
+npm<span class="w"> </span>run<span class="w"> </span>dev<span class="w">              </span><span class="c1"># watch build</span>
+npm<span class="w"> </span>run<span class="w"> </span>deploy<span class="w">           </span><span class="c1"># copy the build into a local vault (if configured)</span>
+npm<span class="w"> </span><span class="nb">test</span><span class="w">                 </span><span class="c1"># unit, integration, and snapshot tests</span>
+npm<span class="w"> </span>run<span class="w"> </span>test:watch<span class="w">       </span><span class="c1"># tests in watch mode</span>
+npm<span class="w"> </span>run<span class="w"> </span>test:coverage<span class="w">    </span><span class="c1"># coverage</span>
+npm<span class="w"> </span>run<span class="w"> </span>bench<span class="w">            </span><span class="c1"># benchmarks</span>
+npm<span class="w"> </span>run<span class="w"> </span>generate:yo<span class="w">      </span><span class="c1"># regenerate the built-in basic (frequency-core) dictionary</span>
+npm<span class="w"> </span>run<span class="w"> </span>fuzz<span class="w">             </span><span class="c1"># fuzz check of protect()</span>
+npm<span class="w"> </span>run<span class="w"> </span>submission:check<span class="w"> </span><span class="c1"># Community Plugins readiness check</span>
+</pre></div>
+</div>
+<section id="release-build-artifacts">
+<h3>Release build artifacts<a class="headerlink" href="#release-build-artifacts" title="Ссылка на этот заголовок"></a></h3>
+<p>A production build creates:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">release/rutypograph-ob-v.&lt;version&gt;/rutypograph-ob/</span></code> — the plugin folder (<code class="docutils literal notranslate"><span class="pre">main.js</span></code>, <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>, <code class="docutils literal notranslate"><span class="pre">data/yo.json</span></code>, <code class="docutils literal notranslate"><span class="pre">data/LICENSE</span></code>);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">release/rutypograph-ob-v.&lt;version&gt;.zip</span></code> — an archive containing the <code class="docutils literal notranslate"><span class="pre">rutypograph-ob</span></code> folder.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;version&gt;</span></code> comes from <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>. The <code class="docutils literal notranslate"><span class="pre">release/</span></code> directory is not committed: artifacts are built and attached to the GitHub Release.</p>
+</section>
+<section id="ci">
+<h3>CI<a class="headerlink" href="#ci" title="Ссылка на этот заголовок"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/ci.yml</span></code> — lint, type check, tests, build, <code class="docutils literal notranslate"><span class="pre">submission:check</span></code>, and a short fuzz run on push/PR.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/fuzz.yml</span></code> — extended fuzz on a schedule.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/release.yml</span></code> — build and publish a GitHub Release on a <code class="docutils literal notranslate"><span class="pre">v*</span></code> tag.</p></li>
+</ul>
+</section>
+<section id="adding-a-rule">
+<h3>Adding a rule<a class="headerlink" href="#adding-a-rule" title="Ссылка на этот заголовок"></a></h3>
+<ol class="arabic simple">
+<li><p>Create a transform in <code class="docutils literal notranslate"><span class="pre">src/transforms/&lt;name&gt;.ts</span></code> with the <code class="docutils literal notranslate"><span class="pre">Transform</span></code> signature.</p></li>
+<li><p>Add an entry to <code class="docutils literal notranslate"><span class="pre">PIPELINE</span></code> (<code class="docutils literal notranslate"><span class="pre">src/transforms/index.ts</span></code>) with correct <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">enabledKey</span></code>/<code class="docutils literal notranslate"><span class="pre">alwaysOn</span></code>, and position.</p></li>
+<li><p>Add a flag in <code class="docutils literal notranslate"><span class="pre">src/types.ts</span></code> and a default in <code class="docutils literal notranslate"><span class="pre">src/defaults.ts</span></code>.</p></li>
+<li><p>Add a toggle and localization in <code class="docutils literal notranslate"><span class="pre">src/settings-tab.ts</span></code> and <code class="docutils literal notranslate"><span class="pre">locales/*.json</span></code>.</p></li>
+<li><p>Add tests in <code class="docutils literal notranslate"><span class="pre">tests/</span></code>.</p></li>
+</ol>
+<p>The intended direction is a single rule registry as the source of truth for <code class="docutils literal notranslate"><span class="pre">PIPELINE</span></code>, the UI, and locales (see <a class="reference internal" href="#docs/rfc-rule-registry.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/rfc-rule-registry.md</span></code></span></a>).</p>
+</section>
+</section>
+<section id="project-structure">
+<h2>Project structure<a class="headerlink" href="#project-structure" title="Ссылка на этот заголовок"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>.
+├── main.ts                # plugin entry point
+├── src/
+│   ├── core/              # processor and settings modes
+│   ├── transforms/        # typography rules and PIPELINE
+│   ├── protect.ts         # markup protection
+│   ├── format.ts          # Unicode ↔ HTML entities
+│   ├── live-protect.ts    # protection for live mode
+│   ├── typography.ts      # command scenarios
+│   ├── settings-tab.ts    # settings UI
+│   ├── i18n/              # localization
+│   ├── generated/         # generated compact yoficator dictionary
+│   └── vendor/, patterns/ # hyphenation (Hypher + patterns)
+├── locales/               # translation sources (compiled into main.js)
+├── data/                  # yo.json — full yoficator dictionary (asset source)
+├── tests/                 # tests
+├── scripts/               # build, deploy, fuzz, submission check
+└── docs/                  # project documentation
+</pre></div>
+</div>
+<p>For the full tree with a description of every file, see <a class="reference internal" href="#docs/tree.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/tree.md</span></code></span></a>.</p>
+</section>
+<section id="troubleshooting">
+<h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Ссылка на этот заголовок"></a></h2>
+<p><strong>The plugin does not appear in the list.</strong>
+Make sure the folder is named <code class="docutils literal notranslate"><span class="pre">rutypograph-ob</span></code> (matching <code class="docutils literal notranslate"><span class="pre">id</span></code> in <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>) and is located in <code class="docutils literal notranslate"><span class="pre">&lt;vault&gt;/.obsidian/plugins/</span></code>. Enable Community plugins and restart Obsidian.</p>
+<p><strong>The yoficator does not work.</strong>
+Enable the option in settings; the built-in dictionary loads immediately (the status shows «Built-in dictionary»). If you use a custom file, check that <code class="docutils literal notranslate"><span class="pre">data/yo.json</span></code> is available or set a correct path.</p>
+<p><strong>Live mode does not trigger.</strong>
+Check that the mode is enabled and that input ends with one of the trigger characters. Processing intentionally does not run inside protected blocks.</p>
+<p><strong>Changes affected code or formulas.</strong>
+Make sure code blocks, math, and frontmatter are properly closed — an unclosed block is not recognized as protected.</p>
+<p><strong>Settings disappeared after an update.</strong>
+Settings are stored in the plugin’s <code class="docutils literal notranslate"><span class="pre">data.json</span></code>; new fields automatically receive default values.</p>
+</section>
+<section id="contributing">
+<h2>Contributing<a class="headerlink" href="#contributing" title="Ссылка на этот заголовок"></a></h2>
+<ol class="arabic simple">
+<li><p>Fork the repository and create a branch: <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">-b</span> <span class="pre">feature/my-feature</span></code>.</p></li>
+<li><p>Install dependencies: <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">ci</span></code>.</p></li>
+<li><p>Make your changes and add tests.</p></li>
+<li><p>Verify: <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">run</span> <span class="pre">lint</span> <span class="pre">&amp;&amp;</span> <span class="pre">npm</span> <span class="pre">test</span> <span class="pre">&amp;&amp;</span> <span class="pre">npm</span> <span class="pre">run</span> <span class="pre">build</span></code>.</p></li>
+<li><p>Open a pull request describing the changes and the motivation.</p></li>
+</ol>
+<p>Please preserve public behavior and the settings format unless a change is explicitly intended. For new rules and locales, include tests.</p>
+</section>
+<section id="license">
+<h2>License<a class="headerlink" href="#license" title="Ссылка на этот заголовок"></a></h2>
+<ul class="simple">
+<li><p><strong>Plugin code</strong> — MIT, see <a class="reference internal" href="#LICENSE"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">LICENSE</span></code></span></a>.</p></li>
+<li><p><strong>Dictionaries</strong> (<code class="docutils literal notranslate"><span class="pre">data/</span></code>) — GNU GPL v3, see <a class="reference internal" href="#data/LICENSE"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">data/LICENSE</span></code></span></a>.</p></li>
+<li><p><strong>Hyphenation patterns and Hypher</strong> — MIT, see <a class="reference internal" href="#src/patterns/LICENSE"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">src/patterns/LICENSE</span></code></span></a> and <a class="reference internal" href="#src/vendor/hypher/LICENSE"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">src/vendor/hypher/LICENSE</span></code></span></a>.</p></li>
+</ul>
+</section>
+<section id="acknowledgments">
+<h2>Acknowledgments<a class="headerlink" href="#acknowledgments" title="Ссылка на этот заголовок"></a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/bramstein/hypher">Hypher</a> and <a class="reference external" href="https://github.com/bramstein/hyphenation">hyphenation.ru</a> — hyphenation engine and patterns.</p></li>
+<li><p><a class="reference external" href="https://github.com/hyphenation/tex-hyphen">hyphenation/tex-hyphen</a> — source of the Russian patterns.</p></li>
+<li><p>Authors of the yoficator dictionary (Eugene Minkovskii, Alexander Krotov) — <code class="docutils literal notranslate"><span class="pre">data/yo.json</span></code>.</p></li>
+<li><p>The Obsidian community — the platform and the plugin API.</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section class="tex2jax_ignore mathjax_ignore" id="id1">
+<span id="русская-версия"></span><h1>Русская версия<a class="headerlink" href="#id1" title="Ссылка на этот заголовок"></a></h1>
+<p><a class="reference internal" href="#rutypographob">English</a> · <strong>Русский</strong></p>
+<p>Типографский плагин для русского текста в <a class="reference external" href="https://obsidian.md">Obsidian</a>: мягкие переносы, неразрывные пробелы, кавычки-«ёлочки», тире, форматирование чисел, дат и валют, ёфикатор, live-режим и обработка вставки — с защитой Markdown, кода и математики.</p>
+<p><a class="reference external" href="https://obsidian.md"><img alt="Obsidian" src="https://img.shields.io/badge/Obsidian-%E2%89%A51.0.0-7C3AED?logo=obsidian&amp;logoColor=white" /></a>
+<a class="reference internal" href="#CHANGELOG.md"><span class="xref myst"><img alt="Version" src="https://img.shields.io/badge/version-3.2.0-blue" /></span></a>
+<a class="reference internal" href="#LICENSE"><span class="xref myst"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green" /></span></a>
+<a class="reference internal" href="#locales"><span class="xref myst"><img alt="Locales" src="https://img.shields.io/badge/locales-7-blue" /></span></a>
+<a class="reference download internal" download="" href="_downloads/b4ef698db8ca845e5845c4618278f29a/requirements.txt"><span class="xref download myst"><img alt="Node" src="https://img.shields.io/badge/node-%E2%89%A524-339933?logo=node.js&amp;logoColor=white" /></span></a>
+<a class="reference internal" href="#package.json"><span class="xref myst"><img alt="Runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-0-success" /></span></a></p>
+<section id="id2">
+<span id="содержание"></span><h2>Содержание<a class="headerlink" href="#id2" title="Ссылка на этот заголовок"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="#id3">Возможности</a></p></li>
+<li><p><a class="reference internal" href="#id4">Быстрый пример</a></p></li>
+<li><p><a class="reference internal" href="#id5">Установка</a></p></li>
+<li><p><a class="reference internal" href="#id9">Использование</a></p>
+<ul>
+<li><p><a class="reference internal" href="#id10">Команды</a></p></li>
+<li><p><a class="reference internal" href="#id12">Пресеты</a></p></li>
+<li><p><a class="reference internal" href="#live">Live-режим</a></p></li>
+<li><p><a class="reference internal" href="#id13">Обработка вставки</a></p></li>
+<li><p><a class="reference internal" href="#id14">Пользовательские замены и защиты</a></p></li>
+<li><p><a class="reference internal" href="#id15">Формат символов</a></p></li>
+<li><p><a class="reference internal" href="#id16">Ёфикатор</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#id17">Справочник настроек</a></p></li>
+<li><p><a class="reference internal" href="#markdown">Защита Markdown</a></p></li>
+<li><p><a class="reference internal" href="#id18">Совместимость и ограничения</a></p></li>
+<li><p><a class="reference internal" href="#id19">Архитектура</a></p></li>
+<li><p><a class="reference internal" href="#id20">Разработка</a></p></li>
+<li><p><a class="reference internal" href="#id24">Структура проекта</a></p></li>
+<li><p><a class="reference internal" href="#id25">Решение проблем</a></p></li>
+<li><p><a class="reference internal" href="#id26">Участие в разработке</a></p></li>
+<li><p><a class="reference internal" href="#id27">Лицензия</a></p></li>
+<li><p><a class="reference internal" href="#id28">Благодарности</a></p></li>
+</ul>
+</section>
+<section id="id3">
+<span id="возможности"></span><h2>Возможности<a class="headerlink" href="#id3" title="Ссылка на этот заголовок"></a></h2>
+<ul class="simple">
+<li><p><strong>Мягкие переносы</strong> — расстановка <code class="docutils literal notranslate"><span class="pre">U+00AD</span></code> на основе Hypher и русских паттернов переносов; отдельная опция «Не переносить слова в заголовках» (ATX и Setext) с удалением уже стоящих переносов.</p></li>
+<li><p><strong>Пробелы и склейки</strong> — неразрывные пробелы между служебными словами, частицами, числами и единицами, инициалами, сокращениями (<code class="docutils literal notranslate"><span class="pre">№</span></code>, <code class="docutils literal notranslate"><span class="pre">§</span></code>, <code class="docutils literal notranslate"><span class="pre">стр.</span></code>), адресными частями.</p></li>
+<li><p><strong>Символы</strong> — многоточие, повторяющаяся пунктуация, стрелки, математические символы, <code class="docutils literal notranslate"><span class="pre">©</span></code>/<code class="docutils literal notranslate"><span class="pre">™</span></code>/<code class="docutils literal notranslate"><span class="pre">®</span></code>, дроби, апостроф, римские цифры, повторы слов, пробелы после знаков.</p></li>
+<li><p><strong>Числа и валюта</strong> — разряды, десятичная запятая, валюты, порядковые числительные, ISO-даты и месяцы, телефоны, <code class="docutils literal notranslate"><span class="pre">млн</span></code>/<code class="docutils literal notranslate"><span class="pre">млрд</span></code>.</p></li>
+<li><p><strong>Кавычки и тире</strong> — вложенные <code class="docutils literal notranslate"><span class="pre">«…</span> <span class="pre">„…“</span> <span class="pre">…»</span></code>, диалоговые тире, диапазоны и дефисные конструкции.</p></li>
+<li><p><strong>Ёфикатор</strong> — замена <code class="docutils literal notranslate"><span class="pre">е</span> <span class="pre">→</span> <span class="pre">ё</span></code> по словарю <code class="docutils literal notranslate"><span class="pre">yo.json</span></code> (по умолчанию выключен).</p></li>
+<li><p><strong>Режимы применения</strong> — весь документ или выделение, только переносы, типографика без переносов, live-режим, обработка вставки.</p></li>
+<li><p><strong>Защита разметки</strong> — frontmatter, fenced/inline code, ссылки, wiki-ссылки и embeds, HTML, теги, math/KaTeX/MathJax, callout-маркеры, таблицы, block-id, Templater.</p></li>
+<li><p><strong>Расширяемость</strong> — пользовательские замены и защиты, пресеты настроек, собственный словарь ёфикатора.</p></li>
+<li><p><strong>Локализация</strong> — интерфейс на <code class="docutils literal notranslate"><span class="pre">ru</span></code>, <code class="docutils literal notranslate"><span class="pre">en</span></code>, <code class="docutils literal notranslate"><span class="pre">be</span></code>, <code class="docutils literal notranslate"><span class="pre">uk</span></code>, <code class="docutils literal notranslate"><span class="pre">de</span></code>, <code class="docutils literal notranslate"><span class="pre">zh-CN</span></code>, <code class="docutils literal notranslate"><span class="pre">fr</span></code> с автоопределением языка Obsidian.</p></li>
+</ul>
+</section>
+<section id="id4">
+<span id="быстрый-пример"></span><h2>Быстрый пример<a class="headerlink" href="#id4" title="Ссылка на этот заголовок"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>До</p></th>
+<th class="head"><p>После</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Он</span> <span class="pre">сказал:</span> <span class="pre">&quot;Привет,</span> <span class="pre">мир&quot;...</span> <span class="pre">5</span> <span class="pre">кг,</span> <span class="pre">100</span> <span class="pre">руб.,</span> <span class="pre">25-ый</span> <span class="pre">этаж.</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Он</span> <span class="pre">сказал:</span> <span class="pre">«Привет,</span> <span class="pre">мир»…</span> <span class="pre">5</span> <span class="pre">кг,</span> <span class="pre">100</span> <span class="pre">₽,</span> <span class="pre">25-й</span> <span class="pre">этаж.</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">2023-10-25,</span> <span class="pre">2345123.14</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">25.10.2023,</span> <span class="pre">2</span> <span class="pre">345</span> <span class="pre">123,14</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">-</span> <span class="pre">Привет</span></code> (в начале строки)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">—</span> <span class="pre">Привет</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Часть результата невидима в тексте: неразрывные пробелы (<code class="docutils literal notranslate"><span class="pre">U+00A0</span></code>) и мягкие переносы (<code class="docutils literal notranslate"><span class="pre">U+00AD</span></code>) отображаются как обычный пробел и как место возможного переноса.</p>
+</section>
+<section id="id5">
+<span id="установка"></span><h2>Установка<a class="headerlink" href="#id5" title="Ссылка на этот заголовок"></a></h2>
+<p>Плагин ещё не опубликован в каталоге Obsidian Community Plugins (заявка готовится, см. <a class="reference internal" href="#docs/community-plugins-submission.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/community-plugins-submission.md</span></code></span></a>). До публикации доступны способы ниже.</p>
+<section id="brat-beta">
+<span id="через-brat-beta-канал"></span><h3>Через BRAT (beta-канал)<a class="headerlink" href="#brat-beta" title="Ссылка на этот заголовок"></a></h3>
+<ol class="arabic simple">
+<li><p>Установите плагин <a class="reference external" href="https://github.com/TfTHacker/obsidian42-brat">BRAT</a>.</p></li>
+<li><p>В настройках BRAT выберите <strong>Add Beta plugin</strong> и укажите репозиторий: <code class="docutils literal notranslate"><span class="pre">https://github.com/RUV64/ruTypographOB.git</span></code>.</p></li>
+<li><p>Включите <code class="docutils literal notranslate"><span class="pre">ruTypographOB</span></code> в списке установленных плагинов.</p></li>
+</ol>
+<p>После одобрения заявки плагин можно будет устанавливать из каталога Community Plugins.</p>
+</section>
+<section id="id6">
+<span id="вручную"></span><h3>Вручную<a class="headerlink" href="#id6" title="Ссылка на этот заголовок"></a></h3>
+<ol class="arabic simple">
+<li><p>Из <a class="reference external" href="https://github.com/RUV64/ruTypographOB/releases">GitHub Release</a> скачайте <code class="docutils literal notranslate"><span class="pre">main.js</span></code>, <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> и <code class="docutils literal notranslate"><span class="pre">styles.css</span></code> (или соберите проект из исходников, см. <a class="reference internal" href="#id20">Разработка</a>).</p></li>
+<li><p>Положите их в <code class="docutils literal notranslate"><span class="pre">&lt;vault&gt;/.obsidian/plugins/rutypograph-ob/</span></code> (имя папки должно совпадать с <code class="docutils literal notranslate"><span class="pre">id</span></code> плагина).</p></li>
+<li><p>В Obsidian откройте <strong>Settings → Community plugins</strong>, обновите список и включите <strong>ruTypographOB</strong>.</p></li>
+</ol>
+<p>В папке плагина достаточно <code class="docutils literal notranslate"><span class="pre">main.js</span></code>, <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> и <code class="docutils literal notranslate"><span class="pre">styles.css</span></code>: переводы и встроенный словарь ёфикатора скомпилированы в <code class="docutils literal notranslate"><span class="pre">main.js</span></code>. Файл <code class="docutils literal notranslate"><span class="pre">data/yo.json</span></code> появится только если обновить словарь кнопкой в настройках.</p>
+</section>
+<section id="id7">
+<span id="из-исходников"></span><h3>Из исходников<a class="headerlink" href="#id7" title="Ссылка на этот заголовок"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/RUV64/ruTypographOB.git
+<span class="nb">cd</span><span class="w"> </span>ruTypographOB
+npm<span class="w"> </span>ci
+npm<span class="w"> </span>run<span class="w"> </span>build
+</pre></div>
+</div>
+<p>Готовая сборка появится в <code class="docutils literal notranslate"><span class="pre">release/rutypograph-ob-v.&lt;version&gt;/rutypograph-ob/</span></code>. Скопируйте её в <code class="docutils literal notranslate"><span class="pre">&lt;vault&gt;/.obsidian/plugins/rutypograph-ob/</span></code>. Если настроен <code class="docutils literal notranslate"><span class="pre">scripts/deploy.mjs</span></code>, используйте <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">run</span> <span class="pre">deploy</span></code> или <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">run</span> <span class="pre">build:deploy</span></code>.</p>
+</section>
+<section id="id8">
+<span id="требования-для-сборки"></span><h3>Требования для сборки<a class="headerlink" href="#id8" title="Ссылка на этот заголовок"></a></h3>
+<ul class="simple">
+<li><p>Node.js ≥ 24</p></li>
+<li><p>npm ≥ 9</p></li>
+<li><p>внешние утилиты не нужны: релизный zip собирается на чистом JS (<code class="docutils literal notranslate"><span class="pre">fflate</span></code>)</p></li>
+</ul>
+</section>
+</section>
+<section id="id9">
+<span id="использование"></span><h2>Использование<a class="headerlink" href="#id9" title="Ссылка на этот заголовок"></a></h2>
+<section id="id10">
+<span id="команды"></span><h3>Команды<a class="headerlink" href="#id10" title="Ссылка на этот заголовок"></a></h3>
+<p>Все команды доступны через палитру команд Obsidian (<code class="docutils literal notranslate"><span class="pre">Ctrl/Cmd+P</span></code>).</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Команда</p></th>
+<th class="head"><p>Действие</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Расставить переносы</strong></p></td>
+<td><p>Только мягкие переносы во всём документе или выделении.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Расставить переносы и применить типографику</strong></p></td>
+<td><p>Полный пайплайн: переносы + все включённые правила.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Применить типографику</strong></p></td>
+<td><p>Все включённые правила без мягких переносов.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Убрать все типографские символы</strong></p></td>
+<td><p>Удаляет неразрывные пробелы и мягкие переносы.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Вкл/выкл live-режим</strong></p></td>
+<td><p>Переключает автоматическую обработку при вводе.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Типографика папки…</strong></p></td>
+<td><p>Обрабатывает папку текущей заметки (предпросмотр, бэкапы, откат).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Откатить последнюю обработку папки</strong></p></td>
+<td><p>Восстанавливает файлы из последнего прогона по папке.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Статус live-режима отображается в строке состояния; клик по нему также переключает режим.</p>
+<section id="id11">
+<h4>Пакетная обработка папки<a class="headerlink" href="#id11" title="Ссылка на этот заголовок"></a></h4>
+<p>Команда <strong>Типографика папки…</strong> работает по папке активной заметки (корень vault не поддерживается). Предпросмотр показывается всегда, резервные копии пишутся в системный временный каталог (хранение — 5 запусков / 50 МБ), откат — из отчёта или командой <strong>Откатить последнюю обработку папки</strong>. Файлы, изменённые вручную после прогона, не перезаписываются. Только на десктопе.</p>
+</section>
+</section>
+<section id="id12">
+<span id="пресеты"></span><h3>Пресеты<a class="headerlink" href="#id12" title="Ссылка на этот заголовок"></a></h3>
+<p>Пресеты задают набор включённых правил одним действием (настройки → блок пресетов).</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Пресет</p></th>
+<th class="head"><p>Что включает</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Строгая</strong></p></td>
+<td><p>Все правила, кроме ёфикатора и рискованных преобразований.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Мягкая</strong></p></td>
+<td><p>Только безопасные правила: переносы, служебные слова, частицы, единицы, многоточие, кавычки, ISO-даты и др.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Издательская</strong></p></td>
+<td><p>Типографский стиль без мягких переносов, диалоговых тире, ёфикатора и повторов — для вёрстки.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Только переносы</strong></p></td>
+<td><p>Все правила выключены, работает только расстановка мягких переносов.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="live">
+<span id="live-режим"></span><h3>Live-режим<a class="headerlink" href="#live" title="Ссылка на этот заголовок"></a></h3>
+<p>Live-режим применяет типографику по мере ввода. По умолчанию он <strong>выключен</strong>.</p>
+<ul class="simple">
+<li><p>Срабатывает после ввода триггерных символов (настраивается) и по <code class="docutils literal notranslate"><span class="pre">Enter</span></code>.</p></li>
+<li><p>Намеренно <strong>не расставляет мягкие переносы</strong>, чтобы не мешать редактированию.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Undo</span></code> откатывает изменения всей обработанной строки.</p></li>
+<li><p>В защищённых блоках (код, math, frontmatter) обработка не выполняется.</p></li>
+</ul>
+</section>
+<section id="id13">
+<span id="обработка-вставки"></span><h3>Обработка вставки<a class="headerlink" href="#id13" title="Ссылка на этот заголовок"></a></h3>
+<p>При включённой опции вставляемый текст проходит через пайплайн. Обработка не применяется внутри code, math и frontmatter. По умолчанию выключено.</p>
+</section>
+<section id="id14">
+<span id="пользовательские-замены-и-защиты"></span><h3>Пользовательские замены и защиты<a class="headerlink" href="#id14" title="Ссылка на этот заголовок"></a></h3>
+<p>В группе <strong>Дополнительно</strong> три отдельных списка (по одному правилу в строке):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Раздел</p></th>
+<th class="head"><p>Синтаксис</p></th>
+<th class="head"><p>Значение</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Пользовательские замены</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">текст</span> <span class="pre">-&gt;</span> <span class="pre">замена</span></code></p></td>
+<td><p>Литеральная замена.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Пользовательские замены</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">~шаблон/флаги</span> <span class="pre">-&gt;</span> <span class="pre">замена</span></code></p></td>
+<td><p>Замена по регулярному выражению (флаги после последнего <code class="docutils literal notranslate"><span class="pre">/</span></code>, напр. <code class="docutils literal notranslate"><span class="pre">~т\.е\./gi</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Пользовательские замены</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">#комментарий</span></code></p></td>
+<td><p>Игнорируется.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Не типографировать (защита)</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">фраза</span></code></p></td>
+<td><p>Фраза исключается из обработки.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Не типографировать (защита)</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">фраза</span> <span class="pre">-&gt;</span> <span class="pre">замена</span></code></p></td>
+<td><p>Принудительная замена.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Свои ё-слова</strong></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">елка</span> <span class="pre">-&gt;</span> <span class="pre">ёлка</span></code></p></td>
+<td><p>Добавляет пару в словарь ёфикатора.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Пример:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># Пользовательские замены
+т.е. -&gt; то есть
+~\b(США|ОАЭ)\b/gi -&gt; $1
+# Защита
+все люди
+ГОСТ Р
+# Свои ё-слова
+елка -&gt; ёлка
+</pre></div>
+</div>
+<blockquote>
+<div><p>Правила старого формата (одно поле) переносятся автоматически при первом запуске; старое значение сохраняется в <code class="docutils literal notranslate"><span class="pre">data.json</span></code> для отката.</p>
+</div></blockquote>
+</section>
+<section id="id15">
+<span id="формат-символов"></span><h3>Формат символов<a class="headerlink" href="#id15" title="Ссылка на этот заголовок"></a></h3>
+<p>Переключатель <strong>Дополнительно → Формат символов переноса и неразрывного пробела</strong>:</p>
+<ul class="simple">
+<li><p><strong>Unicode</strong> (<code class="docutils literal notranslate"><span class="pre">\u00A0</span></code>, <code class="docutils literal notranslate"><span class="pre">\u00AD</span></code>) — рекомендуется, используется по умолчанию.</p></li>
+<li><p><strong>HTML</strong> (<code class="docutils literal notranslate"><span class="pre">&amp;nbsp;</span></code>, <code class="docutils literal notranslate"><span class="pre">&amp;shy;</span></code>) — только для экспорта в форматы, где нужны HTML-сущности.</p></li>
+</ul>
+</section>
+<section id="id16">
+<span id="ёфикатор"></span><h3>Ёфикатор<a class="headerlink" href="#id16" title="Ссылка на этот заголовок"></a></h3>
+<ul class="simple">
+<li><p>Включается в настройках (<strong>Ёфикатор → Ёфикатор (е → ё)</strong>), по умолчанию выключен.</p></li>
+<li><p><strong>Работает сразу после установки:</strong> базовый компактный словарь (частотное ядро — ~1500 самых нужных ё-слов) сжат gzip и вкомпилирован в <code class="docutils literal notranslate"><span class="pre">main.js</span></code>, поэтому отдельный файл не нужен — это важно для каталога Obsidian, куда попадают только <code class="docutils literal notranslate"><span class="pre">main.js</span></code>, <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> и <code class="docutils literal notranslate"><span class="pre">styles.css</span></code>.</p></li>
+<li><p><strong>Обновление словаря:</strong> в настройках группы «Ёфикатор» нажмите <strong>Скачать</strong> — плагин возьмёт <strong>полный</strong> <code class="docutils literal notranslate"><span class="pre">data/yo.json</span></code> (~58 000 слов) из репозитория по тегу версии (<code class="docutils literal notranslate"><span class="pre">raw.githubusercontent.com</span></code>) и положит его в <code class="docutils literal notranslate"><span class="pre">&lt;plugin&gt;/data/yo.json</span></code>; файл перекрывает встроенный, а скачанное проверяется по sha256. Адрес можно задать вручную (поле «Адрес словаря», только <code class="docutils literal notranslate"><span class="pre">https</span></code>).</p></li>
+<li><p>Кнопка <strong>Удалить словарь</strong> возвращает встроенный словарь.</p></li>
+<li><p>Путь к собственному словарю задаётся относительно папки плагина (по умолчанию <code class="docutils literal notranslate"><span class="pre">data/</span></code>); после правки файла — <strong>Перезагрузить</strong>, перезапуск Obsidian не нужен.</p></li>
+<li><p>В настройках показывается источник и число слов: встроенный словарь или загруженный файл.</p></li>
+</ul>
+</section>
+</section>
+<section id="id17">
+<span id="справочник-настроек"></span><h2>Справочник настроек<a class="headerlink" href="#id17" title="Ссылка на этот заголовок"></a></h2>
+<p>Настройки сгруппированы по назначению. Рискованные правила (меняющие смысл символов или разметку) по умолчанию выключены.</p>
+<p>У каждого параметра есть значок <strong>?</strong> — по клику открывается пояснение простым языком и пример. Группы можно сворачивать: клик по заголовку или по шеврону в нём.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Группа</p></th>
+<th class="head"><p>Назначение</p></th>
+<th class="head"><p>Примеры</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Переносы</strong></p></td>
+<td><p>Мягкие переносы, минимальная длина слова, исключение заголовков.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ти-по-гра-фи-ка</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Пробелы и склейки</strong></p></td>
+<td><p>NBSP для служебных слов, частиц, единиц, чисел, инициалов.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">5</span> <span class="pre">кг</span></code>, <code class="docutils literal notranslate"><span class="pre">стр.</span> <span class="pre">12</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Символы</strong></p></td>
+<td><p>Многоточие, пунктуация, стрелки, <code class="docutils literal notranslate"><span class="pre">©</span></code>, дроби, апостроф, римские цифры.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">...</span></code> → <code class="docutils literal notranslate"><span class="pre">…</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Числа и валюта</strong></p></td>
+<td><p>Разряды, десятичная запятая, валюты, порядковые, даты, телефоны.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">100</span> <span class="pre">руб.</span></code> → <code class="docutils literal notranslate"><span class="pre">100</span> <span class="pre">₽</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Кавычки и тире</strong></p></td>
+<td><p>Ёлочки, вложенные кавычки, диалоговые тире, диапазоны.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;a&quot;</span></code> → <code class="docutils literal notranslate"><span class="pre">«a»</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Ёфикатор</strong></p></td>
+<td><p>Замена <code class="docutils literal notranslate"><span class="pre">е</span> <span class="pre">→</span> <span class="pre">ё</span></code> по словарю.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ещё</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Live-режим</strong></p></td>
+<td><p>Автоприменение при вводе и триггерные символы.</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Вставка текста</strong></p></td>
+<td><p>Обработка вставляемого текста.</p></td>
+<td><p>—</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Дополнительно</strong></p></td>
+<td><p>Пользовательские замены, формат символов, превью.</p></td>
+<td><p>—</p></td>
+</tr>
+</tbody>
+</table>
+<p>Полный список правил и значений по умолчанию — в <a class="reference internal" href="#src/defaults.ts"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">src/defaults.ts</span></code></span></a> и <a class="reference internal" href="#src/settings-tab.ts"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">src/settings-tab.ts</span></code></span></a>.</p>
+</section>
+<section id="markdown">
+<span id="защита-markdown"></span><h2>Защита Markdown<a class="headerlink" href="#markdown" title="Ссылка на этот заголовок"></a></h2>
+<p>Плагин не изменяет содержимое защищённых регионов:</p>
+<ul class="simple">
+<li><p>frontmatter (<code class="docutils literal notranslate"><span class="pre">---</span> <span class="pre">…</span> <span class="pre">---</span></code>);</p></li>
+<li><p>fenced code (<code class="docutils literal notranslate"><span class="pre">```</span></code>, <code class="docutils literal notranslate"><span class="pre">~~~</span></code>) и inline code (<code class="docutils literal notranslate"><span class="pre">`…`</span></code>);</p></li>
+<li><p>ссылки, wiki-ссылки <code class="docutils literal notranslate"><span class="pre">[[…]]</span></code> и embeds <code class="docutils literal notranslate"><span class="pre">![[…]]</span></code>;</p></li>
+<li><p>HTML-теги и HTML-блоки;</p></li>
+<li><p>math/KaTeX/MathJax (<code class="docutils literal notranslate"><span class="pre">$…$</span></code>, <code class="docutils literal notranslate"><span class="pre">$$…$$</span></code>);</p></li>
+<li><p>callout-маркеры (<code class="docutils literal notranslate"><span class="pre">&gt;</span> <span class="pre">[!note]</span></code>);</p></li>
+<li><p>таблицы, block-id (<code class="docutils literal notranslate"><span class="pre">^id</span></code>), конструкции Templater;</p></li>
+<li><p>пользовательские <code class="docutils literal notranslate"><span class="pre">!</span></code>-защиты.</p></li>
+</ul>
+</section>
+<section id="id18">
+<span id="совместимость-и-ограничения"></span><h2>Совместимость и ограничения<a class="headerlink" href="#id18" title="Ссылка на этот заголовок"></a></h2>
+<ul class="simple">
+<li><p><strong>Obsidian</strong> ≥ 1.0.0 (<code class="docutils literal notranslate"><span class="pre">minAppVersion</span></code>), десктоп и мобильные (<code class="docutils literal notranslate"><span class="pre">isDesktopOnly:</span> <span class="pre">false</span></code>).</p></li>
+<li><p><strong>Node.js</strong> ≥ 24 требуется только для разработки и сборки; в рантайме плагин работает в Obsidian.</p></li>
+<li><p><strong>Нулевые runtime-зависимости</strong>: Hypher и паттерны переносов встроены в сборку.</p></li>
+<li><p>Порядок правил в пайплайне критичен (особенно для NBSP, SHY, кавычек и тире).</p></li>
+<li><p>Live-режим намеренно не расставляет мягкие переносы.</p></li>
+<li><p>Часть правил (стрелки, math-символы, диалоговые тире, повторы, ёфикатор) выключена по умолчанию из-за риска ложных срабатываний.</p></li>
+</ul>
+</section>
+<section id="id19">
+<span id="архитектура"></span><h2>Архитектура<a class="headerlink" href="#id19" title="Ссылка на этот заголовок"></a></h2>
+<p>Единая точка обработки текста — <code class="docutils literal notranslate"><span class="pre">processTypographText</span></code> в <code class="docutils literal notranslate"><span class="pre">src/core/processor.ts</span></code>. Один и тот же пайплайн используется командами, live-режимом и обработкой вставки.</p>
+<div class="highlight-mermaid notranslate"><div class="highlight"><pre><span></span>flowchart LR
+    A[Текст] --&gt; B[protect]
+    B --&gt; C[toUnicode]
+    C --&gt; D[applyPipeline]
+    D --&gt; E[fromUnicode]
+    E --&gt; F[restore]
+    F --&gt; G[Результат]
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">main.ts</span></code> — жизненный цикл плагина, команды, live/paste, строка состояния, загрузка настроек и локалей.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/typography.ts</span></code> — сценарии команд: выбор области, предупреждения, превью, применение.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/core/processor.ts</span></code> — пайплайн <code class="docutils literal notranslate"><span class="pre">protect</span> <span class="pre">→</span> <span class="pre">toUnicode</span> <span class="pre">→</span> <span class="pre">applyPipeline</span> <span class="pre">→</span> <span class="pre">fromUnicode</span> <span class="pre">→</span> <span class="pre">restore</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/core/settings.ts</span></code> — эффективные настройки для режимов <code class="docutils literal notranslate"><span class="pre">full</span></code>, <code class="docutils literal notranslate"><span class="pre">hyphens-only</span></code>, <code class="docutils literal notranslate"><span class="pre">typography-only</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/protect.ts</span></code> — маскирование защищённых регионов Markdown/HTML/Math и <code class="docutils literal notranslate"><span class="pre">!</span></code>-фраз.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/transforms/*</span></code> — независимые правила <code class="docutils literal notranslate"><span class="pre">(text,</span> <span class="pre">ctx)</span> <span class="pre">=&gt;</span> <span class="pre">{</span> <span class="pre">text,</span> <span class="pre">count</span> <span class="pre">}</span></code> и декларативный <code class="docutils literal notranslate"><span class="pre">PIPELINE</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/live-protect.ts</span></code> — определение многострочных защищённых конструкций для live-режима.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/i18n/*</span></code>, <code class="docutils literal notranslate"><span class="pre">locales/*</span></code> — локализация.</p></li>
+</ul>
+<p>Подробная схема слоёв и инварианты — в <a class="reference internal" href="#docs/rutypo-skill.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/rutypo-skill.md</span></code></span></a>, полное дерево файлов — в <a class="reference internal" href="#docs/tree.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/tree.md</span></code></span></a>, план развития реестра правил — в <a class="reference internal" href="#docs/rfc-rule-registry.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/rfc-rule-registry.md</span></code></span></a>.</p>
+</section>
+<section id="id20">
+<span id="разработка"></span><h2>Разработка<a class="headerlink" href="#id20" title="Ссылка на этот заголовок"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>npm<span class="w"> </span>ci<span class="w">                   </span><span class="c1"># установка зависимостей</span>
+npm<span class="w"> </span>run<span class="w"> </span>lint<span class="w">             </span><span class="c1"># oxlint</span>
+npm<span class="w"> </span>run<span class="w"> </span>build<span class="w">            </span><span class="c1"># tsc --noEmit + production-сборка в release/</span>
+npm<span class="w"> </span>run<span class="w"> </span>dev<span class="w">              </span><span class="c1"># watch-сборка</span>
+npm<span class="w"> </span>run<span class="w"> </span>deploy<span class="w">           </span><span class="c1"># копирование сборки в локальный vault (если настроено)</span>
+npm<span class="w"> </span><span class="nb">test</span><span class="w">                 </span><span class="c1"># unit, интеграционные и snapshot-тесты</span>
+npm<span class="w"> </span>run<span class="w"> </span>test:watch<span class="w">       </span><span class="c1"># тесты в watch-режиме</span>
+npm<span class="w"> </span>run<span class="w"> </span>test:coverage<span class="w">    </span><span class="c1"># покрытие</span>
+npm<span class="w"> </span>run<span class="w"> </span>bench<span class="w">            </span><span class="c1"># бенчмарки</span>
+npm<span class="w"> </span>run<span class="w"> </span>fuzz<span class="w">             </span><span class="c1"># fuzz-проверка protect()</span>
+npm<span class="w"> </span>run<span class="w"> </span>generate:yo<span class="w">      </span><span class="c1"># пересобрать встроенный базовый словарь (частотное ядро)</span>
+npm<span class="w"> </span>run<span class="w"> </span>submission:check<span class="w"> </span><span class="c1"># проверка готовности к заявке в Community Plugins</span>
+</pre></div>
+</div>
+<section id="id21">
+<span id="артефакты-релизной-сборки"></span><h3>Артефакты релизной сборки<a class="headerlink" href="#id21" title="Ссылка на этот заголовок"></a></h3>
+<p>Production-сборка создаёт:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">release/rutypograph-ob-v.&lt;version&gt;/rutypograph-ob/</span></code> — папка плагина (<code class="docutils literal notranslate"><span class="pre">main.js</span></code>, <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>, <code class="docutils literal notranslate"><span class="pre">data/yo.json</span></code> и <code class="docutils literal notranslate"><span class="pre">data/LICENSE</span></code>);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">release/rutypograph-ob-v.&lt;version&gt;.zip</span></code> — архив с папкой <code class="docutils literal notranslate"><span class="pre">rutypograph-ob</span></code> внутри.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;version&gt;</span></code> берётся из <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>. Каталог <code class="docutils literal notranslate"><span class="pre">release/</span></code> не коммитится: артефакты собираются и прикрепляются к GitHub Release.</p>
+</section>
+<section id="id22">
+<span id="ci-1"></span><h3>CI<a class="headerlink" href="#id22" title="Ссылка на этот заголовок"></a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/ci.yml</span></code> — lint, type check, тесты, сборка, <code class="docutils literal notranslate"><span class="pre">submission:check</span></code>, короткий fuzz на push/PR.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/fuzz.yml</span></code> — расширенный fuzz по расписанию.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.github/workflows/release.yml</span></code> — сборка и публикация GitHub Release по тегу <code class="docutils literal notranslate"><span class="pre">v*</span></code>.</p></li>
+</ul>
+</section>
+<section id="id23">
+<span id="как-добавить-правило"></span><h3>Как добавить правило<a class="headerlink" href="#id23" title="Ссылка на этот заголовок"></a></h3>
+<ol class="arabic simple">
+<li><p>Создайте transform в <code class="docutils literal notranslate"><span class="pre">src/transforms/&lt;name&gt;.ts</span></code> с сигнатурой <code class="docutils literal notranslate"><span class="pre">Transform</span></code>.</p></li>
+<li><p>Добавьте запись в <code class="docutils literal notranslate"><span class="pre">PIPELINE</span></code> (<code class="docutils literal notranslate"><span class="pre">src/transforms/index.ts</span></code>) с корректными <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">enabledKey</span></code>/<code class="docutils literal notranslate"><span class="pre">alwaysOn</span></code> и позицией.</p></li>
+<li><p>Добавьте флаг в <code class="docutils literal notranslate"><span class="pre">src/types.ts</span></code> и значение по умолчанию в <code class="docutils literal notranslate"><span class="pre">src/defaults.ts</span></code>.</p></li>
+<li><p>Добавьте тумблер и локализацию в <code class="docutils literal notranslate"><span class="pre">src/settings-tab.ts</span></code> и <code class="docutils literal notranslate"><span class="pre">locales/*.json</span></code>.</p></li>
+<li><p>Добавьте тесты в <code class="docutils literal notranslate"><span class="pre">tests/</span></code>.</p></li>
+</ol>
+<p>Направление развития — единый реестр правил как источник истины для <code class="docutils literal notranslate"><span class="pre">PIPELINE</span></code>, UI и локалей (см. <a class="reference internal" href="#docs/rfc-rule-registry.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/rfc-rule-registry.md</span></code></span></a>).</p>
+</section>
+</section>
+<section id="id24">
+<span id="структура-проекта"></span><h2>Структура проекта<a class="headerlink" href="#id24" title="Ссылка на этот заголовок"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>.
+├── main.ts                # точка входа плагина
+├── src/
+│   ├── core/              # процессор и режимы настроек
+│   ├── transforms/        # правила типографики и PIPELINE
+│   ├── protect.ts         # защита разметки
+│   ├── format.ts          # Unicode ↔ HTML-сущности
+│   ├── live-protect.ts    # защита для live-режима
+│   ├── typography.ts      # сценарии команд
+│   ├── settings-tab.ts    # UI настроек
+│   ├── i18n/              # локализация
+│   ├── generated/         # сгенерированный компактный словарь ёфикатора
+│   └── vendor/, patterns/ # переносы (Hypher + паттерны)
+├── locales/               # исходники переводов (компилируются в main.js)
+├── data/                  # yo.json — полный словарь ёфикатора (источник ассета)
+├── tests/                 # тесты
+├── scripts/               # сборка, деплой, fuzz, проверка заявки
+└── docs/                  # документация проекта
+</pre></div>
+</div>
+<p>Полное дерево с назначением каждого файла — <a class="reference internal" href="#docs/tree.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">docs/tree.md</span></code></span></a>.</p>
+</section>
+<section id="id25">
+<span id="решение-проблем"></span><h2>Решение проблем<a class="headerlink" href="#id25" title="Ссылка на этот заголовок"></a></h2>
+<p><strong>Плагин не появился в списке.</strong>
+Убедитесь, что папка называется <code class="docutils literal notranslate"><span class="pre">rutypograph-ob</span></code> (совпадает с <code class="docutils literal notranslate"><span class="pre">id</span></code> в <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>) и лежит в <code class="docutils literal notranslate"><span class="pre">&lt;vault&gt;/.obsidian/plugins/</span></code>. Включите Community plugins и перезапустите Obsidian.</p>
+<p><strong>Ёфикатор не работает.</strong>
+Включите опцию в настройках; встроенный словарь должен загрузиться сразу (в статусе — «Встроенный словарь»). Если используете свой файл — проверьте, что <code class="docutils literal notranslate"><span class="pre">data/yo.json</span></code> доступен, или укажите корректный путь.</p>
+<p><strong>Live-режим не срабатывает.</strong>
+Проверьте, что режим включён, и что ввод завершается одним из триггерных символов. В защищённых блоках обработка не выполняется по замыслу.</p>
+<p><strong>Изменения затронули код или формулы.</strong>
+Убедитесь, что блоки кода, math и frontmatter закрыты корректно — незакрытый блок не распознаётся как защищённый.</p>
+<p><strong>Пропали настройки после обновления.</strong>
+Настройки хранятся в <code class="docutils literal notranslate"><span class="pre">data.json</span></code> плагина; новые поля автоматически получают значения по умолчанию.</p>
+</section>
+<section id="id26">
+<span id="участие-в-разработке"></span><h2>Участие в разработке<a class="headerlink" href="#id26" title="Ссылка на этот заголовок"></a></h2>
+<ol class="arabic simple">
+<li><p>Форкните репозиторий и создайте ветку: <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">-b</span> <span class="pre">feature/my-feature</span></code>.</p></li>
+<li><p>Установите зависимости: <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">ci</span></code>.</p></li>
+<li><p>Внесите изменения и добавьте тесты.</p></li>
+<li><p>Проверьте: <code class="docutils literal notranslate"><span class="pre">npm</span> <span class="pre">run</span> <span class="pre">lint</span> <span class="pre">&amp;&amp;</span> <span class="pre">npm</span> <span class="pre">test</span> <span class="pre">&amp;&amp;</span> <span class="pre">npm</span> <span class="pre">run</span> <span class="pre">build</span></code>.</p></li>
+<li><p>Откройте pull request с описанием изменений и мотивацией.</p></li>
+</ol>
+<p>Пожалуйста, сохраняйте публичное поведение и формат настроек, если изменение не заявлено явно. Для новых правил и локалей прилагайте тесты.</p>
+</section>
+<section id="id27">
+<span id="лицензия"></span><h2>Лицензия<a class="headerlink" href="#id27" title="Ссылка на этот заголовок"></a></h2>
+<ul class="simple">
+<li><p><strong>Код плагина</strong> — MIT, см. <a class="reference internal" href="#LICENSE"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">LICENSE</span></code></span></a>.</p></li>
+<li><p><strong>Словари</strong> (<code class="docutils literal notranslate"><span class="pre">data/</span></code>) — GNU GPL v3, см. <a class="reference internal" href="#data/LICENSE"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">data/LICENSE</span></code></span></a>.</p></li>
+<li><p><strong>Паттерны переносов и Hypher</strong> — MIT, см. <a class="reference internal" href="#src/patterns/LICENSE"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">src/patterns/LICENSE</span></code></span></a> и <a class="reference internal" href="#src/vendor/hypher/LICENSE"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">src/vendor/hypher/LICENSE</span></code></span></a>.</p></li>
+</ul>
+</section>
+<section id="id28">
+<span id="благодарности"></span><h2>Благодарности<a class="headerlink" href="#id28" title="Ссылка на этот заголовок"></a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/bramstein/hypher">Hypher</a> и <a class="reference external" href="https://github.com/bramstein/hyphenation">hyphenation.ru</a> — движок и паттерны переносов.</p></li>
+<li><p><a class="reference external" href="https://github.com/hyphenation/tex-hyphen">hyphenation/tex-hyphen</a> — источник русских паттернов.</p></li>
+<li><p>Авторы словаря ёфикатора (Eugene Minkovskii, Alexander Krotov) — <code class="docutils literal notranslate"><span class="pre">data/yo.json</span></code>.</p></li>
+<li><p>Сообществу Obsidian — платформа и API плагинов.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Нижняя область">
+        <a href="index.html" class="btn btn-neutral float-left" title="ruTypographOB — документация" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Предыдущая</a>
+        <a href="changelog.html" class="btn btn-neutral float-right" title="История изменений" accesskey="n" rel="next">Следующая <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Авторские права 2026, Yuri Rodionov. 
+      <span class="lastupdated">Обновлено: 2026-12-16.
+      </span></p>
+  </div>
+
+  Собрано при помощи <a href="https://www.sphinx-doc.org/">Sphinx</a> с использованием
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">темы,</a>
+    предоставленной <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
