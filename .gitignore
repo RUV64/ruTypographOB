@@ -1,65 +1,66 @@
-node_modules/
-node_modules
-.trash/
+# Obsidian
+.obsidian/
+docs/.obsidian/
+# Системные файлы
 .DS_Store
 Thumbs.db
 *.tmp
 *.log
-data/settings.json
-# Logs
-/log/
+.trash/
 
-# Python
+# Node / JavaScript
+node_modules/
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.nyc_output/
+
+# python
+.Python
 __pycache__/
 *.py[cod]
 *$py.class
+venv/
+.venv/
+
+# Mermaid validator render artifacts
+*.rendered-*.svg
 
 # Package artifacts
 *.zip
-*.skill
 *.so
-.Python
 build/
+dist/
+DIST/
+
+*.build/
+*.onefile-build/
 *.egg-info/
 *.egg
 .installed.cfg
 .env
-.venv
-venv/
-venv-common/
 env/
 .envrc
-
-# Release build output (создаётся pnpm run build, публикуется в GitHub Release)
-/release/
-
-# Headless-пакет @rutypograph/core (pnpm run build:core)
-/dist/
-
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
-*~
-
-# Node / JavaScript
-node_modules/
-npm-debug.log*
-pnpm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.nyc_output/
-coverage/
-
-# Test coverage
 htmlcov/
 .coverage
 .coverage.*
 *.lcov
 .pytest_cache/
+.ruff_cache/
+.hypothesis/
+*.pyc
+.prospector_cache/
+.mypy_cache/
+.ruff_cache/
+coverage.xml
 
-# OpenCode runtime
+# ИИ
+.agents/
+.claude/
+.smart-env/
+longform/
+copilot/
 .opencode/
 
 # Eval workspace
@@ -70,19 +71,31 @@ evals-workspace/
 benchmark.html
 benchmark.md
 
+# Smoke suite artifacts (scripts/smoke_full.py)
+docs/out/smoke/
+
 # Secrets baseline temp (CI artifact)
 .secrets.baseline.tmp
-
-# Misc
-*.tmp
-*.bak
 
 # Deepwork sessions (local progress files)
 .slim/deepwork/
 
-# Mermaid validator render artifacts
-*.rendered-*.svg
+# doxygen output
+/docs/doxygen/
 
+# sphinx output and generated API reference (docs/docgen/sphinx)
+/docs/docgen/sphinx/_build/
+/docs/docgen/sphinx/api/
+/docs/docgen/sphinx/autoapi/
 
-# Сжатые варианты словаря ёфикатора (генерируются локально, публикуются как asset)
-data/yo.json.*
+# Промежуточный JSON справочника констант (scripts/extract_constants.py)
+scripts/constants.json
+
+# docs/docgen — артефакты сборки API-справочника (три системы документирования)
+/docs/docgen/mkdocs/_build/
+/docs/docgen/mkdocs/site/
+/docs/docgen/jupyter-book/book/_build/
+/docs/docgen/doxygen/_build/
+
+# pylock для AppImage (генерируется при сборке)
+/pylock.toml

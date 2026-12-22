@@ -1,0 +1,276 @@
+/* Стили плагина. Инлайн-стили вынесены сюда, чтобы не нарушать
+   правила каталога Obsidian (no-static-styles-assignment). */
+
+/* ─── Статус-бар ────────────────────────────────────────────────────── */
+.rutypograph-status {
+	cursor: pointer;
+}
+
+.rutypograph-status.is-on {
+	color: var(--color-green);
+}
+
+.rutypograph-status.is-off {
+	color: var(--text-faint);
+}
+
+/* ─── Общие ряды кнопок в модалках ──────────────────────────────────── */
+.rutypograph-btn-row {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+	margin-top: 16px;
+}
+
+/* ─── Пресеты в настройках ──────────────────────────────────────────── */
+.rutypograph-presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 16px;
+}
+
+/* ─── Сворачиваемые группы настроек ─────────────────────────────────── */
+.rutypograph-group-header {
+	cursor: pointer;
+	user-select: none;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.rutypograph-group-arrow {
+	display: inline-block;
+	width: 1em;
+	font-size: 0.85em;
+	opacity: 0.7;
+}
+
+.rutypograph-group-body {
+	margin-left: 18px;
+	margin-bottom: 8px;
+}
+
+.rutypograph-group-body.is-collapsed {
+	display: none;
+}
+
+/* ─── Превью изменений (diff) ───────────────────────────────────────── */
+.rutypograph-diff-header {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	margin-bottom: 4px;
+	font-weight: bold;
+	opacity: 0.7;
+}
+
+.rutypograph-diff-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	margin-bottom: 6px;
+	font-size: 0.9em;
+}
+
+.rutypograph-diff-before {
+	padding: 4px;
+	background: rgba(255, 80, 80, 0.08);
+	border-left: 2px solid var(--text-error);
+	white-space: pre-wrap;
+	word-break: break-word;
+	color: var(--text-error);
+}
+
+.rutypograph-diff-after {
+	padding: 4px;
+	background: rgba(80, 200, 80, 0.08);
+	border-left: 2px solid var(--text-success);
+	white-space: pre-wrap;
+	word-break: break-word;
+	color: var(--text-success);
+}
+
+.rutypograph-preview-toggle {
+	margin-top: 12px;
+}
+
+/* ─── Превью: панель инструментов и diff ───────────────────────────── */
+.rutypograph-preview-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin: 8px 0 12px;
+}
+
+.rutypograph-preview-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 0.9em;
+}
+
+.rutypograph-diff {
+	max-height: 50vh;
+	overflow: auto;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+}
+
+.rutypograph-diff-row.is-changed {
+	background: var(--background-secondary);
+}
+
+.rutypograph-diff-row.is-current {
+	outline: 2px solid var(--interactive-accent);
+}
+
+.rutypograph-diff-no {
+	display: inline-block;
+	min-width: 2.5em;
+	margin-right: 6px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.rutypograph-diff-gap {
+	padding: 2px 8px;
+	color: var(--text-faint);
+	font-size: 0.85em;
+	background: var(--background-secondary-alt);
+}
+
+.is-word-changed {
+	background: var(--text-highlight-bg);
+	border-radius: 2px;
+}
+
+.rutypograph-preview-more {
+	margin-top: 8px;
+}
+
+/* ─── Пакетная обработка: прогресс ─────────────────────────────────── */
+.rutypograph-progress {
+	height: 8px;
+	background: var(--background-modifier-border);
+	border-radius: 4px;
+	overflow: hidden;
+	margin: 8px 0 12px;
+}
+
+.rutypograph-progress-fill {
+	height: 100%;
+	width: 0;
+	background: var(--interactive-accent);
+	transition: width 0.15s ease;
+}
+
+.rutypograph-preview-rules {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	max-height: 8em;
+	overflow: auto;
+	margin-bottom: 8px;
+}
+
+/* ─── Настройки: значок справки у параметра ────────────────────────── */
+.rutypograph-help-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.1em;
+	height: 1.1em;
+	margin-inline-start: 4px;
+	border-radius: 50%;
+	border: 1px solid var(--text-faint);
+	color: var(--text-muted);
+	font-size: 0.72em;
+	line-height: 1;
+	text-decoration: none;
+	vertical-align: middle;
+	cursor: pointer;
+	user-select: none;
+}
+
+.rutypograph-help-link:hover,
+.rutypograph-help-link:focus-visible {
+	border-color: var(--interactive-accent);
+	color: var(--interactive-accent);
+	outline: none;
+}
+
+/* ─── Настройки: сворачиваемые группы ──────────────────────────────── */
+.rutypograph-group-toggle {
+	cursor: pointer;
+}
+
+.rutypograph-collapsible.is-collapsed .setting-items {
+	display: none;
+}
+
+/* ─── Модалка справки ──────────────────────────────────────────────── */
+.rutypograph-help-block {
+	margin-block: 6px;
+}
+
+.rutypograph-help-links {
+	margin-block-start: 12px;
+}
+
+/* ─── Настройки: отступ подпунктов под мастер-переключателем ─────────── */
+.rutypograph-subsetting.setting-item {
+	margin-inline-start: 1.5em;
+}
+
+/* ─── Импорт/экспорт настроек ───────────────────────────────────────── */
+.rutypograph-settings-json-area {
+	width: 100%;
+	font-family: var(--font-monospace);
+	font-size: 0.85em;
+	resize: vertical;
+}
+
+.rutypograph-settings-json-error {
+	color: var(--text-error);
+	margin: 4px 0;
+}
+
+/* ─── Редактор: подсветка невидимых символов (CM6) ─────────────────── */
+.rutypograph-invisible-nbsp {
+	background: var(--text-selection);
+	border-radius: 2px;
+}
+
+.rutypograph-invisible-shy {
+	border-bottom: 1px dashed var(--text-faint);
+}
+
+/* ─── Менеджер «своих ё-слов» ──────────────────────────────────────── */
+.rutypograph-yo-words-list {
+	max-height: 40vh;
+	overflow: auto;
+}
+
+.rutypograph-yo-words-list li {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+}
+
+.rutypograph-yo-words-del {
+	padding: 0 6px;
+	line-height: 1.4;
+}
+
+.rutypograph-yo-words-add {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.rutypograph-yo-words-add input {
+	flex: 1;
+}
