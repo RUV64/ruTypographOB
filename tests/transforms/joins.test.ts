@@ -32,6 +32,15 @@ describe('joinFunctionWords', () => {
 	it('«В Доме» с заглавной — работает', () => {
 		expect(run(joinFunctionWords, 'В Доме').text).toBe(`В${NBSP}Доме`);
 	});
+	it.each([
+		['во всем', `во${NBSP}всем`],
+		['ко мне', `ко${NBSP}мне`],
+		['обо всём', `обо${NBSP}всём`]
+	])('«%s» → NBSP', (from, to) => {
+		const result = run(joinFunctionWords, from);
+		expect(result.text).toBe(to);
+		expect(result.count).toBe(1);
+	});
 });
 
 describe('joinParticles', () => {
