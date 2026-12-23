@@ -14,6 +14,6 @@ describe('rules doc', () => {
 			return;
 		}
 		expect(existsSync('docs/rules.md')).toBe(true);
-		expect(readFileSync('docs/rules.md', 'utf8')).toBe(expected);
+		expect(readFileSync('docs/rules.md', 'utf8').replace(/\r\n/g, '\n')).toBe(expected);
 	});
 });
