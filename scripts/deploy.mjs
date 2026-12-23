@@ -15,7 +15,7 @@
  *
  * ВАЖНО: если vault не найден — скрипт завершается успешно
  * (exit 0) с предупреждением. Это позволяет:
- *   • npm run build работать на CI (где нет Obsidian vault);
+ *   • pnpm run build работать на CI (где нет Obsidian vault);
  *   • работать на других машинах без настройки OBSIDIAN_VAULT;
  *   • не блокировать сборку из-за отсутствия целевой папки.
  *
@@ -38,7 +38,7 @@ const REQUIRE_VAULT = process.env.REQUIRE_VAULT === '1';
 // ─── Проверка источника сборки ────────────────────────────────────────
 if (!existsSync(SRC)) {
 	console.error(`[deploy] Сборка не найдена: ${SRC}`);
-	console.error('[deploy] Сначала: npm run build');
+	console.error('[deploy] Сначала: pnpm run build');
 	process.exit(1);
 }
 
@@ -52,7 +52,7 @@ if (!existsSync(VAULT_PATH)) {
 	}
 	console.warn(msg);
 	console.warn('[deploy] Пропускаю деплой (release/ готов — можно скопировать вручную).');
-	console.warn('[deploy] Чтобы задать путь: OBSIDIAN_VAULT=/path/to/vault npm run deploy');
+	console.warn('[deploy] Чтобы задать путь: OBSIDIAN_VAULT=/path/to/vault pnpm run deploy');
 	process.exit(0);
 }
 

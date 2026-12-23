@@ -6,7 +6,7 @@
  *   node -e "const p = require('hyphenation.ru'); require('fs').writeFileSync('src/patterns/ru.json', JSON.stringify(p))"
  *
  * Если hypher/hyphenation.ru обновится — перегенерировать ru.json
- * и прогнать `npm test` (тест vendor-hypher).
+ * и прогнать `pnpm test` (тест vendor-hypher).
  */
 import ruPatterns from './ru.json';
 

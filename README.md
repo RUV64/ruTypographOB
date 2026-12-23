@@ -134,6 +134,7 @@ Live mode applies typography as you type. It is **off** by default.
 
 - Triggered after typing a trigger character (configurable) and after `Enter`.
 - Deliberately does **not** place soft hyphens, to avoid getting in the way of editing.
+- Document-level structural rules (trailing spaces, blank lines, final newline) are **not** applied — live mode works on a single line, so those rules would strip the space you just typed and insert an empty line.
 - `Undo` reverts changes to the whole processed line.
 - No processing happens inside protected blocks (code, math, frontmatter).
 
@@ -498,6 +499,7 @@ Live-режим применяет типографику по мере ввод
 
 - Срабатывает после ввода триггерных символов (настраивается) и по `Enter`.
 - Намеренно **не расставляет мягкие переносы**, чтобы не мешать редактированию.
+- Документные структурные правила (хвостовые пробелы, пустые строки, финальный перевод строки) **не применяются**: live работает по одной строке, иначе эти правила срезали бы только что введённый пробел и вставляли пустую строку.
 - `Undo` откатывает изменения всей обработанной строки.
 - В защищённых блоках (код, math, frontmatter) обработка не выполняется.
 

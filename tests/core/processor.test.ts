@@ -38,6 +38,20 @@ describe('core/processor.processTypographText', () => {
 		expect(r.text).not.toContain('\u00AD');
 	});
 
+	it('skipStructural не запускает структурные правила (live-фрагмент)', () => {
+		const on: Partial<RushyfenSettings> = {
+			enableSoftHyphens: false,
+			enableStructTrailingSpaces: true,
+			enableStructFinalNewline: true
+		};
+		const line = 'привет ';
+		// Без флага структурные правила срезали бы пробел и добавили перевод строки.
+		expect(processTypographText(line, ctx(on)).text).toBe('привет\n');
+		// С флагом (live-режим) однострочный фрагмент не трогается.
+		const r = processTypographText(line, ctx(on), { skipHyphens: true, skipStructural: true });
+		expect(r.text).toBe(line);
+	});
+
 	it('защищает код, frontmatter и ссылки', () => {
 		const input = [
 			'---',
