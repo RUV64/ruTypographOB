@@ -91,6 +91,11 @@ export const RULE_HELP_RU: HelpMap = {
 	structFootnotePunctuation: 'Ставит знак сноски после знака препинания (русская норма). Пример: «слово[^1].» → «слово.[^1]».',
 	structLinkSpacing: 'Убирает пробелы внутри ссылок. Пример: «[ текст ]( url )» → «[текст](url)».',
 	structUnorderedStyle: 'Приводит маркеры неупорядоченного списка «*» и «+» к единому «-». Пример: «* пункт» → «- пункт».',
+	structListMarkerSpace: 'Вставляет пробел после маркера списка, если его нет. Пример: «-пункт» → «- пункт»; «1.пункт» → «1. пункт».',
+	structConsecutiveListMarkers: 'Схлопывает повторяющиеся маркеры списка одного вида. Пример: «- - пункт» → «- пункт».',
+	structListBlankLines: 'Убирает пустые строки между элементами списка (в т.ч. чек-листа). Пример: «- a», пустая строка, «- b» → «- a», «- b».',
+	structSpaceAroundChars: 'Убирает пробелы вокруг указанных символов. Пример (набор «/»): «а / б» → «а/б».',
+	nbspStyle: 'Каким символом заменяются неразрывные пробелы, расставленные правилами: NBSP (U+00A0), узкий U+202F или обычный пробел.',
 	structHyphenatedLineBreaks: 'Соединяет строки, разорванные переносом с дефисом в конце строки.',
 	structBlockquoteStyle: 'Добавляет пробел после «>» в цитатах. Пример: «>текст» → «> текст».'
 };
@@ -148,6 +153,11 @@ export const RULE_HELP_EN: HelpMap = {
 	structFootnotePunctuation: 'Places the footnote reference after punctuation (Russian norm). Example: “word[^1].” → “word.[^1]”.',
 	structLinkSpacing: 'Removes spaces inside links. Example: “[ text ]( url )” → “[text](url)”.',
 	structUnorderedStyle: 'Normalizes unordered list markers “*” and “+” to “-”. Example: “* item” → “- item”.',
+	structListMarkerSpace: 'Inserts a space after a list marker when missing. Example: “-item” → “- item”; “1.item” → “1. item”.',
+	structConsecutiveListMarkers: 'Collapses repeated list markers of the same kind. Example: “- - item” → “- item”.',
+	structListBlankLines: 'Removes blank lines between list items (incl. checklists). Example: “- a”, blank line, “- b” → “- a”, “- b”.',
+	structSpaceAroundChars: 'Removes spaces around the given characters. Example (set “/”): “a / b” → “a/b”.',
+	nbspStyle: 'Which character non-breaking spaces placed by rules are replaced with: NBSP (U+00A0), narrow U+202F or a plain space.',
 	structHyphenatedLineBreaks: 'Joins lines broken with a trailing hyphen.',
 	structBlockquoteStyle: 'Adds a space after “>” in blockquotes. Example: “>text” → “> text”.'
 };
@@ -166,11 +176,14 @@ const SETTING_HELP_RU: HelpMap = {
 	'setting.live.decorations': 'Подсвечивает невидимые символы (NBSP, мягкие переносы) в редакторе. Текст при этом не изменяется.',
 	'setting.live.hints': 'Подсвечивает места, которые типографика изменила бы, — без правки текста.',
 	'setting.paste.enable': 'Типографировать текст, вставленный из буфера обмена.',
+	'setting.paste.cleanup': 'Перед обработкой: обрезает пробелы по краям, схлопывает пустые строки и убирает маркер списка, если он уже есть в текущей строке.',
 	'setting.advanced.format': 'Формат вставляемых символов: Unicode (\\u00A0, \\u00AD) или HTML (&nbsp;, &shy;). Для обычной работы — Unicode.',
 	'setting.advanced.preview': 'Показывать окно предпросмотра перед применением изменений.',
 	'setting.advanced.frontmatterProfiles': 'Профиль заметки берётся из её frontmatter: rutypograph: strict|soft|publishing|hyphens-only (применить пресет) или off (не обрабатывать).',
 	'setting.advanced.customProfiles': 'Пользовательские профили в JSON: имя → переопределения настроек. frontmatter ссылается на них как rutypograph: имя.',
+	'setting.advanced.profilesManager': 'Кнопка со списком профилей: удаление и добавление нового профиля из текущих настроек.',
 	'setting.advanced.folderProfiles': 'Профили по папкам в JSON: путь папки → имя профиля. Применяется, если у заметки нет профиля в frontmatter.',
+	'setting.advanced.tagProfiles': 'Профили по тегам в JSON: тег → имя профиля. Применяется, если у заметки нет frontmatter-профиля (перед профилем по папке).',
 	'setting.advanced.nbHyphenList': 'По одному слову в строке. Дефисы в этих словах станут неразрывными (U+2011).',
 };
 
@@ -187,11 +200,14 @@ const SETTING_HELP_EN: HelpMap = {
 	'setting.live.decorations': 'Highlights invisible characters (NBSP, soft hyphens) in the editor. The text is not modified.',
 	'setting.live.hints': 'Highlights what typography would change — without editing the text.',
 	'setting.paste.enable': 'Typograph text pasted from the clipboard.',
+	'setting.paste.cleanup': 'Before processing: trims surrounding whitespace, collapses blank lines and drops the list marker if the current line already has one.',
 	'setting.advanced.format': 'Format of inserted characters: Unicode (\\u00A0, \\u00AD) or HTML (&nbsp;, &shy;). Use Unicode for normal work.',
 	'setting.advanced.preview': 'Show the preview window before applying changes.',
 	'setting.advanced.frontmatterProfiles': 'The note profile is read from its frontmatter: rutypograph: strict|soft|publishing|hyphens-only (apply preset) or off (skip).',
 	'setting.advanced.customProfiles': 'Custom profiles as JSON: name → setting overrides. frontmatter references them as rutypograph: name.',
+	'setting.advanced.profilesManager': 'Button with the profile list: delete a profile or add a new one from the current settings.',
 	'setting.advanced.folderProfiles': 'Folder profiles as JSON: folder path → profile name. Used when a note has no frontmatter profile.',
+	'setting.advanced.tagProfiles': 'Tag profiles as JSON: tag → profile name. Used when a note has no frontmatter profile (before the folder profile).',
 	'setting.advanced.nbHyphenList': 'One word per line. Their hyphens become non-breaking (U+2011).',
 };
 

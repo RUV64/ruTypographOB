@@ -10,6 +10,7 @@
  * Модуль headless: не импортирует `obsidian`, легко тестируется.
  */
 import type { RushyfenSettings } from './types';
+import { DEFAULT_SETTINGS } from './defaults';
 import { getPresetValues } from './rules/presets';
 import type { PresetId } from './rules/types';
 
@@ -103,4 +104,94 @@ export function resolveFolderProfile(folder: string, map: Record<string, string>
 		}
 	}
 	return best;
+}
+
+/**
+ * Разбирает JSON соответствия «тег → профиль». Теги нормализуются без `#`
+ * и в нижнем регистре; пустые значения отбрасываются.
+ */
+export function parseTagProfiles(json: string): Record<string, string> {
+	let data: unknown;
+	try {
+		data = JSON.parse(json || '{}');
+	} catch {
+		return {};
+	}
+	if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+
+	const out: Record<string, string> = {};
+	for (const [tag, name] of Object.entries(data as Record<string, unknown>)) {
+		if (typeof name === 'string' && name) out[tag.replace(/^#/, '').toLowerCase()] = name;
+	}
+	return out;
+}
+
+/** Собирает теги заметки (frontmatter `tags`/`tag` + инлайновые) без `#`, нижний регистр. */
+export function collectNoteTags(frontmatterTags: unknown, inlineTags: readonly string[] = []): string[] {
+	const out = new Set<string>();
+	const add = (t: unknown): void => {
+		if (typeof t !== 'string') return;
+		const v = t.replace(/^#/, '').trim().toLowerCase();
+		if (v) out.add(v);
+	};
+	if (Array.isArray(frontmatterTags)) for (const t of frontmatterTags) add(t);
+	else add(frontmatterTags);
+	for (const t of inlineTags) add(t);
+	return [...out];
+}
+
+/** Профиль по тегам: первый тег (по порядку), для которого есть запись. */
+export function resolveTagProfile(tags: readonly string[], map: Record<string, string>): string | null {
+	for (const tag of tags) {
+		const name = map[tag.replace(/^#/, '').toLowerCase()];
+		if (name) return name;
+	}
+	return null;
+}
+
+/** Ключи-настройки самих профилей — не попадают в снимок профиля. */
+const PROFILE_KEYS = new Set(['customProfilesJson', 'folderProfilesJson', 'tagProfilesJson']);
+
+/**
+ * Снимок текущих настроек для профиля: только ключи, отличающиеся от значений
+ * по умолчанию (компактно и не «залипает» на старых дефолтах).
+ */
+export function profileSnapshot(settings: RushyfenSettings): Partial<RushyfenSettings> {
+	const src = settings as unknown as Record<string, unknown>;
+	const defaults = DEFAULT_SETTINGS as unknown as Record<string, unknown>;
+	const out: Record<string, unknown> = {};
+	for (const [k, v] of Object.entries(src)) {
+		if (PROFILE_KEYS.has(k)) continue;
+		if (defaults[k] !== v) out[k] = v;
+	}
+	return out;
+}
+
+/** Имена профилей из JSON (в порядке появления). */
+export function listProfileNames(json: string): string[] {
+	return Object.keys(parseCustomProfiles(json));
+}
+
+/** Удаляет профиль по имени; возвращает новый JSON. */
+export function removeProfile(json: string, name: string): string {
+	const map = parseCustomProfiles(json);
+	delete map[name];
+	return JSON.stringify(map, null, 2);
+}
+
+/**
+ * Добавляет профиль `name` со снимком настроек; возвращает новый JSON.
+ * Возвращает null, если имя пустое или уже занято.
+ */
+export function addProfile(
+	json: string,
+	name: string,
+	snapshot: Partial<RushyfenSettings>
+): string | null {
+	const trimmed = name.trim();
+	if (!trimmed) return null;
+	const map = parseCustomProfiles(json);
+	if (trimmed in map) return null;
+	map[trimmed] = snapshot;
+	return JSON.stringify(map, null, 2);
 }

@@ -11,23 +11,16 @@
  * модулям обращаемся под `Platform.isDesktop` (пакетная обработка — desktop-only;
  * сам модуль импортируется динамически под `Platform.isDesktopApp` в main.ts).
  */
-import { Platform } from 'obsidian';
 import type { BatchManifest } from './types';
+import { nodeRequire } from './node';
 
 type FsModule = typeof import('fs');
 type PathModule = typeof import('path');
 type OsModule = typeof import('os');
 
-let fs: FsModule;
-let path: PathModule;
-let os: OsModule;
-if (Platform.isDesktop) {
-	fs = require('fs') as FsModule;
-	path = require('path') as PathModule;
-	os = require('os') as OsModule;
-} else {
-	throw new Error('Batch processing is available on desktop only.');
-}
+const fs = nodeRequire<FsModule>('fs');
+const path = nodeRequire<PathModule>('path');
+const os = nodeRequire<OsModule>('os');
 
 const { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } = fs;
 const { tmpdir } = os;

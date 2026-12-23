@@ -280,3 +280,23 @@
 .rutypograph-yo-words-add input {
 	flex: 1;
 }
+
+/* ─── Модалка профилей (§3) ────────────────────────────────────────── */
+.rutypograph-profiles-list {
+  list-style: none;
+  padding-left: 0;
+}
+.rutypograph-profiles-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.2em 0;
+}
+.rutypograph-profiles-del {
+  margin-left: auto;
+}
+.rutypograph-profiles-add {
+  display: flex;
+  gap: 0.5em;
+  margin-top: 0.6em;
+}

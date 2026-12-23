@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseFrontmatterProfile, applyProfile, parseCustomProfiles, parseFolderProfiles, resolveFolderProfile } from '../src/profiles';
+import { parseFrontmatterProfile, applyProfile, parseCustomProfiles, parseFolderProfiles, resolveFolderProfile, parseTagProfiles, collectNoteTags, resolveTagProfile, listProfileNames, removeProfile, addProfile, profileSnapshot } from '../src/profiles';
 import { DEFAULT_SETTINGS } from '../src/defaults';
 
 /**
@@ -68,5 +68,45 @@ describe('профили по папкам', () => {
 		expect(resolveFolderProfile('Projects/Sub/Notes', map)).toBe('soft');
 		expect(resolveFolderProfile('Projects/Other', map)).toBe('strict');
 		expect(resolveFolderProfile('Other', map)).toBeNull();
+	});
+});
+
+describe('профили по тегам (§3)', () => {
+	it('parseTagProfiles: нормализует теги, отбрасывает пустые', () => {
+		expect(parseTagProfiles('{"#Draft": "soft", "x": ""}')).toEqual({ draft: 'soft' });
+		expect(parseTagProfiles('nope')).toEqual({});
+	});
+
+	it('collectNoteTags: строка, массив и инлайновые теги', () => {
+		expect(collectNoteTags('Draft', ['#Important']).sort()).toEqual(['draft', 'important']);
+		expect(collectNoteTags(['a', 'b']).sort()).toEqual(['a', 'b']);
+		expect(collectNoteTags(undefined)).toEqual([]);
+	});
+
+	it('resolveTagProfile: первый совпавший тег; иначе null', () => {
+		const map = { draft: 'soft', important: 'publishing' };
+		expect(resolveTagProfile(['draft', 'important'], map)).toBe('soft');
+		expect(resolveTagProfile(['none'], map)).toBeNull();
+	});
+});
+
+describe('управление профилями (§3.2)', () => {
+	it('listProfileNames / removeProfile', () => {
+		const json = '{"a": {}, "b": {}}';
+		expect(listProfileNames(json)).toEqual(['a', 'b']);
+		expect(JSON.parse(removeProfile(json, 'a'))).toEqual({ b: {} });
+	});
+
+	it('addProfile: добавляет, отвергает пустое и дубликат', () => {
+		const added = addProfile('{}', 'мягко', { enableArrows: true })!;
+		expect(JSON.parse(added)).toEqual({ 'мягко': { enableArrows: true } });
+		expect(addProfile('{}', '  ', {})).toBeNull();
+		expect(addProfile('{"a": {}}', 'a', {})).toBeNull();
+		expect(addProfile('{"a": {}}', 'b', {})).not.toBeNull();
+	});
+
+	it('profileSnapshot: только отличия от дефолтов, без ключей профилей', () => {
+		const snap = profileSnapshot({ ...DEFAULT_SETTINGS, enableArrows: true, customProfilesJson: '{"x":{}}' });
+		expect(snap).toEqual({ enableArrows: true });
 	});
 });

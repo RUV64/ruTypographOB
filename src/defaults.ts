@@ -24,6 +24,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	// поэтому правило opt-in (как и другие правила с риском потери).
 	enableNoHyphensInHeadings: false,
 	minWordLength: 5,
+	hyphenExceptions: '',
 
 	// ─── Пробелы и склейки ──────────────────────────────────────────────
 	enableFunctionWords: true,
@@ -104,6 +105,7 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 
 	// ─── Paste ──────────────────────────────────────────────────────────
 	enablePasteTypograph: false,
+	enablePasteCleanup: false,
 
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: false,
@@ -135,6 +137,11 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableStructFootnotePunctuation: false,
 	enableStructLinkSpacing: false,
 	enableStructUnorderedStyle: false,
+	enableStructListMarkerSpace: false,
+	enableStructConsecutiveListMarkers: false,
+	enableStructListBlankLines: false,
+	enableStructSpaceAroundChars: false,
+	spaceAroundChars: '',
 	enableStructHyphenatedLineBreaks: false,
 	enableStructBlockquoteStyle: false,
 
@@ -146,10 +153,16 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableFrontmatterProfiles: false,
 	customProfilesJson: '{}',
 	folderProfilesJson: '{}',
+	tagProfilesJson: '{}',
 
 	// Знак минус и неразрывный дефис (релиз 3.0)
 	enableMinusSign: false,
 	minusMode: 'negative',
+	nbspSymbol: 'nbsp',
+	dateFormat: 'local',
+	phoneFormat: 'plus7',
+	arrowsEnabled: '',
+	mathEnabled: '',
 	enableNonBreakingHyphen: false,
 	nbHyphenList: '',
 	enableHyphenU2010: false,

@@ -31,6 +31,7 @@ import { downloadYoDictionary as fetchYoDictionary } from './src/yo-download';
 import { yoDictionaryUrl } from './src/constants';
 import { processTypographText } from './src/core/processor';
 import { createProcessingContext } from './src/core/context';
+import { cleanPastedText } from './src/transforms/paste';
 import { ProtectedLinesCache } from './src/live-protect';
 import { WelcomeModal } from './src/welcome-modal';
 import { WhatsNewModal } from './src/whats-new-modal';
@@ -324,7 +325,10 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		evt.stopPropagation();
 
 		try {
-			const processed = this.processText(text);
+			const source = this.settings.enablePasteCleanup
+				? cleanPastedText(text, { before: editor.getLine(cursor.line).slice(0, cursor.ch) }) || text
+				: text;
+			const processed = this.processText(source);
 			editor.replaceSelection(processed);
 		} catch (e) {
 			console.error('[ruTypographOB] paste error:', e);

@@ -6,6 +6,7 @@ exports[`rules ui > структура секций из реестра 1`] = `
     "Мягкие переносы :: enableSoftHyphens",
     "Не переносить слова в заголовках :: enableNoHyphensInHeadings",
     "Минимальная длина слова для переноса :: minWordLength",
+    "Исключения переносов :: hyphenExceptions",
   ],
   "numbers": [
     "Формат чисел :: enableNumberFormatting",
@@ -16,6 +17,8 @@ exports[`rules ui > структура секций из реестра 1`] = `
     "Телефоны :: enablePhones",
     "Разделитель разрядов :: numberSeparator",
     "Десятичный знак :: decimalMark",
+    "Формат даты :: dateFormat",
+    "Код телефона :: phoneFormat",
   ],
   "quotesAndDashes": [
     "Конвертация кавычек :: enableQuotes",
@@ -40,6 +43,7 @@ exports[`rules ui > структура секций из реестра 1`] = `
     "Расширенные NBSP :: enableExtendedNbsp",
     "NBSP в конце фразы :: enableSentenceEndNbsp",
     "Склейка переносов :: enableStructHyphenatedLineBreaks",
+    "Символ :: nbspSymbol",
   ],
   "spacesAndLines": [
     "Лишние пробелы :: enableSpaceCleanup",
@@ -48,6 +52,8 @@ exports[`rules ui > структура секций из реестра 1`] = `
     "Перевод строки в конце файла :: enableStructFinalNewline",
     "Пробел после «>» :: enableStructBlockquoteStyle",
     "Убирать пробелы в ссылках :: enableStructLinkSpacing",
+    "Пробелы вокруг символов :: enableStructSpaceAroundChars",
+    "Символы :: spaceAroundChars",
   ],
   "structure": [
     "Заголовки :: —",
@@ -56,6 +62,9 @@ exports[`rules ui > структура секций из реестра 1`] = `
     "Маркеры списка → дефис :: enableStructBulletMarkers",
     "Убирать пустые маркеры списка :: enableStructEmptyListMarkers",
     "Единый маркер списка :: enableStructUnorderedStyle",
+    "Пробел после маркера списка :: enableStructListMarkerSpace",
+    "Повторяющиеся маркеры списка :: enableStructConsecutiveListMarkers",
+    "Пустые строки в списке :: enableStructListBlankLines",
     "Сноски :: —",
     "Сноска после знака препинания :: enableStructFootnotePunctuation",
   ],
@@ -73,6 +82,8 @@ exports[`rules ui > структура секций из реестра 1`] = `
     "Повторы слов :: enableWordRepeats",
     "Пробел после знаков :: enableForceSpaces",
     "Нормализация NBSP :: enableNormalizeNbsp",
+    "Включённые стрелки :: arrowsEnabled",
+    "Включённые замены :: mathEnabled",
     "Контекст :: minusMode",
   ],
 }

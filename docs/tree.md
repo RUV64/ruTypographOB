@@ -242,3 +242,4 @@
 - `.gitignore` — исключения git (node_modules, кеши, артефакты).
 - `.nvmrc` — версия Node для nvm.
 - `.oxlintrc.json` — конфигурация oxlint.
+- `eslint.config.mjs` — конфигурация ESLint (официальный линтер ревью Obsidian, `eslint-plugin-obsidianmd`).

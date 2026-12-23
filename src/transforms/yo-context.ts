@@ -11,7 +11,10 @@
 import type { Transform } from '../types';
 
 /** Хвосты, перед которыми «все» читается как «всё». */
-const TAILS = ['равно', 'ещё', 'еще', 'же', 'таки', 'это', 'то'];
+const TAILS = [
+	'равно', 'ещё', 'еще', 'же', 'таки', 'это', 'то',
+	'время', 'бы', 'лучшее', 'хорошо', 'кончено', 'сначала', 'понятно'
+];
 
 /** Личные местоимения — контекст для «берет» → «берёт». */
 const PRONOUNS = 'я|ты|он|она|оно|мы|вы|они';
@@ -34,6 +37,13 @@ export const applyYoContext: Transform = (text) => {
 	text = text.replace(reBeret, (_match, pre: string, pronoun: string, sep: string) => {
 		count++;
 		return `${pre}${pronoun}${sep}берёт`;
+	});
+
+	// «мы шлем» → «мы шлём» (омограф: шлем-шлема vs шлём-отправляем).
+	const reShlem = new RegExp('(^|[^а-яёА-ЯЁ])([Мм]ы)([ \\u00A0])шлем(?![а-яёА-ЯЁ])', 'g');
+	text = text.replace(reShlem, (_match, pre: string, pronoun: string, sep: string) => {
+		count++;
+		return `${pre}${pronoun}${sep}шлём`;
 	});
 
 	return { text, count };

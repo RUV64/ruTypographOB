@@ -32,7 +32,7 @@ import {
 } from '../transforms/joins';
 import { convertDialogueDashes, extendDashes } from '../transforms/dashes';
 import { convertQuotes } from '../transforms/quotes';
-import { cleanupSpaces } from '../transforms/spaces';
+import { cleanupSpaces, applyNbspStyle } from '../transforms/spaces';
 import { extendedNbsp } from '../transforms/extended-nbsp';
 import { applyYo } from '../transforms/yo';
 import { applyYoContext } from '../transforms/yo-context';
@@ -47,7 +47,9 @@ import {
 	structuralBulletMarkers, structuralEmptyListMarkers,
 	structuralFootnotePunctuation, structuralLinkSpacing,
 	structuralUnorderedStyle, structuralBlockquoteStyle,
-	structuralHyphenatedLineBreaks
+	structuralHyphenatedLineBreaks,
+	structuralListMarkerSpace, structuralConsecutiveListMarkers, structuralListBlankLines,
+	structuralSpaceAroundChars
 } from '../transforms/structural';
 
 // Префиксы ключей локализации (совпадают с display-группами настроек).
@@ -96,12 +98,24 @@ export const RULES: readonly RuleDefinition[] = [
 	{
 		id: 'arrows', name: 'Стрелки', transform: convertArrows,
 		group: 'symbols', risk: 'moderate', enabledKey: 'enableArrows', defaultEnabled: false,
-		titleKey: `${SY}.arrows.name`, descriptionKey: `${SY}.arrows.desc`
+		titleKey: `${SY}.arrows.name`, descriptionKey: `${SY}.arrows.desc`,
+		options: [{
+			key: 'arrowsEnabled',
+			nameKey: `${SY}.arrows.set.name`,
+			descriptionKey: `${SY}.arrows.set.desc`,
+			control: { type: 'text', placeholder: '->, =>, <-' }
+		}]
 	},
 	{
 		id: 'mathSymbols', name: 'Матем. символы', transform: convertMathSymbols,
 		group: 'symbols', risk: 'moderate', enabledKey: 'enableMathSymbols', defaultEnabled: false,
-		titleKey: `${SY}.mathSymbols.name`, descriptionKey: `${SY}.mathSymbols.desc`
+		titleKey: `${SY}.mathSymbols.name`, descriptionKey: `${SY}.mathSymbols.desc`,
+		options: [{
+			key: 'mathEnabled',
+			nameKey: `${SY}.mathSymbols.set.name`,
+			descriptionKey: `${SY}.mathSymbols.set.desc`,
+			control: { type: 'text', placeholder: '!=, <=, >=, +-' }
+		}]
 	},
 	{
 		id: 'minusSign', name: 'Знак минус', transform: convertMinus,
@@ -204,13 +218,31 @@ export const RULES: readonly RuleDefinition[] = [
 		id: 'isoDates',
 		uiOrder: 4, name: 'ISO-даты', transform: convertIsoDates,
 		group: 'numbers', risk: 'safe', enabledKey: 'enableIsoDates', defaultEnabled: true,
-		titleKey: `${NM}.isoDates.name`, descriptionKey: `${NM}.isoDates.desc`
+		titleKey: `${NM}.isoDates.name`, descriptionKey: `${NM}.isoDates.desc`,
+		options: [{
+			key: 'dateFormat',
+			nameKey: `${NM}.isoDates.format.name`,
+			descriptionKey: `${NM}.isoDates.format.desc`,
+			control: { type: 'dropdown', options: {
+				local: `${NM}.isoDates.format.local`,
+				iso: `${NM}.isoDates.format.iso`
+			} }
+		}]
 	},
 	{
 		id: 'phones',
 		uiOrder: 6, name: 'Телефоны', transform: convertPhones,
 		group: 'numbers', risk: 'moderate', enabledKey: 'enablePhones', defaultEnabled: true,
-		titleKey: `${NM}.phones.name`, descriptionKey: `${NM}.phones.desc`
+		titleKey: `${NM}.phones.name`, descriptionKey: `${NM}.phones.desc`,
+		options: [{
+			key: 'phoneFormat',
+			nameKey: `${NM}.phones.format.name`,
+			descriptionKey: `${NM}.phones.format.desc`,
+			control: { type: 'dropdown', options: {
+				plus7: `${NM}.phones.format.plus7`,
+				eight: `${NM}.phones.format.eight`
+			} }
+		}]
 	},
 	{
 		id: 'millionsNbsp',
@@ -265,6 +297,11 @@ export const RULES: readonly RuleDefinition[] = [
 			nameKey: 'settings.hyphens.minWordLength.name',
 			descriptionKey: 'settings.hyphens.minWordLength.desc',
 			control: { type: 'slider', min: 3, max: 8, step: 1 }
+		}, {
+			key: 'hyphenExceptions',
+			nameKey: 'settings.hyphens.exceptions.name',
+			descriptionKey: 'settings.hyphens.exceptions.desc',
+			control: { type: 'text', placeholder: 'слово, ещё' }
 		}]
 	},
 
@@ -392,6 +429,33 @@ export const RULES: readonly RuleDefinition[] = [
 		defaultEnabled: false,
 		titleKey: 'settings.hyphens.noHeadings.name',
 		descriptionKey: 'settings.hyphens.noHeadings.desc'
+	},
+
+	// ─── Форма неразрывных пробелов (политика, alwaysOn) ───────────
+	{
+		id: 'nbspStyle',
+		name: 'Форма неразрывных пробелов',
+		transform: applyNbspStyle,
+		group: 'spacesAndJoins',
+		risk: 'aggressive',
+		alwaysOn: true,
+		defaultEnabled: true,
+		uiOrder: 200,
+		titleKey: `${SP}.nbspStyle.name`,
+		descriptionKey: `${SP}.nbspStyle.desc`,
+		options: [{
+			key: 'nbspSymbol',
+			nameKey: `${SP}.nbspStyle.symbol.name`,
+			descriptionKey: `${SP}.nbspStyle.symbol.desc`,
+			control: {
+				type: 'dropdown',
+				options: {
+					nbsp: `${SP}.nbspStyle.symbol.nbsp`,
+					narrow: `${SP}.nbspStyle.symbol.narrow`,
+					space: `${SP}.nbspStyle.symbol.space`
+				}
+			}
+		}]
 	}
 ];
 
@@ -479,6 +543,40 @@ export const STRUCTURAL_RULES: readonly RuleDefinition[] = [
 		group: 'structure', uiSection: 'structure', uiOrder: 512,
 		risk: 'moderate', enabledKey: 'enableStructUnorderedStyle', defaultEnabled: false,
 		titleKey: `${ST}.unorderedStyle.name`, descriptionKey: `${ST}.unorderedStyle.desc`
+	},
+	{
+		id: 'structListMarkerSpace', name: 'Пробел после маркера', kind: 'structural',
+		transform: structuralListMarkerSpace, subgroup: `${ST}.group.lists`,
+		group: 'structure', uiSection: 'structure', uiOrder: 513,
+		risk: 'safe', enabledKey: 'enableStructListMarkerSpace', defaultEnabled: false,
+		titleKey: `${ST}.listMarkerSpace.name`, descriptionKey: `${ST}.listMarkerSpace.desc`
+	},
+	{
+		id: 'structConsecutiveListMarkers', name: 'Повторяющиеся маркеры', kind: 'structural',
+		transform: structuralConsecutiveListMarkers, subgroup: `${ST}.group.lists`,
+		group: 'structure', uiSection: 'structure', uiOrder: 514,
+		risk: 'moderate', enabledKey: 'enableStructConsecutiveListMarkers', defaultEnabled: false,
+		titleKey: `${ST}.consecutiveListMarkers.name`, descriptionKey: `${ST}.consecutiveListMarkers.desc`
+	},
+	{
+		id: 'structListBlankLines', name: 'Пустые строки в списке', kind: 'structural',
+		transform: structuralListBlankLines, subgroup: `${ST}.group.lists`,
+		group: 'structure', uiSection: 'structure', uiOrder: 515,
+		risk: 'moderate', enabledKey: 'enableStructListBlankLines', defaultEnabled: false,
+		titleKey: `${ST}.listBlankLines.name`, descriptionKey: `${ST}.listBlankLines.desc`
+	},
+	{
+		id: 'structSpaceAroundChars', name: 'Пробелы вокруг символов', kind: 'structural',
+		transform: structuralSpaceAroundChars,
+		group: 'structure', uiSection: 'spacesAndLines', uiOrder: 545,
+		risk: 'moderate', enabledKey: 'enableStructSpaceAroundChars', defaultEnabled: false,
+		titleKey: `${ST}.spaceAroundChars.name`, descriptionKey: `${ST}.spaceAroundChars.desc`,
+		options: [{
+			key: 'spaceAroundChars',
+			nameKey: `${ST}.spaceAroundChars.set.name`,
+			descriptionKey: `${ST}.spaceAroundChars.set.desc`,
+			control: { type: 'text', placeholder: '/ | :' }
+		}]
 	},
 	{
 		id: 'structFootnotePunctuation', name: 'Сноска после пунктуации', kind: 'structural',
