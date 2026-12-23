@@ -14,6 +14,9 @@ import type { Locale } from './i18n';
 export const CHANGELOG_URL = 'https://github.com/RUV64/ruTypographOB/releases';
 
 const NOTES_RU: Record<string, string[]> = {
+	'3.4.2': [
+		'Live-режим больше не применяет структурные правила: концевой пробел сохраняется, лишняя пустая строка не появляется'
+	],
 	'3.4.1': [
 		'Устранено предупреждение ревью каталога: доступ к Node-модулям через window.require'
 	],
@@ -63,6 +66,9 @@ const NOTES_RU: Record<string, string[]> = {
 };
 
 const NOTES_EN: Record<string, string[]> = {
+	'3.4.2': [
+		'Live mode no longer runs structural rules: the trailing space is kept and no extra blank line appears'
+	],
 	'3.4.1': [
 		'Fixed a directory review warning: Node module access via window.require'
 	],
