@@ -91,7 +91,12 @@ describe('protect — property-based', () => {
     });
 
 	it('прозрачность: текст без спецконструкций не маскируется', () => {
-		const plain = fc.stringMatching(/^[а-яёА-ЯЁa-zA-Z0-9 .,;:!?]{0,100}$/);
+		// Плейн-текст, но БЕЗ MyST-опций директив (`:name:`): protect
+		// маскирует их намеренно (см. src/protect.ts, правило 6), поэтому
+		// такие строки исключаем из генератора — иначе тест флакует.
+		const plain = fc
+			.stringMatching(/^[а-яёА-ЯЁa-zA-Z0-9 .,;:!?]{0,100}$/)
+			.filter((text) => !/^[ \t]*:[a-zA-Z0-9_-]+:/.test(text));
 		fc.assert(
 			fc.property(plain, (text) => {
 				const { masked } = protect(text, '');
