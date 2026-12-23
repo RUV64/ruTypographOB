@@ -37,6 +37,8 @@ export interface RushyfenSettings {
 	 * дополнительно проверяет для экономии циклов).
 	 */
 	minWordLength: number;
+	/** Исключения переносов: слова (через запятую/пробел), которые не переносятся. */
+	hyphenExceptions: string;
 
 	// ─── Пробелы и склейки ──────────────────────────────────────────────
 	enableFunctionWords: boolean;
@@ -128,6 +130,8 @@ export interface RushyfenSettings {
 
 	// ─── Paste ──────────────────────────────────────────────────────────
 	enablePasteTypograph: boolean;
+	/** Paste-правила: обрезка пробелов, схлопывание пустых строк, дедуп маркера. */
+	enablePasteCleanup: boolean;
 
 	// ─── Welcome ────────────────────────────────────────────────────────
 	welcomeShown: boolean;
@@ -144,6 +148,12 @@ export interface RushyfenSettings {
 	enableStructFootnotePunctuation: boolean;
 	enableStructLinkSpacing: boolean;
 	enableStructUnorderedStyle: boolean;
+	enableStructListMarkerSpace: boolean;
+	enableStructConsecutiveListMarkers: boolean;
+	enableStructListBlankLines: boolean;
+	enableStructSpaceAroundChars: boolean;
+	/** Набор символов для правила «Пробелы вокруг символов». */
+	spaceAroundChars: string;
 	enableStructHyphenatedLineBreaks: boolean;
 	enableStructBlockquoteStyle: boolean;
 
@@ -162,12 +172,24 @@ export interface RushyfenSettings {
 	customProfilesJson: string;
 	/** JSON областей: папка → профиль. */
 	folderProfilesJson: string;
+	/** Области по тегам: JSON «тег → профиль». */
+	tagProfilesJson: string;
 
 	// ─── Знак минус и неразрывный дефис (релиз 3.0) ─────────────────────
 	/** Замена дефис-минуса на типографский минус (U+2212). */
 	enableMinusSign: boolean;
 	/** Контекст замены дефис-минуса на U+2212. */
 	minusMode: 'negative' | 'subtraction' | 'both';
+	/** Форма неразрывного пробела, расставляемого правилами склеек. */
+	nbspSymbol: 'nbsp' | 'narrow' | 'space';
+	/** Целевой формат дат: локальный «дд.мм.гггг» или ISO «гггг-мм-дд». */
+	dateFormat: 'local' | 'iso';
+	/** Целевая форма кода телефона: «+7» или «8». */
+	phoneFormat: 'plus7' | 'eight';
+	/** Включённые замены стрелок (пусто — все): `->`, `=>`, `<->`, `<=>`, `-->`, `<-`. */
+	arrowsEnabled: string;
+	/** Включённые матем. замены (пусто — все): `!=`, `<=`, `>=`, `+-`. */
+	mathEnabled: string;
 	/** Неразрывный дефис (U+2011) в словах и обозначениях. */
 	enableNonBreakingHyphen: boolean;
 	/** Пользовательский список слов для неразрывного дефиса (по строке). */
@@ -290,4 +312,7 @@ export type TransformToggleKey =
 	| 'enableStructBulletMarkers' | 'enableStructEmptyListMarkers'
 	| 'enableStructFootnotePunctuation' | 'enableStructLinkSpacing'
 	| 'enableStructUnorderedStyle' | 'enableStructHyphenatedLineBreaks'
+	| 'enableStructListMarkerSpace' | 'enableStructConsecutiveListMarkers'
+	| 'enableStructListBlankLines'
+	| 'enableStructSpaceAroundChars'
 	| 'enableStructBlockquoteStyle';

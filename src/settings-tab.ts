@@ -22,6 +22,7 @@ import { yoDictionaryUrl } from './constants';
 import { t, detectLocale, getLocale, nativeName } from './i18n';
 import { SETTINGS_SECTION_ORDER, SECTION_HEADING_KEY, settingItemsForSection, type RuleSettingDefinition } from './rules/ui';
 import { HelpModal } from './modals/help';
+import { ProfilesModal } from './modals/profiles';
 import { getHelpEntry } from './rules/help';
 import type { PresetId } from './rules/types';
 import { getPresetValues } from './rules/presets';
@@ -281,7 +282,8 @@ export class RushyfenSettingTab extends PluginSettingTab {
 
 			// ─── Вставка ────────────────────────────────────────────────
 			this.collapsibleGroup('paste', `${g}.paste`, [
-				toggle('enablePasteTypograph', 'settings.paste.enable.name', 'settings.paste.enable.desc', 'setting.paste.enable')
+				toggle('enablePasteTypograph', 'settings.paste.enable.name', 'settings.paste.enable.desc', 'setting.paste.enable'),
+				toggle('enablePasteCleanup', 'settings.paste.cleanup.name', 'settings.paste.cleanup.desc', 'setting.paste.cleanup')
 			]),
 
 			// ─── Дополнительно ──────────────────────────────────────────
@@ -299,7 +301,26 @@ export class RushyfenSettingTab extends PluginSettingTab {
 					}
 				}, 'setting.advanced.frontmatterProfiles'),
 				this.subTextArea('customProfilesJson', `${ad}.customProfiles.name`, `${ad}.customProfiles.desc`, 5, t(`${ad}.customProfiles.placeholder`), 'setting.advanced.customProfiles'),
+				this.withHelp({
+					name: t(`${ad}.profilesManager.name`),
+					desc: t(`${ad}.profilesManager.desc`),
+					render: (setting) => {
+						setting.settingEl.addClass('rutypograph-subsetting');
+						setting.addButton(btn => btn
+							.setButtonText(t('profiles.manage'))
+							.onClick(() => {
+								new ProfilesModal(
+									this.app,
+									() => this.plugin.settings.customProfilesJson,
+									(json) => { this.plugin.settings.customProfilesJson = json; void this.plugin.saveSettings(); },
+									() => this.plugin.settings,
+									() => this.update()
+								).open();
+							}));
+					}
+				}, 'setting.advanced.profilesManager'),
 				this.subTextArea('folderProfilesJson', `${ad}.folderProfiles.name`, `${ad}.folderProfiles.desc`, 4, t(`${ad}.folderProfiles.placeholder`), 'setting.advanced.folderProfiles'),
+				this.subTextArea('tagProfilesJson', `${ad}.tagProfiles.name`, `${ad}.tagProfiles.desc`, 4, t(`${ad}.tagProfiles.placeholder`), 'setting.advanced.tagProfiles'),
 				this.subTextArea('nbHyphenList', `${ad}.nbHyphenList.name`, `${ad}.nbHyphenList.desc`, 4, t(`${ad}.nbHyphenList.placeholder`), 'setting.advanced.nbHyphenList'),
 				...sectionItems('advanced'),
 				this.subTextArea('customRulesText', `${ad}.rules.name`, `${ad}.rules.desc`, 6, t(`${ad}.rules.placeholder`), 'setting.advanced.rules'),

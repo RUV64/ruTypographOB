@@ -74,6 +74,13 @@ function optionItems(rule: RuleDefinition): RuleSettingDefinition[] {
 				control: { type: 'dropdown', key: option.key, options: labels },
 				helpId: rule.id
 			});
+		} else if (option.control.type === 'text') {
+			items.push({
+				name: t(option.nameKey),
+				desc: t(option.descriptionKey),
+				control: { type: 'text', key: option.key, placeholder: option.control.placeholder },
+				helpId: rule.id
+			});
 		}
 	}
 	return items;

@@ -30,6 +30,8 @@ ci:
   script:
     - 'echo "--- Lint ---"'
     - 'pnpm run lint'
+    - 'echo "--- Lint (Obsidian review rules) ---"'
+    - 'pnpm run lint:obsidian'
     - 'echo "--- Type check ---"'
     - 'pnpm exec tsc --noEmit'
     - 'echo "--- Unit tests + snapshots ---"'

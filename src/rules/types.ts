@@ -35,6 +35,7 @@ export interface RuleOption {
 	control:
 		| { type: 'slider'; min: number; max: number; step: number }
 		| { type: 'dropdown'; options: Record<string, string> }
+		| { type: 'text'; placeholder?: string }
 		| { type: 'toggle' };
 }
 

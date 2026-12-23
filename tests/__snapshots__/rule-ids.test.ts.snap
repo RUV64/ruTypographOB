@@ -45,6 +45,7 @@ exports[`публичный контракт ядра > rule_id стабильн
   "spaceCleanup",
   "customReplacements",
   "noHyphensInHeadings",
+  "nbspStyle",
   "structHyphenatedLineBreaks",
   "structTrailingSpaces",
   "structBlankLines",
@@ -55,6 +56,10 @@ exports[`публичный контракт ядра > rule_id стабильн
   "structBulletMarkers",
   "structEmptyListMarkers",
   "structUnorderedStyle",
+  "structListMarkerSpace",
+  "structConsecutiveListMarkers",
+  "structListBlankLines",
+  "structSpaceAroundChars",
   "structFootnotePunctuation",
 ]
 `;

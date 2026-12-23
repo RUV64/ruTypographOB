@@ -35,8 +35,22 @@ import { SHY } from '../constants';
 import { headingLineFlags } from '../utils/headings';
 import type { Transform } from '../types';
 
+/**
+ * Разбор списка исключений переносов: слова через запятую, точку с запятой,
+ * пробел или перевод строки. Регистр не важен.
+ */
+export function parseHyphenExceptions(text: string): Set<string> {
+	const set = new Set<string>();
+	for (const raw of (text || '').split(/[\s,;]+/)) {
+		const w = raw.trim().toLowerCase();
+		if (w) set.add(w);
+	}
+	return set;
+}
+
 export const addSoftHyphens: Transform = (text, ctx) => {
 	const minLen = ctx.settings.minWordLength;
+	const exceptions = parseHyphenExceptions(ctx.settings.hyphenExceptions);
 	const headingFlags = ctx.settings.enableNoHyphensInHeadings
 		? headingLineFlags(text)
 		: null;
@@ -49,10 +63,12 @@ export const addSoftHyphens: Transform = (text, ctx) => {
 		return line.replace(/([а-яё\u00AD]+(?:-[а-яё\u00AD]+)*)/gi, (word) => {
 			// Идемпотентность: слово уже с мягким переносом — не трогаем.
 			if (word.includes(SHY)) return word;
+			// Исключение целиком — не трогаем.
+			if (exceptions.has(word.toLowerCase())) return word;
 
 			// Обрабатываем каждую часть составного слова отдельно.
 			const processed = word.split('-').map(part => {
-				if (part.length < minLen) return part;
+				if (part.length < minLen || exceptions.has(part.toLowerCase())) return part;
 
 				const hyphenated = ctx.hypher.hyphenate(part);
 

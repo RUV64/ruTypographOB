@@ -154,3 +154,67 @@ export const structuralHyphenatedLineBreaks: Transform = (text) => {
 	}
 	return { text: out.join('\n'), count };
 };
+
+/**
+ * Пробел после маркера списка: `-пункт` → `- пункт` (и `1.пункт` → `1. пункт`).
+ * Маркер — в начале строки (после отступа/цитаты) и сразу переходит в букву,
+ * поэтому `-5`, `--`, `- -` не задеваются.
+ */
+export const structuralListMarkerSpace: Transform = (text) =>
+	mapUnprotected(text, (line) =>
+		line
+			.replace(/^(\s*(?:>[ \t]*)*)([*+-])(?=\p{L})/u, '$1$2 ')
+			.replace(/^(\s*(?:>[ \t]*)*)(\d+[.)])(?=\p{L})/u, '$1$2 ')
+	);
+
+/**
+ * Схлопывает повторяющиеся маркеры одного вида: `- - пункт` → `- пункт`
+ * (то же для `*`/`+`). Разные маркеры (`- * …`) не склеиваются.
+ */
+export const structuralConsecutiveListMarkers: Transform = (text) =>
+	mapUnprotected(text, (line) =>
+		line.replace(/^(\s*(?:>[ \t]*)*)([-*+])(?:[ \t]+\2)+(?=[ \t]+\S)/, '$1$2')
+	);
+
+/**
+ * Убирает пустые строки между элементами списка (в т.ч. чек-листа) — список
+ * остаётся «плотным». Пустая строка сохраняется, если она не между двумя
+ * элементами списка (перед списком, после него, между абзацами).
+ */
+export const structuralListBlankLines: Transform = (text) => {
+	const lines = text.split('\n');
+	const protectedLines = computeProtectedLines(lines);
+	const isItem = (l: string): boolean => /^\s*(?:>[ \t]*)*(?:[-*+]|\d+[.)])[ \t]+\S/.test(l);
+	const out: string[] = [];
+	let count = 0;
+	for (let i = 0; i < lines.length; i++) {
+		const blank = lines[i].trim() === '' && !protectedLines.has(i);
+		if (blank) {
+			let p = i - 1;
+			while (p >= 0 && lines[p].trim() === '') p--;
+			let n = i + 1;
+			while (n < lines.length && lines[n].trim() === '') n++;
+			const prevItem = p >= 0 && !protectedLines.has(p) && isItem(lines[p]);
+			const nextItem = n < lines.length && !protectedLines.has(n) && isItem(lines[n]);
+			if (prevItem && nextItem) {
+				count++;
+				continue;
+			}
+		}
+		out.push(lines[i]);
+	}
+	return { text: out.join('\n'), count };
+};
+
+/**
+ * Убирает пробелы вокруг символов из настраиваемого набора
+ * (`ctx.settings.spaceAroundChars`): «а / б» → «а/б». Пустой набор —
+ * правило ничего не делает.
+ */
+export const structuralSpaceAroundChars: Transform = (text, ctx) => {
+	const chars = (ctx.settings.spaceAroundChars || '').replace(/[\s[\]]/g, '');
+	if (!chars) return { text, count: 0 };
+	const cls = chars.replace(/[\\\]^-]/g, '\\$&');
+	const re = new RegExp(`(\\S)[ \\t]+([${cls}])[ \\t]+`, 'g');
+	return mapUnprotected(text, (line) => line.replace(re, '$1$2'));
+};

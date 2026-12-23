@@ -27,7 +27,7 @@ import { t } from './i18n';
 import { processTypographText } from './core/processor';
 import { createProcessingContext } from './core/context';
 import { RULES } from './rules/registry';
-import { parseFrontmatterProfile, parseCustomProfiles, parseFolderProfiles, resolveFolderProfile, applyProfile, PRESET_NAMES, type FrontmatterProfile, type ProfileMap } from './profiles';
+import { parseFrontmatterProfile, parseCustomProfiles, parseFolderProfiles, resolveFolderProfile, parseTagProfiles, resolveTagProfile, collectNoteTags, applyProfile, PRESET_NAMES, type FrontmatterProfile, type ProfileMap } from './profiles';
 import type { TypographyMode } from './core/settings';
 
 export type { TypographyMode } from './core/settings';
@@ -111,8 +111,18 @@ export function applyTypography(host: TypographerHost, editor: Editor, mode: Typ
 	const customProfiles = parseCustomProfiles(host.settings.customProfilesJson || '');
 	let profile = readFrontmatterProfile(host, customProfiles);
 	if (!profile && host.settings.enableFrontmatterProfiles) {
-		const folder = host.app.workspace.getActiveFile()?.parent?.path ?? '';
-		profile = resolveFolderProfile(folder, parseFolderProfiles(host.settings.folderProfilesJson || ''));
+		const file = host.app.workspace.getActiveFile();
+		const cache = file ? host.app.metadataCache.getFileCache(file) : undefined;
+		// Теги (более конкретно) → папка (шире).
+		const tags = collectNoteTags(
+			(cache?.frontmatter as { tags?: unknown } | undefined)?.tags,
+			(cache?.tags ?? []).map((t) => t.tag)
+		);
+		profile = resolveTagProfile(tags, parseTagProfiles(host.settings.tagProfilesJson || ''));
+		if (!profile) {
+			const folder = file?.parent?.path ?? '';
+			profile = resolveFolderProfile(folder, parseFolderProfiles(host.settings.folderProfilesJson || ''));
+		}
 	}
 	if (profile === 'off') {
 		new Notice(t('notices.skippedByFrontmatter'));
