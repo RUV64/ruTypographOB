@@ -45,21 +45,18 @@ Dashboard показывает конкретные замечания с фай
 2. Опубликовать новый GitHub Release по тегу `v<version>` с `main.js` и `manifest.json`.
 3. Повторить проверку в dashboard. Версию без изменений повторно не отправляют.
 
-## Зеркало на GitHub
+## Репозиторий
 
-Каталог Obsidian читает исходники с публичного GitHub-репозитория
-`RUV64/ruTypographOB`, поэтому GitLab остаётся основной площадкой разработки,
-а GitHub — витриной с полным исходником.
+Разработка ведётся в единственном публичном GitHub-репозитории
+`RUV64/ruTypographOB` — каталог Obsidian читает исходники именно с него.
+Зеркал на других площадках нет.
 
-- Первичная выгрузка: `git remote add github git@github.com:RUV64/ruTypographOB.git`
-  и `git push --force github main:main dev-mix:dev-mix`.
-- Автоматически зеркалит job `mirror_github` в `.gitlab-ci.yml` (stages: `... → mirror`).
-  Он пушит ветки `main`/`dev-mix` и теги из GitLab в GitHub.
-- Job требует **masked** CI-переменной `GITHUB_MIRROR_TOKEN` — fine-grained PAT
-  с правами **Contents: Read and write** на `RUV64/ruTypographOB`.
-  Без переменной job пропускается, пайплайн не падает.
-- Важно: GitHub читает `manifest.json` на `HEAD` ветки `main`, поэтому после
-  merge request `dev-mix → main` зеркало обновит `main` автоматически.
+- Стабильная ветка — `main`; её `HEAD` читает каталог. Рабочие ветки вливаются в
+  `main` через pull request.
+- GitHub читает `manifest.json` на `HEAD` ветки `main`, поэтому после merge
+  рабочей ветки в `main` витрина обновляется автоматически.
+- Ветки и теги пушатся напрямую в `origin` (`git@github.com:RUV64/ruTypographOB.git`);
+  отдельный шаг синхронизации не нужен.
 
 ## Что читает каталог
 

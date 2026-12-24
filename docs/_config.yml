@@ -1,12 +1,11 @@
 # Jekyll-конфигурация сайта документации ruTypographOB.
-# GitHub Pages строится через actions/jekyll-build-pages (gem github-pages),
-# GitLab Pages — job `pages` в .gitlab-ci.yml (ruby + jekyll).
+# GitHub Pages строится через actions/jekyll-build-pages (gem github-pages).
 
 title: ruTypographOB
 description: Типографика для русского текста в Obsidian
 lang: ru
 
-# Тема из набора GitHub Pages (для GitLab ставится gem-ом).
+# Тема из набора GitHub Pages.
 theme: jekyll-theme-minimal
 
 markdown: kramdown
@@ -14,7 +13,7 @@ kramdown:
   input: GFM
   hard_wrap: false
 
-# Плагины, разрешённые на GitHub Pages; для GitLab устанавливаются gem-ом.
+# Плагины, разрешённые на GitHub Pages.
 plugins:
   - jekyll-relative-links
   - jekyll-optional-front-matter

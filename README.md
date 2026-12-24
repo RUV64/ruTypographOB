@@ -357,6 +357,7 @@ Please preserve public behavior and the settings format unless a change is expli
 - [Hypher](https://github.com/bramstein/hypher) and [hyphenation.ru](https://github.com/bramstein/hyphenation) — hyphenation engine and patterns.
 - [hyphenation/tex-hyphen](https://github.com/hyphenation/tex-hyphen) — source of the Russian patterns.
 - Authors of the yoficator dictionary (Eugene Minkovskii, Alexander Krotov) — `data/yo.json`.
+- Dmitry Bulgakov [](https://github.com/dbul7) for his contributions .
 - The Obsidian community — the platform and the plugin API.
 
 ---
@@ -720,4 +721,5 @@ Production-сборка создаёт:
 - [Hypher](https://github.com/bramstein/hypher) и [hyphenation.ru](https://github.com/bramstein/hyphenation) — движок и паттерны переносов.
 - [hyphenation/tex-hyphen](https://github.com/hyphenation/tex-hyphen) — источник русских паттернов.
 - Авторы словаря ёфикатора (Eugene Minkovskii, Alexander Krotov) — `data/yo.json`.
+- Дмитрию Булгакову [](https://github.com/dbul7) за его вклад .
 - Сообществу Obsidian — платформа и API плагинов.

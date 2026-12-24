@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- **Инфраструктура:** GitLab-проект удалён, GitHub (`RUV64/ruTypographOB`) —
+  единственный репозиторий. Удалён `.gitlab-ci.yml` (CI, релиз, Pages и публикация
+  идут через GitHub Actions); документация переведена на GitHub-only.
+
 ## [3.4.1] — 2026-12-20
 
 Исправление замечания ревью каталога.
