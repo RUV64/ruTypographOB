@@ -27,6 +27,21 @@ exclude:
   - "*.json"
   - "*.txt"
   - "_config.yml"
+  # Служебные файлы Sphinx-сборки (см. docs/conf.py, docs/Makefile).
+  - "conf.py"
+  - "Makefile"
+  - "requirements.txt"
+  - "_ext"
+  - "_build"
+  - ".venv"
+  - "api"          # генерируемые API-страницы Sphinx
+  # Страницы-источники Sphinx (в Jekyll-сайте не нужны).
+  - "index.rst"
+  - "api.md"
+  - "readme.md"
+  - "changelog.md"
+  - "spec.md"
+  - "keyboard-layout.md"
 
 defaults:
   - scope:

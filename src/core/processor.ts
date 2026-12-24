@@ -20,6 +20,14 @@ export interface ProcessingContext {
 export interface ProcessingOptions {
 	mode?: TypographyMode;
 	skipHyphens?: boolean;
+	/**
+	 * Не выполнять структурные правила (хвостовые пробелы, пустые строки,
+	 * финальный перевод строки и т.п.). Нужно при обработке фрагментов —
+	 * live-строки и выделения: эти правила работают с целым документом и на
+	 * отдельной строке ломают результат (снимают концевой пробел, добавляют
+	 * перевод строки).
+	 */
+	skipStructural?: boolean;
 	/** Пропустить указанные правила (интерактивное превью). */
 	disabledRuleIds?: ReadonlySet<string>;
 	/**
@@ -83,8 +91,9 @@ function runCore(
 	let allStats = stats;
 
 	// Структурные правила (релиз 3.0): отдельный проход; каждое включается своим
-	// тумблером. В режиме «только переносы» не выполняются.
-	if (options.mode !== 'hyphens-only') {
+	// тумблером. В режиме «только переносы» и при обработке фрагментов
+	// (skipStructural) не выполняются.
+	if (!options.skipStructural && options.mode !== 'hyphens-only') {
 		for (const rule of STRUCTURAL_RULES) {
 			if (rule.enabledKey && !ctx.settings[rule.enabledKey]) continue;
 			const r = rule.transform(result, {

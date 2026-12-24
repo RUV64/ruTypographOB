@@ -5,7 +5,7 @@
  * Проверяет паритет ключей относительно `ru.json`: пропущенные/лишние ключи
  * и пустые значения. Ненулевой код выхода — если есть расхождения.
  *
- * Запуск: npm run i18n:report
+ * Запуск: pnpm run i18n:report
  */
 import { readdirSync, readFileSync } from 'fs';
 import { dirname, join } from 'path';

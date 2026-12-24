@@ -68,7 +68,7 @@ describe('conformance (spec/fixtures)', () => {
 			const source = readFileSync(join(DIR, file), 'utf8');
 			const mirrorPath = join(DIR, file.replace(/\.json$/, '.escaped.json'));
 			const mirror = readFileSync(mirrorPath, 'utf8');
-			expect(mirror, `${mirrorPath} устарел — запустите: npm run fixtures:escape`).toBe(escapeNonAscii(source));
+			expect(mirror, `${mirrorPath} устарел — запустите: pnpm run fixtures:escape`).toBe(escapeNonAscii(source));
 		}
 	});
 });

@@ -134,6 +134,7 @@ Live mode applies typography as you type. It is **off** by default.
 
 - Triggered after typing a trigger character (configurable) and after `Enter`.
 - Deliberately does **not** place soft hyphens, to avoid getting in the way of editing.
+- Document-level structural rules (trailing spaces, blank lines, final newline) are **not** applied — live mode works on a single line, so those rules would strip the space you just typed and insert an empty line.
 - `Undo` reverts changes to the whole processed line.
 - No processing happens inside protected blocks (code, math, frontmatter).
 
@@ -259,6 +260,7 @@ A detailed layer diagram and invariants are in [`docs/rutypo-skill.md`](docs/rut
 ```bash
 pnpm install              # install dependencies
 pnpm run lint             # oxlint
+pnpm run lint:obsidian    # official Obsidian review linter (eslint-plugin-obsidianmd)
 pnpm run build            # tsc --noEmit + production build into release/
 pnpm run dev              # watch build
 pnpm run deploy           # copy the build into a local vault (if configured)
@@ -500,6 +502,7 @@ Live-режим применяет типографику по мере ввод
 
 - Срабатывает после ввода триггерных символов (настраивается) и по `Enter`.
 - Намеренно **не расставляет мягкие переносы**, чтобы не мешать редактированию.
+- Документные структурные правила (хвостовые пробелы, пустые строки, финальный перевод строки) **не применяются**: live работает по одной строке, иначе эти правила срезали бы только что введённый пробел и вставляли пустую строку.
 - `Undo` откатывает изменения всей обработанной строки.
 - В защищённых блоках (код, math, frontmatter) обработка не выполняется.
 
@@ -625,6 +628,7 @@ flowchart LR
 ```bash
 pnpm install              # установка зависимостей
 pnpm run lint             # oxlint
+pnpm run lint:obsidian    # официальный линтер ревью Obsidian (eslint-plugin-obsidianmd)
 pnpm run build            # tsc --noEmit + production-сборка в release/
 pnpm run dev              # watch-сборка
 pnpm run deploy           # копирование сборки в локальный vault (если настроено)

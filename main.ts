@@ -675,7 +675,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			// debounce, а не на каждое событие ввода.
 			if (this.getProtectedLines(editor).has(lineNum)) return;
 
-			const processed = this.processText(line, { skipHyphens: true });
+			const processed = this.processText(line, { skipHyphens: true, skipStructural: true });
 			if (processed === line) return;
 
 			const cursor = editor.getCursor();
@@ -710,7 +710,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		try {
 			const sel = editor.getSelection();
 			if (!sel) return;
-			const processed = this.processText(sel, { skipHyphens: true });
+			const processed = this.processText(sel, { skipHyphens: true, skipStructural: true });
 			if (processed === sel) return;
 			editor.replaceSelection(processed);
 		} catch (e) {
@@ -727,12 +727,17 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 	 * @param opts.skipHyphens — не ставить мягкие переносы.
 	 *   Для live всегда true (по ТЗ live без переносов).
 	 *   Для paste — берётся из настроек (по умолчанию ставит).
+	 * @param opts.skipStructural — не запускать структурные (документные)
+	 *   правила. Для live всегда true: обработка идёт по одной строке.
 	 */
-	private processText(text: string, opts: { skipHyphens?: boolean } = {}): string {
+	private processText(
+		text: string,
+		opts: { skipHyphens?: boolean; skipStructural?: boolean } = {}
+	): string {
 		const { text: processed } = processTypographText(
 			text,
 			createProcessingContext(this),
-			{ skipHyphens: opts.skipHyphens }
+			{ skipHyphens: opts.skipHyphens, skipStructural: opts.skipStructural }
 		);
 		return processed;
 	}

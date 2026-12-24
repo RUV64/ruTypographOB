@@ -55,6 +55,15 @@ describe('live-mode: processLiveLine', () => {
 		const out = processLiveLine('$x^2$');
 		expect(out).toBe('$x^2$');
 	});
+
+	it('не съедает маркер MyST colon fence', () => {
+		expect(processLiveLine(':::')).toBe(':::');
+		expect(processLiveLine(':::{note}')).toBe(':::{note}');
+	});
+
+	it('не ломает опции MyST-директивы', () => {
+		expect(processLiveLine(':alt: Схема')).toBe(':alt: Схема');
+	});
 });
 
 describe('live-mode: триггеры', () => {

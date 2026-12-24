@@ -36,8 +36,8 @@
 │   └── zh-CN.json — упрощённый китайский
 ├── main.ts — точка входа: настройки, команды, события, статус-бар, live/paste
 ├── manifest.json — манифест Obsidian: id, версия, minAppVersion, описание
-├── package.json — npm-метаданные, скрипты сборки/тестов/fuzz/bench
-├── package-lock.json — зафиксированные версии зависимостей
+├── package.json — метаданные пакета и скрипты сборки/тестов/fuzz/bench
+├── pnpm-lock.yaml — зафиксированные версии зависимостей
 ├── phase2b-7.md — подробный план фаз 2b–7 релиза 2.5.0
 ├── README.md — двуязычная документация (EN сверху, RU в конце)
 ├── release — генерируемые артефакты релиза (не коммитятся)
@@ -50,7 +50,7 @@
 │   │       ├── main.js — собранный бандл плагина (включая локали)
 │   │       └── manifest.json — манифест сборки
 │   └── rutypograph-ob-v.2.3.8.zip — архив релиза
-├── requirements.txt — требования к окружению (Node/npm/утилиты), не pip
+├── requirements.txt — требования к окружению (Node/pnpm/утилиты), не pip
 ├── scripts — вспомогательные скрипты
 │   ├── deploy.mjs — деплой сборки в vault Obsidian
 │   ├── escape-fixtures.mjs — зеркала фикстур с \uXXXX (для ревью невидимых символов)
@@ -243,3 +243,4 @@
 - `.gitignore` — исключения git (node_modules, кеши, артефакты).
 - `.nvmrc` — версия Node для nvm.
 - `.oxlintrc.json` — конфигурация oxlint.
+- `eslint.config.mjs` — конфигурация ESLint (официальный линтер ревью Obsidian, `eslint-plugin-obsidianmd`).

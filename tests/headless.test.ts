@@ -29,7 +29,7 @@ describe('headless core (Фаза 6)', () => {
 			...collectSources('src/core'),
 			...collectSources('src/rules'),
 			...collectSources('src/transforms')
-		].filter((file) => !ALLOWED.has(file));
+		].filter((file) => !ALLOWED.has(file.replace(/\\/g, '/')));
 
 		const forbidden = [
 			/from\s+['"]obsidian['"]/,
