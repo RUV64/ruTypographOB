@@ -70,7 +70,7 @@ description: Навык для разработки, рефакторинга и
 ## Потоки выполнения
 - **Команды редактора:** `applyTypography(host, editor, mode)` → `processTypographText(..., { mode })` → preview (кроме `hyphens-only`/отключённого) → замена в редакторе.
 - **Live (`editor-change`):** защита multi-line (`computeProtectedLines`), обработка текущей строки/триггера, без мягких переносов (`skipHyphens: true`), без рекурсивного срабатывания при программной замене.
-- **Paste:** опционально (`enablePasteTypograph`), с учётом защищённых контекстов; использует общий процессор.
+- **Paste (`editor-paste`):** опционально (`enablePasteTypograph`), с учётом защищённых контекстов; использует общий процессор. Уступает другим плагинам вставки (`pasteRespectOtherPlugins`, `src/paste-conflicts.ts`) и не перехватывает событие, если его уже обработали (`evt.defaultPrevented`).
 - **Удаление типографики:** `removeAllTypography` убирает NBSP/SHY и HTML-сущности после подтверждения.
 
 ## Как безопасно добавить или изменить правило

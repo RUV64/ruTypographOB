@@ -132,6 +132,12 @@ export interface RushyfenSettings {
 	enablePasteTypograph: boolean;
 	/** Paste-правила: обрезка пробелов, схлопывание пустых строк, дедуп маркера. */
 	enablePasteCleanup: boolean;
+	/**
+	 * Уступать плагинам, которые сами обрабатывают вставку (Paste Table,
+	 * NamedLinks и т. п.): пока такой плагин включён, paste-типографика молчит.
+	 * Список — в `src/paste-conflicts.ts`.
+	 */
+	pasteRespectOtherPlugins: boolean;
 
 	// ─── Welcome ────────────────────────────────────────────────────────
 	welcomeShown: boolean;

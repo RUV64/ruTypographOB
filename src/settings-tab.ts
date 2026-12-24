@@ -283,7 +283,8 @@ export class RushyfenSettingTab extends PluginSettingTab {
 			// ─── Вставка ────────────────────────────────────────────────
 			this.collapsibleGroup('paste', `${g}.paste`, [
 				toggle('enablePasteTypograph', 'settings.paste.enable.name', 'settings.paste.enable.desc', 'setting.paste.enable'),
-				toggle('enablePasteCleanup', 'settings.paste.cleanup.name', 'settings.paste.cleanup.desc', 'setting.paste.cleanup')
+				toggle('enablePasteCleanup', 'settings.paste.cleanup.name', 'settings.paste.cleanup.desc', 'setting.paste.cleanup'),
+				toggle('pasteRespectOtherPlugins', 'settings.paste.respectOthers.name', 'settings.paste.respectOthers.desc', 'setting.paste.respectOthers')
 			]),
 
 			// ─── Дополнительно ──────────────────────────────────────────

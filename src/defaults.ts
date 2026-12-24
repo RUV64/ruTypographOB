@@ -106,6 +106,9 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	// ─── Paste ──────────────────────────────────────────────────────────
 	enablePasteTypograph: false,
 	enablePasteCleanup: false,
+	// Уступать другим плагинам вставки (Paste Table, NamedLinks и т. п.),
+	// чтобы не мешать им обрабатывать Ctrl+V.
+	pasteRespectOtherPlugins: true,
 
 	// ─── Волна 2 (продолжение) ──────────────────────────────────────────
 	enableShortWordsJoin: false,

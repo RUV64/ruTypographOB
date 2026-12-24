@@ -1,11 +1,19 @@
 # Changelog
 
-## [Unreleased]
+## [3.4.3] — 2026-12-24
 
 ### Changed
 - **Инфраструктура:** GitLab-проект удалён, GitHub (`RUV64/ruTypographOB`) —
   единственный репозиторий. Удалён `.gitlab-ci.yml` (CI, релиз, Pages и публикация
   идут через GitHub Actions); документация переведена на GitHub-only.
+
+### Fixed
+- **Совместимость обработки вставки:** подписка переведена с DOM-события `paste`
+  (capture + `stopPropagation`) на документированное `workspace.on('editor-paste')`,
+  поэтому ruTypographOB больше не перехватывает вставку у других плагинов
+  (Paste Table, NamedLinks, Auto Link Title и т. п.). Добавлена опция
+  «Уступать другим плагинам вставки» (`pasteRespectOtherPlugins`, вкл. по умолчанию):
+  пока включён плагин-обработчик вставки, наша paste-типографика молчит.
 
 ## [3.4.1] — 2026-12-20
 

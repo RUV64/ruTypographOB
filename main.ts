@@ -13,7 +13,7 @@
  * и координация.
  */
 import {
-	App, Editor, FuzzySuggestModal, MarkdownView, Notice, Platform, Plugin,
+	App, Editor, FuzzySuggestModal, Notice, Platform, Plugin,
 	TAbstractFile, TFile, normalizePath
 } from 'obsidian';
 import type { BatchProcessor } from './src/batch/run';
@@ -32,6 +32,7 @@ import { yoDictionaryUrl } from './src/constants';
 import { processTypographText } from './src/core/processor';
 import { createProcessingContext } from './src/core/context';
 import { cleanPastedText } from './src/transforms/paste';
+import { findActivePastePlugins } from './src/paste-conflicts';
 import { ProtectedLinesCache } from './src/live-protect';
 import { WelcomeModal } from './src/welcome-modal';
 import { WhatsNewModal } from './src/whats-new-modal';
@@ -230,11 +231,14 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		setHintsEnabled(this.settings.enableLiveHints);
 
 		// ─── 6. Paste-обработка ─────────────────────────────────────────
-		// capture=true — перехватываем до Obsidian. registerDomEvent
-		// автоматически снимет слушатель при onunload.
-		this.registerDomEvent(activeDocument, 'paste', (evt: ClipboardEvent) => {
-			this.onPaste(evt);
-		}, true);
+		// Подписываемся на документированное событие Obsidian `editor-paste`,
+		// а не на DOM `paste` с capture/stopPropagation: так мы не перехватываем
+		// событие у других плагинов (Paste Table, NamedLinks, Auto Link Title),
+		// которые используют то же событие.
+		// registerEvent автоматически снимет подписку при onunload.
+		this.registerEvent(
+			this.app.workspace.on('editor-paste', (evt, editor) => this.onPaste(evt, editor))
+		);
 
 		// ─── 7. Watcher yo.json ─────────────────────────────────────────
 		// Если пользователь редактирует yo.json — перезагружаем словарь
@@ -274,8 +278,8 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 
 	onunload() {
 		// Снимаем таймеры, чтобы не сработали после выгрузки.
-		// Event listeners (editor-change, paste, vault.on) снимаются
-		// автоматически через registerEvent/registerDomEvent.
+		// Event listeners (editor-change, editor-paste, vault.on) снимаются
+		// автоматически через registerEvent.
 		if (this.reloadTimer) window.clearTimeout(this.reloadTimer);
 		if (this.liveTimer) window.clearTimeout(this.liveTimer);
 		if (this.introTimer) window.clearTimeout(this.introTimer);
@@ -283,30 +287,39 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 
 	// ─── Paste ──────────────────────────────────────────────────────────
 	/**
-	 * Обработчик Ctrl+V.
+	 * Обработчик события `editor-paste` (Ctrl+V в редакторе).
 	 *
 	 * Порядок проверок:
 	 *   1. Включена ли paste-обработка.
 	 *   2. Не наш ли это replaceSelection (защита от рекурсии).
-	 *   3. Открыт ли MarkdownView и есть ли фокус в редакторе.
-	 *   4. Есть ли data и текст ≥3 символов.
-	 *   5. Не вставка файла/изображения (только text/plain или text/html).
-	 *   6. Не внутри code/math/frontmatter (getProtectedLines).
+	 *   3. Не обработал ли вставку другой плагин (`evt.defaultPrevented`) —
+	 *      тогда уступаем ему.
+	 *   4. Не включён ли плагин, меняющий вставку (Paste Table, NamedLinks
+	 *      и т. п.) — см. `pasteRespectOtherPlugins`.
+	 *   5. Есть ли data и текст ≥3 символов.
+	 *   6. Не вставка файла/изображения (только text/plain или text/html).
+	 *   7. Не внутри code/math/frontmatter (getProtectedLines).
 	 *
 	 * Если все проверки пройдены:
-	 *   • preventDefault / stopPropagation — иначе Obsidian вставит
-	 *     исходный текст ПОСЛЕ нашего replaceSelection;
+	 *   • preventDefault — иначе Obsidian вставит исходный текст ПОСЛЕ
+	 *     нашего replaceSelection;
 	 *   • replaceSelection(processed) — вставляем обработанный.
 	 *
 	 * try/catch — если пайплайн упадёт, вставляем как есть (пользователь
 	 * не потеряет данные).
 	 */
-	private onPaste(evt: ClipboardEvent): void {
+	private onPaste(evt: ClipboardEvent, editor: Editor): void {
 		if (!this.settings.enablePasteTypograph) return;
 		if (this.liveApplying) return;
 
-		const view = this.app.workspace.getActiveViewOfType(MarkdownView);
-		if (!view || !view.editor.hasFocus()) return;
+		// Кооперация через `editor-paste`: если вставку уже обработал другой
+		// плагин (он вызвал preventDefault), не перехватываем её.
+		if (evt.defaultPrevented) return;
+
+		// Уступаем плагинам, которые сами преобразуют вставку.
+		if (this.settings.pasteRespectOtherPlugins && findActivePastePlugins(this.app).length > 0) {
+			return;
+		}
 
 		const data = evt.clipboardData;
 		if (!data) return;
@@ -317,12 +330,10 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		// Переменная type, а не t — чтобы не затенять импортированный t из i18n.
 		if (data.types.some(type => type !== 'text/plain' && type !== 'text/html')) return;
 
-		const editor = view.editor;
 		const cursor = editor.getCursor();
 		if (this.getProtectedLines(editor).has(cursor.line)) return;
 
 		evt.preventDefault();
-		evt.stopPropagation();
 
 		try {
 			const source = this.settings.enablePasteCleanup

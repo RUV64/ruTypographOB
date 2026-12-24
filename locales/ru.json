@@ -332,6 +332,8 @@
 	"settings.paste.enable.desc": "При вставке применять правила. Не работает в code/math/frontmatter.",
 	"settings.paste.cleanup.name": "Чистить вставляемый текст",
 	"settings.paste.cleanup.desc": "Обрезать пробелы по краям, схлопывать пустые строки и не дублировать маркер списка.",
+	"settings.paste.respectOthers.name": "Уступать другим плагинам вставки",
+	"settings.paste.respectOthers.desc": "Не обрабатывать вставку, пока включён плагин, меняющий вставляемый текст (Paste Table, NamedLinks и др.).",
 
 	"settings.advanced.nbHyphenList.name": "Слова с неразрывным дефисом",
 	"settings.advanced.nbHyphenList.desc": "По одному слову в строке — их дефисы станут неразрывными (U+2011).",

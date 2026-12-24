@@ -5,7 +5,7 @@
 Russian typography plugin for [Obsidian](https://obsidian.md): soft hyphens, non-breaking spaces, guillemet quotes, dashes, number/date/currency formatting, a yoficator, live mode, and paste handling — with protection for Markdown, code, and math.
 
 [![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.0.0-7C3AED?logo=obsidian&logoColor=white)](https://obsidian.md)
-[![Version](https://img.shields.io/badge/version-3.4.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.4.3-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Locales](https://img.shields.io/badge/locales-7-blue)](locales)
 [![Node](https://img.shields.io/badge/node-%E2%89%A524-339933?logo=node.js&logoColor=white)](requirements.txt)
@@ -141,6 +141,8 @@ Live mode applies typography as you type. It is **off** by default.
 
 When enabled, pasted text goes through the pipeline. Processing is not applied inside code, math, or frontmatter. Off by default.
 
+While a plugin that handles paste itself is enabled (Paste Table, NamedLinks, Auto Link Title, and similar), paste typography yields to it so the two don't compete. This is the **Yield to other paste plugins** option, on by default.
+
 ### Custom replacements and protections
 
 The **Advanced** group has three separate lists (one entry per line):
@@ -200,7 +202,7 @@ Every setting has a small **?** icon — click it for a plain-language explanati
 | **Quotes and dashes** | Guillemets, nested quotes, dialogue dashes, ranges. | `"a"` → `«a»` |
 | **Yoficator** | `е → ё` replacement using the dictionary. | `ещё` |
 | **Live mode** | Automatic processing while typing and trigger characters. | — |
-| **Paste** | Processing of pasted text. | — |
+| **Paste** | Processing of pasted text; yields to other paste plugins. | — |
 | **Advanced** | Custom replacements, symbol format, preview. | — |
 
 The full list of rules and defaults is in [`src/defaults.ts`](src/defaults.ts) and [`src/settings-tab.ts`](src/settings-tab.ts).
@@ -369,7 +371,7 @@ Please preserve public behavior and the settings format unless a change is expli
 Типографский плагин для русского текста в [Obsidian](https://obsidian.md): мягкие переносы, неразрывные пробелы, кавычки-«ёлочки», тире, форматирование чисел, дат и валют, ёфикатор, live-режим и обработка вставки — с защитой Markdown, кода и математики.
 
 [![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.0.0-7C3AED?logo=obsidian&logoColor=white)](https://obsidian.md)
-[![Version](https://img.shields.io/badge/version-3.4.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.4.3-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Locales](https://img.shields.io/badge/locales-7-blue)](locales)
 [![Node](https://img.shields.io/badge/node-%E2%89%A524-339933?logo=node.js&logoColor=white)](requirements.txt)
@@ -505,6 +507,8 @@ Live-режим применяет типографику по мере ввод
 
 При включённой опции вставляемый текст проходит через пайплайн. Обработка не применяется внутри code, math и frontmatter. По умолчанию выключено.
 
+Пока включён плагин, который сам обрабатывает вставку (Paste Table, NamedLinks, Auto Link Title и подобные), типографика вставки уступает ему, чтобы они не мешали друг другу. За это отвечает опция **Уступать другим плагинам вставки** (включена по умолчанию).
+
 ### Пользовательские замены и защиты
 
 В группе **Дополнительно** три отдельных списка (по одному правилу в строке):
@@ -564,7 +568,7 @@ Live-режим применяет типографику по мере ввод
 | **Кавычки и тире** | Ёлочки, вложенные кавычки, диалоговые тире, диапазоны. | `"a"` → `«a»` |
 | **Ёфикатор** | Замена `е → ё` по словарю. | `ещё` |
 | **Live-режим** | Автоприменение при вводе и триггерные символы. | — |
-| **Вставка текста** | Обработка вставляемого текста. | — |
+| **Вставка текста** | Обработка вставляемого текста; уступает другим плагинам вставки. | — |
 | **Дополнительно** | Пользовательские замены, формат символов, превью. | — |
 
 Полный список правил и значений по умолчанию — в [`src/defaults.ts`](src/defaults.ts) и [`src/settings-tab.ts`](src/settings-tab.ts).

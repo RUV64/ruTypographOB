@@ -332,6 +332,8 @@
 	"settings.paste.enable.desc": "Appliquer les règles au collage. Ignoré dans code/math/frontmatter.",
 	"settings.paste.cleanup.name": "Nettoyer le texte collé",
 	"settings.paste.cleanup.desc": "Rogner les espaces autour, fusionner les lignes vides et éviter un marqueur de liste dupliqué.",
+	"settings.paste.respectOthers.name": "Céder aux autres plugins de collage",
+	"settings.paste.respectOthers.desc": "Ne pas traiter le collage tant qu'un plugin qui réécrit le texte collé est activé (Paste Table, NamedLinks, etc.).",
 
 	"settings.advanced.nbHyphenList.name": "Mots à trait d’union insécable",
 	"settings.advanced.nbHyphenList.desc": "Un mot par ligne — leurs traits d’union deviennent insécables (U+2011).",
