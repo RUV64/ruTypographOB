@@ -14,6 +14,11 @@ import type { Locale } from './i18n';
 export const CHANGELOG_URL = 'https://github.com/RUV64/ruTypographOB/releases';
 
 const NOTES_RU: Record<string, string[]> = {
+	'3.5.1': [
+		'Внутренний выпуск: тестовое покрытие выросло до 99% строк и 96% функций',
+		'Добавлены тесты модалок и CM6-расширений live-режима',
+		'Поведение плагина не менялось'
+	],
 	'3.5.0': [
 		'Новое правило «Опечатки раскладки»: «ghbdtn» → «привет» (по умолчанию выключено)',
 		'Знак умножения: «10 x 5» → «10×5»',
@@ -75,6 +80,11 @@ const NOTES_RU: Record<string, string[]> = {
 };
 
 const NOTES_EN: Record<string, string[]> = {
+	'3.5.1': [
+		'Internal release: test coverage is up to 99% lines and 96% functions',
+		'Added tests for modals and live-mode CM6 extensions',
+		'No behavior changes'
+	],
 	'3.5.0': [
 		'New “Keyboard layout typos” rule: “ghbdtn” → “привет” (off by default)',
 		'Multiplication sign: “10 x 5” → “10×5”',
