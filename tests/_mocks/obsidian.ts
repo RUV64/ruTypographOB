@@ -33,15 +33,39 @@ export class PluginSettingTab {
 	constructor(app: App, plugin: Plugin) { this.app = app; this.plugin = plugin; }
 }
 
+/**
+ * Цепочка контрола (dropdown/toggle/textArea). Возвращает сам себя,
+ * чтобы `dd.addOption(...).setValue(...).onChange(...)` работал в моках.
+ */
+function controlChain(onChange?: (value: any) => void) {
+	const control: Record<string, any> = {};
+	control.addOption = () => control;
+	control.addOptions = () => control;
+	control.setValue = () => control;
+	control.setLimits = () => control;
+	control.setDynamicTooltip = () => control;
+	control.onChange = (cb: (value: any) => void) => {
+		if (onChange) onChange(cb);
+		return control;
+	};
+	return control;
+}
+
 export class Setting {
 	constructor(public el: HTMLElement) {}
 	setName = vi.fn().mockReturnThis();
 	setDesc = vi.fn().mockReturnThis();
-	addToggle = vi.fn().mockReturnThis();
-	addSlider = vi.fn().mockReturnThis();
-	addText = vi.fn().mockReturnThis();
-	addTextArea = vi.fn().mockReturnThis();
-	addButton = vi.fn().mockReturnThis();
+	setHeading = vi.fn().mockReturnThis();
+	setClass = vi.fn().mockReturnThis();
+	setTooltip = vi.fn().mockReturnThis();
+	setDisabled = vi.fn().mockReturnThis();
+	addToggle(cb: (control: any) => void): this { cb(controlChain((onChange) => onChange(true))); return this; }
+	addDropdown(cb: (control: any) => void): this { cb(controlChain((onChange) => onChange('full'))); return this; }
+	addSlider(cb: (control: any) => void): this { cb(controlChain((onChange) => onChange(5))); return this; }
+	addText(cb: (control: any) => void): this { cb(controlChain((onChange) => onChange('text'))); return this; }
+	addTextArea(cb: (control: any) => void): this { cb(controlChain((onChange) => onChange(''))); return this; }
+	addButton(cb: (control: any) => void): this { cb(controlChain()); return this; }
+	addExtraButton(cb: (control: any) => void): this { cb(controlChain()); return this; }
 }
 
 export class Modal {
@@ -90,7 +114,7 @@ class MockElement {
 	style: Record<string, string> = {};
 	classList: { add: (...c: string[]) => void; remove: (...c: string[]) => void };
 	private attrs: Record<string, string> = {};
-	private listeners: Record<string, Array<() => void>> = {};
+	private listeners: Record<string, Array<(...args: any[]) => void>> = {};
 
 	constructor(tag = 'div') {
 		this.tagName = tag.toLowerCase();
@@ -100,10 +124,13 @@ class MockElement {
 		};
 	}
 
-	createEl(tag: string, opts?: { text?: string; cls?: string }): MockElement {
+	createEl(tag: string, opts?: { text?: string; cls?: string; href?: string; type?: string; placeholder?: string }): MockElement {
 		const el = new MockElement(tag);
 		if (opts?.text) el.textContent = opts.text;
 		if (opts?.cls) el.attrs['_class'] = opts.cls;
+		if (opts?.href) el.attrs['href'] = opts.href;
+		if (opts?.type) el.attrs['type'] = opts.type;
+		if (opts?.placeholder) el.attrs['placeholder'] = opts.placeholder;
 		this.children.push(el);
 		return el;
 	}
@@ -118,15 +145,24 @@ class MockElement {
 
 	empty(): void { this.children = []; this.textContent = ''; }
 
-	setAttribute(k: string, v: string): void { this.attrs[k] = v; }
-	addClass(c: string): void { this.attrs['_class'] = (this.attrs['_class'] ?? '') + ' ' + c; }
+	setText(value: string): void { this.textContent = value; }
 
-	addEventListener(evt: string, cb: () => void): void {
+	setAttribute(k: string, v: string): void { this.attrs[k] = v; }
+	getAttribute(k: string): string | null { return this.attrs[k] ?? null; }
+	addClass(c: string): void { this.attrs['_class'] = (this.attrs['_class'] ?? '') + ' ' + c; }
+	remove(): void { /* noop */ }
+
+	addEventListener(evt: string, cb: (...args: any[]) => void): void {
 		(this.listeners[evt] ??= []).push(cb);
 	}
 
 	click(): void {
 		for (const cb of this.listeners['click'] ?? []) cb();
+	}
+
+	/** Вызвать зарегистрированные обработчики события (для keydown и т.п.). */
+	dispatch(evt: string, ...args: any[]): void {
+		for (const cb of this.listeners[evt] ?? []) cb(...args);
 	}
 
 	appendChild(child: MockElement): void { this.children.push(child); }

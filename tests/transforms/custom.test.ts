@@ -43,6 +43,14 @@ describe('applyCustomReplacements', () => {
 			expect(runNew('a.b', 'a.b -> x').text).toBe('x');
 		});
 
+		it('регулярка без флагов — флаг g по умолчанию', () => {
+			expect(runNew('aaa', '~a -> b').text).toBe('bbb');
+		});
+
+		it('пустые оба формата — безопасный фолбэк', () => {
+			expect(runNew('a', '').text).toBe('a');
+		});
+
 		it('некорректная регулярка → onError, без изменений', () => {
 			const onError = vi.fn();
 			const r = runNew('a', '~(/g -> b', onError);

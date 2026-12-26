@@ -73,6 +73,22 @@ describe('неразрывный дефис (U+2011)', () => {
 		const once = run(convertNonBreakingHyphen, 'из-за кто-то').text;
 		expect(run(convertNonBreakingHyphen, once).text).toBe(once);
 	});
+
+	it('суффиксы вне встроенного списка (ветка replace)', () => {
+		expect(run(convertNonBreakingHyphen, 'друг-то').text).toBe(`друг${NB}то`);
+		expect(run(convertNonBreakingHyphen, 'сделай-ка').text).toBe(`сделай${NB}ка`);
+		expect(run(convertNonBreakingHyphen, 'так-таки').text).toBe(`так${NB}таки`);
+	});
+
+	it('латиница+слово вне встроенного списка (ветка replace)', () => {
+		expect(run(convertNonBreakingHyphen, 'web-разработка').text).toBe(`web${NB}разработка`);
+		expect(run(convertNonBreakingHyphen, 'IT-отдел').text).toBe(`IT${NB}отдел`);
+	});
+
+	it('пользовательский список: замена и пропуск комментариев', () => {
+		expect(run(convertNonBreakingHyphen, 'Foo-Bar', { nbHyphenList: '# коммент\nFoo-Bar' }).text)
+			.toBe(`Foo${NB}Bar`);
+	});
 });
 
 describe('дефис U+2010', () => {

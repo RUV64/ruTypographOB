@@ -61,4 +61,25 @@ describe('preview diff', () => {
 		const rows = diffLines('a\nb\nc', 'a\nB\nc');
 		expect(changedRowIndexes(rows)).toEqual([1]);
 	});
+
+	it('withContext: нет изменений — возвращает строки как есть', () => {
+		const rows = diffLines('a\nb', 'a\nb');
+		expect(withContext(rows)).toBe(rows);
+	});
+
+	it('хвостовые удаления после общего префикса', () => {
+		const rows = diffLines('a\nb\nc', 'a');
+		expect(rows.map((r) => r.kind)).toEqual(['same', 'change', 'change']);
+		expect(rows[1].before).toBe('b');
+		expect(rows[2].before).toBe('c');
+	});
+
+	it('очень большие файлы — упрощённый fallback без LCS', () => {
+		const before = Array.from({ length: 1001 }, (_, i) => `строка ${i}`).join('\n');
+		const after = before + '\nдобавленная';
+		const rows = diffLines(before, after);
+		// Первые 1001 строк — «same», последняя — вставка.
+		expect(rows.filter((r) => r.kind === 'same')).toHaveLength(1001);
+		expect(rows[rows.length - 1].after).toBe('добавленная');
+	});
 });

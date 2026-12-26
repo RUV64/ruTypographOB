@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { collectMarkdownPaths, parseExcludes, isExcluded, maskToRegExp } from '../src/batch/collect';
 import {
 	writeManifest, writeBackup, readBackup, listManifests, pruneManifests,
-	backupRootSize
+	backupRootSize, readManifest, defaultBackupRoot
 } from '../src/batch/manifest';
 import { rollbackManifest, sha256 } from '../src/batch/rollback';
 import type { BatchManifest } from '../src/batch/types';
@@ -133,11 +133,53 @@ describe('batch manifest + rollback', () => {
 		expect(res.missing).toEqual(['Notes/b.md']);
 	});
 
+	it('rollback: ошибка чтения текущего файла → missing', async () => {
+		const r = makeRoot();
+		const m = manifest('m1', '2026-12-03T10:00:00Z', [
+			{ path: 'Notes/a.md', beforeSha: sha256('до'), afterSha: sha256('после') }
+		]);
+		writeManifest(m, r);
+		writeBackup('m1', 'Notes/a.md', 'до', r);
+
+		const io = {
+			read: async () => { throw new Error('unreadable'); },
+			write: async () => { /* noop */ }
+		};
+		const res = await rollbackManifest(m, io, { backupRoot: r });
+		expect(res.missing).toEqual(['Notes/a.md']);
+		expect(res.restored).toEqual([]);
+	});
+
 	it('writeBackup создаёт вложенные папки', () => {
 		const r = makeRoot();
 		mkdirSync(r, { recursive: true });
 		writeBackup('m1', 'a/b/c.md', 'x', r);
 		writeFileSync(join(r, 'marker'), '');
 		expect(readBackup('m1', 'a/b/c.md', r)).toBe('x');
+	});
+
+	it('defaultBackupRoot указывает на системный tmp', () => {
+		expect(defaultBackupRoot()).toContain('rutypograph-ob-backups');
+	});
+
+	it('listManifests/readManifest/prune: отсутствующий корень безопасен', () => {
+		const missing = join(tmpdir(), `rutypo-missing-${Date.now()}`);
+		expect(listManifests(missing)).toEqual([]);
+		expect(readManifest('nope', missing)).toBeNull();
+		expect(() => pruneManifests(5, 100, missing)).not.toThrow();
+	});
+
+	it('readManifest: отсутствующий и повреждённый файл → null', () => {
+		const r = makeRoot();
+		expect(readManifest('nope', r)).toBeNull();
+		writeFileSync(join(r, 'broken.json'), '{oops', 'utf8');
+		expect(readManifest('broken', r)).toBeNull();
+	});
+
+	it('listManifests игнорирует повреждённый манифест', () => {
+		const r = makeRoot();
+		writeManifest(manifest('ok', '2026-12-03T10:00:00Z'), r);
+		writeFileSync(join(r, 'broken.json'), '{oops', 'utf8');
+		expect(listManifests(r).map((m) => m.id)).toEqual(['ok']);
 	});
 });

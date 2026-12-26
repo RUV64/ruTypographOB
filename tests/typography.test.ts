@@ -14,8 +14,8 @@ import { t } from '../src/i18n';
 //
 vi.mock('../src/preview-modal', () => ({
 	PreviewModal: vi.fn().mockImplementation(
-		function (_app, _orig, _res, _stats, _isSel, onApply) {
-			return { open: () => onApply() };
+		function (_app, _orig, _res, _stats, _isSel, onApply, _onDisable, options) {
+			return { open: () => onApply(), options };
 		}
 	)
 }));
@@ -140,6 +140,83 @@ describe('applyTypography', () => {
 		applyTypography(host, editor, 'full');
 		const expected = t('notices.yoNotLoaded', { error: 'dictionary empty' });
 		expect(Notice.instances.some(n => n.message === expected)).toBe(false);
+	});
+
+	it('ошибка правила (некорректная регулярка) → Notice', () => {
+		const editor = makeEditor('текст');
+		const host = makeHost({
+			showPreview: false,
+			enableCustomReplacements: true,
+			customRulesText: '~(/g -> замена'
+		});
+		applyTypography(host, editor, 'full');
+		expect(Notice.instances.some(n => n.message.includes('/(/'))).toBe(true);
+	});
+
+	it('frontmatter-профиль off — пропуск обработки', () => {
+		const editor = makeEditor('"x"');
+		const host = makeHost({ showPreview: false, enableFrontmatterProfiles: true });
+		(host as any).app = {
+			workspace: { getActiveFile: () => ({ path: 'note.md', parent: { path: '' } }) },
+			metadataCache: { getFileCache: () => ({ frontmatter: { rutypograph: 'off' } }) }
+		};
+		applyTypography(host, editor, 'full');
+		expect(Notice.instances.some(n => n.message === t('notices.skippedByFrontmatter'))).toBe(true);
+		expect(editor.replaceRange).not.toHaveBeenCalled();
+	});
+
+	it('frontmatter-профиль-пресет применяется', () => {
+		const editor = makeEditor('программирование и "кавычки"');
+		const host = makeHost({ showPreview: false, enableFrontmatterProfiles: true });
+		(host as any).app = {
+			workspace: { getActiveFile: () => ({ path: 'note.md', parent: { path: '' } }) },
+			metadataCache: { getFileCache: () => ({ frontmatter: { rutypograph: 'hyphens-only' } }) }
+		};
+		applyTypography(host, editor, 'full');
+		const newText = editor.replaceRange.mock.calls[0][0];
+		expect(newText).toContain('\u00AD');
+		expect(newText).toContain('"');
+	});
+
+	it('профиль по тегу и по папке (fallback)', () => {
+		const editor = makeEditor('"x"');
+		const host = makeHost({
+			showPreview: false,
+			enableFrontmatterProfiles: true,
+			tagProfilesJson: '{"draft":"soft"}',
+			folderProfilesJson: '{"Notes":"soft"}'
+		});
+		(host as any).app = {
+			workspace: { getActiveFile: () => ({ path: 'Notes/n.md', parent: { path: 'Notes' } }) },
+			metadataCache: { getFileCache: () => ({ frontmatter: { tags: ['#draft'] }, tags: [] }) }
+		};
+		expect(() => applyTypography(host, editor, 'full')).not.toThrow();
+
+		// Тегов нет — срабатывает профиль по папке.
+		const editor2 = makeEditor('"x"');
+		const host2 = makeHost({
+			showPreview: false,
+			enableFrontmatterProfiles: true,
+			folderProfilesJson: '{"Notes":"soft"}'
+		});
+		(host2 as any).app = {
+			workspace: { getActiveFile: () => ({ path: 'Notes/n.md', parent: { path: 'Notes' } }) },
+			metadataCache: { getFileCache: () => null }
+		};
+		expect(() => applyTypography(host2, editor2, 'full')).not.toThrow();
+	});
+
+	it('превью: options.recompute пересчитывает статистику', async () => {
+		const { PreviewModal } = await import('../src/preview-modal');
+		const editor = makeEditor('"x"');
+		const host = makeHost({ showPreview: true });
+		applyTypography(host, editor, 'full');
+		const calls = (PreviewModal as unknown as { mock: { calls: unknown[][] } }).mock.calls;
+		const options = calls[calls.length - 1][7] as {
+			recompute: (disabled: ReadonlySet<string>) => { text: string; stats: unknown[] };
+		};
+		const result = options.recompute(new Set(['ellipsis']));
+		expect(result).toHaveProperty('text');
 	});
 });
 

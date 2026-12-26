@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { setLocale } from '../src/i18n';
-import { SETTINGS_SECTION_ORDER, settingItemsForSection } from '../src/rules/ui';
+import { SETTINGS_SECTION_ORDER, settingItemsForSection, rulesForGroup } from '../src/rules/ui';
 
 /**
  * Секции настроек строятся из реестра (инлайновые + структурные правила).
@@ -21,5 +21,19 @@ describe('rules ui', () => {
 			])
 		);
 		expect(view).toMatchSnapshot();
+	});
+
+	it('подзаголовки подгрупп рендерятся через setHeading', () => {
+		const items = settingItemsForSection('structure');
+		const headings = items.filter((item) => typeof (item as { render?: unknown }).render === 'function');
+		expect(headings.length).toBeGreaterThan(0);
+		const setting = { setHeading: vi.fn() } as never;
+		(headings[0] as unknown as { render: (s: never) => void }).render(setting);
+		expect((setting as unknown as { setHeading: ReturnType<typeof vi.fn> }).setHeading).toHaveBeenCalled();
+	});
+
+	it('rulesForGroup возвращает правила секции', () => {
+		expect(rulesForGroup('symbols').length).toBeGreaterThan(0);
+		expect(rulesForGroup('typos').map((r) => r.id)).toContain('keyboardLayout');
 	});
 });

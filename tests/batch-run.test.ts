@@ -167,4 +167,44 @@ describe('batch run', () => {
 			rmSync(root, { recursive: true, force: true });
 		}
 	});
+
+	it('несуществующая папка — пустой отчёт', async () => {
+		const app = makeApp({ 'Notes/a.md': '~1' });
+		const { report } = await runFolderBatch(app, 'Nope', options(), processor, { dryRun: true });
+		expect(report.scanned).toBe(0);
+		expect(report.changed).toBe(0);
+	});
+
+	it('рекурсивно обходит подпапки', async () => {
+		const app = makeApp({ 'Notes/a.md': '~1', 'Notes/Sub/b.md': '~2' });
+		const { report } = await runFolderBatch(app, 'Notes', options({ recursive: true }), processor, { dryRun: true });
+		expect(report.files.map((f) => f.path).sort()).toEqual(['Notes/Sub/b.md', 'Notes/a.md']);
+	});
+
+	it('пропускает путь, который уже не файл', async () => {
+		const app = makeApp({ 'Notes/a.md': '~1' });
+		const original = app.vault.getAbstractFileByPath;
+		app.vault.getAbstractFileByPath = (path: string) => (path === 'Notes/a.md' ? null : original(path));
+		const { report } = await runFolderBatch(app, 'Notes', options(), processor, { dryRun: true });
+		expect(report.scanned).toBe(1);
+		expect(report.files).toEqual([]);
+	});
+
+	it('ошибка процессора попадает в отчёт', async () => {
+		const app = makeApp({ 'Notes/a.md': '~1' });
+		const badProcessor: BatchProcessor = {
+			process: () => { throw new Error('processor failed'); }
+		};
+		const { report } = await runFolderBatch(app, 'Notes', options(), badProcessor, { dryRun: true });
+		expect(report.files[0].error).toContain('processor failed');
+		expect(report.changed).toBe(0);
+	});
+
+	it('ошибка записи в vault попадает в отчёт', async () => {
+		const app = makeApp({ 'Notes/a.md': '~1' });
+		app.vault.modify = async () => { throw new Error('modify failed'); };
+		const { report } = await runFolderBatch(app, 'Notes', options({ backups: false }), processor, {});
+		expect(report.files[0].error).toContain('modify failed');
+		expect(report.changed).toBe(0);
+	});
 });

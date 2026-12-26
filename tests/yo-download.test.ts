@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createHash } from 'node:crypto';
 import { requestUrl } from 'obsidian';
 import { downloadYoDictionary, isSupportedDictionaryUrl } from '../src/yo-download';
@@ -36,6 +36,7 @@ describe('isSupportedDictionaryUrl', () => {
 
 describe('downloadYoDictionary', () => {
 	beforeEach(() => vi.resetAllMocks());
+	afterEach(() => vi.unstubAllGlobals());
 
 	it('успешно скачивает и сохраняет в data/yo.json', async () => {
 		(requestUrl as any).mockResolvedValue({ status: 200, text: bigDictionary() });
@@ -105,5 +106,32 @@ describe('downloadYoDictionary', () => {
 		const result = await downloadYoDictionary(app, 'plugin', 'https://example.com/yo.json');
 		expect(result.ok).toBe(false);
 		expect(result.error).toMatch(/объект/);
+	});
+
+	it('crypto недоступен — sha не проверяется, загрузка проходит', async () => {
+		const text = bigDictionary();
+		(requestUrl as any).mockResolvedValue({ status: 200, text });
+		vi.stubGlobal('crypto', undefined);
+		const app = makeApp();
+		const result = await downloadYoDictionary(app, 'plugin', 'https://example.com/yo.json', 'deadbeef');
+		expect(result.ok).toBe(true);
+	});
+
+	it('subtle.digest бросает — sha не проверяется, загрузка проходит', async () => {
+		const text = bigDictionary();
+		(requestUrl as any).mockResolvedValue({ status: 200, text });
+		vi.stubGlobal('crypto', { subtle: { digest: async () => { throw new Error('no digest'); } } });
+		const app = makeApp();
+		const result = await downloadYoDictionary(app, 'plugin', 'https://example.com/yo.json', 'deadbeef');
+		expect(result.ok).toBe(true);
+	});
+
+	it('ошибка записи в vault — понятное сообщение', async () => {
+		(requestUrl as any).mockResolvedValue({ status: 200, text: bigDictionary() });
+		const app = makeApp();
+		app.vault.adapter.write.mockRejectedValue(new Error('disk full'));
+		const result = await downloadYoDictionary(app, 'plugin', 'https://example.com/yo.json');
+		expect(result.ok).toBe(false);
+		expect(result.error).toContain('disk full');
 	});
 });
