@@ -18,6 +18,12 @@ describe('transforms/symbols', () => {
 		expect(run(convertMathSymbols, 'a != b, c <= d, e >= f, +-g').text).toBe('a ≠ b, c ≤ d, e ≥ f, ±g');
 	});
 
+	it('знак умножения между цифрами', () => {
+		expect(run(convertMathSymbols, '10 x 5, 10х5, 2X2').text).toBe('10×5, 10×5, 2×2');
+		expect(run(convertMathSymbols, 'x в слове, 5 x').text).toBe('x в слове, 5 x');
+		expect(run(convertMathSymbols, '10 x 5', { mathEnabled: '!=' }).text).toBe('10 x 5');
+	});
+
 	it('копирайт, апостроф, двойной №, BOM', () => {
 		expect(run(convertCopyright, '(c) (tm) (r)').text).toBe('© ™ ®');
 		expect(run(convertApostrophe, "О'Коннор d'Artagnan").text).toBe('О’Коннор d’Artagnan');

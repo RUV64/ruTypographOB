@@ -86,5 +86,8 @@ exports[`rules ui > структура секций из реестра 1`] = `
     "Включённые замены :: mathEnabled",
     "Контекст :: minusMode",
   ],
+  "typos": [
+    "Опечатки раскладки :: enableKeyboardLayout",
+  ],
 }
 `;

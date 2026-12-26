@@ -4,6 +4,7 @@ exports[`публичный контракт ядра > rule_id стабильн
 [
   "bom",
   "normalizeNbsp",
+  "keyboardLayout",
   "ellipsis",
   "punctuation",
   "arrows",

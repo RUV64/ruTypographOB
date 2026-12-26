@@ -18,7 +18,7 @@ export type RuleSettingDefinition = SettingDefinition & { helpId?: string };
 
 /** Порядок секций настроек (совпадает с целевым UI). */
 export const SETTINGS_SECTION_ORDER: readonly string[] = [
-	'hyphens', 'spacesAndJoins', 'symbols', 'numbers', 'quotesAndDashes',
+	'hyphens', 'spacesAndJoins', 'symbols', 'typos', 'numbers', 'quotesAndDashes',
 	'spacesAndLines', 'structure'
 ];
 
@@ -27,6 +27,7 @@ export const SECTION_HEADING_KEY: Record<string, string> = {
 	hyphens: 'settings.groups.hyphens',
 	spacesAndJoins: 'settings.groups.spacesAndJoins',
 	symbols: 'settings.groups.symbols',
+	typos: 'settings.groups.typos',
 	numbers: 'settings.groups.numbers',
 	quotesAndDashes: 'settings.groups.quotesAndDashes',
 	spacesAndLines: 'settings.groups.spacesAndLines',

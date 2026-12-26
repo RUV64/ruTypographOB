@@ -15,6 +15,7 @@ const GROUP_LABELS: Record<RuleGroup, string> = {
 	hyphens: 'Переносы',
 	spacesAndJoins: 'Пробелы и склейки',
 	symbols: 'Символы',
+	typos: 'Опечатки',
 	numbers: 'Числа и валюта',
 	quotesAndDashes: 'Кавычки и тире',
 	yo: 'Ёфикатор',

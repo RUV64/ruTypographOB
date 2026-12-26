@@ -48,6 +48,10 @@ export const DEFAULT_SETTINGS: RushyfenSettings = {
 	enableApostrophe: true,
 	enableSymbolsMisc: true,
 
+	// ─── Опечатки ───────────────────────────────────────────────────────
+	// Исправление раскладки может задеть английские слова, поэтому opt-in.
+	enableKeyboardLayout: false,
+
 	// ─── Числа и валюта ─────────────────────────────────────────────────
 	enableNumberFormatting: true,
 	enableCurrency: true,

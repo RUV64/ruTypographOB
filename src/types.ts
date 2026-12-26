@@ -61,6 +61,10 @@ export interface RushyfenSettings {
 	enableApostrophe: boolean;
 	enableSymbolsMisc: boolean;
 
+	// ─── Опечатки ───────────────────────────────────────────────────────
+	/** Исправление слов, набранных в неверной раскладке клавиатуры. */
+	enableKeyboardLayout: boolean;
+
 	// ─── Числа и валюта ─────────────────────────────────────────────────
 	enableNumberFormatting: boolean;
 	enableCurrency: boolean;
@@ -306,6 +310,7 @@ export type TransformToggleKey =
 	| 'enableExtendedDashes' | 'enableExtendedNbsp' | 'enableYo'
 	| 'enableFractions' | 'enableApostrophe' | 'enableSymbolsMisc'
 	| 'enableMillionsNbsp' | 'enablePhones'
+	| 'enableKeyboardLayout'
 	| 'enableRomanNumerals' | 'enableWordRepeats' | 'enableForceSpaces'
 	| 'enableNumberAnyWord' | 'enableSentenceEndNbsp' | 'enableCommaBeforeConj'
 	| 'enableNormalizeNbsp' | 'enableShortWordsJoin'

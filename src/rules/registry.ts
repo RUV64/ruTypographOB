@@ -20,6 +20,7 @@ import {
 	convertRomanNumerals, removeWordRepeats, forceSpacesAfterPunct
 } from '../transforms/symbols';
 import { convertFractions } from '../transforms/fractions';
+import { switchKeyboardLayout } from '../transforms/layout';
 import {
 	formatNumbers, convertCurrency, fixOrdinals, convertIsoDates,
 	convertPhones, joinMillionsNbsp, joinNumberAnyWord, sentenceEndNbsp
@@ -84,6 +85,14 @@ export const RULES: readonly RuleDefinition[] = [
 		descriptionKey: `${SY}.normalizeNbsp.desc`
 	},
 
+	// ─── Опечатки ──────────────────────────────────────────────────
+	{
+		id: 'keyboardLayout', name: 'Раскладка клавиатуры', transform: switchKeyboardLayout,
+		group: 'typos', risk: 'moderate', enabledKey: 'enableKeyboardLayout', defaultEnabled: false,
+		titleKey: 'settings.typos.keyboardLayout.name',
+		descriptionKey: 'settings.typos.keyboardLayout.desc'
+	},
+
 	// ─── Символы ────────────────────────────────────────────────────
 	{
 		id: 'ellipsis', name: 'Многоточие', transform: convertEllipsis,
@@ -114,7 +123,7 @@ export const RULES: readonly RuleDefinition[] = [
 			key: 'mathEnabled',
 			nameKey: `${SY}.mathSymbols.set.name`,
 			descriptionKey: `${SY}.mathSymbols.set.desc`,
-			control: { type: 'text', placeholder: '!=, <=, >=, +-' }
+			control: { type: 'text', placeholder: '!=, <=, >=, +-, x' }
 		}]
 	},
 	{

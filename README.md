@@ -5,7 +5,7 @@
 Russian typography plugin for [Obsidian](https://obsidian.md): soft hyphens, non-breaking spaces, guillemet quotes, dashes, number/date/currency formatting, a yoficator, live mode, and paste handling — with protection for Markdown, code, and math.
 
 [![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.0.0-7C3AED?logo=obsidian&logoColor=white)](https://obsidian.md)
-[![Version](https://img.shields.io/badge/version-3.4.3-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.5.0-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Locales](https://img.shields.io/badge/locales-7-blue)](locales)
 [![Node](https://img.shields.io/badge/node-%E2%89%A524-339933?logo=node.js&logoColor=white)](requirements.txt)
@@ -39,7 +39,8 @@ Russian typography plugin for [Obsidian](https://obsidian.md): soft hyphens, non
 
 - **Soft hyphens** — placement of `U+00AD` based on Hypher and Russian hyphenation patterns; an option to skip headings (ATX and Setext) and remove hyphens already present there.
 - **Spaces and joins** — non-breaking spaces between function words, particles, numbers and units, initials, abbreviations (`№`, `§`, `p.`), and address parts.
-- **Symbols** — ellipsis, repeated punctuation, arrows, math symbols, `©`/`™`/`®`, fractions, apostrophe, Roman numerals, word repetitions, and spacing after punctuation.
+- **Symbols** — ellipsis, repeated punctuation, arrows, math symbols (including `10×5`), `©`/`™`/`®`, fractions, apostrophe, Roman numerals, word repetitions, and spacing after punctuation.
+- **Keyboard layout typos** — fixes words typed in the wrong layout (`ghbdtn` → `привет`) and Latin look-alikes inside Russian words; off by default.
 - **Numbers and currency** — digit grouping, decimal comma, currencies, ordinals, ISO dates and months, phone numbers, `million`/`billion`.
 - **Quotes and dashes** — nested `«… „…“ …»`, dialogue dashes, ranges, and hyphenated constructions.
 - **Yoficator** — `е → ё` replacement using the `yo.json` dictionary (off by default).
@@ -198,7 +199,8 @@ Every setting has a small **?** icon — click it for a plain-language explanati
 | --- | --- | --- |
 | **Hyphens** | Soft hyphens, minimum word length, heading exclusion. | `ти-по-гра-фи-ка` |
 | **Spaces and joins** | NBSP for function words, particles, units, numbers, initials. | `5 кг`, `стр. 12` |
-| **Symbols** | Ellipsis, punctuation, arrows, `©`, fractions, apostrophe, Roman numerals. | `...` → `…` |
+| **Symbols** | Ellipsis, punctuation, arrows, math symbols (incl. `×`), `©`, fractions, apostrophe, Roman numerals. | `...` → `…`, `10 x 5` → `10×5` |
+| **Typos** | Fixes words typed in the wrong keyboard layout. Off by default. | `ghbdtn` → `привет` |
 | **Numbers and currency** | Digit grouping, decimal comma, currencies, ordinals, dates, phones. | `100 руб.` → `100 ₽` |
 | **Quotes and dashes** | Guillemets, nested quotes, dialogue dashes, ranges. | `"a"` → `«a»` |
 | **Yoficator** | `е → ё` replacement using the dictionary. | `ещё` |
@@ -228,7 +230,7 @@ The plugin does not modify the contents of protected regions:
 - **Zero runtime dependencies**: Hypher and the hyphenation patterns are bundled into the build.
 - The order of rules in the pipeline matters (especially for NBSP, SHY, quotes, and dashes).
 - Live mode deliberately does not place soft hyphens.
-- Some rules (arrows, math symbols, dialogue dashes, repetitions, yoficator) are off by default due to the risk of false positives.
+- Some rules (arrows, math symbols, dialogue dashes, repetitions, keyboard-layout fixes, yoficator) are off by default due to the risk of false positives.
 
 ## Architecture
 
@@ -373,7 +375,7 @@ Please preserve public behavior and the settings format unless a change is expli
 Типографский плагин для русского текста в [Obsidian](https://obsidian.md): мягкие переносы, неразрывные пробелы, кавычки-«ёлочки», тире, форматирование чисел, дат и валют, ёфикатор, live-режим и обработка вставки — с защитой Markdown, кода и математики.
 
 [![Obsidian](https://img.shields.io/badge/Obsidian-%E2%89%A51.0.0-7C3AED?logo=obsidian&logoColor=white)](https://obsidian.md)
-[![Version](https://img.shields.io/badge/version-3.4.3-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.5.0-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Locales](https://img.shields.io/badge/locales-7-blue)](locales)
 [![Node](https://img.shields.io/badge/node-%E2%89%A524-339933?logo=node.js&logoColor=white)](requirements.txt)
@@ -407,7 +409,8 @@ Please preserve public behavior and the settings format unless a change is expli
 
 - **Мягкие переносы** — расстановка `U+00AD` на основе Hypher и русских паттернов переносов; отдельная опция «Не переносить слова в заголовках» (ATX и Setext) с удалением уже стоящих переносов.
 - **Пробелы и склейки** — неразрывные пробелы между служебными словами, частицами, числами и единицами, инициалами, сокращениями (`№`, `§`, `стр.`), адресными частями.
-- **Символы** — многоточие, повторяющаяся пунктуация, стрелки, математические символы, `©`/`™`/`®`, дроби, апостроф, римские цифры, повторы слов, пробелы после знаков.
+- **Символы** — многоточие, повторяющаяся пунктуация, стрелки, математические символы (включая `10×5`), `©`/`™`/`®`, дроби, апостроф, римские цифры, повторы слов, пробелы после знаков.
+- **Опечатки раскладки** — исправляет слова, набранные в неверной раскладке (`ghbdtn` → `привет`), и латинские похожие буквы внутри русских слов; по умолчанию выключено.
 - **Числа и валюта** — разряды, десятичная запятая, валюты, порядковые числительные, ISO-даты и месяцы, телефоны, `млн`/`млрд`.
 - **Кавычки и тире** — вложенные `«… „…“ …»`, диалоговые тире, диапазоны и дефисные конструкции.
 - **Ёфикатор** — замена `е → ё` по словарю `yo.json` (по умолчанию выключен).
@@ -566,7 +569,8 @@ Live-режим применяет типографику по мере ввод
 | --- | --- | --- |
 | **Переносы** | Мягкие переносы, минимальная длина слова, исключение заголовков. | `ти-по-гра-фи-ка` |
 | **Пробелы и склейки** | NBSP для служебных слов, частиц, единиц, чисел, инициалов. | `5 кг`, `стр. 12` |
-| **Символы** | Многоточие, пунктуация, стрелки, `©`, дроби, апостроф, римские цифры. | `...` → `…` |
+| **Символы** | Многоточие, пунктуация, стрелки, математические символы (вкл. `×`), `©`, дроби, апостроф, римские цифры. | `...` → `…`, `10 x 5` → `10×5` |
+| **Опечатки** | Исправление слов, набранных в неверной раскладке. По умолчанию выключено. | `ghbdtn` → `привет` |
 | **Числа и валюта** | Разряды, десятичная запятая, валюты, порядковые, даты, телефоны. | `100 руб.` → `100 ₽` |
 | **Кавычки и тире** | Ёлочки, вложенные кавычки, диалоговые тире, диапазоны. | `"a"` → `«a»` |
 | **Ёфикатор** | Замена `е → ё` по словарю. | `ещё` |
@@ -596,7 +600,7 @@ Live-режим применяет типографику по мере ввод
 - **Нулевые runtime-зависимости**: Hypher и паттерны переносов встроены в сборку.
 - Порядок правил в пайплайне критичен (особенно для NBSP, SHY, кавычек и тире).
 - Live-режим намеренно не расставляет мягкие переносы.
-- Часть правил (стрелки, math-символы, диалоговые тире, повторы, ёфикатор) выключена по умолчанию из-за риска ложных срабатываний.
+- Часть правил (стрелки, math-символы, диалоговые тире, повторы, исправление раскладки, ёфикатор) выключена по умолчанию из-за риска ложных срабатываний.
 
 ## Архитектура
 

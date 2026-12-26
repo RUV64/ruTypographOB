@@ -14,6 +14,11 @@ import type { Locale } from './i18n';
 export const CHANGELOG_URL = 'https://github.com/RUV64/ruTypographOB/releases';
 
 const NOTES_RU: Record<string, string[]> = {
+	'3.5.0': [
+		'Новое правило «Опечатки раскладки»: «ghbdtn» → «привет» (по умолчанию выключено)',
+		'Знак умножения: «10 x 5» → «10×5»',
+		'Пробел перед процентами убирается: «50 %» → «50%»'
+	],
 	'3.4.3': [
 		'Обработка вставки больше не мешает другим плагинам: Paste Table, NamedLinks, Auto Link Title',
 		'Новая опция «Уступать другим плагинам вставки» — включена по умолчанию'
@@ -70,6 +75,11 @@ const NOTES_RU: Record<string, string[]> = {
 };
 
 const NOTES_EN: Record<string, string[]> = {
+	'3.5.0': [
+		'New “Keyboard layout typos” rule: “ghbdtn” → “привет” (off by default)',
+		'Multiplication sign: “10 x 5” → “10×5”',
+		'Space before percent signs is removed: “50 %” → “50%”'
+	],
 	'3.4.3': [
 		'Paste handling no longer interferes with other plugins: Paste Table, NamedLinks, Auto Link Title',
 		'New “Yield to other paste plugins” option, on by default'

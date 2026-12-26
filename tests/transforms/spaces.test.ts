@@ -3,8 +3,14 @@ import { cleanupSpaces } from '../../src/transforms/spaces';
 import { run } from '../_helpers';
 
 describe('cleanupSpaces', () => {
-	it('пробел перед точкой — убрать', () => {
+	it('пробел перед пунктуацией — убрать', () => {
 		expect(run(cleanupSpaces, 'слово .').text).toBe('слово.');
+	});
+	it('пробел перед знаками процента и промилле — убрать', () => {
+		expect(run(cleanupSpaces, '50 % и 10 ‰').text).toBe('50% и 10‰');
+	});
+	it('NBSP перед процентом (единица измерения) — сохранить', () => {
+		expect(run(cleanupSpaces, '50\u00A0%').text).toBe('50\u00A0%');
 	});
 	it('пробел после открывающей скобки — убрать', () => {
 		expect(run(cleanupSpaces, '( слово').text).toBe('(слово');

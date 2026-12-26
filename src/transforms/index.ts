@@ -44,6 +44,7 @@ import {
 
 // convertFractions — из ./fractions (полный набор 17 дробей).
 import { convertFractions } from './fractions';
+import { switchKeyboardLayout } from './layout';
 
 import {
 	formatNumbers, convertCurrency, fixOrdinals, convertIsoDates,
@@ -77,7 +78,7 @@ export {
 	joinFunctionWords, joinParticles, joinAddressParts, joinReferences,
 	joinUnits, joinNumberWords, joinParentheses, joinShortWords,
 	convertDialogueDashes, extendDashes, convertQuotes, cleanupSpaces,
-	extendedNbsp, applyYo, applyCustomReplacements
+	extendedNbsp, applyYo, applyCustomReplacements, switchKeyboardLayout
 };
 
 /**

@@ -16,6 +16,7 @@ const ctx = (overrides = {}) => ({
 const idempotent: Array<[string, Transform]> = [
 	['convertEllipsis', T.convertEllipsis],
 	['fixPunctuation', T.fixPunctuation],
+	['switchKeyboardLayout', T.switchKeyboardLayout],
 	['convertArrows', T.convertArrows],
 	['convertMathSymbols', T.convertMathSymbols],
 	['convertCopyright', T.convertCopyright],

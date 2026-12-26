@@ -12,6 +12,7 @@ export type RuleGroup =
 	| 'hyphens'          // переносы
 	| 'spacesAndJoins'   // пробелы и склейки
 	| 'symbols'          // символы
+	| 'typos'            // опечатки раскладки
 	| 'numbers'          // числа и валюта
 	| 'quotesAndDashes'  // кавычки и тире
 	| 'yo'               // ёфикатор

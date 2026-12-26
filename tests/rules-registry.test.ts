@@ -59,7 +59,7 @@ describe('rules registry', () => {
 
 	it('group и risk заданы корректно', () => {
 		const groups = new Set([
-			'service', 'hyphens', 'spacesAndJoins', 'symbols', 'numbers', 'quotesAndDashes', 'yo', 'advanced'
+			'service', 'hyphens', 'spacesAndJoins', 'symbols', 'typos', 'numbers', 'quotesAndDashes', 'yo', 'advanced'
 		]);
 		const risks = new Set(['safe', 'moderate', 'aggressive']);
 		for (const rule of RULES) {

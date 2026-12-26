@@ -71,6 +71,15 @@ export const convertMathSymbols: Transform = (text, ctx) => {
 	if (enabledInList(set, '<=')) result = result.replace(/<=/g, inc('≤'));
 	if (enabledInList(set, '>=')) result = result.replace(/>=/g, inc('≥'));
 	if (enabledInList(set, '+-')) result = result.replace(/\+-/g, inc('±'));
+	// Знак умножения: «10 x 5», «10х5» → «10×5».
+	// Только между цифрами и только с одной опциональной пробельной позицией —
+	// так правило не задевает букву «х» в словах.
+	if (enabledInList(set, 'x')) {
+		result = result.replace(
+			/(\d)[ \u00A0]?[xхXХ][ \u00A0]?(\d)/g,
+			(_: string, a: string, b: string) => { count++; return `${a}×${b}`; }
+		);
+	}
 	return { text: result, count };
 };
 

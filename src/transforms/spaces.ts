@@ -17,7 +17,9 @@ export const cleanupSpaces: Transform = (text) => {
 	let count = 0;
 
 	// Пробел(ы) перед пунктуацией: «слово .» → «слово.»
-	text = text.replace(/[ \t]+([.,;:!?…)\]])/g, (_: string, p: string) => { count++; return p; });
+	// И перед знаками процента/промилле: «50 %» → «50%». Только обычные
+	// пробелы: NBSP, поставленный правилом «Единицы» (50␣%), сохраняется.
+	text = text.replace(/[ \t]+([.,;:!?…)\]%‰‱])/g, (_: string, p: string) => { count++; return p; });
 
 	// Пробел(ы) после открывающей скобки/кавычки: «( слово» → «(слово»
 	text = text.replace(/([([{«„])[ \t]+/g, (_: string, p: string) => { count++; return p; });

@@ -13,7 +13,10 @@ import type { PresetId } from './types';
 /** Пресеты не трогают эти флаги (отдельные режимы, не типографика). */
 const EXCLUDED: ReadonlySet<keyof RushyfenSettings> = new Set([
 	'enableLiveMode', 'enableCustomReplacements', 'enablePasteTypograph', 'enableYoContext',
-	'enableMinusSign', 'enableNonBreakingHyphen', 'enableHyphenU2010', 'enableFigureDash'
+	'enableMinusSign', 'enableNonBreakingHyphen', 'enableHyphenU2010', 'enableFigureDash',
+	// Исправление раскладки может испортить английский текст — не включаем
+	// его пресетами, только вручную.
+	'enableKeyboardLayout'
 ]);
 
 /** Флаги, которые не являются правилами, но исторически входят в пресеты. */
