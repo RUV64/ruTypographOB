@@ -16,6 +16,8 @@
 │   ├── _config.yml — конфиг сайта документации (Jekyll)
 │   ├── distribution.md — дистрибуция и релизы
 │   ├── index.md — главная страница сайта документации
+│   ├── invisible-chars.md — образец подсветки: по одному символу каждого вида
+│   ├── vlt-recommends.md — интеграция с vl-tools: статус и детали (уровень 1)
 │   ├── mobile-checklist.md — чек-лист мобильной совместимости
 │   ├── rfc-rule-registry.md — RFC 0001: реестр правил и план релиза 2.5.0
 │   ├── rules.md — каталог правил (генерируется из реестра)
@@ -104,6 +106,7 @@
 │   ├── paste-conflicts.ts — плагины-обработчики вставки, которым уступает paste-типографика
 │   ├── settings-tab.ts — вкладка настроек: группы, пресеты, выбор языка
 │   ├── settings-transfer.ts — импорт/экспорт настроек (JSON)
+│   ├── vl-tools.ts — публикация провайдера кнопок в панель `vl-tools` (VL-контракт, уровень 1)
 │   ├── transforms — правила типографики (чистые функции)
 │   │   ├── custom.ts — пользовательские замены (regex/plain, `->` и `|`)
 │   │   ├── dashes.ts — диалоговые тире и расширенные дефисные конструкции
@@ -159,7 +162,7 @@
 │   │   ├── apply_typography.test.ts — applyTypography/removeAllTypography с моками UI
 │   │   └── headings.test.ts — заголовки во всех режимах применения
 │   ├── integration.test.ts — связка protect + pipeline + format
-│   ├── live-invisible.test.ts — поиск невидимых символов для подсветки
+│   ├── live-invisible.test.ts — поиск невидимых символов для подсветки (8 видов)
 │   ├── hints.test.ts — findChangedSpan: диапазон различий для неразрушающих подсказок
 │   ├── minus-nbhyphen.test.ts — знак минус и неразрывный дефис
 │   ├── live-mode.test.ts — обработка одной строки в live-режиме
@@ -195,6 +198,7 @@
 │   ├── real-notes.test.ts — snapshot-тесты на реальных заметках
 │   ├── settings-file.test.ts — сериализация настроек и дефолтов
 │   ├── settings-transfer.test.ts — импорт/экспорт настроек
+│   ├── vl-tools.test.ts — провайдер кнопок vl-tools: группы, обработчики, публикация
 │   ├── structural.test.ts — структурные правила и их интеграция с процессором
 │   ├── __snapshots__ — эталонные снапшоты
 │   │   ├── real-notes.test.ts.snap — снапшоты real-notes

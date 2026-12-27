@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
 	typographyHintsExtension, setHintsEnabled, setHintsTransformer
 } from '../src/live/hints-extension';
-import { invisibleCharsExtension, setInvisibleEnabled } from '../src/live/invisible-extension';
+import { invisibleCharsExtension, setInvisibleEnabled, InvisibleWidget } from '../src/live/invisible-extension';
 
 /**
  * Интеграционные тесты CM6-расширений: поддельный EditorView с минимумом
@@ -43,6 +43,7 @@ beforeEach(() => {
 	setHintsEnabled(false);
 	setHintsTransformer(null);
 	setInvisibleEnabled(false);
+	vi.unstubAllGlobals();
 });
 
 describe('live/hints-extension', () => {
@@ -96,4 +97,30 @@ describe('live/invisible-extension', () => {
 		plugin.update({ view });
 		expect(plugin.decorations.size).toBe(1);
 	});
+
+	it('подсветка — замена на виджет с глифом и серым стилем', () => {
+		const el = makeElement();
+		vi.stubGlobal('activeDocument', { createElement: () => el });
+		const widget = new InvisibleWidget('nbsp', '\u2423', 'NBSP (U+00A0)');
+		const dom = widget.toDOM();
+		expect(dom.textContent).toBe('\u2423');
+		expect(dom.className).toContain('rutypograph-invisible');
+		expect(dom.className).toContain('rutypograph-invisible-nbsp');
+		expect(dom.title).toBe('NBSP (U+00A0)');
+		expect(widget.eq(new InvisibleWidget('nbsp', '\u2423', 'NBSP (U+00A0)'))).toBe(true);
+		expect(widget.eq(new InvisibleWidget('shy', '\u00AC', 'Soft hyphen (U+00AD)'))).toBe(false);
+		expect(widget.ignoreEvent()).toBe(false);
+		vi.unstubAllGlobals();
+	});
 });
+
+/** Минимальный DOM-элемент для теста виджета. */
+function makeElement() {
+	return {
+		className: '',
+		textContent: '',
+		title: '',
+		attrs: {} as Record<string, string>,
+		setAttribute(this: { attrs: Record<string, string> }, k: string, v: string) { this.attrs[k] = v; }
+	} as unknown as HTMLElement & { attrs: Record<string, string> };
+}

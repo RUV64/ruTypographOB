@@ -14,6 +14,11 @@ import type { Locale } from './i18n';
 export const CHANGELOG_URL = 'https://github.com/RUV64/ruTypographOB/releases';
 
 const NOTES_RU: Record<string, string[]> = {
+	'3.6.0': [
+		'Интеграция с vl-tools: кнопки типографики в панели — с группами и иконками',
+		'Подсветка невидимых символов: серые глифы ␣ ¬ ° ⁃ ‿ ⛚ ¶ ↵ для NBSP, переносов, дефисов, соединителей, разрывов строк и подозрительных символов',
+		'Сервисные команды убраны из палитры: настройки, ё-слова, «что нового»'
+	],
 	'3.5.1': [
 		'Внутренний выпуск: тестовое покрытие выросло до 99% строк и 96% функций',
 		'Добавлены тесты модалок и CM6-расширений live-режима',
@@ -80,6 +85,11 @@ const NOTES_RU: Record<string, string[]> = {
 };
 
 const NOTES_EN: Record<string, string[]> = {
+	'3.6.0': [
+		'vl-tools integration: typography buttons in the panel, with groups and icons',
+		'Invisible-character highlighting: gray glyphs ␣ ¬ ° ⁃ ‿ ⛚ ¶ ↵ for NBSP, hyphens, joiners, line breaks and suspicious characters',
+		'Service commands removed from the palette: settings, ё-words, “what’s new”'
+	],
 	'3.5.1': [
 		'Internal release: test coverage is up to 99% lines and 96% functions',
 		'Added tests for modals and live-mode CM6 extensions',

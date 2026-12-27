@@ -47,6 +47,7 @@ import { invisibleCharsExtension, setInvisibleEnabled } from './src/live/invisib
 import { typographyHintsExtension, setHintsEnabled, setHintsTransformer } from './src/live/hints-extension';
 import { errorMessage } from './src/utils/errors';
 import { resolveLocale, setLocale, t } from './src/i18n';
+import { buildVlProvider, publishProvider, unpublishProvider } from './src/vl-tools';
 
 /**
  * Возвращает папку, в которой лежит main.js плагина.
@@ -153,11 +154,6 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			callback: () => { void this.toggleLiveMode(); }
 		});
 		this.addCommand({
-			id: 'show-whats-new',
-			name: t('commands.whatsNew'),
-			callback: () => this.openWhatsNew()
-		});
-		this.addCommand({
 			id: 'yoficator-report',
 			name: t('commands.yoficatorReport'),
 			editorCallback: (editor) => this.showYoReport(editor)
@@ -166,21 +162,6 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			id: 'add-yo-word',
 			name: t('commands.addYoWord'),
 			editorCallback: (editor) => this.addYoWordCommand(editor)
-		});
-		this.addCommand({
-			id: 'export-yo-words',
-			name: t('commands.exportYoWords'),
-			callback: () => { void this.exportYoWordsCommand(); }
-		});
-		this.addCommand({
-			id: 'import-yo-words',
-			name: t('commands.importYoWords'),
-			callback: () => { void this.importYoWordsCommand(); }
-		});
-		this.addCommand({
-			id: 'manage-yo-words',
-			name: t('commands.manageYoWords'),
-			callback: () => this.openYoWordsManager()
 		});
 		this.addCommand({
 			id: 'toggle-invisible-chars',
@@ -197,16 +178,12 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			name: t('commands.typographCheck'),
 			editorCallback: (editor) => this.typographCheckCommand(editor)
 		});
-		this.addCommand({
-			id: 'export-settings',
-			name: t('commands.exportSettings'),
-			callback: () => this.exportSettingsCommand()
-		});
-		this.addCommand({
-			id: 'import-settings',
-			name: t('commands.importSettings'),
-			callback: () => this.importSettingsCommand()
-		});
+
+		// ─── 3b. Провайдер vl-tools (уровень 1) ────────────────────────
+		// Публикуем кнопки панели в onload и повторно после готовности
+		// layout — на случай, если vl-tools загрузился позже.
+		this.publishVlProvider();
+		this.app.workspace.onLayoutReady(() => this.publishVlProvider());
 
 		// ─── 4. Статус-бар ──────────────────────────────────────────────
 		this.statusBarEl = this.addStatusBarItem();
@@ -283,6 +260,8 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		if (this.reloadTimer) window.clearTimeout(this.reloadTimer);
 		if (this.liveTimer) window.clearTimeout(this.liveTimer);
 		if (this.introTimer) window.clearTimeout(this.introTimer);
+		// Снимаем провайдер кнопок панели vl-tools.
+		unpublishProvider(this.app);
 	}
 
 	// ─── Paste ──────────────────────────────────────────────────────────
@@ -403,6 +382,27 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		}).open();
 	}
 
+	// ─── Интеграция с vl-tools (уровень 1) ──────────────────────────────
+	/**
+	 * Публикует провайдер кнопок панели `vl-tools`. Идемпотентно:
+	 * вызывается из onload и после готовности layout (если vl-tools
+	 * загрузился позже нас).
+	 */
+	private publishVlProvider(): void {
+		publishProvider(this.app, buildVlProvider({
+			applyTypography: (editor, mode) => { if (editor) applyTypography(this, editor, mode); },
+			removeAllTypography: (editor) => { if (editor) removeAllTypography(this, editor); },
+			checkTypography: (editor) => { if (editor) this.typographCheckCommand(editor); },
+			reportYo: (editor) => { if (editor) this.showYoReport(editor); },
+			addYoWord: (editor) => { if (editor) this.addYoWordCommand(editor); },
+			toggleLiveMode: () => { void this.toggleLiveMode(); },
+			toggleHints: () => this.toggleHintsCommand(),
+			toggleInvisible: () => this.toggleInvisibleCommand(),
+			batchFolder: () => { void this.runFolderBatchCommand(); },
+			rollbackBatch: () => { void this.rollbackBatchCommand(); }
+		}));
+	}
+
 	/**
 	 * Отчёт «что изменит ёфикатор» для выделения или всей заметки (§4).
 	 * Текст не изменяется — только диагностика.
@@ -440,6 +440,11 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 			this.settingTab?.update();
 		});
 	}
+
+	// Сервисные действия (импорт/экспорт настроек и ё-слов, менеджер ё-слов)
+	// намеренно НЕ регистрируются ни как команды Obsidian, ни в провайдере
+	// `vl-tools`: палитра команд и панель инструментов — про работу с текстом.
+	// Код оставлен как задел на будущие точки входа (например, кнопки в настройках).
 
 	/** Копирует «свои ё-слова» в буфер обмена (§4). */
 	async exportYoWordsCommand(): Promise<void> {

@@ -239,13 +239,17 @@
 }
 
 /* ─── Редактор: подсветка невидимых символов (CM6) ─────────────────── */
-.rutypograph-invisible-nbsp {
-	background: var(--text-selection);
-	border-radius: 2px;
-}
-
-.rutypograph-invisible-shy {
-	border-bottom: 1px dashed var(--text-faint);
+/* Невидимый символ заменяется (в отображении) серым глифом-заменителем
+   с мягкой подсветкой. Инлайн-стиль в src/live/invisible-extension.ts
+   дублирует эти правила на случай, если styles.css не подхватился.
+   Классы .rutypograph-invisible-<kind> — крючки для будущей настройки. */
+.rutypograph-invisible {
+	color: var(--text-faint);
+	background: var(--background-modifier-hover);
+	border-radius: 3px;
+	padding: 0 1px;
+	font-size: 0.9em;
+	line-height: 1;
 }
 
 /* Неразрушающие подсказки типографики (§5): кандидаты на изменение. */
