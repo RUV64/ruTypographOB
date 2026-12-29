@@ -7,13 +7,15 @@
  * `require` из ESM-контекста.
  */
 import { createRequire } from 'node:module';
+import { createFragment } from './_mocks/obsidian';
 
 interface WindowLike {
 	require?: unknown;
 }
 
-const g = globalThis as { window?: WindowLike };
+const g = globalThis as unknown as { window?: WindowLike; createFragment?: unknown };
 if (!g.window) g.window = globalThis as unknown as WindowLike;
+if (!g.createFragment) g.createFragment = createFragment;
 
 const win = g.window;
 if (!win.require) win.require = createRequire(import.meta.url);

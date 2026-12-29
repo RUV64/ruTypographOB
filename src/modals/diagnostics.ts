@@ -24,7 +24,7 @@ export class DiagnosticsModal extends Modal {
 			contentEl.createEl('p', { text: t('diagnostics.empty') });
 		} else {
 			contentEl.createEl('p', { text: t('diagnostics.total', { total }) });
-			const list = contentEl.createEl('ul');
+			const list = contentEl.createEl('ul', { cls: 'rutypograph-long-list' });
 			for (const entry of this.stats) {
 				list.createEl('li', { text: `${entry.name}: ${entry.count}` });
 			}

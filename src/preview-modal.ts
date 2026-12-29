@@ -57,6 +57,11 @@ export class PreviewModal extends Modal {
 
 	onOpen(): void {
 		this.rows = diffLines(this.original, this.result);
+		// Клавиатурные клавиши регистраются один раз на открытие модалки,
+		// а не на каждый перерисовывающий render() (иначе обработчики клонятся).
+		this.scope.register([], 'n', (evt) => { evt.preventDefault(); this.goToChange(1); });
+		this.scope.register([], 'p', (evt) => { evt.preventDefault(); this.goToChange(-1); });
+		this.scope.register([], 'Enter', (evt) => { evt.preventDefault(); this.apply(); });
 		this.render();
 	}
 
@@ -77,22 +82,27 @@ export class PreviewModal extends Modal {
 		const header = contentEl.createEl('h2', { text: t('preview.title', { context, total }) });
 		header.setAttribute('aria-live', 'polite');
 
-		this.renderStats(contentEl);
-		this.renderRules(contentEl);
+		// Diff — первое, что видит пользователь. Статистика и правила свёрнуты
+		// в <details> и идут ниже: на узких экранах не должно быть длинной
+		// предварительной простыни перед собственно изменениями.
 		this.renderToolbar(contentEl);
 		this.renderDiff(contentEl);
+		this.renderStats(contentEl);
+		this.renderRules(contentEl);
 		this.renderFooter(contentEl);
+	}
 
-		// Клавиатура: n/p — навигация, Enter — применить, Esc — закрыть.
-		this.scope.register([], 'n', (evt) => { evt.preventDefault(); this.goToChange(1); });
-		this.scope.register([], 'p', (evt) => { evt.preventDefault(); this.goToChange(-1); });
-		this.scope.register([], 'Enter', (evt) => { evt.preventDefault(); this.apply(); });
+	/** Свёрнутая секция с краткой сводкой в заголовке. */
+	private collapsibleSection(parent: HTMLElement, summary: string): HTMLElement {
+		const details = parent.createEl('details', { cls: 'rutypograph-preview-details' });
+		details.createEl('summary', { text: summary });
+		return details;
 	}
 
 	private renderStats(parent: HTMLElement): void {
 		if (this.stats.length === 0) return;
-		parent.createEl('h3', { text: t('preview.changesByRule') });
-		const ul = parent.createEl('ul');
+		const details = this.collapsibleSection(parent, `${t('preview.changesByRule')} (${this.stats.length})`);
+		const ul = details.createEl('ul');
 		for (const { name, count } of this.stats) {
 			ul.createEl('li', { text: `${name}: ${count}` });
 		}
@@ -102,8 +112,8 @@ export class PreviewModal extends Modal {
 		const rules = this.options.rules;
 		if (!rules || rules.length === 0 || !this.options.recompute) return;
 
-		parent.createEl('h3', { text: t('preview.rules.title') });
-		const box = parent.createDiv({ cls: 'rutypograph-preview-rules' });
+		const details = this.collapsibleSection(parent, `${t('preview.rules.title')} (${rules.length})`);
+		const box = details.createDiv({ cls: 'rutypograph-preview-rules' });
 		for (const rule of rules) {
 			const label = box.createEl('label', { cls: 'rutypograph-preview-check' });
 			const cb = label.createEl('input', { type: 'checkbox' });
@@ -163,6 +173,9 @@ export class PreviewModal extends Modal {
 		this.viewRows = this.showAll ? source : source.slice(0, ROW_LIMIT);
 
 		const table = parent.createDiv({ cls: 'rutypograph-diff' });
+		const header = table.createDiv({ cls: 'rutypograph-diff-header' });
+		header.createDiv({ text: t('preview.columnBefore') });
+		header.createDiv({ text: t('preview.columnAfter') });
 		for (const row of this.viewRows) {
 			if ('count' in row && row.kind === 'gap') {
 				table.createDiv({ cls: 'rutypograph-diff-gap', text: t('preview.gap', { n: row.count }) });
@@ -188,10 +201,12 @@ export class PreviewModal extends Modal {
 		el.dataset.afterNo = row.afterNo === null ? '' : String(row.afterNo);
 
 		const left = el.createDiv({ cls: 'rutypograph-diff-before' });
+		left.createSpan({ cls: 'rutypograph-diff-col-label', text: t('preview.columnBefore') + ': ' });
 		left.createSpan({ cls: 'rutypograph-diff-no', text: row.beforeNo === null ? '' : String(row.beforeNo) });
 		this.appendSegments(left, row.beforeSegments, row.before);
 
 		const right = el.createDiv({ cls: 'rutypograph-diff-after' });
+		right.createSpan({ cls: 'rutypograph-diff-col-label', text: t('preview.columnAfter') + ': ' });
 		right.createSpan({ cls: 'rutypograph-diff-no', text: row.afterNo === null ? '' : String(row.afterNo) });
 		this.appendSegments(right, row.afterSegments, row.after);
 	}
@@ -211,7 +226,8 @@ export class PreviewModal extends Modal {
 	}
 
 	private renderFooter(parent: HTMLElement): void {
-		const btnRow = parent.createDiv({ cls: 'rutypograph-btn-row' });
+		const footer = parent.createDiv({ cls: 'rutypograph-preview-footer' });
+		const btnRow = footer.createDiv({ cls: 'rutypograph-btn-row' });
 
 		const applyBtn = btnRow.createEl('button', { text: t('preview.apply'), cls: 'mod-cta' });
 		applyBtn.addEventListener('click', () => this.apply());
@@ -219,7 +235,7 @@ export class PreviewModal extends Modal {
 		const cancelBtn = btnRow.createEl('button', { text: t('preview.cancel') });
 		cancelBtn.addEventListener('click', () => this.close());
 
-		const disableRow = parent.createDiv({ cls: 'rutypograph-preview-toggle' });
+		const disableRow = footer.createDiv({ cls: 'rutypograph-preview-toggle' });
 		const checkboxId = `rutypograph-disable-preview-${Date.now()}`;
 		const checkbox = disableRow.createEl('input', { type: 'checkbox' });
 		checkbox.id = checkboxId;

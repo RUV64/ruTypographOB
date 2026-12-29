@@ -109,19 +109,23 @@ export const PIPELINE: ReadonlyArray<PipelineEntry> = RULES.map((rule) => ({
 }));
 
 /**
- * Прогоняет текст через все включённые трансформации.
+ * Максимум проходов пайплайна до неподвижной точки.
  *
- * Логика:
- *   1. Для каждой записи PIPELINE:
- *      • alwaysOn → выполнить;
- *      • enabledKey → проверить ctx.settings[enabledKey];
- *      • иначе → выполнить (нет ключа — нечего проверять).
- *   2. Применить transform(current, ctx).
- *   3. Если count > 0 — добавить в статистику.
+ * Пайплайн обязан быть идемпотентным: повторный прогон не должен менять текст.
+ * Одно правило может создать ситуацию, которую исправляет только более раннее
+ * правило. Пример: «Лишние пробелы» убирают пробел и склеивают «: :» → «::»,
+ * а дубли знаков схлопывает «Пунктуация», стоящая раньше в PIPELINE. Поэтому
+ * проходы повторяются, пока текст меняется.
  *
- * Возвращает финальный текст и массив { name, count } для модалки.
+ * Цена: если хоть одно правило что-то заменило, нужен второй проход, который
+ * обычно уже ничего не меняет (он и служит проверкой неподвижной точки).
+ * Это удорожает пайплайн примерно вдвое — осознанный размен ради гарантии
+ * идемпотентности (см. tests/property-pipeline.test.ts, tests/conformance.test.ts).
  */
-export function applyPipeline(
+const MAX_PIPELINE_PASSES = 4;
+
+/** Один проход по PIPELINE: включённые правила по порядку. */
+function runPass(
 	text: string,
 	ctx: TransformContext
 ): { text: string; stats: StatEntry[] } {
@@ -139,4 +143,41 @@ export function applyPipeline(
 		current = result.text;
 	}
 	return { text: current, stats };
+}
+
+/**
+ * Прогоняет текст через все включённые трансформации до неподвижной точки.
+ *
+ * Логика:
+ *   1. Выполнить проход по PIPELINE (см. runPass).
+ *   2. Если текст изменился — повторить, чтобы правила, создавшие новую
+ *      ситуацию для более ранних правил, были доведены до согласованного
+ *      результата (не более MAX_PIPELINE_PASSES проходов).
+ *   3. Статистика суммируется по имени правила за все проходы.
+ *
+ * Возвращает финальный текст и массив { name, count } для модалки.
+ */
+export function applyPipeline(
+	text: string,
+	ctx: TransformContext
+): { text: string; stats: StatEntry[] } {
+	const totals = new Map<string, StatEntry>();
+	const seen = new Set<string>();
+	let current = text;
+
+	for (let pass = 0; pass < MAX_PIPELINE_PASSES; pass++) {
+		seen.add(current);
+		const result = runPass(current, ctx);
+		for (const entry of result.stats) {
+			const total = totals.get(entry.name);
+			if (total) total.count += entry.count;
+			else totals.set(entry.name, { ...entry });
+		}
+		if (result.text === current) break;
+		current = result.text;
+		// Цикл A → B → A: неподвижной точки нет, дальше крутиться бессмысленно.
+		if (seen.has(current)) break;
+	}
+
+	return { text: current, stats: [...totals.values()] };
 }

@@ -29,7 +29,7 @@ export class YoReportModal extends Modal {
 		if (this.changes.length === 0) {
 			contentEl.createEl('p', { text: t('yoReport.empty') });
 		} else {
-			const list = contentEl.createEl('ul');
+			const list = contentEl.createEl('ul', { cls: 'rutypograph-long-list' });
 			for (const change of this.changes.slice(0, MAX_ROWS)) {
 				list.createEl('li', { text: `${change.from} → ${change.to}` });
 			}

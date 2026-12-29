@@ -14,6 +14,12 @@ import type { Locale } from './i18n';
 export const CHANGELOG_URL = 'https://github.com/RUV64/ruTypographOB/releases';
 
 const NOTES_RU: Record<string, string[]> = {
+	'3.6.1': [
+		'Вкладка настроек снова открывается на мобильных Obsidian старше 1.13 — настройки рендерятся тем же списком, что и на новых версиях',
+		'Превью изменений: diff виден сразу, статистика и правила свёрнуты; на телефоне «Было/Стало» идут друг под другом, кнопки закреплены внизу',
+		'Повторное применение типографики больше не меняет текст: «: :» сразу становится «:», а не «::»',
+		'Длинные списки (диагностика, ё-слова) прокручиваются, не выталкивая кнопки за экран'
+	],
 	'3.6.0': [
 		'Интеграция с vl-tools: кнопки типографики в панели — с группами и иконками',
 		'Подсветка невидимых символов: серые глифы ␣ ¬ ° ⁃ ‿ ⛚ ¶ ↵ для NBSP, переносов, дефисов, соединителей, разрывов строк и подозрительных символов',
@@ -85,6 +91,12 @@ const NOTES_RU: Record<string, string[]> = {
 };
 
 const NOTES_EN: Record<string, string[]> = {
+	'3.6.1': [
+		'The settings tab opens again on mobile Obsidian older than 1.13 — settings render from the same list as on newer versions',
+		'Change preview: the diff is visible right away while stats and rules are collapsed; on phones “Before/After” stack and the buttons stay pinned at the bottom',
+		'Applying typography twice no longer changes the text: “: :” becomes “:” right away instead of “::”',
+		'Long lists (diagnostics, ё-words) scroll instead of pushing the buttons off screen'
+	],
 	'3.6.0': [
 		'vl-tools integration: typography buttons in the panel, with groups and icons',
 		'Invisible-character highlighting: gray glyphs ␣ ¬ ° ⁃ ‿ ⛚ ¶ ↵ for NBSP, hyphens, joiners, line breaks and suspicious characters',

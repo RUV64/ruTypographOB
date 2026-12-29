@@ -437,7 +437,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		this.settings.yoWordsText = result.text;
 		void this.saveSettings().then(() => {
 			new Notice(t('notices.yoWordAdded', { word: word.trim() }));
-			this.settingTab?.update();
+			this.settingTab?.refresh();
 		});
 	}
 
@@ -475,7 +475,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		this.settings.yoWordsText = merged.text;
 		await this.saveSettings();
 		new Notice(t('notices.yoWordsImported', { count: merged.added }), 5000);
-		this.settingTab?.update();
+		this.settingTab?.refresh();
 	}
 
 	/** Открывает менеджер «своих ё-слов» (§4). */
@@ -500,7 +500,7 @@ export default class RuTypographOBPlugin extends Plugin implements TypographerHo
 		new SettingsJsonModal(this.app, 'import', exportSettings(this.settings), (values) => {
 			Object.assign(this.settings, values);
 			void this.saveSettings().then(() => {
-				this.settingTab?.update();
+				this.settingTab?.refresh();
 				this.updateStatusBar();
 			});
 		}).open();

@@ -3,17 +3,19 @@
  *
  * Архитектура:
  *   • Настройки описываются декларативно в getSettingDefinitions();
- *     Obsidian рендерит контролы, сохраняет значения и индексирует их в поиске.
+ *     Obsidian 1.13+ рендерит контролы, сохраняет значения и индексирует их в
+ *     поиске. На более старых версиях (в т.ч. мобильных) вкладку строит
+ *     императивный фолбэк display() из того же списка определений.
  *   • У каждого параметра — значок «?» из `desc`: по клику открывается справка
  *     именно по этому параметру (src/rules/help.ts).
  *   • Группы правил сворачиваются: кнопка-шеврон в заголовке группы и клик по
- *     её названию. Состояние переживает перерисовку (модульный `collapsedGroups`).
+ *     её названию. Состояние переживает перерисовку (модульный `expandedGroups`).
  *   • Все строки — через t() из i18n.
- *   • Пресеты — 4 кнопки над группами, применение → saveSettings + update().
+ *   • Пресеты — 4 кнопки над группами, применение → saveSettings + refresh().
  */
 import {
-	App, Notice, PluginSettingTab,
-	type ExtraButtonComponent,
+	App, Notice, PluginSettingTab, Setting, requireApiVersion,
+	type ButtonComponent, type ExtraButtonComponent,
 	type SettingDefinition, type SettingDefinitionGroup, type SettingDefinitionItem, type SettingGroupItem
 } from 'obsidian';
 import type RuTypographOBPlugin from '../main';
@@ -54,6 +56,34 @@ const expandedGroups = new Set<string>();
 const OBSIDIAN_SETTING_HEADING = '.setting-item-heading';
 const OBSIDIAN_SETTING_NAME = '.setting-item-name';
 
+/**
+ * Подмножество декларативных определений, которое рендерит императивный
+ * фолбэк для Obsidian < 1.13. Использует тот же список определений, что
+ * и `getSettingDefinitions()` — без дублирования описаний настроек.
+ */
+interface FallbackControl {
+	type: 'toggle' | 'dropdown' | 'slider' | 'text' | 'textArea';
+	key: string;
+	options?: Record<string, string>;
+	min?: number;
+	max?: number;
+	step?: number;
+	placeholder?: string;
+}
+
+interface FallbackItem {
+	name?: string;
+	desc?: string | DocumentFragment;
+	heading?: string;
+	cls?: string;
+	id?: string;
+	type?: 'group' | 'list';
+	items?: FallbackItem[];
+	extraButtons?: Array<(btn: ExtraButtonComponent) => unknown>;
+	render?: (setting: Setting) => void;
+	control?: FallbackControl;
+}
+
 export class RushyfenSettingTab extends PluginSettingTab {
 	plugin: RuTypographOBPlugin;
 	private helpWired = false;
@@ -65,8 +95,11 @@ export class RushyfenSettingTab extends PluginSettingTab {
 
 	/**
 	 * Декларативные настройки (Obsidian 1.13+): Obsidian сам рендерит контролы,
-	 * сохраняет значения и индексирует их в поиске. `display()` не используется
-	 * (minAppVersion = 1.13.0).
+	 * сохраняет значения и индексирует их в поиске.
+	 *
+	 * Источник истины для обеих веток рендера: на 1.13+ Obsidian вызывает этот
+	 * метод, на более старых версиях `display()` строит вкладку из того же
+	 * массива. Списки синхронизированы по построению, дублировать описания не нужно.
 	 */
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		this.ensureHelpDelegation();
@@ -117,7 +150,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 							this.plugin.settings.language = v;
 							void this.plugin.saveSettings()
 								.then(() => this.plugin.refreshLocale())
-								.then(() => this.update());
+								.then(() => this.refresh());
 						}));
 				}
 			}, 'setting.language'),
@@ -152,7 +185,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 								this.plugin.settings.enableYo = v;
 								void this.plugin.saveSettings()
 									.then(() => this.plugin.reloadYoDictionary(false))
-									.then(() => this.update());
+									.then(() => this.refresh());
 							}));
 					}
 				}, 'yo'),
@@ -179,7 +212,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 								btn.setDisabled(true);
 								btn.setButtonText(t('settings.yo.download.inProgress'));
 								void this.plugin.downloadYoDictionary()
-									.then(() => this.update());
+									.then(() => this.refresh());
 							}));
 					}
 				}, 'setting.yo.download'),
@@ -215,11 +248,12 @@ export class RushyfenSettingTab extends PluginSettingTab {
 					render: (setting) => {
 						setting.addButton(btn => btn
 							.setButtonText(t('settings.yo.reload.button'))
-							.onClick(() => { void this.plugin.reloadYoDictionary(true).then(() => this.update()); }));
-						setting.addButton(btn => btn
-							.setButtonText(t('settings.yo.remove.button'))
-							.setDestructive()
-							.onClick(() => { void this.plugin.removeYoDictionary().then(() => this.update()); }));
+							.onClick(() => { void this.plugin.reloadYoDictionary(true).then(() => this.refresh()); }));
+						setting.addButton(btn => {
+							btn.setButtonText(t('settings.yo.remove.button'));
+							this.markDestructive(btn);
+							btn.onClick(() => { void this.plugin.removeYoDictionary().then(() => this.refresh()); });
+						});
 					}
 				}, 'setting.yo.reload'),
 				this.withHelp({ name: t('settings.yo.status.name'), desc: statusText() }, 'setting.yo.status')
@@ -315,7 +349,7 @@ export class RushyfenSettingTab extends PluginSettingTab {
 									() => this.plugin.settings.customProfilesJson,
 									(json) => { this.plugin.settings.customProfilesJson = json; void this.plugin.saveSettings(); },
 									() => this.plugin.settings,
-									() => this.update()
+									() => this.refresh()
 								).open();
 							}));
 					}
@@ -340,13 +374,105 @@ export class RushyfenSettingTab extends PluginSettingTab {
 								this.plugin.settings.useUnicodeEntities = v;
 								void this.plugin.saveSettings();
 								new Notice(v ? t('notices.formatUnicode') : t('notices.formatHtml'));
-								this.update();
+								this.refresh();
 							}));
 					}
 				}, 'setting.advanced.format'),
 				this.subToggle('showPreview', `${ad}.preview.name`, `${ad}.preview.desc`, 'setting.advanced.preview')
 			])
 		];
+	}
+
+	/**
+	 * Императивный рендер для Obsidian < 1.13 (актуально для мобильных сборок,
+	 * где декларативные настройки недоступны и вкладка иначе остаётся пустой).
+	 * На 1.13+ Obsidian рендерит `getSettingDefinitions()` сам и не вызывает
+	 * `display()`. Оба пути строятся из одного и того же списка определений.
+	 */
+	display(): void {
+		this.containerEl.empty();
+		this.ensureHelpDelegation();
+		this.renderFallbackItems(
+			this.containerEl,
+			this.getSettingDefinitions() as unknown as FallbackItem[]
+		);
+	}
+
+	/** Обновляет вкладку на 1.13+ (`update`) или перерисовывает фолбэк на старых. */
+	refresh(): void {
+		if (requireApiVersion('1.13.0')) this.update();
+		else this.display();
+	}
+
+	/** `setDestructive` появился в 1.13; на старых версиях кнопка остаётся обычной. */
+	private markDestructive(btn: ButtonComponent): void {
+		if (typeof btn.setDestructive === 'function') btn.setDestructive();
+	}
+
+	private renderFallbackItems(container: HTMLElement, items: FallbackItem[]): void {
+		for (const item of items) {
+			if (item.type === 'group' || item.type === 'list') this.renderFallbackGroup(container, item);
+			else this.renderFallbackSetting(container, item);
+		}
+	}
+
+	private renderFallbackGroup(container: HTMLElement, group: FallbackItem): void {
+		const groupEl = container.createDiv({ cls: group.cls ?? '' });
+		const id = group.id ?? group.heading ?? '';
+		new Setting(groupEl)
+			.setName(group.heading ?? '')
+			.setHeading()
+			.addExtraButton((btn) => this.wireCollapse(btn, id));
+		const body = groupEl.createDiv({ cls: 'rutypograph-collapsible-body' });
+		this.renderFallbackItems(body, group.items ?? []);
+	}
+
+	private renderFallbackSetting(container: HTMLElement, item: FallbackItem): void {
+		const setting = new Setting(container).setName(item.name ?? '');
+		if (item.desc) setting.setDesc(item.desc);
+		if (item.render) {
+			item.render(setting);
+			return;
+		}
+		const control = item.control;
+		if (!control) return;
+
+		const settings = this.plugin.settings as unknown as Record<string, unknown>;
+		const save = (value: unknown): void => {
+			settings[control.key] = value;
+			void this.plugin.saveSettings();
+		};
+		const current = settings[control.key];
+
+		switch (control.type) {
+			case 'toggle':
+				setting.addToggle((tg) => tg.setValue(Boolean(current)).onChange(save));
+				break;
+			case 'dropdown':
+				setting.addDropdown((dd) => {
+					for (const [value, label] of Object.entries(control.options ?? {})) dd.addOption(value, label);
+					dd.setValue(String(current ?? '')).onChange(save);
+				});
+				break;
+			case 'slider':
+				setting.addSlider((sl) => sl
+					.setLimits(control.min ?? 0, control.max ?? 100, control.step ?? 1)
+					.setValue(Number(current ?? 0))
+					.onChange(save));
+				break;
+			case 'text':
+				setting.addText((tx) => tx
+					.setPlaceholder(control.placeholder ?? '')
+					.setValue(String(current ?? ''))
+					.onChange(save));
+				break;
+			case 'textArea':
+				setting.addTextArea((ta) => ta
+					.setPlaceholder(control.placeholder ?? '')
+					.setValue(String(current ?? ''))
+					.onChange(save));
+				break;
+		}
 	}
 
 	/** Подпункт-переключатель: ручной рендер с визуальным отступом. */
@@ -391,11 +517,16 @@ export class RushyfenSettingTab extends PluginSettingTab {
 
 	/**
 	 * Сворачиваемая группа: кнопка-шеврон в заголовке + клик по названию.
-	 * Состояние хранится по стабильному `id` (не по переведённому заголовку).
+	 * Состояние хранится по стабильному `id` (не по переведённому заголовку),
+	 * поэтому смена языка не сбрасывает раскрытые группы.
+	 *
+	 * `id` попадает и в декларативное определение (для Obsidian 1.14+ это
+	 * идентификатор настройки среди соседей), и в императивный фолбэк.
 	 */
 	private collapsibleGroup(id: string, headingKey: string, items: SettingGroupItem[]): SettingDefinitionGroup {
 		return {
 			type: 'group',
+			id,
 			heading: t(headingKey),
 			cls: 'rutypograph-collapsible',
 			items,
@@ -493,6 +624,6 @@ export class RushyfenSettingTab extends PluginSettingTab {
 		Object.assign(this.plugin.settings, getPresetValues(id));
 		await this.plugin.saveSettings();
 		new Notice(t('notices.presetApplied', { name: t(nameKey) }));
-		this.update();
+		this.refresh();
 	}
 }

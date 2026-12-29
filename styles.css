@@ -17,6 +17,7 @@
 /* ─── Общие ряды кнопок в модалках ──────────────────────────────────── */
 .rutypograph-btn-row {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 8px;
 	justify-content: flex-end;
 	margin-top: 16px;
@@ -150,6 +151,33 @@
 	margin-top: 8px;
 }
 
+/* Свёрнутые секции статистики и правил: diff виден сразу. */
+.rutypograph-preview-details {
+	margin-block: 6px;
+}
+
+.rutypograph-preview-details summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.rutypograph-preview-details[open] summary {
+	margin-bottom: 6px;
+}
+
+/* Кнопки «Применить/Отмена» остаются доступными при скролле модалки. */
+.rutypograph-preview-footer {
+	position: sticky;
+	bottom: 0;
+	padding-block-start: 8px;
+	background: var(--modal-background, var(--background-primary));
+}
+
+/* Подписи колонок нужны только при вертикальном (мобильном) расположении diff. */
+.rutypograph-diff-col-label {
+	display: none;
+}
+
 /* ─── Пакетная обработка: прогресс ─────────────────────────────────── */
 .rutypograph-progress {
 	height: 8px;
@@ -207,8 +235,15 @@
 }
 
 /* .setting-items — внутренний класс Obsidian (не публичный API). */
-.rutypograph-collapsible.is-collapsed .setting-items {
+.rutypograph-collapsible.is-collapsed .setting-items,
+.rutypograph-collapsible.is-collapsed .rutypograph-collapsible-body {
 	display: none;
+}
+
+/* Длинные списки в отчётах не должны выталкивать кнопки за экран. */
+.rutypograph-long-list {
+	max-height: 40vh;
+	overflow: auto;
 }
 
 /* ─── Модалка справки ──────────────────────────────────────────────── */
@@ -303,4 +338,43 @@
   display: flex;
   gap: 0.5em;
   margin-top: 0.6em;
+}
+
+/* ─── Мобильные экраны ─────────────────────────────────────────────── */
+@media (max-width: 600px) {
+	/* Две колонки «Было/Стало» на телефоне нечитаемы — складываем вертикально. */
+	.rutypograph-diff-header {
+		display: none;
+	}
+
+	.rutypograph-diff-row {
+		grid-template-columns: 1fr;
+		gap: 4px;
+	}
+
+	.rutypograph-diff-col-label {
+		display: inline;
+		font-weight: 600;
+		opacity: 0.7;
+	}
+
+	/* На телефоне diff скроллится вместе с модалкой, а не внутри себя:
+	   так последние строки не прячутся за закреплённым футером. */
+	.rutypograph-diff {
+		max-height: none;
+		overflow: visible;
+	}
+
+	.rutypograph-preview-toolbar {
+		gap: 6px;
+	}
+
+	.rutypograph-btn-row > button {
+		flex: 1 1 auto;
+	}
+
+	.rutypograph-yo-words-add,
+	.rutypograph-profiles-add {
+		flex-wrap: wrap;
+	}
 }
